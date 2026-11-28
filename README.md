@@ -55,9 +55,11 @@ The components report through `@punyts/core`'s `report` under categories that ar
 A shape's `commandNeeds` marks the commands that do nothing or fail without what they act on, so an editor leaves
 them out where it cannot give it: `value` for `accordion.open`, `tree.expand` and `.collapse`, `tabs.select`,
 `carousel.select`, `recordList.scrollTo`, `recordGrid.scrollTo`, `toastRegion.show` and `stepper.complete`; `row` for
-`table.delete`, which takes the `$row` of a cell; `payload` for `map.lookAt` and `viewport.lookAt`, which take a value
-or else the payload of the event that runs them (a `treeDiagram`'s `select` box). stateui-app's validator refuses a
-`value` command with neither `value` nor `from` and a `row` command not aimed at `$row` (`SUI-ON-NEED`).
+`table.delete`, which takes the `$row` of a cell; `box` for `viewport.lookAt` and `place` for `map.lookAt`, which take a
+value or else that payload from the event that runs them. A shape's `eventPayloads` names the events that carry one:
+`treeDiagram`'s `select` and `open` carry a `box`, `map`'s `select` and `change` a `place`. stateui-app's validator
+refuses a `value` command with neither `value` nor `from`, a `row` command not aimed at `$row`, and a `lookAt` with
+neither on an event that does not carry its kind (`SUI-ON-NEED`).
 
 ## Package exports
 - `.`: `COMPONENT_GROUPS`, and the server-side icon helpers: `isIconName` (the `isIconName` option of `validateNode`; reads `dist/icons.json`, names and aliases), `createIconNames` and `loadIconsFile` (the same lookups over any `icons.json`), `validateIconNode` (the `SUI-STATE-FILLED` warning), `CORE_ICON_NAMES` and `ICON_ALIASES`.

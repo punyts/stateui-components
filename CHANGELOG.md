@@ -1,11 +1,13 @@
 # Changelog
 
 ## Unreleased
-- **`map.lookAt` and `viewport.lookAt` need a value or the event's payload (`commandNeeds`: `payload`).** stateui-app now
-  refuses a `value` command written with neither `value` nor `from` (`SUI-ON-NEED`); `lookAt` also takes the `box` or
-  place a `select` carries, as a `treeDiagram` inside a viewport sends it, so it is marked `payload`, which the
-  validator does not check and an editor treats like `value`. Test: `test/catalog.test.ts` ("should mark the commands
-  that do nothing or fail without a value …").
+- **`viewport.lookAt` needs a box and `map.lookAt` a place, given or carried by the event (`commandNeeds`,
+  `eventPayloads`).** `lookAt` takes a value or else the payload of the event that runs it, so it is marked with the
+  payload kind it takes (`box`, `place`), and the shapes that send one say so: `treeDiagram`'s `select` and `open` carry
+  a `box`, `map`'s `select` and `change` a `place`. stateui-app accepts `lookAt` with no value on such an event (a
+  `treeDiagram` inside a viewport) and refuses it on any other, such as a button's `press` (`SUI-ON-NEED`). Tests:
+  `test/catalog.test.ts` ("should mark the commands that do nothing or fail without a value …", "should mark the events
+  whose payload carries a box or a place …").
 - **Shapes mark the commands that need a value or a row (`commandNeeds`)**. `value`: `accordion.open`, `tree.expand` and
   `.collapse`, `tabs.select`, `carousel.select`, `map.lookAt`, `viewport.lookAt`, `recordList.scrollTo`,
   `recordGrid.scrollTo`, `toastRegion.show`, `stepper.complete`; `row`: `table.delete`. Magnetic's When pressed no longer

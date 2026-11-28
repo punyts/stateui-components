@@ -4,6 +4,7 @@
     "purposes": ["draw a mind map from one root", "map how the parts of a system link up", "show a hierarchy as cards joined by lines", "lay out an org chart sideways"],
     "tokenGroup": "treediagram",
     "events": ["select", "open", "layout"],
+    "eventPayloads": { "select": "box", "open": "box" },
     "tokens": {
         "edge": "{color.border.strong}",
         "link": "{color.accent.base}",

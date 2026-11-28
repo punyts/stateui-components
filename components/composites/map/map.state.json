@@ -3,8 +3,9 @@
     "category": "data",
     "purposes": ["show places on a street map", "find stores near a place on a map", "plan delivery stops on a map", "mark a pickup point on a map", "pan and zoom a street map"],
     "events": ["change", "select"],
+    "eventPayloads": { "change": "place", "select": "place" },
     "commands": ["zoomIn", "zoomOut", "lookAt"],
-    "commandNeeds": { "lookAt": "payload" },
+    "commandNeeds": { "lookAt": "place" },
     "tokenGroup": "map",
     "tokens": {
         "fill": "{color.surface.sunken}",

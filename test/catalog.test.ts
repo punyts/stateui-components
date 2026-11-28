@@ -664,7 +664,7 @@ describe('what commands need', () => {
         expect(needs).toEqual({
             accordion: { open: 'value' },
             carousel: { select: 'value' },
-            map: { lookAt: 'payload' },
+            map: { lookAt: 'place' },
             recordGrid: { scrollTo: 'value' },
             recordList: { scrollTo: 'value' },
             stepper: { complete: 'value' },
@@ -672,7 +672,18 @@ describe('what commands need', () => {
             tabs: { select: 'value' },
             toastRegion: { show: 'value' },
             tree: { expand: 'value', collapse: 'value' },
-            viewport: { lookAt: 'payload' }
+            viewport: { lookAt: 'box' }
+        });
+    });
+
+    it('should mark the events whose payload carries a box or a place, which lookAt takes', () => {
+        // Arrange
+        const payloads = Object.fromEntries(roots.flatMap((entry) => (entry.shape.eventPayloads === undefined ? [] : [[entry.name, entry.shape.eventPayloads]])));
+
+        // Act and Assert
+        expect(payloads).toEqual({
+            map: { change: 'place', select: 'place' },
+            treeDiagram: { select: 'box', open: 'box' }
         });
     });
 });
