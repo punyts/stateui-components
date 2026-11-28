@@ -4,6 +4,7 @@
     "purposes": ["browse folders and nested items", "expand and collapse a hierarchy", "show an outline indented by level"],
     "events": ["select", "activate", "expand"],
     "commands": ["expand", "collapse", "expandAll", "collapseAll"],
+    "commandNeeds": { "expand": "value", "collapse": "value" },
     "shared": { "density": {} },
     "properties": {
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id" },

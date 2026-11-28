@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Shapes mark the commands that need a value or a row (`commandNeeds`)**. `value`: `accordion.open`, `tree.expand` and
+  `.collapse`, `tabs.select`, `carousel.select`, `map.lookAt`, `viewport.lookAt`, `recordList.scrollTo`,
+  `recordGrid.scrollTo`, `toastRegion.show`, `stepper.complete`; `row`: `table.delete`. Magnetic's When pressed no longer
+  offers them where it cannot give what they need (a `scrollTo` with no key threw when pressed). Test:
+  `test/catalog.test.ts` ("should mark the commands that do nothing or fail without a value …").
 - **`nav` and `menu` take `menuItem` children only** (`childComponents`). Breaking. Each declares a branch of its own (`header`, `footer`; `trigger`), so stateui-app accepts `children` on it only because it names what they are (`SUI-NODE-BRANCH` otherwise). Test: `test/catalog.test.ts` (every composed component validates).
 - **Composed components no longer emit; a host hears a node through its `@id`** (docs/design/state-definitions-and-instances.md).
   Breaking. The `emit` command is gone from `@punyts/stateui-app`: `chatView` no longer emits `chat.send`/`chat.stop`,

@@ -6,6 +6,7 @@
     "childComponents": ["disclosure"],
     "events": ["change"],
     "commands": ["open", "close", "expandAll", "collapseAll"],
+    "commandNeeds": { "open": "value" },
     "tokens": {
         "gap": "{space.gap.sm}",
         "radius": "{radius.md}",

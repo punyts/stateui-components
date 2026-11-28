@@ -4,6 +4,7 @@
     "purposes": ["scroll a very long list of rows smoothly", "draw thousands of records in a column", "page rows in from a server as you scroll"],
     "events": ["range"],
     "commands": ["scrollTo"],
+    "commandNeeds": { "scrollTo": "value" },
     "shared": { "density": {} },
     "tokenGroup": "recordlist",
     "tokens": {

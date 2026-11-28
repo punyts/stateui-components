@@ -51,6 +51,12 @@ The components report through `@punyts/core`'s `report` under categories that ar
 - `stateui-components.conversation`: a `messageList` marked unread when a message came while away from the end, and a scroll to the newest message.
 - `stateui-components.scene3d`: for `scene3d` and so for `@punyts/stateui-3d`, which has no reporter: the runtime chunk loaded or not (with its time), the scene made or not, each issue the renderer passes to `onIssue` (the node path, the code, the kind and the reason code), the dispose.
 
+## Commands that need a value
+A shape's `commandNeeds` marks the commands that do nothing or fail without what they act on, so an editor leaves
+them out where it cannot give it: `value` for `accordion.open`, `tree.expand` and `.collapse`, `tabs.select`,
+`carousel.select`, `map.lookAt`, `viewport.lookAt`, `recordList.scrollTo`, `recordGrid.scrollTo`, `toastRegion.show`
+and `stepper.complete`; `row` for `table.delete`, which takes the `$row` of a cell.
+
 ## Package exports
 - `.`: `COMPONENT_GROUPS`, and the server-side icon helpers: `isIconName` (the `isIconName` option of `validateNode`; reads `dist/icons.json`, names and aliases), `createIconNames` and `loadIconsFile` (the same lookups over any `icons.json`), `validateIconNode` (the `SUI-STATE-FILLED` warning), `CORE_ICON_NAMES` and `ICON_ALIASES`.
 - `./components`: `components`, `componentTokens` and `registerAll()`.

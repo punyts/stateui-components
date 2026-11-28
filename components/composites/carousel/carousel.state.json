@@ -4,6 +4,7 @@
     "purposes": ["show featured items one at a time", "page through product photos", "rotate announcements or banners", "walk through onboarding slides", "show testimonials in turn"],
     "events": ["change"],
     "commands": ["select", "next", "previous"],
+    "commandNeeds": { "select": "value" },
     "tokens": {
         "gap": "{space.gap.md}",
         "dot": "{space.gap.sm}",

@@ -4,6 +4,7 @@
     "purposes": ["switch between views under tabs", "split a page into tabbed sections", "show one of several panels at a time"],
     "events": ["change"],
     "commands": ["select"],
+    "commandNeeds": { "select": "value" },
     "tokens": {
         "gap": "{space.gap.sm}",
         "padding": "{space.inset.md} {space.inset.md}"

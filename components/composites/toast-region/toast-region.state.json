@@ -10,6 +10,7 @@
     },
     "events": ["close"],
     "commands": ["show", "dismissAll"],
+    "commandNeeds": { "show": "value" },
     "commandValues": { "show": "messages" },
     "properties": {
         "position": { "type": "string", "values": ["bottomEnd", "bottomCenter", "topEnd", "topCenter"], "default": "bottomEnd", "reflect": true },

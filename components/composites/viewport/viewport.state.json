@@ -5,6 +5,7 @@
     "tokenGroup": "viewport",
     "events": ["change", "press"],
     "commands": ["zoomIn", "zoomOut", "zoomReset", "fit", "lookAt"],
+    "commandNeeds": { "lookAt": "value" },
     "tokens": {
         "fill": "{color.surface.sunken}",
         "dot": "{color.border.base}",

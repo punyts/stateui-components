@@ -654,3 +654,25 @@ describe('the search keys of the whole catalog', () => {
         expect([categoryOf('dashboardGrid'), categoryOf('confirmDialog'), categoryOf('chatView'), categoryOf('tableRow')]).toEqual(['layout', 'overlays', 'conversation', 'data']);
     });
 });
+
+describe('what commands need', () => {
+    it('should mark the commands that do nothing or fail without a value, and the table delete that needs a row', () => {
+        // Arrange
+        const needs = Object.fromEntries(roots.flatMap((entry) => (entry.shape.commandNeeds === undefined ? [] : [[entry.name, entry.shape.commandNeeds]])));
+
+        // Act and Assert
+        expect(needs).toEqual({
+            accordion: { open: 'value' },
+            carousel: { select: 'value' },
+            map: { lookAt: 'value' },
+            recordGrid: { scrollTo: 'value' },
+            recordList: { scrollTo: 'value' },
+            stepper: { complete: 'value' },
+            table: { delete: 'row' },
+            tabs: { select: 'value' },
+            toastRegion: { show: 'value' },
+            tree: { expand: 'value', collapse: 'value' },
+            viewport: { lookAt: 'value' }
+        });
+    });
+});
