@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 import type { MountedComponent } from '../harness/createMountComponent.js';
+import { deepAll } from '../harness/orderEditor.js';
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 const frames = async (count: number): Promise<void> => {
@@ -64,6 +65,36 @@ const mountList = async (selectable: string, picked: unknown = '', extra: Record
     await settle();
     return mounted;
 };
+
+/** A panel holding a list named `list` and a text field linked to the selected record's name, as the editor writes it */
+const mountLinked = async (selectable: string, picked = ''): Promise<MountedComponent> => {
+    const mounted = mountComponent(
+        'panel',
+        {
+            layout: { type: 'column' },
+            children: {
+                list: { component: 'list', '@id': 'list', '<-items': '$.data.people', '<-selected': '$.data.picked', row: rowTemplate, selectable },
+                name: { component: 'textField', '<-value': '#list.current.name' }
+            }
+        },
+        { data: { people: people(5), picked } }
+    );
+    await settle();
+    return mounted;
+};
+const linkedInput = (mounted: MountedComponent): HTMLInputElement =>
+    deepAll(mounted.host, 'ui-text-field')[0]?.shadowRoot?.querySelector('input') as HTMLInputElement;
+const linkedRow = (mounted: MountedComponent, position: number): HTMLElement =>
+    Array.from((deepAll(mounted.host, 'ui-record-list')[0]?.shadowRoot as ShadowRoot).querySelectorAll<HTMLElement>('.slot')).find(
+        (slot) => !slot.hidden && positionOf(slot) === position
+    ) as HTMLElement;
+const typeInto = async (input: HTMLInputElement, text: string): Promise<void> => {
+    input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    await settle();
+};
+const names = (mounted: MountedComponent): string[] => mounted.store.get<Person[]>('$.data.people').map((person) => person.name);
 
 describe('list selection and current in Chromium', () => {
     afterEach(() => {
@@ -271,5 +302,40 @@ describe('list selection and current in Chromium', () => {
         expect(none.store.get<unknown>(CURRENT)).toEqual({});
         expect(none.store.set(`${CURRENT}.name`, 'x')).toBe(false);
         expect(multi.store.get<unknown>(CURRENT)).toEqual({});
+    });
+
+    it('should leave a field linked to the selected record empty and drop typing with no selectable mode or no row chosen', async () => {
+        // Arrange
+        const none = await mountLinked('none');
+        const unchosen = await mountLinked('single');
+
+        // Act
+        await typeInto(linkedInput(none), 'Typed');
+        await typeInto(linkedInput(unchosen), 'Typed');
+
+        // Assert
+        for (const mounted of [none, unchosen]) {
+            expect(mounted.store.get<unknown>('$.runtime.nodes.app.children.name.value') ?? '').toBe('');
+            expect(mounted.store.get<unknown>('$.app.children.name.value') ?? '').toBe('');
+            expect(names(mounted)).toEqual(people(5).map((person) => person.name));
+        }
+    });
+
+    it('should fill a field linked to the selected record once a row is chosen in single mode and write typing into the record', async () => {
+        // Arrange
+        const mounted = await mountLinked('single');
+        const before = linkedInput(mounted).value;
+
+        // Act
+        linkedRow(mounted, 2).click();
+        await settle();
+        const shown = linkedInput(mounted).value;
+        await typeInto(linkedInput(mounted), 'Ada');
+
+        // Assert
+        expect(before).toBe('');
+        expect(shown).toBe('Name 2');
+        expect(mounted.store.get<string>('$.data.people.2.name')).toBe('Ada');
+        expect(names(mounted)).toEqual(['Name 0', 'Name 1', 'Ada', 'Name 3', 'Name 4']);
     });
 });
