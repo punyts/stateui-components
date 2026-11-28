@@ -54,8 +54,10 @@ The components report through `@punyts/core`'s `report` under categories that ar
 ## Commands that need a value
 A shape's `commandNeeds` marks the commands that do nothing or fail without what they act on, so an editor leaves
 them out where it cannot give it: `value` for `accordion.open`, `tree.expand` and `.collapse`, `tabs.select`,
-`carousel.select`, `map.lookAt`, `viewport.lookAt`, `recordList.scrollTo`, `recordGrid.scrollTo`, `toastRegion.show`
-and `stepper.complete`; `row` for `table.delete`, which takes the `$row` of a cell.
+`carousel.select`, `recordList.scrollTo`, `recordGrid.scrollTo`, `toastRegion.show` and `stepper.complete`; `row` for
+`table.delete`, which takes the `$row` of a cell; `payload` for `map.lookAt` and `viewport.lookAt`, which take a value
+or else the payload of the event that runs them (a `treeDiagram`'s `select` box). stateui-app's validator refuses a
+`value` command with neither `value` nor `from` and a `row` command not aimed at `$row` (`SUI-ON-NEED`).
 
 ## Package exports
 - `.`: `COMPONENT_GROUPS`, and the server-side icon helpers: `isIconName` (the `isIconName` option of `validateNode`; reads `dist/icons.json`, names and aliases), `createIconNames` and `loadIconsFile` (the same lookups over any `icons.json`), `validateIconNode` (the `SUI-STATE-FILLED` warning), `CORE_ICON_NAMES` and `ICON_ALIASES`.

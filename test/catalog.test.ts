@@ -664,7 +664,7 @@ describe('what commands need', () => {
         expect(needs).toEqual({
             accordion: { open: 'value' },
             carousel: { select: 'value' },
-            map: { lookAt: 'value' },
+            map: { lookAt: 'payload' },
             recordGrid: { scrollTo: 'value' },
             recordList: { scrollTo: 'value' },
             stepper: { complete: 'value' },
@@ -672,7 +672,7 @@ describe('what commands need', () => {
             tabs: { select: 'value' },
             toastRegion: { show: 'value' },
             tree: { expand: 'value', collapse: 'value' },
-            viewport: { lookAt: 'value' }
+            viewport: { lookAt: 'payload' }
         });
     });
 });

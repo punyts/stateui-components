@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **`map.lookAt` and `viewport.lookAt` need a value or the event's payload (`commandNeeds`: `payload`).** stateui-app now
+  refuses a `value` command written with neither `value` nor `from` (`SUI-ON-NEED`); `lookAt` also takes the `box` or
+  place a `select` carries, as a `treeDiagram` inside a viewport sends it, so it is marked `payload`, which the
+  validator does not check and an editor treats like `value`. Test: `test/catalog.test.ts` ("should mark the commands
+  that do nothing or fail without a value …").
 - **Shapes mark the commands that need a value or a row (`commandNeeds`)**. `value`: `accordion.open`, `tree.expand` and
   `.collapse`, `tabs.select`, `carousel.select`, `map.lookAt`, `viewport.lookAt`, `recordList.scrollTo`,
   `recordGrid.scrollTo`, `toastRegion.show`, `stepper.complete`; `row`: `table.delete`. Magnetic's When pressed no longer
