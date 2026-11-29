@@ -10,6 +10,7 @@
         "anchor": { "type": "string", "values": ["start", "middle", "end"], "default": "start" },
         "baseline": { "type": "string", "values": ["alphabetic", "middle", "hanging"], "default": "alphabetic" },
         "font": { "type": "string", "validators": { "pattern": "^\\{[a-z][a-z0-9]*(\\.[a-z0-9]+)+\\}$" } },
-        "fontSize": { "type": "number", "validators": { "range": { "min": 0 } } }
+        "fontSize": { "type": "number", "validators": { "range": { "min": 0 } } },
+        "weight": { "type": "integer", "validators": { "range": { "min": 100, "max": 900 } } }
     }
 }

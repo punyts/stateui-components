@@ -2,9 +2,14 @@
     "summary": "A small status label or count, as a soft, solid, outline or ghost pill, or a dot",
     "category": "feedback",
     "purposes": ["show a count next to a link or icon", "show the number of items in a cart", "mark a status with a small pill", "flag new or unread items", "tag a record with a short label"],
+    "tokens": {
+        "edge": "{color.border.base}",
+        "padding": { "block": "calc({space.inset.sm} * 0)", "inline": "{space.inset.sm}" }
+    },
     "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" } },
     "properties": {
         "icon": { "type": "icon", "default": "" },
+        "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true },
         "dot": { "type": "boolean", "default": false, "reflect": true },
         "_text": { "type": "string", "kind": "content", "default": "Badge" },
         "count": { "type": "number" },

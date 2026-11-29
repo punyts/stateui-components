@@ -112,7 +112,7 @@ const isIdentity = (m: Matrix): boolean => m.every((value, index) => Math.abs(va
 type Geometry =
     | { readonly kind: 'path'; readonly path: Path2D | undefined; readonly closed: boolean }
     | { readonly kind: 'image'; readonly bitmap: ImageBitmap | undefined; readonly box: Bounds; readonly fit: Fit }
-    | { readonly kind: 'text'; readonly text: string; readonly x: number; readonly y: number; readonly align: CanvasTextAlign; readonly baseline: CanvasTextBaseline; readonly fontProperty?: string; readonly fontSize?: number };
+    | { readonly kind: 'text'; readonly text: string; readonly x: number; readonly y: number; readonly align: CanvasTextAlign; readonly baseline: CanvasTextBaseline; readonly fontProperty?: string; readonly fontSize?: number; readonly weight?: number };
 
 /**
  * The canvas renderer (G1.6 of the graphics epic 1). It draws the same shape tree as the SVG renderer into a `canvas`
@@ -379,7 +379,8 @@ export function createCanvasRenderer(target: Element, options: DrawingRendererOp
         const baseline = read.word('baseline', BASELINES) ?? 'alphabetic';
         const fontProperty = read.fontProperty('font');
         const fontSize = read.number('fontSize', 0);
-        return { kind: 'text', text, x: read.number('x') ?? 0, y: read.number('y') ?? 0, align, baseline, fontProperty, fontSize };
+        const weight = read.number('weight', 100);
+        return { kind: 'text', text, x: read.number('x') ?? 0, y: read.number('y') ?? 0, align, baseline, fontProperty, fontSize, weight };
     };
 
     /** Draws a leaf shape in its own coordinates (its transform already applied) */
@@ -412,7 +413,7 @@ export function createCanvasRenderer(target: Element, options: DrawingRendererOp
         if (geometry.kind === 'text') {
             if (geometry.text === '') return;
             const family = (geometry.fontProperty === undefined ? undefined : draw.read(geometry.fontProperty)) || draw.fontFamily;
-            ctx.font = `${geometry.fontSize ?? draw.fontSize}px ${family}`;
+            ctx.font = `${geometry.weight === undefined ? '' : `${geometry.weight} `}${geometry.fontSize ?? draw.fontSize}px ${family}`;
             ctx.textAlign = geometry.align;
             ctx.textBaseline = geometry.baseline;
             if (usePaint(draw, style.fill, bounds, 'fillStyle') === true) ctx.fillText(geometry.text, geometry.x, geometry.y);

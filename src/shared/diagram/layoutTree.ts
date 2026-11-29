@@ -14,6 +14,9 @@ export interface TreeNodeIn {
     readonly width: number;
     readonly height: number;
     readonly wrap?: boolean;
+    /** The card's own place: when both are numbers it stands there (a block of leaves stands at its first card's place) */
+    readonly x?: number;
+    readonly y?: number;
 }
 
 /** A link across the tree, from one card to another; `kind` is passed on to the edge */
@@ -44,6 +47,15 @@ export interface LayoutTreeOptions {
      * Default 0: no blocks
      */
     readonly leafBlock?: number;
+    /** The space between the cards of a block of leaves; default 0: `rowGap` */
+    readonly blockGap?: number;
+    /**
+     * How edges are drawn: `curve` (the default), or `bus`: from a parent a level line to a trunk halfway to its
+     * children, the trunk past them all, and a level line to each child that ends one pixel short of it (where an
+     * arrowhead goes); a link across the tree leaves its source's outer side, runs to a trunk 24px beyond the outer
+     * sides and comes back to 4px off its target's outer side, the links of one source sharing that trunk
+     */
+    readonly edgeStyle?: 'curve' | 'bus';
 }
 
 export interface LayoutTreeInput {
@@ -60,19 +72,23 @@ export interface PlacedNode {
     readonly side: 1 | -1;
 }
 
-/** An edge as SVG path data: `tree` from a parent to a child, or the `kind` of a link across the tree (`link` when it has none) */
+/**
+ * An edge as SVG path data: `tree` from a parent to a child, or the `kind` of a link across the tree (`link` when it
+ * has none). A bus link carries `at`, where its label goes: 8px beyond its trunk, 20px above the trunk's middle
+ */
 export interface PlacedEdge {
     readonly from: string;
     readonly to: string;
     readonly kind: string;
     readonly path: string;
+    readonly at?: { readonly x: number; readonly y: number };
 }
 
 export interface LayoutTreeOutput {
     /** The placed cards, in the order of the input; a card in a cycle of parents is left out */
     readonly nodes: readonly PlacedNode[];
     readonly edges: readonly PlacedEdge[];
-    /** The size of the box that holds every card, whose top-left corner is 0, 0 */
+    /** The size of the box that holds every card and every bus line, whose top-left corner is 0, 0 */
     readonly width: number;
     readonly height: number;
 }
@@ -92,6 +108,8 @@ interface Item {
     readonly wrap: boolean;
     /** A block of leaves: the cards it holds, each with its place inside the block (from the block's leading corner) */
     readonly members?: { item: Item; dx: number; dy: number }[];
+    /** Its own place, given */
+    readonly given?: { readonly x: number; readonly y: number };
 }
 
 const ROOT_ID = '\u0000root';
@@ -118,7 +136,8 @@ function treeOf(nodes: readonly TreeNodeIn[]): Item {
     const items = new Map<string, Item>();
     for (const node of nodes) {
         if (typeof node.id !== 'string' || items.has(node.id)) continue;
-        items.set(node.id, { id: node.id, w: finite(node.width, 0), h: finite(node.height, 0), children: [], parent: undefined, x: 0, y: 0, depth: 0, side: 1, virtual: false, wrap: node.wrap === true });
+        const given = Number.isFinite(node.x) && Number.isFinite(node.y) ? { x: node.x as number, y: node.y as number } : undefined;
+        items.set(node.id, { id: node.id, w: finite(node.width, 0), h: finite(node.height, 0), children: [], parent: undefined, x: 0, y: 0, depth: 0, side: 1, virtual: false, wrap: node.wrap === true, ...(given && { given }) });
     }
     const roots: Item[] = [];
     for (const node of nodes) {
@@ -163,7 +182,7 @@ function block(item: Item, width: number, gap: number): void {
         row = Math.max(row, leaf.h);
     }
     const first = leaves[0] as Item;
-    const made: Item = { id: first.id, w, h: y + row, children: [], parent: item, x: 0, y: 0, depth: 0, side: 1, virtual: false, wrap: false, members };
+    const made: Item = { id: first.id, w, h: y + row, children: [], parent: item, x: 0, y: 0, depth: 0, side: 1, virtual: false, wrap: false, members, ...(first.given && { given: first.given }) };
     const at = item.children.indexOf(first);
     item.children.splice(0, item.children.length, ...item.children.slice(0, at), made, ...item.children.slice(at).filter((child) => !leaves.includes(child)));
 }
@@ -276,6 +295,43 @@ function across(a: Item, b: Item): string {
     return curve(a.side < 0 ? a.x + a.w : a.x, middle(a), b.side < 0 ? b.x + b.w : b.x, middle(b));
 }
 
+const middle = (item: Item): number => item.y + item.h / 2;
+const line = (points: readonly (readonly [number, number])[]): string => points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${round(x)},${round(y)}`).join(' ');
+
+/** The bus edges of a parent to its children (see `edgeStyle`): the first child's path also draws the stub and the trunk */
+function busEdges(parent: Item, children: readonly Item[]): PlacedEdge[] {
+    const way = parent.side;
+    const out = way > 0 ? parent.x + parent.w : parent.x;
+    const inner = (child: Item): number => (way > 0 ? child.x : child.x + child.w);
+    const near = way > 0 ? Math.min(...children.map(inner)) : Math.max(...children.map(inner));
+    const trunk = out + (near - out) / 2;
+    const y = middle(parent);
+    const ys = [y, ...children.map(middle)];
+    const end = (child: Item): readonly [number, number] => [inner(child) - way, middle(child)];
+    const only = children[0] as Item;
+    if (children.length === 1 && middle(only) === y) return [{ from: parent.id, to: only.id, kind: 'tree', path: line([[out, y], end(only)]) }];
+    return children.map((child, index) => {
+        const arm = line([[trunk, middle(child)], end(child)]);
+        const path = index === 0 ? `${line([[out, y], [trunk, y]])} ${line([[trunk, Math.min(...ys)], [trunk, Math.max(...ys)]])} ${arm}` : arm;
+        return { from: parent.id, to: child.id, kind: 'tree', path };
+    });
+}
+
+/** The bus links of one source (see `edgeStyle`): the farthest target's path draws the whole way, the others leave the trunk */
+function busLinks(source: Item, targets: readonly { item: Item; kind: string }[]): PlacedEdge[] {
+    const way = source.side;
+    const outer = (item: Item): number => (way > 0 ? item.x + item.w : item.x);
+    const sides = [source, ...targets.map((target) => target.item)].map(outer);
+    const trunk = (way > 0 ? Math.max(...sides) : Math.min(...sides)) + way * 24;
+    const far = targets.reduce((best, target) => (Math.abs(middle(target.item) - middle(source)) > Math.abs(middle(best.item) - middle(source)) ? target : best));
+    const at = { x: round(trunk + way * 8), y: round((middle(source) + middle(far.item)) / 2 - 20) };
+    return targets.map((target) => {
+        const end: readonly [number, number] = [outer(target.item) + way * 4, middle(target.item)];
+        const path = target === far ? line([[outer(source), middle(source)], [trunk, middle(source)], [trunk, end[1]], end]) : line([[trunk, end[1]], end]);
+        return { from: source.id, to: target.item.id, kind: target.kind, path, at };
+    });
+}
+
 /**
  * Lays out a tree of cards: the root at the left (or in the middle, `twoSided`), each level a column further out, each
  * subtree stacked down with its parent across from the middle of its children. Several roots stand in the first column.
@@ -290,43 +346,58 @@ export function layoutTree(input: LayoutTreeInput): LayoutTreeOutput {
         columnGap: finite(given.columnGap, 72),
         twoSided: given.twoSided === true,
         columns: Math.floor(finite(given.columns, 0)),
-        leafBlock: finite(given.leafBlock, 0)
+        leafBlock: finite(given.leafBlock, 0),
+        blockGap: finite(given.blockGap, 0),
+        edgeStyle: given.edgeStyle === 'bus' ? 'bus' : 'curve'
     };
     const nodes = Array.isArray(input.nodes) ? input.nodes : [];
     if (nodes.length === 0) return { nodes: [], edges: [], width: 0, height: 0 };
     const root = treeOf(nodes);
-    if (options.leafBlock > 0) block(root, options.leafBlock, options.rowGap);
+    if (options.leafBlock > 0) block(root, options.leafBlock, options.blockGap > 0 ? options.blockGap : options.rowGap);
     place(root, options);
     const items = itemsOf(root).filter((item) => !item.virtual);
     const minX = Math.min(...items.map((item) => item.x));
     const minY = Math.min(...items.map((item) => item.y));
+    // A card with its own place stands there; the others keep the layout's
     for (const item of itemsOf(root)) {
-        item.x -= minX;
-        item.y -= minY;
+        item.x = item.given?.x ?? item.x - minX;
+        item.y = item.given?.y ?? item.y - minY;
     }
     const all = cardsOf(items);
     const byId = new Map(all.map((item) => [item.id, item]));
     const edges: PlacedEdge[] = [];
     // A block's members draw no edge of their own: the block's edge, to its first card, stands for them
-    for (const item of items) {
+    if (options.edgeStyle === 'bus') {
+        for (const item of items) if (!item.virtual && item.children.length > 0) edges.push(...busEdges(item, item.children));
+    }
+    for (const item of options.edgeStyle === 'bus' ? [] : items) {
         if (item.parent === undefined || item.parent.virtual) continue;
         const parent = item.parent;
         const path = item.side < 0 ? curve(parent.x, parent.y + parent.h / 2, item.x + item.w, item.y + item.h / 2) : curve(parent.x + parent.w, parent.y + parent.h / 2, item.x, item.y + item.h / 2);
         edges.push({ from: parent.id, to: item.id, kind: 'tree', path });
     }
+    const bySource = new Map<Item, { item: Item; kind: string }[]>();
     for (const link of Array.isArray(input.links) ? input.links : []) {
         const a = byId.get(link.from);
         const b = byId.get(link.to);
         if (a === undefined || b === undefined || a === b) continue;
-        edges.push({ from: a.id, to: b.id, kind: typeof link.kind === 'string' && link.kind !== '' ? link.kind : 'link', path: across(a, b) });
+        const kind = typeof link.kind === 'string' && link.kind !== '' ? link.kind : 'link';
+        if (options.edgeStyle === 'bus') bySource.set(a, [...(bySource.get(a) ?? []), { item: b, kind }]);
+        else edges.push({ from: a.id, to: b.id, kind, path: across(a, b) });
     }
+    for (const [source, targets] of bySource) edges.push(...busLinks(source, targets));
     return {
         nodes: nodes.flatMap((node) => {
             const item = byId.get(node.id);
             return item === undefined || item.id !== node.id ? [] : [{ id: item.id, x: round(item.x), y: round(item.y), side: item.side }];
         }).filter((node, index, list) => list.findIndex((other) => other.id === node.id) === index),
         edges,
-        width: round(Math.max(...items.map((item) => item.x + item.w))),
-        height: round(Math.max(...items.map((item) => item.y + item.h)))
+        width: round(Math.max(...items.map((item) => item.x + item.w), ...reach(edges, 0))),
+        height: round(Math.max(...items.map((item) => item.y + item.h), ...reach(edges, 1)))
     };
+}
+
+/** How far a bus edge's straight lines reach on one axis (0 across, 1 down), with half of a 2px line: a link's trunk can stand beyond the cards */
+function reach(edges: readonly PlacedEdge[], axis: 0 | 1): number[] {
+    return edges.flatMap((edge) => (/[CQ]/.test(edge.path) ? [] : [...edge.path.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((match) => Number(match[axis + 1]) + 1)));
 }

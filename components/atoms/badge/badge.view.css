@@ -3,7 +3,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ui-space-gap-sm);
-    padding: 0 var(--ui-space-inset-sm);
+    padding: var(--ui-badge-padding-block) var(--ui-badge-padding-inline);
     border: var(--ui-border-width-thin) solid transparent;
     border-radius: var(--ui-radius-full);
     background: var(--tone-soft);
@@ -14,6 +14,9 @@
     line-height: var(--ui-text-label-leading);
     white-space: nowrap;
 }
+/* edge: a border of badge.edge, solid or dashed, beside the tone's fill and words */
+:host([edge=solid]) .badge { border-color: var(--ui-badge-edge); }
+:host([edge=dashed]) .badge { border-style: dashed; border-color: var(--ui-badge-edge); }
 :host([size=sm]) .badge { font-size: var(--ui-text-caption-size); }
 :host([size=lg]) .badge { font-size: var(--ui-text-body-size); }
 :host([variant=solid]) .badge { background: var(--tone); color: var(--tone-on); }

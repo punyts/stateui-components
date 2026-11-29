@@ -3,6 +3,14 @@
     "category": "navigation",
     "purposes": ["list an action in a menu with its shortcut", "show one entry of a side navigation", "describe a choice in a dropdown list"],
     "events": ["press"],
+    "tokenGroup": "menuitem",
+    "tokens": {
+        "height": "{size.control.md}",
+        "padding": { "block": "{space.gap.sm}", "start": "{space.inset.md}", "end": "{space.inset.md}" },
+        "size": "{text.body.size}",
+        "color": "{color.text.base}",
+        "selected": { "fill": "{color.surface.sunken}", "color": "{color.text.base}", "mark": "{border.width.thick}" }
+    },
     "properties": {
         "icon": { "type": "icon", "default": "" },
         "disabled": { "type": "boolean", "default": false },

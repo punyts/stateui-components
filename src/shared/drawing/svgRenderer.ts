@@ -265,6 +265,7 @@ export function createSvgRenderer(target: Element, options: DrawingRendererOptio
                 const font = read.fontProperty('font');
                 if (font !== undefined) attrs['font-family'] = `var(${font})`;
                 put('font-size', read.number('fontSize', 0));
+                put('font-weight', read.number('weight', 100));
                 break;
             }
             case 'drawImage':

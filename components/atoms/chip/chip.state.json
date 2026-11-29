@@ -4,13 +4,20 @@
     "purposes": ["show a removable filter or tag", "toggle a filter on and off", "label a record with a short keyword", "show a chosen value as a compact pill", "pick categories as toggles"],
     "events": ["change", "remove"],
     "commands": ["focus"],
+    "tokens": {
+        "edge": "{color.border.base}",
+        "weight": "{text.label.weight}",
+        "selected": { "fill": "{color.accent.soft}", "color": "{color.text.base}", "edge": "{color.accent.base}", "weight": "{text.label.weight}" }
+    },
     "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" } },
     "properties": {
         "icon": { "type": "icon", "default": "" },
         "removable": { "type": "boolean", "default": false },
+        "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true },
         "selectable": { "type": "boolean", "default": false },
         "selected": { "type": "boolean", "default": false, "reflect": true },
         "disabled": { "type": "boolean", "default": false, "reflect": true },
+        "count": { "type": "integer", "validators": { "range": { "min": 0 } } },
         "_text": { "type": "string", "kind": "content", "default": "Chip" },
         "_remove": { "type": "string", "kind": "content", "default": "Remove {text}" }
     }

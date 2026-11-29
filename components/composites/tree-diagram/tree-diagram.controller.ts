@@ -11,6 +11,9 @@ interface Card {
     id: string;
     parent: string | null;
     wrap: boolean;
+    /** The record's own place (`xField`, `yField`) and how its edge from the parent is drawn (`edgeField`) */
+    given: { x?: number; y?: number };
+    edge: string;
     /** The store path of the record, which the card's `row` points at */
     record: string;
     level: number;
@@ -28,6 +31,8 @@ interface Edge {
     kind: string;
     path: string;
     label: string;
+    at?: { x: number; y: number };
+    edge?: string;
 }
 
 /** The gaps of each `spacing`, in pixels: between leaves, between groups, and between a card and its children's column */
@@ -82,8 +87,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     const cardPath = `${basePath}.card`;
     const cardsPath = `${runtime}.cards`;
     const edgesPath = `${basePath}.edges`;
-    const fieldNames = ['key', 'parentField', 'wrapField'] as const;
-    const optionPaths = ['twoSided', 'columns', 'spacing', 'leafBlock', 'linksShown'].map((name) => `${basePath}.${name}`);
+    const fieldNames = ['key', 'parentField', 'wrapField', 'xField', 'yField', 'edgeField'] as const;
+    const optionPaths = ['twoSided', 'columns', 'spacing', 'leafBlock', 'blockGap', 'linksShown', 'edgeStyle'].map((name) => `${basePath}.${name}`);
     let disposed = false;
     let scheduled = false;
     let cards = new Map<string, Card>();
@@ -135,6 +140,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         const key = text('key', 'id');
         const parentField = text('parentField', 'parent');
         const wrapField = text('wrapField', '');
+        const [xField, yField, edgeField] = (['xField', 'yField', 'edgeField'] as const).map((name) => text(name, ''));
+        const number = (record: Record<string, unknown>, field: string): number | undefined => (field !== '' && typeof record[field] === 'number' && Number.isFinite(record[field]) ? (record[field] as number) : undefined);
         const entries: [string, unknown, string][] = Array.isArray(records)
             ? (records as unknown[]).map((record, index) => [textOf(isRecord(record) ? record[key] : undefined), record, `${at}.${index}`])
             : isRecord(records)
@@ -145,7 +152,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         for (const [id, record, path] of entries) {
             if (id === '' || found.has(id) || !isRecord(record)) continue;
             const parent = textOf(record[parentField]);
-            found.set(id, { id, parent: parent === '' ? null : parent, wrap: wrapField !== '' && record[wrapField] === true, record: path, level: 1, x: 0, y: 0, side: 1, placed: false, selected: id === choice, tab: false });
+            const x = number(record, xField);
+            const y = number(record, yField);
+            const given = x !== undefined && y !== undefined ? { x, y } : {};
+            found.set(id, { id, parent: parent === '' ? null : parent, wrap: wrapField !== '' && record[wrapField] === true, given, edge: edgeField === '' ? '' : textOf(record[edgeField]), record: path, level: 1, x: 0, y: 0, side: 1, placed: false, selected: id === choice, tab: false });
         }
         for (const card of found.values()) {
             let level = 1;
@@ -197,7 +207,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             const rewritten = resolveRowLinks(JSON.parse(templateJson) as Node, `${nodePath}.row`, { path: nodePath });
             const tree = rewritten.tree as unknown as Record<string, unknown>;
             removeLinked(tree, nodePath, rewritten.links);
-            const { record: _record, wrap: _wrap, ...shown } = card;
+            const { record: _record, given: _given, edge: _edge, ...shown } = card;
             written[nameOf(card.id)] = { ...shown, ready: false, node: { main: tree } };
             made.push([card, nodePath, rewritten.links]);
         }
@@ -253,10 +263,12 @@ export default function controller({ element, store, basePath }: ControllerConte
             const style = getComputedStyle(card);
             if (id !== undefined) sizes.set(id, { width: Math.ceil(parseFloat(style.width) || 0), height: Math.ceil(parseFloat(style.height) || 0) });
         }
-        const nodes: TreeNodeIn[] = [...cards.values()].map((card) => ({ id: card.id, parent: card.parent, wrap: card.wrap, ...(sizes.get(card.id) ?? { width: 0, height: 0 }) }));
+        const nodes: TreeNodeIn[] = [...cards.values()].map((card) => ({ id: card.id, parent: card.parent, wrap: card.wrap, ...card.given, ...(sizes.get(card.id) ?? { width: 0, height: 0 }) }));
         const spacing = SPACING[text('spacing', 'md')] ?? SPACING['md'];
         const columns = store.get<unknown>(`${basePath}.columns`);
         const leafBlock = store.get<unknown>(`${basePath}.leafBlock`);
+        const blockGap = store.get<unknown>(`${basePath}.blockGap`);
+        const bus = text('edgeStyle', 'curve') === 'bus';
         const given = readLinks();
         const layout = layoutTree({
             nodes,
@@ -265,7 +277,9 @@ export default function controller({ element, store, basePath }: ControllerConte
                 ...spacing,
                 twoSided: store.get<unknown>(`${basePath}.twoSided`) === true,
                 columns: typeof columns === 'number' ? columns : 0,
-                leafBlock: typeof leafBlock === 'number' ? leafBlock : 0
+                leafBlock: typeof leafBlock === 'number' ? leafBlock : 0,
+                blockGap: typeof blockGap === 'number' ? blockGap : 0,
+                edgeStyle: bus ? 'bus' : 'curve'
             }
         });
         const placed = new Set(layout.nodes.map((node) => node.id));
@@ -286,11 +300,20 @@ export default function controller({ element, store, basePath }: ControllerConte
             setIfChanged(`${base}.placed`, true);
         }
         const labels = new Map(given.map((link) => [`${link.from}\u0000${link.to}\u0000${link.kind ?? 'link'}`, link.label]));
-        edges = layout.edges.map((edge) => ({ ...edge, label: labels.get(`${edge.from}\u0000${edge.to}\u0000${edge.kind}`) ?? '' }));
+        // A card's `edgeField` of 'none' draws no edge from its parent, 'lit' draws it in the selected colour
+        edges = layout.edges
+            .map((edge) => ({ ...edge, label: labels.get(`${edge.from}\u0000${edge.to}\u0000${edge.kind}`) ?? '', edge: edge.kind === 'tree' ? (cards.get(edge.to)?.edge ?? '') : '' }))
+            .filter((edge) => edge.edge !== 'none');
         const choice = selected();
         const map: Record<string, unknown> = {};
+        const labelled = new Set<string>();
         edges.forEach((edge, index) => {
-            map[`e${index}`] = { ...edge, lit: isLit(edge, choice) };
+            const head = !bus ? null : edge.kind !== 'tree' ? 'url(#head-link)' : edge.edge === 'lit' ? 'url(#head-lit)' : 'url(#head-tree)';
+            // A bus link's label once per place: the links of one source share their trunk
+            const place = edge.at === undefined || edge.label === '' ? '' : `${edge.at.x},${edge.at.y},${edge.label}`;
+            const shown = place !== '' && !labelled.has(place);
+            if (shown) labelled.add(place);
+            map[`e${index}`] = { ...edge, head, lit: isLit(edge, choice), shown, x: edge.at?.x ?? 0, y: edge.at?.y ?? 0 };
         });
         store.set(edgesPath, map);
         setIfChanged(`${basePath}.width`, layout.width);

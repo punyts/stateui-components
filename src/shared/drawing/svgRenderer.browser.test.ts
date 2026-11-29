@@ -98,6 +98,18 @@ describe('createSvgRenderer in Chromium', () => {
         expect(renderer.elementOf(`${ROOT}.good`)?.getAttribute('d')).toBe('M 0 0 L 5 5');
     });
 
+    it("should write a text's size and weight as its font size and weight", () => {
+        // Arrange
+        const { renderer } = make();
+
+        // Act
+        renderer.update(treeOf({ name: { component: 'drawText', _text: 'Paid', x: 72, y: 28, fontSize: 14, weight: 600 } }));
+
+        // Assert
+        expect(renderer.elementOf(`${ROOT}.name`)?.getAttribute('font-size')).toBe('14');
+        expect(renderer.elementOf(`${ROOT}.name`)?.getAttribute('font-weight')).toBe('600');
+    });
+
     it('should leave out a hidden shape and write rotate and scale as a transform about the centre', () => {
         // Arrange
         const { renderer } = make();

@@ -19,6 +19,17 @@ describe('link in Chromium', () => {
         mountComponent.unmountAll();
     });
 
+    it('should draw a plain link without an underline', () => {
+        // Arrange
+        const mounted = mountComponent('link', { _text: 'Northwind', plain: true });
+
+        // Act
+        const decoration = getComputedStyle(anchor(mounted.element)).textDecorationLine;
+
+        // Assert
+        expect(decoration).toBe('none');
+    });
+
     it('should render the text and href and follow a state write', () => {
         // Arrange
         const mounted = mountComponent('link', { _text: 'Before', href: '#a' });

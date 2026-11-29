@@ -1,6 +1,40 @@
 # Changelog
 
 ## Unreleased
+- **A panel can be a landmark.** `panel` takes `landmark` (`none` default, `navigation` or `region`) as its section's `role` and content `_label` as its `aria-label`; a plain panel has neither. magnetic2's breadcrumbs are a navigation panel named "Where you are". Test: `test/composites/panel-toolbar.browser.test.ts` ("should name a landmark panel by its label, and give a plain panel no role").
+- **A tree diagram can stand cards at their own places, draw bus edges with arrowheads, and size its cards by level.**
+  `treeDiagram` takes `xField` and `yField` (a card with both numbers stands there; `layoutTree` takes `x` and `y` on a
+  node), `edgeField` (`lit` draws a card's edge in the selected colour, `none` leaves it out), `blockGap` (the space
+  between the cards of a block of leaves) and `edgeStyle` (`curve`, as before, or `bus`: level lines to a trunk
+  halfway to the children and on to each child, ending in an arrowhead; a link runs to a trunk 24px beyond the cards and
+  back, with its `label` beside the trunk, `PlacedEdge.at`). `linksShown` takes `selectedOnly` (only the selected
+  card's links are drawn). New tokens: `line.width`, `line.dash`, `line.lit`, `outline.width`, `outline.offset`, and
+  `root`, `branch` and `leaf` `.width` / `.height` (a card's least size at its level; 0 by default). magnetic2's org
+  boards (S2, S9, S14) are drawn so. Tests: `src/shared/diagram/layoutTree.test.ts` ("should stand a card with its own
+  place there, and draw bus edges and a bus link with its label place", "should space the cards of a block of leaves by
+  blockGap"), `test/catalog.test.ts`.
+- **A panel can draw its border in dashes.** `panel` takes `dashed` (boolean, reflected) with `bordered` (a draft or
+  something not made yet, as magnetic2's new app card). Test: `test/catalog.test.ts`.
+- **A drawing's text takes a weight.** `drawText` takes `weight` (an integer, 100 to 900), written as `font-weight` by the svg renderer and in the canvas renderer's font, so a label in a diagram can be bold (S6's state names). Test: `src/shared/drawing/svgRenderer.browser.test.ts` ("should write a text's size and weight as its font size and weight").
+- **A chip can draw an edge, a selected look of its own and a count; a badge an edge and its padding as tokens.** `chip`
+  takes `edge` (`none`, `solid`, `dashed`; reflected), a 1px border of the token `chip.edge`; with an edge, a selected chip
+  takes `chip.selected.fill`, `.color`, `.edge` and `.weight` instead of the tone's solid fill, and `chip.weight` sets its
+  resting weight. `count` (integer) shows " · N" after its words (S7's "Missing only · 14"). `badge` takes `edge` the same
+  way with `badge.edge`, and `badge.padding.block` / `.inline` (0 and `{space.inset.sm}`, the look it had). Test:
+  `test/catalog.test.ts`.
+- **A field's label and text colours are tokens, and a text or select field can align its text.** The field token
+  group has `label.color` and `font.color` (both `{color.text.base}`); `textField` and `selectField` draw them, and take
+  `textAlign` (`start`, `center`, `end`; reflected) for where the text sits in the control (magnetic2 shows a value
+  right-aligned in a row so). Test: `test/catalog.test.ts`.
+- **A list can fit its rows.** `list` takes `fit` (boolean, reflected): a short list that never scrolls keeps no
+  scrollbar gutter, so its rows take its full width (the rail of magnetic2 lists its orgs so). Test:
+  `test/composites/list.browser.test.ts` ("should give a fit list's rows its full width, with no scrollbar gutter").
+- **A link can be plain.** `link` takes `plain` (boolean, reflected): no underline until hovered, as a breadcrumb's
+  words. Test: `test/atoms/link.browser.test.ts` ("should draw a plain link without an underline").
+- **A menu item's height, padding, size, colours and selected look are tokens.** `menuItem` has the token group
+  `menuitem`: `height`, `padding.block`, `padding.start`, `padding.end`, `size`, `color`, `selected.fill`,
+  `selected.color` and `selected.mark` (an inset bar at the start), each defaulting to the look it had. Test:
+  `test/catalog.test.ts`.
 - **An option field shows a linked map replaced by one with other keys without an error.** Fix: when `options` was
   replaced by a map without a key the list still showed, the repeat ran that entry's bindings once more before removing
   it, and `optionKeyOf` and `labelOf` threw "Cannot use 'in' operator to search for '_label' in undefined" (the editor

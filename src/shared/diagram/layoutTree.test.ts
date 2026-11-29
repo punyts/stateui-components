@@ -116,4 +116,35 @@ describe('layoutTree', () => {
         expect(tree).not.toContain('right>r2');
         expect(tree).not.toContain('left>l2');
     });
+    it('should stand a card with its own place there, and draw bus edges and a bus link with its label place', () => {
+        // Arrange
+        const nodes: TreeNodeIn[] = [
+            { ...card('r', null), x: 0, y: 40 },
+            { ...card('a', 'r'), x: 200, y: 0 },
+            { ...card('b', 'r'), x: 200, y: 80 }
+        ];
+
+        // Act
+        const output = layoutTree({ nodes, links: [{ from: 'a', to: 'b', kind: 'records' }], options: { edgeStyle: 'bus' } });
+
+        // Assert
+        expect([at(output, 'a').x, at(output, 'a').y, at(output, 'b').y]).toEqual([200, 0, 80]);
+        const path = (from: string, to: string) => output.edges.find((edge) => edge.from === from && edge.to === to);
+        expect(path('r', 'a')?.path).toBe('M100,50 L150,50 M150,10 L150,90 M150,10 L199,10');
+        expect(path('r', 'b')?.path).toBe('M150,90 L199,90');
+        expect(path('a', 'b')).toMatchObject({ kind: 'records', path: 'M300,10 L324,10 L324,90 L304,90', at: { x: 332, y: 30 } });
+        // the box reaches the link's trunk and half its line beyond the cards
+        expect(output.width).toBe(325);
+    });
+
+    it('should space the cards of a block of leaves by blockGap', () => {
+        // Arrange
+        const nodes: TreeNodeIn[] = [card('p', null), { ...card('l1', 'p', 40), wrap: true }, { ...card('l2', 'p', 40), wrap: true }];
+
+        // Act
+        const output = layoutTree({ nodes, links: [], options: { leafBlock: 200, blockGap: 8 } });
+
+        // Assert
+        expect(at(output, 'l2').x - at(output, 'l1').x).toBe(48);
+    });
 });

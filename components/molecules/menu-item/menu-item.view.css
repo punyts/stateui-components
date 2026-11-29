@@ -8,15 +8,15 @@
     align-items: center;
     gap: var(--item-gap, var(--ui-space-gap-md));
     inline-size: 100%;
-    min-block-size: var(--ui-size-control-md);
+    min-block-size: var(--ui-menuitem-height);
     margin: 0;
-    padding-block: var(--ui-space-gap-sm);
-    padding-inline: var(--ui-space-inset-md);
+    padding-block: var(--ui-menuitem-padding-block);
+    padding-inline: var(--ui-menuitem-padding-start) var(--ui-menuitem-padding-end);
     font-family: var(--ui-text-body-family);
-    font-size: var(--ui-text-body-size);
+    font-size: var(--ui-menuitem-size);
     font-weight: var(--ui-text-body-weight);
     line-height: var(--ui-text-body-leading);
-    color: var(--ui-color-text-base);
+    color: var(--ui-menuitem-color);
     text-align: start;
     background: transparent;
     border: 0;
@@ -31,8 +31,9 @@
 
 :host([selected]) .item {
     font-weight: 600;
-    background: var(--ui-color-surface-sunken);
-    box-shadow: inset var(--ui-border-width-thick) 0 0 var(--ui-color-text-base);
+    color: var(--ui-menuitem-selected-color);
+    background: var(--ui-menuitem-selected-fill);
+    box-shadow: inset var(--ui-menuitem-selected-mark) 0 0 var(--ui-menuitem-selected-color);
 }
 
 .glyph {

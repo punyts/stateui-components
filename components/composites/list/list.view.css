@@ -3,6 +3,12 @@
     min-block-size: 0;
 }
 
+/* fit: a short list that never scrolls keeps no scrollbar gutter, so its rows take its full width */
+:host([fit]) {
+    --sui-list-gutter: auto;
+    --sui-list-overflow-y: hidden;
+}
+
 :host([divided]) {
     --sui-row-divider: inset 0 calc(var(--ui-border-width-thin) * -1) 0 var(--ui-color-border-base);
 }

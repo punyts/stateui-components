@@ -89,6 +89,19 @@ describe('list in Chromium', () => {
         expect(emptyText(mounted)).toBeUndefined();
     });
 
+    it("should give a fit list's rows its full width, with no scrollbar gutter", async () => {
+        // Arrange
+        const mounted = await mountList(lines(2), { fit: true });
+
+        // Act
+        const scroller = recordList(mounted)?.shadowRoot?.querySelector<HTMLElement>('.list');
+
+        // Assert
+        expect(scroller).toBeTruthy();
+        expect(getComputedStyle(scroller as HTMLElement).scrollbarGutter).toBe('auto');
+        expect(scroller?.clientWidth).toBe(scroller?.offsetWidth);
+    });
+
     it('should show the window of its record view as its own window property', async () => {
         const mounted = await mountList(lines(40));
 

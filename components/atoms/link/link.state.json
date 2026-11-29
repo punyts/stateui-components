@@ -8,6 +8,7 @@
         "_text": { "type": "string", "kind": "content", "default": "Link text" },
         "href": { "type": "url", "default": "#", "validators": { "pattern": "^(?!data:|https:)" } },
         "screen": { "type": "string", "default": "" },
-        "params": { "type": "object", "default": {} }
+        "params": { "type": "object", "default": {} },
+        "plain": { "type": "boolean", "default": false, "reflect": true }
     }
 }

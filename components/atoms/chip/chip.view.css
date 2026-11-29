@@ -11,10 +11,13 @@
     color: var(--tone);
     font-family: var(--ui-text-label-family);
     font-size: var(--ui-text-label-size);
-    font-weight: var(--ui-text-label-weight);
+    font-weight: var(--ui-chip-weight);
     line-height: var(--ui-text-label-leading);
     white-space: nowrap;
 }
+/* edge: a resting border of chip.edge, solid or dashed; selected, the chip.selected look instead of the tone's solid */
+:host([edge=solid]) .chip { border-color: var(--ui-chip-edge); }
+:host([edge=dashed]) .chip { border-style: dashed; border-color: var(--ui-chip-edge); }
 :host([size=sm]) .chip { font-size: var(--ui-text-caption-size); }
 :host([size=lg]) .chip { font-size: var(--ui-text-body-size); }
 :host([variant=solid]) .chip { background: var(--tone); color: var(--tone-on); }
@@ -61,6 +64,8 @@ button.main:hover:not(:disabled) { box-shadow: inset 0 0 0 var(--ui-border-width
     cursor: pointer;
 }
 .remove:hover:not(:disabled) { box-shadow: inset 0 0 0 var(--ui-border-width-thin) currentColor; }
+:host([edge=solid][selected]) .chip,
+:host([edge=dashed][selected]) .chip { background: var(--ui-chip-selected-fill); border-style: solid; border-color: var(--ui-chip-selected-edge); color: var(--ui-chip-selected-color); font-weight: var(--ui-chip-selected-weight); }
 :host([disabled]) .chip { background: var(--ui-color-surface-sunken); border-color: var(--ui-color-border-base); color: var(--ui-color-text-disabled); }
 :host([disabled]) .main,
 :host([disabled]) .remove { cursor: not-allowed; }

@@ -41,6 +41,22 @@ describe('panel in Chromium', () => {
         expect(texts(mounted.element, '.body > sui-node')).toEqual(['Second', 'First']);
     });
 
+    it('should name a landmark panel by its label, and give a plain panel no role', () => {
+        // Arrange
+        const nav = mountComponent('panel', { landmark: 'navigation', _label: 'Where you are' });
+        const plain = mountComponent('panel', {});
+
+        // Act
+        const box = part(nav.element, '.panel');
+        const plainBox = part(plain.element, '.panel');
+
+        // Assert
+        expect(box?.getAttribute('role')).toBe('navigation');
+        expect(box?.getAttribute('aria-label')).toBe('Where you are');
+        expect(plainBox?.hasAttribute('role')).toBe(false);
+        expect(plainBox?.hasAttribute('aria-label')).toBe(false);
+    });
+
     it('should render no header for a panel with no title, description, actions or collapse control and no body for no children', () => {
         // Arrange
         const mounted = mountComponent('panel', {});

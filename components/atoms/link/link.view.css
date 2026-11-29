@@ -8,3 +8,6 @@
     cursor: pointer;
 }
 .link:hover { text-decoration-thickness: var(--ui-border-width-thick); }
+/* plain: no underline until hovered, as a breadcrumb's words */
+:host([plain]) .link { text-decoration: none; }
+:host([plain]) .link:hover { text-decoration: underline; }

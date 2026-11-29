@@ -16,34 +16,95 @@
     pointer-events: none;
 }
 
-.edges path {
+.edges > path {
     fill: none;
     stroke: var(--ui-treediagram-edge);
-    stroke-width: var(--ui-border-width-thin);
+    stroke-width: var(--ui-treediagram-line-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.edges path.link {
+.edges > path.lit {
+    stroke: var(--ui-treediagram-selected);
+}
+
+.edges > path.link {
     stroke: var(--ui-treediagram-link);
-    stroke-dasharray: 4 4;
+    stroke-dasharray: var(--ui-treediagram-line-dash);
     opacity: 0.35;
 }
 
-.edges path.link[data-lit] {
+.edges > path.link[data-lit] {
     opacity: 1;
-    stroke-width: var(--ui-border-width-thick);
+    stroke-width: var(--ui-treediagram-line-lit);
+}
+
+/* selectedOnly: only the selected card's links are drawn */
+.diagram[data-only] .edges > path.link:not([data-lit]) {
+    display: none;
+}
+
+/* A bus edge's arrowhead, in its line's colour */
+marker path {
+    stroke: none;
+    fill: var(--ui-treediagram-edge);
+}
+
+marker.lit path {
+    fill: var(--ui-treediagram-selected);
+}
+
+marker.link path {
+    fill: var(--ui-treediagram-link);
+}
+
+/* A bus link's label, beside its trunk */
+.label {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    max-inline-size: calc(var(--ui-size-control-md) * 2.5);
+    color: var(--ui-color-text-muted);
+    font-family: var(--ui-text-caption-family);
+    font-size: var(--ui-text-caption-size);
+    line-height: var(--ui-text-caption-leading);
+    pointer-events: none;
+}
+
+.label[hidden] {
+    display: none;
 }
 
 /* A card takes the size of its content: the layouts inside it hold no inline-size containment, which would size it to 0 */
+/* Its template fills it (a grid of one); a root, a branch or a leaf is at least its level's size, a card of a block its own */
 .card {
     --layout-contain: normal;
+    display: grid;
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
     inline-size: max-content;
+    min-inline-size: var(--ui-treediagram-leaf-width);
+    min-block-size: var(--ui-treediagram-leaf-height);
     max-inline-size: calc(var(--ui-size-control-md) * 8);
     border-radius: var(--ui-treediagram-radius);
     cursor: pointer;
     visibility: hidden;
+}
+
+.card[aria-level="1"] {
+    min-inline-size: var(--ui-treediagram-root-width);
+    min-block-size: var(--ui-treediagram-root-height);
+}
+
+.card[aria-level="2"] {
+    min-inline-size: var(--ui-treediagram-branch-width);
+    min-block-size: var(--ui-treediagram-branch-height);
+}
+
+.card[data-wrap] {
+    min-inline-size: 0;
+    min-block-size: 0;
 }
 
 .card[data-placed] {
@@ -51,8 +112,8 @@
 }
 
 .card[data-selected] {
-    outline: var(--ui-border-width-thick) solid var(--ui-treediagram-selected);
-    outline-offset: var(--ui-border-width-thick);
+    outline: var(--ui-treediagram-outline-width) solid var(--ui-treediagram-selected);
+    outline-offset: var(--ui-treediagram-outline-offset);
 }
 
 .card:focus-visible {

@@ -1,4 +1,4 @@
-<section class="panel">
+<section class="panel" role="{{ $.landmark === 'none' ? null : $.landmark }}" aria-label="{{ $._label === '' ? null : $._label }}">
     <div class="header" if="{{ $.collapsible || ($._title !== '') || ($._description !== '') || $.actions }}">
         <div class="heading">
             <button class="toggle" type="button" if="{{ $.collapsible }}" aria-expanded="{{ $.collapsed ? 'false' : 'true' }}" aria-controls="content" aria-label="{{ $._title === '' ? $._toggleLabel : null }}" onclick="{{ onToggle }}">
