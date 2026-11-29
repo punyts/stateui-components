@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { report } from '@punyts/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 
 const control = (element: Element): HTMLSelectElement => element.shadowRoot?.querySelector('select') as HTMLSelectElement;
@@ -101,6 +102,26 @@ describe('selectField in Chromium', () => {
 
         // Assert
         expect(labels(mounted.element)).toEqual(['Open', 'Done', 'Late']);
+    });
+
+    it('should show a linked map replaced by one with other keys and report no error', async () => {
+        // Arrange
+        const errors = vi.spyOn(report, 'error').mockImplementation(() => undefined);
+        const mounted = mountComponent('selectField', { '<-options': '$.data.sizes', '<-value': '$.data.size' }, { data: { sizes: {}, size: '' } });
+        mounted.store.set('$.data.sizes', { s1440x900: { _label: '1440 × 900' }, s1280x800: { _label: '1280 × 800' } });
+        mounted.store.set('$.data.size', 's1440x900');
+        await flush();
+
+        // Act
+        mounted.store.set('$.data.sizes', { s390x844: { _label: '390 × 844' } });
+        mounted.store.set('$.data.size', 's390x844');
+        await flush();
+
+        // Assert
+        expect(labels(mounted.element)).toEqual(['390 × 844']);
+        expect(control(mounted.element).value).toBe('s390x844');
+        expect(errors).not.toHaveBeenCalled();
+        errors.mockRestore();
     });
 
     it('should translate a static map into German and leave data labels alone', async () => {

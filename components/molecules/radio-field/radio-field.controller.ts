@@ -1,6 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { createField } from '../shared/field/field.js';
-import { createOptions, watchRenderedOptions } from '../shared/field/options.js';
+import { createOptions, isEntry, watchRenderedOptions } from '../shared/field/options.js';
 
 export default function controller(context: ControllerContext) {
     const { element, store, basePath } = context;
@@ -22,7 +22,8 @@ export default function controller(context: ControllerContext) {
         optionKeyOf: options.optionKeyOf,
         labelOf: options.labelOf,
         /** An option's description: its `_description` in a static map, else the `optionDescription` field of a record */
-        descriptionOf: (entry: Record<string, unknown>, name: string, content: unknown): string => {
+        descriptionOf: (entry: Record<string, unknown> | undefined, name: string, content: unknown): string => {
+            if (!isEntry(entry)) return '';
             const text = '_description' in entry ? content : entry[name];
             return typeof text === 'string' ? text : '';
         },

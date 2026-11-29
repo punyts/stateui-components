@@ -2,12 +2,20 @@ import type { ControllerContext } from '@punyts/stateui';
 
 type Entry = Record<string, unknown>;
 
+/**
+ * True when a repeat entry is an option record. An entry is missing for the one pass in which a replaced `options` map no
+ * longer holds a key the repeat still shows, before the repeat removes it
+ */
+export function isEntry(entry: unknown): entry is Entry {
+    return entry !== null && typeof entry === 'object';
+}
+
 /** The members the view of an option field calls, and what its controller needs to read and write the chosen value */
 export interface OptionMembers {
     /** The native value of a repeat entry: a map entry (it holds `_label`) is keyed, a data entry carries its own value */
-    optionKeyOf(key: string, entry: Entry, field: string): string;
+    optionKeyOf(key: string, entry: Entry | undefined, field: string): string;
     /** The label of a repeat entry: the translated content of a map entry, the `optionLabel` field of a data entry */
-    labelOf(entry: Entry, field: string, content: unknown): string;
+    labelOf(entry: Entry | undefined, field: string, content: unknown): string;
     /** True when the field takes several values */
     multiple(): boolean;
     /** The option values as strings, which is how the native controls hold them */
@@ -38,8 +46,8 @@ export function createOptions({ store, basePath }: ControllerContext): OptionMem
         return entry === undefined ? key : (entry as Entry)[field];
     };
     return {
-        optionKeyOf: (key, entry, field) => String('_label' in entry ? key : entry[field]),
-        labelOf: (entry, field, content) => String('_label' in entry ? content : (entry[field] ?? '')),
+        optionKeyOf: (key, entry, field) => (!isEntry(entry) || '_label' in entry ? key : String(entry[field])),
+        labelOf: (entry, field, content) => (!isEntry(entry) ? '' : String('_label' in entry ? content : (entry[field] ?? ''))),
         multiple,
         selectedKeys,
         resolveValue,

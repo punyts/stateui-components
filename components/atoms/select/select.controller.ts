@@ -1,5 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { watchRenderedOptions } from '../shared/field/options.js';
+import { isEntry, watchRenderedOptions } from '../shared/field/options.js';
 
 interface CommandHost {
     commands?: Record<string, () => void>;
@@ -27,9 +27,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         return entry === undefined ? key : (entry as Entry)[field];
     };
 
-    /** The native option value of a repeat entry: a map entry (it holds `_label`) is keyed, a data entry carries its own value */
-    const optionKeyOf = (key: string, entry: Entry, field: string): string => String('_label' in entry ? key : entry[field]);
-    const labelOf = (entry: Entry, field: string, content: unknown): string => String('_label' in entry ? content : entry[field] ?? '');
+    /** The native option value of a repeat entry: a map entry (it holds `_label`) or a missing one is keyed, a data entry carries its own value */
+    const optionKeyOf = (key: string, entry: Entry | undefined, field: string): string => (!isEntry(entry) || '_label' in entry ? key : String(entry[field]));
+    const labelOf = (entry: Entry | undefined, field: string, content: unknown): string => (!isEntry(entry) ? '' : String('_label' in entry ? content : entry[field] ?? ''));
 
     const sync = (): void => {
         const current = control();

@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **An option field shows a linked map replaced by one with other keys without an error.** Fix: when `options` was
+  replaced by a map without a key the list still showed, the repeat ran that entry's bindings once more before removing
+  it, and `optionKeyOf` and `labelOf` threw "Cannot use 'in' operator to search for '_label' in undefined" (the editor
+  logged 84 of them on every load, as its frame sizes changed). `selectField`, `radioField` and the `select` atom now
+  give a missing entry its key and an empty label (`isEntry`, `src/shared/field/options.ts`), and `radioField` an empty
+  description. Test: `test/molecules/select-field.browser.test.ts` ("should show a linked map replaced by one with other
+  keys and report no error").
 - **`viewport.lookAt` needs a box and `map.lookAt` a place, given or carried by the event (`commandNeeds`,
   `eventPayloads`).** `lookAt` takes a value or else the payload of the event that runs it, so it is marked with the
   payload kind it takes (`box`, `place`), and the shapes that send one say so: `treeDiagram`'s `select` and `open` carry
