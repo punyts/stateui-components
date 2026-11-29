@@ -6,6 +6,7 @@
     "commands": ["focus"],
     "tokens": {
         "edge": "{color.border.base}",
+        "max": "calc({size.control.md} * 1000)",
         "weight": "{text.label.weight}",
         "selected": { "fill": "{color.accent.soft}", "color": "{color.text.base}", "edge": "{color.accent.base}", "weight": "{text.label.weight}" }
     },

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **A chip can be capped in width.** The `chip` token group has `max` (`calc({size.control.md} * 1000)`, no cap by
+  default); a chip is at most that wide and at most its container's width, and its words end in an ellipsis past it.
+  magnetic2's agent box caps its level chip at 240px (120px below 1100px). Test: `test/catalog.test.ts`.
 - **A drawing can let presses through.** `drawing` takes `passThrough` (boolean, reflected): the drawing takes
   no pointer events, so a decoration drawn over a list or cards leaves them pressable. magnetic2's Theme board (S5)
   draws its apps' previews over the app cards with it. Test: `test/composites/drawing.browser.test.ts` ("should let a

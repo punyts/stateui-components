@@ -78,7 +78,7 @@ describe('the drawing and the 2D shapes in the catalog', () => {
         expect(entry.tag).toBe('ui-drawing');
         expect(entry.size).toBe('composite');
         expect(entry.category).toBe('graphics');
-        expect(entry.own).toEqual(['renderer', 'viewBox', 'fit', 'paints', '_title', '_description']);
+        expect(entry.own).toEqual(['renderer', 'viewBox', 'fit', 'passThrough', 'paints', '_title', '_description']);
         expect(entry.shape.properties.renderer?.default).toBe('svg');
         expect(entry.shape.properties.fit?.values).toEqual(['contain', 'cover', 'stretch']);
         expect(Object.keys(entry.shape.properties.viewBox?.validators.fields ?? {})).toEqual(['x', 'y', 'width', 'height']);
