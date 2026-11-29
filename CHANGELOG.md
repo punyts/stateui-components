@@ -3,32 +3,27 @@
 ## Unreleased
 - **A chip can be capped in width.** The `chip` token group has `max` (`calc({size.control.md} * 1000)`, no cap by
   default); a chip is at most that wide and at most its container's width, and its words end in an ellipsis past it.
-  magnetic2's agent box caps its level chip at 240px (120px below 1100px). Test: `test/catalog.test.ts`.
+  Test: `test/catalog.test.ts`.
 - **A drawing can let presses through.** `drawing` takes `passThrough` (boolean, reflected): the drawing takes
-  no pointer events, so a decoration drawn over a list or cards leaves them pressable. magnetic2's Theme board (S5)
-  draws its apps' previews over the app cards with it. Test: `test/composites/drawing.browser.test.ts` ("should let a
+  no pointer events, so a decoration drawn over a list or cards leaves them pressable. Test: `test/composites/drawing.browser.test.ts` ("should let a
   press through to what lies under it when passThrough is on").
 - **A panel can run its children as one sentence.** `panel` takes `flow` (boolean, reflected): its children are inline
-  text that wraps between words, not between children, and a flow panel inside it runs inline too. magnetic2's notes and
-  subtitles made of words and values (S10's "Data you save in the app ... belongs to Northwind, not to your instance.")
-  wrap as one sentence. Test: `test/composites/panel-toolbar.browser.test.ts` ("should run a flow panel's children as
+  text that wraps between words, not between children, and a flow panel inside it runs inline too. Test: `test/composites/panel-toolbar.browser.test.ts` ("should run a flow panel's children as
   one line of text").
 - **A tree diagram can size a card from its record and draw straight lines.** `treeDiagram` takes `widthField` and
   `heightField` (a record's own size, the least its card takes, in place of its level's) and `edgeStyle: 'straight'`:
   an edge or link runs straight between the facing sides of its cards, or as an elbow between cards that face neither
-  way, with an arrowhead; a link of kind `tree` is drawn solid as an edge. magnetic2's app board (S3) draws its frame of
-  screens, the flow between them and the shared parts so. Test: `src/shared/diagram/layoutTree.test.ts` ("should draw
+  way, with an arrowhead; a link of kind `tree` is drawn solid as an edge. Test: `src/shared/diagram/layoutTree.test.ts` ("should draw
   straight lines between facing sides, an elbow between cards that face neither way").
 - **A search box can be capped in width.** The `control` token group has `width.max` (`calc({size.control.md} * 1000)`);
-  `searchBox` is at most that wide (magnetic2's Find, 260px in the top bar). Test: `test/catalog.test.ts`.
-- **A composer names its send glyph.** `composer` takes `sendIcon` (an icon name, default `arrow-up`, as before);
-  magnetic2's agent box sends with `arrow-right`. Test: `test/catalog.test.ts`.
+  `searchBox` is at most that wide. Test: `test/catalog.test.ts`.
+- **A composer names its send glyph.** `composer` takes `sendIcon` (an icon name, default `arrow-up`, as before). Test: `test/catalog.test.ts`.
 - **A panel can scroll, and the capitals' spacing is a token.** `panel` takes `scroll` (boolean, reflected): content taller
-  than the panel scrolls inside it (magnetic2's side panels and main areas on a phone). `text` with `caps` spaces its
+  than the panel scrolls inside it. `text` with `caps` spaces its
   capitals by the token `caps.tracking` (`calc({text.caption.size} * 0.05)`, 0.05em of a caption as before), which a
-  theme sets for every text (magnetic2: 0.06em of its 12px captions).
+  theme sets for every text.
   Test: `test/catalog.test.ts`.
-- **A panel can be a landmark.** `panel` takes `landmark` (`none` default, `navigation` or `region`) as its section's `role` and content `_label` as its `aria-label`; a plain panel has neither. magnetic2's breadcrumbs are a navigation panel named "Where you are". Test: `test/composites/panel-toolbar.browser.test.ts` ("should name a landmark panel by its label, and give a plain panel no role").
+- **A panel can be a landmark.** `panel` takes `landmark` (`none` default, `navigation` or `region`) as its section's `role` and content `_label` as its `aria-label`; a plain panel has neither. Test: `test/composites/panel-toolbar.browser.test.ts` ("should name a landmark panel by its label, and give a plain panel no role").
 - **A tree diagram can stand cards at their own places, draw bus edges with arrowheads, and size its cards by level.**
   `treeDiagram` takes `xField` and `yField` (a card with both numbers stands there; `layoutTree` takes `x` and `y` on a
   node), `edgeField` (`lit` draws a card's edge in the selected colour, `none` leaves it out), `blockGap` (the space
@@ -36,25 +31,23 @@
   halfway to the children and on to each child, ending in an arrowhead; a link runs to a trunk 24px beyond the cards and
   back, with its `label` beside the trunk, `PlacedEdge.at`). `linksShown` takes `selectedOnly` (only the selected
   card's links are drawn). New tokens: `line.width`, `line.dash`, `line.lit`, `outline.width`, `outline.offset`, and
-  `root`, `branch` and `leaf` `.width` / `.height` (a card's least size at its level; 0 by default). magnetic2's org
-  boards (S2, S9, S14) are drawn so. Tests: `src/shared/diagram/layoutTree.test.ts` ("should stand a card with its own
+  `root`, `branch` and `leaf` `.width` / `.height` (a card's least size at its level; 0 by default). Tests: `src/shared/diagram/layoutTree.test.ts` ("should stand a card with its own
   place there, and draw bus edges and a bus link with its label place", "should space the cards of a block of leaves by
   blockGap"), `test/catalog.test.ts`.
 - **A panel can draw its border in dashes.** `panel` takes `dashed` (boolean, reflected) with `bordered` (a draft or
-  something not made yet, as magnetic2's new app card). Test: `test/catalog.test.ts`.
-- **A drawing's text takes a weight.** `drawText` takes `weight` (an integer, 100 to 900), written as `font-weight` by the svg renderer and in the canvas renderer's font, so a label in a diagram can be bold (S6's state names). Test: `src/shared/drawing/svgRenderer.browser.test.ts` ("should write a text's size and weight as its font size and weight").
+  something not made yet). Test: `test/catalog.test.ts`.
+- **A drawing's text takes a weight.** `drawText` takes `weight` (an integer, 100 to 900), written as `font-weight` by the svg renderer and in the canvas renderer's font, so a label in a diagram can be bold. Test: `src/shared/drawing/svgRenderer.browser.test.ts` ("should write a text's size and weight as its font size and weight").
 - **A chip can draw an edge, a selected look of its own and a count; a badge an edge and its padding as tokens.** `chip`
   takes `edge` (`none`, `solid`, `dashed`; reflected), a 1px border of the token `chip.edge`; with an edge, a selected chip
   takes `chip.selected.fill`, `.color`, `.edge` and `.weight` instead of the tone's solid fill, and `chip.weight` sets its
-  resting weight. `count` (integer) shows " · N" after its words (S7's "Missing only · 14"). `badge` takes `edge` the same
+  resting weight. `count` (integer) shows " · N" after its words. `badge` takes `edge` the same
   way with `badge.edge`, and `badge.padding.block` / `.inline` (0 and `{space.inset.sm}`, the look it had). Test:
   `test/catalog.test.ts`.
 - **A field's label and text colours are tokens, and a text or select field can align its text.** The field token
   group has `label.color` and `font.color` (both `{color.text.base}`); `textField` and `selectField` draw them, and take
-  `textAlign` (`start`, `center`, `end`; reflected) for where the text sits in the control (magnetic2 shows a value
-  right-aligned in a row so). Test: `test/catalog.test.ts`.
+  `textAlign` (`start`, `center`, `end`; reflected) for where the text sits in the control. Test: `test/catalog.test.ts`.
 - **A list can fit its rows.** `list` takes `fit` (boolean, reflected): a short list that never scrolls keeps no
-  scrollbar gutter, so its rows take its full width (the rail of magnetic2 lists its orgs so). Test:
+  scrollbar gutter, so its rows take its full width. Test:
   `test/composites/list.browser.test.ts` ("should give a fit list's rows its full width, with no scrollbar gutter").
 - **A link can be plain.** `link` takes `plain` (boolean, reflected): no underline until hovered, as a breadcrumb's
   words. Test: `test/atoms/link.browser.test.ts` ("should draw a plain link without an underline").
