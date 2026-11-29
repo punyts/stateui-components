@@ -15,7 +15,7 @@
         <div class="tools">
             <button class="attach" type="button" aria-label="{{ $._attach }}" title="{{ $._attach }}" disabled="{{ $.disabled }}" if="{{ $.attach }}" onclick="{{ onPick }}"><ui-icon size="sm" name="paperclip"></ui-icon></button>
             <input class="picker" type="file" multiple="" hidden="" tabindex="-1" accept="{{ $.types }}" if="{{ $.attach }}" onchange="{{ onPicked }}" />
-            <button class="send" type="button" aria-label="{{ $._send }}" title="{{ $._send }}" disabled="{{ $.disabled || !$.canSend }}" if="{{ !$.streaming }}" onclick="{{ onSend }}"><ui-icon size="sm" name="arrow-up"></ui-icon></button>
+            <button class="send" type="button" aria-label="{{ $._send }}" title="{{ $._send }}" disabled="{{ $.disabled || !$.canSend }}" if="{{ !$.streaming }}" onclick="{{ onSend }}"><ui-icon size="sm" name="{{ $.sendIcon }}"></ui-icon></button>
             <button class="stop" type="button" aria-label="{{ $._stop }}" title="{{ $._stop }}" if="{{ $.streaming }}" onclick="{{ onStop }}"><ui-icon size="sm" name="square"></ui-icon></button>
         </div>
     </div>

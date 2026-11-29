@@ -12,8 +12,8 @@
 :host([tone]) .text { color: var(--tone); }
 :host([align=center]) .text { text-align: center; }
 :host([align=end]) .text { text-align: end; }
-/* `caps`: a small heading over a group, in capitals spaced a little apart */
-:host([caps]) .text { text-transform: uppercase; letter-spacing: 0.05em; }
+/* `caps`: a small heading over a group, in capitals spaced apart by the token `caps.tracking` */
+:host([caps]) .text { text-transform: uppercase; letter-spacing: var(--ui-caps-tracking); }
 /* `muted`: the quieter text colour, for a small heading or a hint */
 :host([muted]) .text { color: var(--ui-color-text-muted); }
 .text[data-clamp] {

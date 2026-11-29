@@ -2,6 +2,8 @@
 
 :host {
     display: block;
+    /* control.width.max: at most this wide, whatever its content asks (a top bar's 260px search) */
+    max-inline-size: var(--ui-control-width-max);
 }
 
 .search {

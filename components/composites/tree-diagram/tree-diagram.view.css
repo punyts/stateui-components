@@ -107,6 +107,12 @@ marker.link path {
     min-block-size: 0;
 }
 
+/* A record's own size (`widthField`, `heightField`) is the least its card takes, in place of its level's and past the cap */
+.card[data-own] {
+    min-inline-size: var(--own-width);
+    min-block-size: var(--own-height);
+}
+
 .card[data-placed] {
     visibility: visible;
 }

@@ -147,4 +147,26 @@ describe('layoutTree', () => {
         // Assert
         expect(at(output, 'l2').x - at(output, 'l1').x).toBe(48);
     });
+    it('should draw straight lines between facing sides, an elbow between cards that face neither way', () => {
+        // Arrange: S3's screens (Home, Orders beside it, Settings under it, Reports down and across) and a part under the frame
+        const placed = (id: string, x: number, y: number, width: number, height: number): TreeNodeIn => ({ id, parent: null, width, height, x, y });
+        const nodes = [placed('frame', 32, 32, 752, 480), placed('home', 64, 96, 160, 112), placed('orders', 288, 96, 160, 112), placed('settings', 64, 288, 160, 112), placed('reports', 288, 288, 160, 112), placed('theme', 32, 584, 176, 64)];
+        const links = [
+            { from: 'home', to: 'orders', kind: 'tree' },
+            { from: 'home', to: 'settings', kind: 'tree' },
+            { from: 'home', to: 'reports', kind: 'tree' },
+            { from: 'theme', to: 'frame', kind: 'shared' }
+        ];
+
+        // Act
+        const output = layoutTree({ nodes, links, options: { edgeStyle: 'straight' } });
+
+        // Assert
+        const path = (from: string, to: string) => output.edges.find((edge) => edge.from === from && edge.to === to)?.path;
+        expect(path('home', 'orders')).toBe('M224,152 L287,152');
+        expect(path('home', 'settings')).toBe('M144,208 L144,287');
+        expect(path('home', 'reports')).toBe('M224,180 L256,180 L256,344 L287,344');
+        expect(path('theme', 'frame')).toBe('M120,584 L120,516');
+        expect(output.edges.some((edge) => edge.kind === 'tree' && edge.from === 'frame')).toBe(false);
+    });
 });

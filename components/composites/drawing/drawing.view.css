@@ -3,6 +3,11 @@
     min-inline-size: 0;
 }
 
+/* passThrough: a decoration over other parts; a press anywhere on it reaches what lies under it */
+:host([pass-through]) {
+    pointer-events: none;
+}
+
 .drawing {
     position: relative;
     box-sizing: border-box;

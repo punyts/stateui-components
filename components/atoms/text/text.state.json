@@ -3,6 +3,8 @@
     "category": "content",
     "purposes": ["show a heading or title", "write a paragraph of text", "show a caption or hint", "cut long text with an ellipsis"],
     "shared": { "tone": {}, "textRole": { "default": "body" } },
+    "tokenGroup": "caps",
+    "tokens": { "tracking": "calc({text.caption.size} * 0.05)" },
     "properties": {
         "_text": { "type": "string", "kind": "content", "default": "Sample text" },
         "align": { "type": "string", "values": ["start", "center", "end"], "default": "start", "reflect": true },

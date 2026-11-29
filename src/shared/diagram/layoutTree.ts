@@ -53,9 +53,13 @@ export interface LayoutTreeOptions {
      * How edges are drawn: `curve` (the default), or `bus`: from a parent a level line to a trunk halfway to its
      * children, the trunk past them all, and a level line to each child that ends one pixel short of it (where an
      * arrowhead goes); a link across the tree leaves its source's outer side, runs to a trunk 24px beyond the outer
-     * sides and comes back to 4px off its target's outer side, the links of one source sharing that trunk
+     * sides and comes back to 4px off its target's outer side, the links of one source sharing that trunk; or
+     * `straight`: every edge and link runs straight between the facing sides of its two cards, across the middle of
+     * where they overlap, and when they face neither way as an elbow: out of the source's side a quarter of its height
+     * from the middle towards the target (clear of a straight line from the same side), across halfway, and level
+     * into the target's middle. An edge ends one pixel short of its card and a link 4px off it (where an arrowhead goes)
      */
-    readonly edgeStyle?: 'curve' | 'bus';
+    readonly edgeStyle?: 'curve' | 'bus' | 'straight';
 }
 
 export interface LayoutTreeInput {
@@ -298,6 +302,30 @@ function across(a: Item, b: Item): string {
 const middle = (item: Item): number => item.y + item.h / 2;
 const line = (points: readonly (readonly [number, number])[]): string => points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${round(x)},${round(y)}`).join(' ');
 
+/**
+ * A `straight` line from one card to another (see `edgeStyle`): level when they stand side by side, upright when one
+ * stands over the other, else an elbow; it ends `short` pixels before the target
+ */
+function straight(a: Item, b: Item, short: number): string {
+    const overlap = (from1: number, to1: number, from2: number, to2: number): number | undefined => {
+        const from = Math.max(from1, from2);
+        const to = Math.min(to1, to2);
+        return from < to ? (from + to) / 2 : undefined;
+    };
+    const right = b.x >= a.x + a.w;
+    const left = b.x + b.w <= a.x;
+    const level = overlap(a.y, a.y + a.h, b.y, b.y + b.h);
+    if ((right || left) && level !== undefined) return right ? line([[a.x + a.w, level], [b.x - short, level]]) : line([[a.x, level], [b.x + b.w + short, level]]);
+    const upright = overlap(a.x, a.x + a.w, b.x, b.x + b.w);
+    if (upright !== undefined) return b.y >= a.y + a.h ? line([[upright, a.y + a.h], [upright, b.y - short]]) : line([[upright, a.y], [upright, b.y + b.h + short]]);
+    if (!right && !left) return line([[a.x + a.w / 2, middle(a)], [b.x + b.w / 2, middle(b)]]);
+    const start = middle(a) + (Math.sign(middle(b) - middle(a)) * a.h) / 4;
+    const out = right ? a.x + a.w : a.x;
+    const into = right ? b.x - short : b.x + b.w + short;
+    const turn = right ? (out + b.x) / 2 : (out + b.x + b.w) / 2;
+    return line([[out, start], [turn, start], [turn, middle(b)], [into, middle(b)]]);
+}
+
 /** The bus edges of a parent to its children (see `edgeStyle`): the first child's path also draws the stub and the trunk */
 function busEdges(parent: Item, children: readonly Item[]): PlacedEdge[] {
     const way = parent.side;
@@ -348,7 +376,7 @@ export function layoutTree(input: LayoutTreeInput): LayoutTreeOutput {
         columns: Math.floor(finite(given.columns, 0)),
         leafBlock: finite(given.leafBlock, 0),
         blockGap: finite(given.blockGap, 0),
-        edgeStyle: given.edgeStyle === 'bus' ? 'bus' : 'curve'
+        edgeStyle: given.edgeStyle === 'bus' || given.edgeStyle === 'straight' ? given.edgeStyle : 'curve'
     };
     const nodes = Array.isArray(input.nodes) ? input.nodes : [];
     if (nodes.length === 0) return { nodes: [], edges: [], width: 0, height: 0 };
@@ -373,7 +401,7 @@ export function layoutTree(input: LayoutTreeInput): LayoutTreeOutput {
     for (const item of options.edgeStyle === 'bus' ? [] : items) {
         if (item.parent === undefined || item.parent.virtual) continue;
         const parent = item.parent;
-        const path = item.side < 0 ? curve(parent.x, parent.y + parent.h / 2, item.x + item.w, item.y + item.h / 2) : curve(parent.x + parent.w, parent.y + parent.h / 2, item.x, item.y + item.h / 2);
+        const path = options.edgeStyle === 'straight' ? straight(parent, item, 1) : item.side < 0 ? curve(parent.x, parent.y + parent.h / 2, item.x + item.w, item.y + item.h / 2) : curve(parent.x + parent.w, parent.y + parent.h / 2, item.x, item.y + item.h / 2);
         edges.push({ from: parent.id, to: item.id, kind: 'tree', path });
     }
     const bySource = new Map<Item, { item: Item; kind: string }[]>();
@@ -383,7 +411,7 @@ export function layoutTree(input: LayoutTreeInput): LayoutTreeOutput {
         if (a === undefined || b === undefined || a === b) continue;
         const kind = typeof link.kind === 'string' && link.kind !== '' ? link.kind : 'link';
         if (options.edgeStyle === 'bus') bySource.set(a, [...(bySource.get(a) ?? []), { item: b, kind }]);
-        else edges.push({ from: a.id, to: b.id, kind, path: across(a, b) });
+        else edges.push({ from: a.id, to: b.id, kind, path: options.edgeStyle === 'straight' ? straight(a, b, kind === 'tree' ? 1 : 4) : across(a, b) });
     }
     for (const [source, targets] of bySource) edges.push(...busLinks(source, targets));
     return {

@@ -1,6 +1,30 @@
 # Changelog
 
 ## Unreleased
+- **A drawing can let presses through.** `drawing` takes `passThrough` (boolean, reflected): the drawing takes
+  no pointer events, so a decoration drawn over a list or cards leaves them pressable. magnetic2's Theme board (S5)
+  draws its apps' previews over the app cards with it. Test: `test/composites/drawing.browser.test.ts` ("should let a
+  press through to what lies under it when passThrough is on").
+- **A panel can run its children as one sentence.** `panel` takes `flow` (boolean, reflected): its children are inline
+  text that wraps between words, not between children, and a flow panel inside it runs inline too. magnetic2's notes and
+  subtitles made of words and values (S10's "Data you save in the app ... belongs to Northwind, not to your instance.")
+  wrap as one sentence. Test: `test/composites/panel-toolbar.browser.test.ts` ("should run a flow panel's children as
+  one line of text").
+- **A tree diagram can size a card from its record and draw straight lines.** `treeDiagram` takes `widthField` and
+  `heightField` (a record's own size, the least its card takes, in place of its level's) and `edgeStyle: 'straight'`:
+  an edge or link runs straight between the facing sides of its cards, or as an elbow between cards that face neither
+  way, with an arrowhead; a link of kind `tree` is drawn solid as an edge. magnetic2's app board (S3) draws its frame of
+  screens, the flow between them and the shared parts so. Test: `src/shared/diagram/layoutTree.test.ts` ("should draw
+  straight lines between facing sides, an elbow between cards that face neither way").
+- **A search box can be capped in width.** The `control` token group has `width.max` (`calc({size.control.md} * 1000)`);
+  `searchBox` is at most that wide (magnetic2's Find, 260px in the top bar). Test: `test/catalog.test.ts`.
+- **A composer names its send glyph.** `composer` takes `sendIcon` (an icon name, default `arrow-up`, as before);
+  magnetic2's agent box sends with `arrow-right`. Test: `test/catalog.test.ts`.
+- **A panel can scroll, and the capitals' spacing is a token.** `panel` takes `scroll` (boolean, reflected): content taller
+  than the panel scrolls inside it (magnetic2's side panels and main areas on a phone). `text` with `caps` spaces its
+  capitals by the token `caps.tracking` (`calc({text.caption.size} * 0.05)`, 0.05em of a caption as before), which a
+  theme sets for every text (magnetic2: 0.06em of its 12px captions).
+  Test: `test/catalog.test.ts`.
 - **A panel can be a landmark.** `panel` takes `landmark` (`none` default, `navigation` or `region`) as its section's `role` and content `_label` as its `aria-label`; a plain panel has neither. magnetic2's breadcrumbs are a navigation panel named "Where you are". Test: `test/composites/panel-toolbar.browser.test.ts` ("should name a landmark panel by its label, and give a plain panel no role").
 - **A tree diagram can stand cards at their own places, draw bus edges with arrowheads, and size its cards by level.**
   `treeDiagram` takes `xField` and `yField` (a card with both numbers stands there; `layoutTree` takes `x` and `y` on a

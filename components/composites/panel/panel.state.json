@@ -17,6 +17,8 @@
         "collapsed": { "type": "boolean", "default": false, "reflect": true },
         "bordered": { "type": "boolean", "default": false, "reflect": true },
         "dashed": { "type": "boolean", "default": false, "reflect": true },
+        "scroll": { "type": "boolean", "default": false, "reflect": true },
+        "flow": { "type": "boolean", "default": false, "reflect": true },
         "passThrough": { "type": "boolean", "default": false, "reflect": true },
         "padding": { "type": "string", "values": ["md", "none", "sm", "lg"], "default": "md", "reflect": true },
         "landmark": { "type": "string", "values": ["none", "navigation", "region"], "default": "none" },

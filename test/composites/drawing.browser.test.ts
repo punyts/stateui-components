@@ -50,6 +50,20 @@ describe('drawing with the SVG renderer in Chromium', () => {
         vi.restoreAllMocks();
     });
 
+    it('should let a press through to what lies under it when passThrough is on', async () => {
+        // Arrange
+        const node = { viewBox: { x: 0, y: 0, width: 100, height: 50 }, children: { box: { component: 'rect', x: 0, y: 0, width: 100, height: 50, fill: '#ff0000' } } };
+
+        // Act
+        const through = await mountDrawing({ ...node, passThrough: true });
+        const plain = await mountDrawing(node);
+
+        // Assert
+        expect(through.element.hasAttribute('pass-through')).toBe(true);
+        expect(getComputedStyle(through.element).pointerEvents).toBe('none');
+        expect(getComputedStyle(plain.element).pointerEvents).toBe('auto');
+    });
+
     it('should draw each shape as its element with the fixed attributes', async () => {
         // Act
         const mounted = await mountDrawing({

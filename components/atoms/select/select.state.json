@@ -7,7 +7,7 @@
         "selected": { "fill": "{color.accent.base}", "on": "{color.accent.on}" },
         "radius": "{radius.md}",
         "border": "{border.width.thin}",
-        "padding": { "inline": "{space.inset.sm}" }
+        "padding": { "inline": "{space.inset.sm}" }, "width": { "max": "calc({size.control.md} * 1000)" }
     },
     "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" } },
     "events": ["change"],

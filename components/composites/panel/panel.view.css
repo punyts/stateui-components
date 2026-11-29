@@ -57,6 +57,49 @@
     border-color: var(--ui-color-border-base);
 }
 
+/* scroll: content taller than the panel scrolls inside it (a side panel or a page's main area of fixed height) */
+:host([scroll]) {
+    min-block-size: 0;
+}
+
+:host([scroll]) .panel {
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* flow: the children run as inline text and wrap between words, not between children (a sentence made of several
+   texts); a flow panel inside it runs inline too. Its layout settings do not apply */
+:host([flow]) {
+    display: inline;
+    container-type: normal;
+    /* The template's white space between its elements would read as spaces between the children: it takes no room.
+       The texts inside set their own size */
+    font-size: 0;
+}
+
+:host([flow]) .panel,
+:host([flow]) .content,
+:host([flow]) .body[layout-host] {
+    display: inline;
+    container-type: normal;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    font-size: 0;
+}
+
+:host([flow]) .body[layout-host] > sui-node > * {
+    display: inline;
+}
+
+/* A text's own template white space around its words takes no room either: its words keep their size, and a space
+   that starts a text is dropped (one that ends a text, or a no-break space, stays) */
+:host([flow]) .body[layout-host] > sui-node > ui-text {
+    font-size: 0;
+}
+
 /* dashed: the border drawn in dashes (a draft, something not made yet) */
 :host([dashed]) .panel {
     border-style: dashed;

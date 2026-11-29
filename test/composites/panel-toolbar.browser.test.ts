@@ -370,6 +370,28 @@ describe('panel in Chromium', () => {
         expect(part(mounted.element, '.title')?.textContent?.trim()).toBe('Einzelheiten');
         expect(part(mounted.element, '.description')?.textContent?.trim()).toBe('Über');
     });
+
+    it("should run a flow panel's children as one line of text", () => {
+        // Arrange
+        const mounted = mountComponent('panel', {
+            flow: true,
+            layout: { type: 'row', wrap: true },
+            children: { a: text('Data belongs to '), b: { component: 'panel', flow: true, children: { name: text('Northwind') } }, c: text("'s team.") }
+        });
+        const inner = part(mounted.element, '[layout-host] > sui-node > ui-panel') as Element;
+        /** The box of a text's words, without the white space around them */
+        const words = (item: Element): DOMRect => box(root(item).querySelector('.text') as Element);
+
+        // Act
+        const [a, c] = all(mounted.element, '[layout-host] > sui-node > ui-text').map(words) as [DOMRect, DOMRect];
+        const name = words(root(inner).querySelector('[layout-host] > sui-node > ui-text') as Element);
+
+        // Assert
+        expect(getComputedStyle(inner).display).toBe('inline');
+        expect(name.left - a.right).toBeLessThan(1);
+        expect(c.left - name.right).toBeLessThan(1);
+        expect(c.top).toBeCloseTo(a.top, 0);
+    });
 });
 
 describe('toolbar in Chromium', () => {
