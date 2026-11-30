@@ -13,8 +13,11 @@ import type { Block, Cell, KeyedBlock, Mark, Run } from './model.js';
 export interface RichTextRenderOptions {
     /** Added to a heading's level: with 1, a level 1 heading is an `h2`. The result is at most 6 */
     headingOffset: number;
-    /** The URL a stored file is read from (the runtime's `fileUrl` hook); an image without one is drawn as its alt text */
-    fileUrl?: (id: string) => string | undefined;
+    /**
+     * The URL the stream of an image block is read from (the runtime's `streamUrl` hook for the state path of the block's
+     * `file`), by the block's key; an image without one is drawn as its alt text
+     */
+    imageUrl?: (key: string) => string | undefined;
 }
 
 /**
@@ -156,7 +159,7 @@ function blockElement(document: Document, block: KeyedBlock, options: RichTextRe
             element = tableElement(document, block, (cell, content) => renderRuns(document, cell, content.runs));
             break;
         case 'image':
-            element = imageFigure(document, block, block.file === undefined ? undefined : options.fileUrl?.(block.file.id));
+            element = imageFigure(document, block, block.file === undefined ? undefined : options.imageUrl?.(block.key));
             break;
         default:
             element = document.createElement('p');

@@ -1,6 +1,6 @@
 import { report } from '@punyts/core';
-import { FileTransferError } from '@punyts/stateui-app';
-import type { ReadFile } from '@punyts/stateui-app';
+import { StreamError } from '@punyts/stateui-app';
+import type { ReadStream } from '@punyts/stateui-app';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 
@@ -155,35 +155,36 @@ describe('scene3d model files (G3.7b) in Chromium, with a fake chunk', () => {
     });
 
     /** Mounts a scene whose fake chunk keeps the options it was made with */
-    async function mountWithOptions(readFile?: ReadFile): Promise<{ options: Record<string, unknown> }> {
+    async function mountWithOptions(readFile?: ReadStream): Promise<{ options: Record<string, unknown> }> {
         const made: { options: Record<string, unknown> } = { options: {} };
         const create = (_: Element, options: Record<string, unknown>) => {
             made.options = options;
             return fakeScene().create();
         };
         remove = fakeChunk(() => Promise.resolve({ version: '0.0.0', createScene3d: create }));
-        mountComponent('scene3d', {}, { hooks: readFile === undefined ? {} : { readFile } });
+        mountComponent('scene3d', {}, { hooks: readFile === undefined ? {} : { readStream: readFile } });
         await settle();
         return made;
     }
 
-    it('should give the scene a readFile that reads a stored file through ui-file-read', async () => {
+    it('should give the scene a readFile that reads the stream of a record by the path in its id through ui-stream-read', async () => {
         // Arrange
         const reads: string[] = [];
         const bytes = new Uint8Array([103, 108, 84, 70]).buffer;
-        const { options } = await mountWithOptions(async (id) => {
-            reads.push(id);
-            if (id !== 'chair') throw new FileTransferError('not_found', 'no such file');
-            return { file: { id, name: 'chair.glb', size: 4, type: 'model/gltf-binary' }, data: bytes };
+        const source = `sha256:${'a'.repeat(64)}`;
+        const { options } = await mountWithOptions(async (path) => {
+            reads.push(path);
+            if (path !== '$.data.chair') throw new StreamError('not_found', 'no such file');
+            return { record: { type: 'model/gltf-binary', size: 4, source, name: 'chair.glb' }, data: bytes };
         });
         const readFile = options.readFile as (id: string, signal: AbortSignal) => Promise<ArrayBuffer>;
 
         // Act
-        const data = await readFile('chair', new AbortController().signal);
-        const missing = await readFile('gone', new AbortController().signal).catch((error: unknown) => error);
+        const data = await readFile(`$.data.chair#${source}`, new AbortController().signal);
+        const missing = await readFile(`$.data.gone#${source}`, new AbortController().signal).catch((error: unknown) => error);
 
         // Assert
-        expect(reads).toEqual(['chair', 'gone']);
+        expect(reads).toEqual(['$.data.chair', '$.data.gone']);
         expect(new Uint8Array(data)).toEqual(new Uint8Array(bytes));
         expect((missing as { code?: string }).code).toBe('not_found');
     });

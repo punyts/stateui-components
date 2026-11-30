@@ -1,5 +1,5 @@
 {
-    "summary": "A labelled field that takes files by picker or drop and keeps their references, with progress, remove and cancel",
+    "summary": "A labelled field that takes files by picker or drop and uploads them, with progress, remove and cancel",
     "category": "forms",
     "purposes": ["upload a file or attachment", "drop files onto a form", "attach documents with upload progress", "choose a photo to send"],
     "events": ["change", "invalid", "valid"],
@@ -16,7 +16,7 @@
     "properties": {
         "value": { "type": "array", "default": [] },
         "accept": { "type": "array", "default": [] },
-        "maxSize": { "type": "integer", "default": 10485760, "validators": { "range": { "min": 1, "max": 10485760 } } },
+        "maxSize": { "type": "integer", "default": 104857600, "validators": { "range": { "min": 1, "max": 104857600 } } },
         "maxFiles": { "type": "integer", "default": 1, "validators": { "range": { "min": 1 } } },
         "crop": { "type": "string", "values": ["", "1:1", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16"], "default": "" },
         "disabled": { "type": "boolean", "default": false },
@@ -62,6 +62,7 @@
                 "quota": "The storage limit of this app is reached",
                 "not_found": "The app could not be found",
                 "unauthorized": "You are not allowed to upload files",
+                "refused": "The file was refused",
                 "offline": "The file could not be sent",
                 "cancelled": "The upload was cancelled",
                 "internal": "The upload failed"

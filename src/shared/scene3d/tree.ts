@@ -1,3 +1,4 @@
+import { isStreamRecord } from '@punyts/stateui-app/core';
 import type { JsonObject, JsonValue } from '@punyts/stateui-app/core';
 
 /**
@@ -92,7 +93,7 @@ export interface Scene3dOptions {
     readonly onCamera?: (move: CameraMove) => void;
     /** The element that is focusable with controls and whose keys move the camera (G3.8b); default the host */
     readonly keyTarget?: Element;
-    /** Reads a stored file's bytes by its id (a `model`'s `src`, a `mesh`'s `material.map`); rejects with an object whose `code` names the failure */
+    /** Reads a stored file's bytes by its id (`<path>#<source>` of a `model`'s `src` or a `mesh`'s `material.map`, `recordPathOf`); rejects with an object whose `code` names the failure */
     readonly readFile?: (id: string, signal: AbortSignal) => Promise<ArrayBuffer>;
     readonly onIssue?: (issue: Scene3dIssue) => void;
     /** Reads a theme token (`--ui-motion-duration-slow`) for `transition` (G3.9); default the host's computed style */
@@ -193,6 +194,27 @@ export interface ReadScene3dTreeOptions {
      * target, so the `scene3d` component passes this; without it, or when it gives undefined, the node object's value is used
      */
     read?(statePath: string): JsonValue | undefined;
+    /**
+     * Resolves a state path through its links (the store's `resolve`), for the path of a stream record. Without it the
+     * node's own path is used
+     */
+    resolve?(statePath: string): string;
+}
+
+/**
+ * The file a 3D node hands the chunk for a stream record (docs/design/statenet-media.md): the chunk reads a file by an
+ * `id`, so the id is the resolved state path of the record and its source, `<path>#<source>`, which changes when the
+ * record does. `recordPathOf` gives the path back. A value that is not a stream record is left as it is
+ */
+function asChunkFile(value: JsonValue | undefined, path: string): JsonValue | undefined {
+    if (!isStreamRecord(value)) return value;
+    return { id: `${path}#${value.source}`, type: value.type, size: value.size, ...(value.name === undefined ? {} : { name: value.name }) };
+}
+
+/** The state path of the record a chunk file id names (`<path>#<source>`, `asChunkFile`) */
+export function recordPathOf(id: string): string {
+    const at = id.lastIndexOf('#');
+    return at < 0 ? id : id.slice(0, at);
 }
 
 /** The properties of the shared 3D partials (`transform3d`, `interaction3d`, `motion3d`) every 3D node merges in, and the shared `hidden` */
@@ -274,6 +296,12 @@ class TreeReader {
             if (Object.hasOwn(properties, property) || RESERVED.has(property) || slots.includes(property) || this.options.read === undefined) continue;
             const read = this.options.read(`${path}.${property}`);
             if (read !== undefined) properties[property] = copy(read);
+        }
+        const resolve = (statePath: string): string => this.options.resolve?.(statePath) ?? statePath;
+        if (component === 'model' && properties.src !== undefined) properties.src = asChunkFile(properties.src, resolve(`${path}.src`)) as JsonValue;
+        const material = properties.material;
+        if (component === 'mesh' && isObject(material) && material.map !== undefined) {
+            properties.material = { ...material, map: asChunkFile(material.map, resolve(`${path}.material.map`)) as JsonValue };
         }
         return {
             kind: component,

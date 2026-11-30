@@ -19,6 +19,7 @@
         "quota": "La limite de stockage de cette application est atteinte",
         "not_found": "L’application est introuvable",
         "unauthorized": "Vous n’êtes pas autorisé à téléverser des fichiers",
+        "refused": "Le fichier a été refusé",
         "offline": "Le fichier n’a pas pu être envoyé",
         "cancelled": "Le téléversement a été annulé",
         "internal": "Le téléversement a échoué"

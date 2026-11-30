@@ -6,7 +6,7 @@ import type { Scene3dChunk } from '../../src/shared/scene3d/load.js';
 
 /**
  * The GLB export of a scene3d (docs/design/stateui-3d-glb-export.md) with the real chunk of `../stateui-3d`: a set
- * `exportRequest` hands a GLB to `ui-file-transfer` (a fake host hook here), writes `exported` and raises `exported`
+ * `exportRequest` uploads a GLB with `ui-stream-upload` (a fake host hook here), writes `exported` and raises `exported`
  */
 const script = inject('chunk3dScript');
 const SCENE = '$.app';
@@ -22,15 +22,17 @@ function answerWith(chunk: unknown): () => void {
     return () => document.removeEventListener('ui-load-3d', listener);
 }
 
-/** Answers `ui-file-transfer` with a reference to each file it gets, and keeps the files */
-function storeFiles(files: File[]): () => void {
+/** Answers `ui-stream-upload` with a stream record at the path asked for, and keeps the files and paths */
+function storeFiles(files: File[], paths: string[] = []): () => void {
     const listener = (event: Event): void => {
-        const { file, respond } = (event as CustomEvent<{ file: File; respond: (result: Promise<unknown>) => void }>).detail;
+        const { path, file, respond } = (event as CustomEvent<{ path: string; file: File; respond: (result: Promise<unknown>) => void }>).detail;
         files.push(file);
-        respond(Promise.resolve({ id: `file-${files.length}`, name: file.name, size: file.size, type: file.type }));
+        paths.push(path);
+        const record = { type: file.type, size: file.size, source: `sha256:${String(files.length).repeat(64)}`, name: file.name };
+        respond(Promise.resolve({ path, record }));
     };
-    document.addEventListener('ui-file-transfer', listener);
-    return () => document.removeEventListener('ui-file-transfer', listener);
+    document.addEventListener('ui-stream-upload', listener);
+    return () => document.removeEventListener('ui-stream-upload', listener);
 }
 
 /** Waits up to 200 frames for a condition */
@@ -113,7 +115,7 @@ describe.skipIf(script === '')('scene3d GLB export with the real 3D renderer chu
         expect(gltf.asset?.generator).toBe('StateUI');
         expect(gltf.nodes).toHaveLength(2);
         expect(gltf.meshes).toHaveLength(2);
-        const reference = { id: 'file-1', name: 'Board.glb', size: file.size, type: 'model/gltf-binary' };
+        const reference = { type: 'model/gltf-binary', size: file.size, source: `sha256:${'1'.repeat(64)}`, name: 'Board.glb' };
         expect(mounted.store.get(`${SCENE}.exported`)).toEqual({ request: 1, file: reference });
         expect(mounted.raised).toEqual([{ file: reference }]);
         expect(mounted.store.get('$.data.ui.saved')).toBe('yes');

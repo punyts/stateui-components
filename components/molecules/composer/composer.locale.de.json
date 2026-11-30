@@ -15,6 +15,7 @@
         "quota": "Das Speicherlimit dieser App ist erreicht",
         "not_found": "Die App wurde nicht gefunden",
         "unauthorized": "Sie dürfen keine Dateien hochladen",
+        "refused": "Die Datei wurde abgelehnt",
         "offline": "Die Datei konnte nicht gesendet werden",
         "cancelled": "Das Hochladen wurde abgebrochen",
         "internal": "Das Hochladen ist fehlgeschlagen"

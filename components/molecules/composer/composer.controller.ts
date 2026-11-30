@@ -5,16 +5,14 @@ import {
     effectiveMaxFiles,
     effectiveMaxSize,
     formatBytes,
-    isFileRef,
+    isFileRecord,
     mediaTypeOf,
     percentOf,
-    transferCode,
-    typeFromName
+    streamErrorCode,
+    typeFromName,
+    uploadStream
 } from '../shared/field/files.js';
-import type { FileRef } from '../shared/field/files.js';
-
-/** The event that hands a file to the host's `transferFile` hook (the dispatcher of `@punyts/stateui-app` answers it) */
-const FILE_TRANSFER_EVENT = 'ui-file-transfer';
+import type { FileRecord } from '../shared/field/files.js';
 
 interface Row {
     name: string;
@@ -38,8 +36,9 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
 const isEntry = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /**
- * Where the next chat message is written. `value` is the text and `attachments` the file references `{ id, name, size,
- * type }` already handed to the host (`ui-file-transfer`, as `fileField` does; never bytes). Files come from the
+ * Where the next chat message is written. `value` is the text and `attachments` the list of file records the files were
+ * uploaded as (docs/design/statenet-media.md; never bytes): each file is uploaded to the state path `attachments`
+ * resolves to with `ui-stream-upload`, as `fileField` does, and the server appends its record there. Files come from the
  * attach button, a drop or a paste, checked against `accept`, `maxSize` and `maxFiles`; a failed check or transfer
  * shows its message from `_errors` until the next attempt.
  *
@@ -58,9 +57,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     let counter = 0;
     let disposed = false;
 
-    const refs = (): FileRef[] => {
+    const refs = (): FileRecord[] => {
         const value = read('attachments');
-        return Array.isArray(value) ? (value as unknown[]).filter(isFileRef) : [];
+        return Array.isArray(value) ? (value as unknown[]).filter(isFileRecord) : [];
     };
     const locale = (): string => text(store.get<unknown>('$.locale'));
     const raise = (name: string, detail?: unknown): void => {
@@ -77,7 +76,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         const template = text(read('_remove')) || '{name}';
         const rows: Record<string, Row> = {};
         refs().forEach((item, index) => {
-            rows[`f${index}`] = { name: item.name, detail: formatBytes(item.size, locale()), state: 'done', removeLabel: template.replace('{name}', item.name) };
+            const name = item.name ?? '';
+            rows[`f${index}`] = { name, detail: formatBytes(item.size, locale()), state: 'done', removeLabel: template.replace('{name}', name) };
         });
         for (const [key, upload] of uploads) {
             rows[key] = { name: upload.name, detail: `${percentOf(upload.loaded, upload.total)}%`, state: 'uploading', removeLabel: template.replace('{name}', upload.name) };
@@ -88,26 +88,6 @@ export default function controller({ element, store, basePath }: ControllerConte
         put('canSend', uploads.size === 0 && (text(read('value')).trim() !== '' || refs().length > 0));
     };
 
-    const hand = (file: File, upload: Upload): Promise<unknown> =>
-        new Promise((resolve, reject) => {
-            let answered = false;
-            const detail = {
-                file,
-                signal: upload.abort.signal,
-                onProgress: (progress: { loaded: number; total: number }): void => {
-                    upload.loaded = progress.loaded;
-                    upload.total = progress.total;
-                    draw();
-                },
-                respond: (result: Promise<unknown>): void => {
-                    answered = true;
-                    result.then(resolve, reject);
-                }
-            };
-            element.dispatchEvent(new CustomEvent(FILE_TRANSFER_EVENT, { detail, bubbles: true, composed: true }));
-            if (!answered) reject({ code: 'offline' });
-        });
-
     const start = (file: File): void => {
         const key = `u${counter}`;
         counter += 1;
@@ -116,19 +96,22 @@ export default function controller({ element, store, basePath }: ControllerConte
         draw();
         const inferred = file.type === '' ? typeFromName(file.name) : '';
         const sent = inferred === '' ? file : new File([file], file.name, { type: inferred });
-        hand(sent, upload).then(
+        const onProgress = (progress: { loaded: number; total: number }): void => {
+            upload.loaded = progress.loaded;
+            upload.total = progress.total;
+            draw();
+        };
+        uploadStream(element, store.resolve(`${basePath}.attachments`), sent, { onProgress, signal: upload.abort.signal }).then(
             (result) => {
                 if (!uploads.delete(key) || disposed) return;
-                if (!isFileRef(result)) {
-                    fail('internal');
-                } else {
-                    store.set(`${basePath}.attachments`, [...refs(), { id: result.id, name: result.name, size: result.size, type: result.type }] as never);
-                }
+                if (!isFileRecord(result.record)) fail('internal');
+                //the server wrote the record; until its change arrives the composer writes it where the server put it
+                else if (!isFileRecord(store.get<unknown>(result.path))) store.set(result.path, result.record as never);
                 draw();
             },
             (error: unknown) => {
                 if (!uploads.delete(key) || disposed) return;
-                fail(transferCode(error));
+                fail(streamErrorCode(error));
                 draw();
             }
         );

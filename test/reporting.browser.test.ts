@@ -1,6 +1,6 @@
 import { addListener, removeListener, setCategories } from '@punyts/core';
-import { FileTransferError, libraryFromCatalog } from '@punyts/stateui-app';
-import type { AppDocument, AppHost, OpenedApp, ReadFile } from '@punyts/stateui-app';
+import { StreamError, libraryFromCatalog } from '@punyts/stateui-app';
+import type { AppDocument, AppHost, OpenedApp, ReadStream } from '@punyts/stateui-app';
 import type { Catalog } from '@punyts/stateui-app/build';
 import { userEvent } from 'vitest/browser';
 import { afterEach, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
@@ -161,11 +161,11 @@ describe.skipIf(script === '')('stateui-components scene3d reporting with the re
     it('should report the chunk loaded with its time, the scene made, an issue by code and path, and the dispose', async () => {
         // Arrange
         const id = '6f1c2a4e-8d3b-4c7a-9e21-3b5d7f9a1c02';
-        const readFile: ReadFile = () => Promise.reject(new FileTransferError('not_found', 'no such file'));
-        const children = { eye: { component: 'camera', position: [0, 0, 3], target: [0, 0, 0] }, chair: { component: 'model', src: { id, name: 'secret-chair.glb', size: 10, type: 'model/gltf-binary' } } };
+        const readFile: ReadStream = () => Promise.reject(new StreamError('not_found', 'no such file'));
+        const children = { eye: { component: 'camera', position: [0, 0, 3], target: [0, 0, 0] }, chair: { component: 'model', src: { type: 'model/gltf-binary', size: 10, source: `sha256:${'0'.repeat(32)}${id.replaceAll('-', '')}`, name: 'secret-chair.glb' } } };
 
         // Act
-        mountComponent('scene3d', { environment: 'none', children }, { hooks: { readFile } });
+        mountComponent('scene3d', { environment: 'none', children }, { hooks: { readStream: readFile } });
         for (let i = 0; i < 50 && !seen.some((entry) => entry.message.includes('cannot draw')); i++) await new Promise((resolve) => setTimeout(resolve, 20));
         mountComponent.unmountAll();
 

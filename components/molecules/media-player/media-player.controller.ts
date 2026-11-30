@@ -1,5 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { isFileRef, storedFileUrl } from '../shared/field/files.js';
+import { isStreamRecord, streamUrlOf } from '../shared/field/files.js';
 import { captionTracks, formatTime, mediaSource } from '../shared/media/media.js';
 import { pictureSource } from '../shared/raster/source.js';
 
@@ -8,7 +8,7 @@ interface CommandHost {
 }
 
 /**
- * Plays `file` (a stored file's reference, read at the URL the runtime's `fileUrl` hook gives) or else `src` (an https URL
+ * Plays `file` (a stream record, read at the URL the runtime's `streamUrl` hook gives for the state path that holds it) or else `src` (an https URL
  * or a path of the app's own origin; anything else plays nothing) in a `video` or `audio` element with
  * the player's own controls. The media's events write the runtime `playing`, `current`, `duration`, `timeText` and
  * `failed`, and raise `play`, `pause` and `ended`; the seek slider sets the time, the mute button writes `muted`, the
@@ -27,10 +27,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         element.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true }));
     };
 
-    /** The URL of `file` when it is a stored file's reference, else of `src`; empty when neither plays */
+    /** The URL of `file` when it is a stream record, else of `src`; empty when neither plays */
     const sourceOf = (): string => {
         const file = read('file');
-        if (isFileRef(file)) return storedFileUrl(element, file.id) ?? '';
+        if (isStreamRecord(file)) return streamUrlOf(element, store.resolve(path('file'))) ?? '';
         return mediaSource(read('src'));
     };
     /** The time to go back to once a file's new URL has loaded; undefined while no retry waits */
@@ -143,9 +143,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         onError: (event: Event): void => {
             const file = read('file');
-            if (!retried && isFileRef(file) && read('source') !== '') {
+            if (!retried && isStreamRecord(file) && read('source') !== '') {
                 retried = true;
-                const fresh = storedFileUrl(element, file.id);
+                const fresh = streamUrlOf(element, store.resolve(path('file')));
                 if (fresh !== undefined && fresh !== read('source')) {
                     resumeAt = (event.currentTarget as HTMLMediaElement).currentTime;
                     store.set(path('source'), fresh);

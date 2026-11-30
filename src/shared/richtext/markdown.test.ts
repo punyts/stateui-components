@@ -208,15 +208,15 @@ describe('tables in Markdown', () => {
 });
 
 describe('images in Markdown', () => {
-    it('should write an image as a file reference with its alt text and its caption as an italic line', () => {
+    it('should write an image as its stream source with its alt text and its caption as an italic line', () => {
         // Arrange
-        const value = { blocks: { a: { order: 'V', type: 'image', file: { id: 'f1', name: 'p.png', size: 1, type: 'image/png' }, alt: 'a [chart]', caption: 'Sales by month' } } };
+        const value = { blocks: { a: { order: 'V', type: 'image', file: { type: 'image/png', size: 1, source: `sha256:${'f1'.repeat(32)}`, name: 'p.png' }, alt: 'a [chart]', caption: 'Sales by month' } } };
 
         // Act
         const text = toMarkdown(value);
 
         // Assert
-        expect(text).toBe('![a \\[chart\\]](file:f1)\n*Sales by month*');
+        expect(text).toBe(`![a \\[chart\\]](sha256:${'f1'.repeat(32)})\n*Sales by month*`);
     });
 
     it('should make no image from Markdown', () => {

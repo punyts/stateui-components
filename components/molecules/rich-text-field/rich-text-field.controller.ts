@@ -3,7 +3,7 @@ import { QUERY_DELAY_MS, filterComboOptions, readComboOptions } from '../shared/
 import { createField } from '../shared/field/field.js';
 import { createPopover } from '../shared/popover/popover.js';
 import type { PopoverHandle } from '../shared/popover/popover.js';
-import { IMAGE_FILE_TYPES, MAX_FILE_SIZE, isFileRef, mediaTypeOf, percentOf, storedFileUrl } from '../shared/field/files.js';
+import { IMAGE_FILE_TYPES, MAX_FILE_SIZE, isStreamRecord, mediaTypeOf, percentOf, streamUrlOf, uploadStream } from '../shared/field/files.js';
 import { BLOCK_TYPES, IMAGE_WIDTHS, MARKS, MAX_IMAGES, compareBlocks, isThreadId, newBlockKey, readRichText, textLength } from '../shared/richtext/model.js';
 import type { Block, BlockType, ImageWidth, KeyedBlock, Mark } from '../shared/richtext/model.js';
 import {
@@ -124,7 +124,6 @@ const stored = (block: KeyedBlock): Block => {
     return rest;
 };
 
-const FILE_TRANSFER_EVENT = 'ui-file-transfer';
 /** The most images that upload at once, and how long a refused or failed upload's notice shows */
 const MAX_IMAGE_UPLOADS = 5;
 const NOTICE_MS = 4000;
@@ -696,26 +695,8 @@ export default function controller(context: ControllerContext) {
         drawUploads();
     };
 
-    /** Raises `ui-file-transfer`; the promise rejects when nothing answers (the host has no hook) */
-    const handFile = (file: File, upload: ImageUpload): Promise<unknown> =>
-        new Promise((resolve, reject) => {
-            let answered = false;
-            const detail = {
-                file,
-                signal: upload.abort.signal,
-                onProgress: (progress: { loaded: number; total: number }): void => {
-                    upload.loaded = progress.loaded;
-                    upload.total = progress.total;
-                    drawUploads();
-                },
-                respond: (result: Promise<unknown>): void => {
-                    answered = true;
-                    result.then(resolve, reject);
-                }
-            };
-            element.dispatchEvent(new CustomEvent(FILE_TRANSFER_EVENT, { detail, bubbles: true, composed: true }));
-            if (!answered) reject(new Error('offline'));
-        });
+    /** The resolved state path of an image block's stream record: the block's `file` */
+    const imagePath = (key: string): string => `${store.resolve(valuePath)}.blocks.${key}.file`;
 
     /** Uploads one image; when it ends the image goes in after `place.after`, which then moves to it so a batch keeps its order */
     const startUpload = (file: File, type: string, place: { after: string | null }): void => {
@@ -726,17 +707,24 @@ export default function controller(context: ControllerContext) {
         drawUploads();
         //a file the browser gave no type is sent with the type of its extension, because the host refuses a file with none
         const sent = file.type === '' ? new File([file], file.name, { type }) : file;
-        handFile(sent, upload).then(
+        //the record goes to the `file` of the image block it will be, under a key made now
+        const blockKey = newBlockKey();
+        const onProgress = (progress: { loaded: number; total: number }): void => {
+            upload.loaded = progress.loaded;
+            upload.total = progress.total;
+            drawUploads();
+        };
+        uploadStream(element, imagePath(blockKey), sent, { onProgress, signal: upload.abort.signal }).then(
             (result) => {
                 if (!uploads.delete(key) || disposed) return;
-                const edit = isLocked() || !isFileRef(result) ? null : insertImage(blocks, place.after, result, settings());
+                const record = result.record;
+                const edit = isLocked() || !isStreamRecord(record) ? null : insertImage(blocks, place.after, record, settings(), blockKey);
                 if (edit === null) {
-                    notify(isFileRef(result) && !isLocked() ? 'imageLimit' : 'uploadFailed', file.name);
+                    notify(isStreamRecord(record) && !isLocked() ? 'imageLimit' : 'uploadFailed', file.name);
                     return;
                 }
-                const image = [...edit.written.values()].find((block) => block.type === 'image' && block.file?.id === result.id);
                 apply(edit);
-                if (image !== undefined) place.after = image.key;
+                if (edit.written.has(blockKey)) place.after = blockKey;
                 drawUploads();
             },
             () => {
@@ -1181,7 +1169,7 @@ export default function controller(context: ControllerContext) {
         imageBox = element.shadowRoot?.querySelector<HTMLElement>('#imagePanel') ?? null;
         if (imageBox !== null) imagePanel = createPopover({ element: imageBox, placement: 'bottomStart', anchor: LINK_ANCHOR, onDismiss: (reason) => closeImage(reason === 'escape') });
         fileInput = element.shadowRoot?.querySelector<HTMLInputElement>('#imageFile') ?? null;
-        view = createEditorView(found, { checkLabel: () => tool('checkItem'), shownComments: openThreads, activeComment: () => activeThread, fileUrl: (id) => storedFileUrl(element, id) });
+        view = createEditorView(found, { checkLabel: () => tool('checkItem'), shownComments: openThreads, activeComment: () => activeThread, imageUrl: (blockKey) => streamUrlOf(element, imagePath(blockKey)) });
         sync();
     };
     queueMicrotask(() => start(8));

@@ -47,7 +47,7 @@ export interface EditorViewOptions {
     /** The thread the comment panel shows, drawn as active */
     readonly activeComment?: () => string;
     /** The URL a stored file is read from, for an image block; an image without one is drawn as its alt text */
-    readonly fileUrl?: (id: string) => string | undefined;
+    readonly imageUrl?: (key: string) => string | undefined;
 }
 
 /** Which comment threads a redraw highlights */
@@ -152,7 +152,7 @@ function blockElement(document: Document, block: KeyedBlock, number: number | un
     }
     if (block.type === 'image') {
         element.contentEditable = 'false';
-        element.appendChild(imageFigure(document, block, block.file === undefined ? undefined : options.fileUrl?.(block.file.id)));
+        element.appendChild(imageFigure(document, block, block.file === undefined ? undefined : options.imageUrl?.(block.key)));
         return element;
     }
     if (block.type === 'table') {
@@ -200,7 +200,7 @@ function shownIn(block: KeyedBlock, show: CommentShow): string {
 }
 
 const signatureOf = (block: KeyedBlock, number: number | undefined, show: CommentShow): string =>
-    JSON.stringify([block.type, block.level, block.indent, block.checked, block.language, block.runs, block.rows, block.align, block.file?.id, block.alt, block.caption, block.width, number, shownIn(block, show)]);
+    JSON.stringify([block.type, block.level, block.indent, block.checked, block.language, block.runs, block.rows, block.align, block.file?.source, block.alt, block.caption, block.width, number, shownIn(block, show)]);
 
 /** The selection a shadow root holds: Chromium answers it on the root; elsewhere the document's composed range is read */
 function shadowSelection(root: HTMLElement): { anchorNode: Node | null; anchorOffset: number; focusNode: Node | null; focusOffset: number } | null {

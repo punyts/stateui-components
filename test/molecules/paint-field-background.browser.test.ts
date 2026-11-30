@@ -1,14 +1,15 @@
 import { report } from '@punyts/core';
-import { FileTransferError } from '@punyts/stateui-app';
-import type { FileData, FileReference, ReadFile } from '@punyts/stateui-app';
+import { StreamError } from '@punyts/stateui-app';
+import type { ReadStream } from '@punyts/stateui-app';
 import type { RasterImage } from '@punyts/stateui-app/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
+import { fakeReadStream, recordOf } from '../harness/fakeStreams.js';
 import type { MountedComponent, NodeState } from '../harness/createMountComponent.js';
 
 /*
  * paintField background files (G2.9b of the graphics epic 2): `background` may be the reference of an image file of the
- * app's store. The field reads it through the host's `readFile` hook, draws it under the strokes scaled to fit
+ * app's store. The field reads it through the host's `readStream` hook, draws it under the strokes scaled to fit
  * (`contain`). The background is presentation only: the value's blocks hold the strokes. The hooks here are fakes.
  */
 
@@ -45,19 +46,12 @@ async function png(width: number, height: number, split = false): Promise<ArrayB
     return blob.arrayBuffer();
 }
 
-const referenceOf = (id: string, size: number, type = 'image/png'): FileReference => ({ id, name: 'photo.png', size, type });
+const referenceOf = (id: string, size: number, type = 'image/png') => recordOf(id, type, size, 'photo.png');
 
-/** A `readFile` hook over a map of stored files; an id it does not hold rejects with `not_found` */
-function fakeRead(files: Map<string, ArrayBuffer>): { readFile: ReadFile; reads: string[] } {
-    const reads: string[] = [];
-    const readFile: ReadFile = (id) => {
-        reads.push(id);
-        const data = files.get(id);
-        if (data === undefined) return Promise.reject(new FileTransferError('not_found', 'no such file'));
-        const result: FileData = { file: referenceOf(id, data.byteLength), data: data.slice(0) };
-        return Promise.resolve(result);
-    };
-    return { readFile, reads };
+/** A `readStream` hook over a map of stored files; an id it does not hold rejects with `not_found` */
+function fakeRead(files: Map<string, ArrayBuffer>) {
+    const { readStream, reads } = fakeReadStream(files);
+    return { readFile: readStream, reads };
 }
 
 /** Raises one pointer event on the canvas at a point given in canvas pixels, mapped through its CSS scaling */
@@ -78,7 +72,7 @@ function stroke(element: Element, y = 50): void {
 }
 
 interface Hooks {
-    readFile?: ReadFile;
+    readStream?: ReadStream;
 }
 
 async function mountPaint(background: unknown, hooks: Hooks, extra: NodeState = {}): Promise<MountedComponent> {
@@ -97,7 +91,7 @@ describe('paintField background files in Chromium', () => {
         // Arrange
         const files = new Map([[PICTURE_ID, await png(200, 100, true)]]);
         const read = fakeRead(files);
-        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile });
+        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readStream: read.readFile });
         const backdrop = backdropOf(mounted.element);
         await vi.waitFor(() => expect(at(backdrop, 20, 20)).toEqual(GREEN));
 
@@ -123,7 +117,7 @@ describe('paintField background files in Chromium', () => {
         const read = fakeRead(new Map([[PICTURE_ID, await png(400, 100)]]));
 
         // Act
-        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile });
+        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readStream: read.readFile });
         const backdrop = backdropOf(mounted.element);
         await vi.waitFor(() => expect(at(backdrop, 100, 50)).toEqual(GREEN));
 
@@ -139,7 +133,7 @@ describe('paintField background files in Chromium', () => {
         const read = fakeRead(new Map([[PICTURE_ID, await png(100, 400)]]));
 
         // Act
-        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile });
+        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readStream: read.readFile });
         const backdrop = backdropOf(mounted.element);
         await vi.waitFor(() => expect(at(backdrop, 100, 50)).toEqual(GREEN));
 
@@ -156,7 +150,7 @@ describe('paintField background files in Chromium', () => {
         const read = fakeRead(new Map());
 
         // Act
-        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile });
+        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readStream: read.readFile });
         await vi.waitFor(() => expect(fileCalls(error)).toHaveLength(1));
         stroke(mounted.element);
 
@@ -176,7 +170,7 @@ describe('paintField background files in Chromium', () => {
         const read = fakeRead(new Map([[PICTURE_ID, new TextEncoder().encode('not a picture').buffer as ArrayBuffer]]));
 
         // Act
-        await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile });
+        await mountPaint(referenceOf(PICTURE_ID, 1), { readStream: read.readFile });
         await vi.waitFor(() => expect(fileCalls(error)).toHaveLength(1));
         mountComponent.unmountAll();
         await mountPaint(referenceOf(OTHER_ID, 1), {});
@@ -192,7 +186,7 @@ describe('paintField background files in Chromium', () => {
         const read = fakeRead(new Map());
 
         // Act / Assert
-        expect(() => mountComponent('paintField', { background: referenceOf(PICTURE_ID, 12, 'text/plain') as never }, { hooks: { readFile: read.readFile } })).toThrow(
+        expect(() => mountComponent('paintField', { background: referenceOf(PICTURE_ID, 12, 'text/plain') as never }, { hooks: { readStream: read.readFile } })).toThrow(
             /SUI-STATE-INVALID Property "background" at \$\.app\.background/
         );
         expect(read.reads).toEqual([]);
@@ -201,7 +195,7 @@ describe('paintField background files in Chromium', () => {
     it('should follow a change of background: a new file, then a colour', async () => {
         // Arrange
         const read = fakeRead(new Map([[PICTURE_ID, await png(200, 100)], [OTHER_ID, await png(200, 100, true)]]));
-        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile });
+        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readStream: read.readFile });
         const backdrop = backdropOf(mounted.element);
         await vi.waitFor(() => expect(at(backdrop, 180, 50)).toEqual(GREEN));
 
@@ -220,7 +214,7 @@ describe('paintField background files in Chromium', () => {
     it('should keep the background out of the blocks it writes', async () => {
         // Arrange
         const read = fakeRead(new Map([[PICTURE_ID, await png(200, 100, true)]]));
-        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile }, { '<-value': '$.data.signature' });
+        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readStream: read.readFile }, { '<-value': '$.data.signature' });
         await vi.waitFor(() => expect(at(backdropOf(mounted.element), 20, 20)).toEqual(GREEN));
 
         // Act: the stroke at y 50 touches the first row of blocks only

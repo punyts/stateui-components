@@ -116,9 +116,9 @@ class Draft {
     }
 
     /** Puts a new block at `index`, with an order between its neighbours */
-    insertAt(index: number, shape: Shape): KeyedBlock {
+    insertAt(index: number, shape: Shape, key = newBlockKey()): KeyedBlock {
         const order = orderBetween(this.blocks[index - 1]?.order, this.blocks[index]?.order);
-        const block = canonical({ ...shape, key: newBlockKey(), order });
+        const block = canonical({ ...shape, key, order });
         this.blocks.splice(index, 0, block);
         this.written.set(block.key, block);
         return block;
@@ -690,17 +690,23 @@ export const imageCount = (blocks: readonly KeyedBlock[]): number => blocks.filt
  * becomes the image), with a paragraph after it unless a text block follows, and moves the caret there. Null when the
  * field leaves images out, already holds `MAX_IMAGES` or the file is not a picture
  */
-export function insertImage(blocks: readonly KeyedBlock[], after: string | null, file: unknown, settings: EditSettings): Edit | null {
+export function insertImage(blocks: readonly KeyedBlock[], after: string | null, file: unknown, settings: EditSettings, key?: string): Edit | null {
     const picture = imageFile(file);
     if (picture === undefined || !allows(settings, 'image') || imageCount(blocks) >= MAX_IMAGES) return null;
     const draft = new Draft(blocks);
     const shape: Shape = { type: 'image', runs: [], file: picture };
     let index = after === null ? -1 : draft.index(after);
     const block = index < 0 ? undefined : draft.blocks[index];
-    if (block !== undefined && !isAtomic(block) && block.type !== 'code' && textOf(block) === '') draft.put(reshape(block, shape));
-    else {
+    if (block !== undefined && !isAtomic(block) && block.type !== 'code' && textOf(block) === '') {
+        if (key === undefined) draft.put(reshape(block, shape));
+        else {
+            //the image keeps the key its record was uploaded under, so the empty block gives way to it
+            draft.remove(block.key);
+            draft.insertAt(index, shape, key);
+        }
+    } else {
         index = index < 0 ? draft.blocks.length : index + 1;
-        draft.insertAt(index, shape);
+        draft.insertAt(index, shape, key);
     }
     const next = draft.blocks[index + 1];
     const target = next !== undefined && !isAtomic(next) ? next : draft.insertAt(index + 1, { type: 'paragraph', runs: [] });

@@ -4,7 +4,7 @@ import { MAX_RASTER_SIDE, buildError, isClearImage, readRasterImage, streamCompr
 import type { BuildError, RasterImage } from '@punyts/stateui-app';
 import { resolveColor } from '../shared/drawing/paint.js';
 import { createField, createWaiters } from '../shared/field/field.js';
-import { IMAGE_FILE_TYPES, isFileRef, readImageBitmap, readStoredFile } from '../shared/field/files.js';
+import { IMAGE_FILE_TYPES, isStreamRecord, readImageBitmap, readStream } from '../shared/field/files.js';
 import { createPainter } from '../shared/paint/draw.js';
 import type { Painter } from '../shared/paint/draw.js';
 import { clampBrushSize, clampDimension, clampSizes, containBox } from '../shared/paint/size.js';
@@ -28,7 +28,7 @@ const TOOL_ICONS: Readonly<Record<PaintTool, string>> = { brush: 'brush', eraser
 /** The widest dot a size button shows, in pixels */
 const MAX_DOT = 16;
 
-/** The types a background file may have: the ones the file store holds as images (the `fileRef` validator of the shape) */
+/** The types a background file may have: the ones the file store holds as images (the `stream` validator of the shape) */
 const BACKGROUND_TYPES: readonly string[] = IMAGE_FILE_TYPES;
 
 /** The colour under a background file, and in its place while it is read or when it cannot be read */
@@ -86,7 +86,7 @@ const fill = (template: unknown, value: string): string => (typeof template === 
  * state path) and left clear, and the other blocks still load.
  *
  * `required` fails while the value holds no image or only clear blocks. `background` (a colour, a token, or the
- * reference of an image file read with `ui-file-read`) lies under the painting on its own canvas and is not part of the
+ * stream record of an image read with `ui-stream-read` by its state path) lies under the painting on its own canvas and is not part of the
  * image. In a form, `settle` waits for the writes under way, a stroke being drawn and a fill being written
  */
 export default function controller(context: ControllerContext) {
@@ -100,7 +100,7 @@ export default function controller(context: ControllerContext) {
     let disposed = false;
     /** The canvas under the painting that shows the background file */
     let backdrop: HTMLCanvasElement | undefined;
-    /** The decoded background file, the id of the file it is (or is being read), and the read under way */
+    /** The decoded background file, the state path and source of the record it is (or is being read), and the read under way */
     let picture: ImageBitmap | undefined;
     let pictureId: string | undefined;
     let reading: AbortController | undefined;
@@ -324,7 +324,8 @@ export default function controller(context: ControllerContext) {
     const loadBackground = (): void => {
         if (disposed) return;
         const background = read('background');
-        const id = isFileRef(background) && BACKGROUND_TYPES.includes(background.type) ? background.id : undefined;
+        const recordPath = store.resolve(`${basePath}.background`);
+        const id = isStreamRecord(background) && BACKGROUND_TYPES.includes(background.type) ? `${recordPath}#${background.source}` : undefined;
         if (id === pictureId) {
             drawBackdrop();
             return;
@@ -338,8 +339,8 @@ export default function controller(context: ControllerContext) {
         if (id === undefined) return;
         const abort = new AbortController();
         reading = abort;
-        // Read with `ui-file-read` (`readStoredFile`) and decoded, as `drawImage` reads its file on canvas
-        void readImageBitmap((fileId, signal) => readStoredFile(element, fileId, signal), id, abort.signal)
+        // Read with `ui-stream-read` (`readStream`) by the path of the record and decoded, as `drawImage` reads its file on canvas
+        void readImageBitmap((at, signal) => readStream(element, at, signal), recordPath, abort.signal)
             .then(
                 (bitmap) => {
                     if (abort.signal.aborted || disposed) {
@@ -475,7 +476,7 @@ export default function controller(context: ControllerContext) {
          * field's surface token when it has none
          */
         backgroundOf: (background: unknown): string => {
-            if (isFileRef(background)) return FILE_BACKDROP;
+            if (isStreamRecord(background)) return FILE_BACKDROP;
             const resolved = typeof background === 'string' ? resolveColor(background) : undefined;
             return resolved?.kind === 'color' ? resolved.css : 'var(--ui-paintfield-surface)';
         },

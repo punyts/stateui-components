@@ -10,7 +10,7 @@ const events = (element: Element, name: string): unknown[] => {
     element.addEventListener(name, (event) => seen.push((event as CustomEvent).detail ?? null));
     return seen;
 };
-const REF = { id: 'f1', name: 'notes.pdf', size: 2048, type: 'application/pdf' };
+const REF = { type: 'application/pdf', size: 2048, source: `sha256:${'f1'.repeat(32)}`, name: 'notes.pdf' };
 
 describe('composer in Chromium', () => {
     afterEach(() => mountComponent.unmountAll());
@@ -53,7 +53,7 @@ describe('composer in Chromium', () => {
 
     it('should send the attachments with the text and let one be removed first', async () => {
         // Arrange
-        const mounted = mountComponent('composer', { value: 'See these', attachments: [REF, { ...REF, id: 'f2', name: 'plan.pdf' }] });
+        const mounted = mountComponent('composer', { value: 'See these', attachments: [REF, { ...REF, source: `sha256:${'f2'.repeat(32)}`, name: 'plan.pdf' }] });
         const sent = events(mounted.element, 'send');
         await flush();
         const names = all(mounted.element, '.attachment .name').map((name) => name.textContent);
@@ -70,12 +70,15 @@ describe('composer in Chromium', () => {
         expect(mounted.store.get('$.app.attachments')).toEqual([]);
     });
 
-    it('should hand a picked file to the host and keep the reference it answers', async () => {
+    it('should upload a picked file to the attachments path and keep the record the host answers', async () => {
         // Arrange
         const mounted = mountComponent('composer', {});
-        mounted.element.addEventListener('ui-file-transfer', (event) => {
-            const detail = (event as CustomEvent).detail as { file: File; respond: (result: Promise<unknown>) => void };
-            detail.respond(Promise.resolve({ id: 'f9', name: detail.file.name, size: detail.file.size, type: detail.file.type }));
+        const paths: string[] = [];
+        mounted.element.addEventListener('ui-stream-upload', (event) => {
+            const detail = (event as CustomEvent).detail as { path: string; file: File; respond: (result: Promise<unknown>) => void };
+            paths.push(detail.path);
+            const record = { type: detail.file.type, size: detail.file.size, source: `sha256:${'f9'.repeat(32)}`, name: detail.file.name };
+            detail.respond(Promise.resolve({ path: `${detail.path}.0`, record }));
         });
         await flush();
         const picker = part<HTMLInputElement>(mounted.element, '.picker');
@@ -86,7 +89,8 @@ describe('composer in Chromium', () => {
         await flush();
 
         // Assert
-        expect(mounted.store.get('$.app.attachments')).toEqual([{ id: 'f9', name: 'hello.txt', size: 2, type: 'text/plain' }]);
+        expect(paths).toEqual(['$.app.attachments']);
+        expect(mounted.store.get('$.app.attachments')).toEqual([{ type: 'text/plain', size: 2, source: `sha256:${'f9'.repeat(32)}`, name: 'hello.txt' }]);
         expect(part(mounted.element, '.attachment .name')?.textContent).toBe('hello.txt');
     });
 

@@ -135,7 +135,7 @@ describe('tables and mentions', () => {
 });
 
 describe('images', () => {
-    const photo = { id: 'f1', name: 'photo.png', size: 2048, type: 'image/png', extra: 'dropped' };
+    const photo = { type: 'image/png', size: 2048, source: `sha256:${'f1'.repeat(32)}`, name: 'photo.png' };
 
     it('should read an image with its file, one-line alt text and caption, and a known width, and no runs', () => {
         // Arrange
@@ -145,7 +145,7 @@ describe('images', () => {
         const [image] = readRichText(value);
 
         // Assert
-        expect(image).toEqual({ key: 'a', order: 'V', type: 'image', runs: [], file: { id: 'f1', name: 'photo.png', size: 2048, type: 'image/png' }, alt: 'a chart', caption: 'x'.repeat(MAX_IMAGE_TEXT), width: 'small' });
+        expect(image).toEqual({ key: 'a', order: 'V', type: 'image', runs: [], file: { type: 'image/png', size: 2048, source: `sha256:${'f1'.repeat(32)}`, name: 'photo.png' }, alt: 'a chart', caption: 'x'.repeat(MAX_IMAGE_TEXT), width: 'small' });
     });
 
     it('should drop an image whose file is missing or not a picture, and leave out an unknown width', () => {

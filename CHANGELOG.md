@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+- **`fileField` makes its value a list before its first upload.** Fix: a field with no list at its value wrote a bare
+  record on the server; it now sets `[]` first, which the host sends before the upload, so the server appends. Test:
+  `test/molecules/file-field.browser.test.ts` ("should make its value an empty list before the first upload"; not run
+  in this round).
+- **Components upload and read streams by the state path of their record.** Breaking. `fileField` and `composer`
+  upload to the path of their list (`ui-stream-upload`) and keep the stream or text records the server writes there;
+  `richTextField` uploads each picture to `<value>.blocks.<key>.file` of the image block it becomes; a `scene3d`
+  export uploads to `exported.file`. `paintField` backgrounds, `drawImage`, `model` and `material.map` read by path
+  (`ui-stream-read`); `mediaPlayer` and `richText` images ask `ui-stream-url` for the record's path. `maxSize` is at
+  most 100 MiB, and an upload error may be `refused`. `files.ts` gives `uploadStream`, `readStream`, `streamUrlOf`,
+  `isStreamRecord`, `isFileRecord`, `STREAM_ERROR_CODES` and `streamErrorCode` in place of the file reference helpers.
+  Markdown writes an image as `![alt](<source>)`. The `stream` validator replaces `fileRef` in the shapes. Tests:
+  `src/shared/field/files.test.ts`, `src/shared/drawing/images.test.ts`, `src/shared/scene3d/glbExport.test.ts`,
+  `src/shared/richtext/model.test.ts`, `test/graphics3d.test.ts`, and the browser suites of these components (not yet
+  run).
 - **`table` columns fit a phone: `minWidth` and `hideBelow`.** A column's `minWidth` (24 to 2000 px) is its least
   width (track `minmax(<minWidth>px, …)`, counted in the sideways scroll width); `hideBelow` (`sm`, `md`, `lg`, `xl`)
   hides it while the table is narrower than that breakpoint. The width comes from a resize observer on the host; a

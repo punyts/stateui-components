@@ -14,7 +14,7 @@
         "value": { "type": "object", "default": {} },
         "width": { "type": "integer", "default": 480, "validators": { "range": { "min": 1, "max": 2048 } } },
         "height": { "type": "integer", "default": 200, "validators": { "range": { "min": 1, "max": 2048 } } },
-        "background": { "type": ["string", "object"], "validators": { "color": true, "fileRef": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } },
+        "background": { "type": ["string", "object"], "validators": { "color": true, "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } },
         "tools": { "type": "array", "default": ["brush", "eraser"], "validators": { "eachOf": ["brush", "eraser", "line", "rect", "ellipse", "fill"] } },
         "colors": { "type": "array", "default": ["{color.text.base}", "#d32f2f", "#1976d2", "#2e7d32"] },
         "sizes": { "type": "array", "default": [2, 4, 8, 16] },

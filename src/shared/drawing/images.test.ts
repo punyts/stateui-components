@@ -2,20 +2,18 @@ import { deflateSync, inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { clearImage, encodeImage } from '@punyts/stateui-app/core';
 import type { BlockCompressor } from '@punyts/stateui-app/core';
-import { readStoredFile } from '../field/files.js';
-import type { StoredFile } from '../field/files.js';
 import { RasterSources, createImageLoader, imageSourceOf, placeImage, rasterPixels } from './images.js';
 import type { ImageSource } from './images.js';
 import { drawingIssueError } from './render.js';
 import { Unusable } from './shapeReader.js';
 
-const ID = '6a1f2c3d-4e5b-4a7c-8d9e-0f1a2b3c4d5e';
+const SOURCE = `sha256:${'6a'.repeat(32)}`;
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 const zlib: BlockCompressor = {
     deflate: async (bytes) => new Uint8Array(deflateSync(bytes)),
     inflate: async (bytes, maxBytes) => new Uint8Array(inflateSync(bytes, { maxOutputLength: Math.max(maxBytes, 1) }))
 };
-const reference = (type: string) => ({ id: ID, name: 'plan', size: 10, type });
+const reference = (type: string) => ({ type, size: 10, source: SOURCE, name: 'plan' });
 
 /** A promise with its settle functions, so a test ends a load when it wants */
 function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reject: (error: unknown) => void } {
@@ -29,9 +27,14 @@ function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reje
 }
 
 describe('imageSourceOf (G1.9b, raster images in stage 1 of the media design)', () => {
-    it('should take the reference of a picture file, keyed by its id', () => {
+    it('should take the stream record of a picture, read at the src path and keyed by that path and its source', () => {
         // Assert
-        expect(imageSourceOf(reference('image/webp'))).toEqual({ kind: 'file', key: `file:${ID}`, id: ID, type: 'image/webp' });
+        expect(imageSourceOf(reference('image/webp'), undefined, '$.app.children.plan')).toEqual({
+            kind: 'file',
+            key: `file:$.app.children.plan.src#${SOURCE}`,
+            path: '$.app.children.plan.src',
+            type: 'image/webp'
+        });
     });
 
     it('should take a raster image over src, keyed by the shape path, its header and its blocks', async () => {
@@ -105,10 +108,10 @@ describe('imageSourceOf (G1.9b, raster images in stage 1 of the media design)', 
 
     it('should refuse data: URLs, raster ones among them, other types, and a value that is no picture', () => {
         // Assert
-        for (const value of [PNG, 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/plain,hi', 'https://example.com/a.png', 'plan.png', 42, reference('image/svg+xml'), reference('application/pdf'), { id: ID }]) {
+        for (const value of [PNG, 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/plain,hi', 'https://example.com/a.png', 'plan.png', 42, reference('image/svg+xml'), reference('application/pdf'), { source: SOURCE }, { ...reference('image/png'), source: 'sha256:short' }]) {
             expect(() => imageSourceOf(value as never)).toThrow(Unusable);
         }
-        expect(() => imageSourceOf(PNG)).toThrow('property "src" is not the reference of a png, jpeg, gif or webp file');
+        expect(() => imageSourceOf(PNG)).toThrow('property "src" is not the stream record of a png, jpeg, gif or webp file');
     });
 });
 
@@ -167,7 +170,7 @@ describe('placeImage (G1.9b)', () => {
 });
 
 describe('createImageLoader (G1.9b)', () => {
-    const source = imageSourceOf({ id: 'a1f2c3d4-4e5b-4a7c-8d9e-0f1a2b3c4d5e', name: 'a', size: 1, type: 'image/png' }) as ImageSource;
+    const source = imageSourceOf({ type: 'image/png', size: 1, source: `sha256:${'a1'.repeat(32)}`, name: 'a' }) as ImageSource;
     const other = imageSourceOf(reference('image/png')) as ImageSource;
 
     it('should load a source once, be pending until it ends, and say when it has', async () => {
@@ -245,28 +248,7 @@ describe('createImageLoader (G1.9b)', () => {
     });
 });
 
-describe('readStoredFile and the SUI-RUN-FILE issue (G1.9b)', () => {
-    it('should read through ui-file-read and be offline when nothing answers', async () => {
-        // Arrange
-        const target = new EventTarget();
-        const stored: StoredFile = { file: reference('image/png'), data: new ArrayBuffer(4) };
-        const ids: string[] = [];
-
-        // Act
-        const offline = readStoredFile(target, ID, new AbortController().signal);
-        target.addEventListener('ui-file-read', (event) => {
-            const detail = (event as CustomEvent<{ id: string; respond: (result: Promise<StoredFile>) => void }>).detail;
-            ids.push(detail.id);
-            detail.respond(Promise.resolve(stored));
-        });
-        const answered = readStoredFile(target, ID, new AbortController().signal);
-
-        // Assert
-        await expect(offline).rejects.toEqual({ code: 'offline' });
-        await expect(answered).resolves.toBe(stored);
-        expect(ids).toEqual([ID]);
-    });
-
+describe('the SUI-RUN-FILE issue (G1.9b)', () => {
     it('should word a picture that cannot be used as SUI-RUN-FILE with the node path', () => {
         // Act
         const error = drawingIssueError({ code: 'SUI-RUN-FILE', path: '$.app.children.plan', reason: 'not_found' });

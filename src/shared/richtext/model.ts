@@ -1,5 +1,5 @@
-import { IMAGE_FILE_TYPES, bareType, isFileRef } from '../field/files.js';
-import type { FileRef } from '../field/files.js';
+import { IMAGE_FILE_TYPES, bareType, isStreamRecord } from '../field/files.js';
+import type { StreamRecord } from '../field/files.js';
 import { safeHref } from '../markdown/links.js';
 import { orderKeys } from './order.js';
 
@@ -79,8 +79,8 @@ export interface Block {
     rows?: Row[];
     /** A table's column alignment, one per column (`''` for none); left out when no column has one */
     align?: Array<Align | ''>;
-    /** An image's stored file: a PNG, JPEG, GIF or WebP of the app */
-    file?: FileRef;
+    /** An image's stream record (docs/design/statenet-media.md): a PNG, JPEG, GIF or WebP, read at the state path of the record */
+    file?: StreamRecord;
     /** An image's alt text, one line */
     alt?: string;
     /** An image's caption, one line */
@@ -224,10 +224,10 @@ export function imageText(value: unknown): string {
     return typeof value === 'string' ? value.replace(/[\r\n\t]+/gu, ' ').slice(0, MAX_IMAGE_TEXT) : '';
 }
 
-/** A stored file's reference that an image may show: a picture type, kept to its four fields */
-export function imageFile(value: unknown): FileRef | undefined {
-    if (!isFileRef(value) || !IMAGE_FILE_TYPES.includes(bareType(value.type))) return undefined;
-    return { id: value.id, name: value.name, size: value.size, type: value.type };
+/** A stream record an image may show: a picture type, copied */
+export function imageFile(value: unknown): StreamRecord | undefined {
+    if (!isStreamRecord(value) || !IMAGE_FILE_TYPES.includes(bareType(value.type))) return undefined;
+    return { ...value };
 }
 
 /** An image's file, alt text, caption and width, checked; false when its file is not a picture of the app */

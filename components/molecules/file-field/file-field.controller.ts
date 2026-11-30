@@ -9,17 +9,14 @@ import {
     effectiveMaxFiles,
     effectiveMaxSize,
     formatBytes,
-    isFileRef,
+    isFileRecord,
     mediaTypeOf,
     percentOf,
-    transferCode,
-    typeFromName
+    streamErrorCode,
+    typeFromName,
+    uploadStream
 } from '../shared/field/files.js';
-import type { FileRef } from '../shared/field/files.js';
 import { CROPPABLE_TYPES, clampZoom, cropRatio, cropRect, croppedName, croppedSize, croppedType } from '../shared/field/crop.js';
-
-/** The event that hands a file to the host's `transferFile` hook (the dispatcher of `@punyts/stateui-app` answers it) */
-const FILE_TRANSFER_EVENT = 'ui-file-transfer';
 
 /** One row the view draws: a stored file, or a transfer under way */
 interface Row {
@@ -56,20 +53,23 @@ interface CommandHost {
 }
 
 /**
- * A file field on the field base: `value` is a list of file references `{ id, name, size, type }`, never bytes. Files come
- * from the picker (the button) or are dropped on the field. Before a file is handed over its type is checked against `accept`
- * (narrowed to the types ADR-0017 allows; an `accept` entry outside them is ignored), its size against `maxSize` (at most
- * 10 MiB) and the count against `maxFiles` (stored files and transfers under way count); a failed check sets the error to
- * the rule's name (`accept`, `maxSize` or `maxFiles`) and the file is not sent. When the browser gives a file no type, the
- * type its extension stands for is used.
+ * A file field on the field base: `value` is a list of file records (docs/design/statenet-media.md): stream records
+ * `{ type, size, source, name? }` and, for a text file the server imports, text records `{ type, size, name?, content }`;
+ * never bytes. Files come from the picker (the button) or are dropped on the field. Before a file is uploaded its type is
+ * checked against `accept` (narrowed to the types ADR-0017 allows; an `accept` entry outside them is ignored), its size
+ * against `maxSize` (at most 100 MiB) and the count against `maxFiles` (stored files and uploads under way count); a
+ * failed check sets the error to the rule's name (`accept`, `maxSize` or `maxFiles`) and the file is not sent. When the
+ * browser gives a file no type, the type its extension stands for is used.
  *
- * Each accepted file goes to the host with the bubbling, composed `ui-file-transfer` event, which the dispatcher answers
- * with `hooks.transferFile(file, { onProgress, signal })`. The runtime property `rows` shows the files and the transfers
- * with their progress; the remove button of a transfer aborts it through the hook's `signal`. The reference the hook
- * resolves with is appended to `value`; a rejection sets the error to its code (`too_large`, `unsupported_type`, `quota`,
- * `offline`, ...), and so does a host that gives no hook (`offline`). The error stays until the next attempt, a removal or
- * a successful transfer. Nothing but the reference is written to the store. A form's submit waits for the transfers under
- * way (the field's `settle`), so it submits the files they add, or refuses with the error of one that failed.
+ * Each accepted file is uploaded to the state path `value` resolves to (its link's target when it is linked) with the
+ * bubbling, composed `ui-stream-upload` event, which the dispatcher answers with `hooks.upload(path, file, { onProgress,
+ * signal })`. The server appends the record to that list and answers the item's path; when the store does not hold the
+ * record there yet, the field writes it there. The runtime property `rows` shows the files, by name and size, and the
+ * uploads with their progress; the remove button of an upload aborts it through the hook's `signal`, and the remove
+ * button of a file deletes its item from the list. A rejection sets the error to its code (`too_large`,
+ * `unsupported_type`, `quota`, `refused`, `offline`, ...), and so does a host that gives no hook (`offline`). The
+ * error stays until the next attempt, a removal or a successful upload. A form's submit waits for the uploads under way
+ * (the field's `settle`), so it submits the files they add, or refuses with the error of one that failed.
  *
  * With `crop` set to a ratio (`1:1` for an avatar), an accepted PNG, JPEG, WebP or GIF opens the crop step first: the
  * picture fills a frame of that ratio, a drag or the arrow keys move it, the zoom slider (or `+` and `-`) enlarges it,
@@ -115,7 +115,7 @@ export default function controller(context: ControllerContext) {
         if (list.length > limitFiles()) return 'maxFiles';
         const types = accepted();
         for (const item of list) {
-            if (!isFileRef(item)) continue;
+            if (!isFileRecord(item)) continue;
             if (!types.includes(item.type)) return 'accept';
             if (item.size > limitSize()) return 'maxSize';
         }
@@ -153,8 +153,9 @@ export default function controller(context: ControllerContext) {
         const template = typeof read('_remove') === 'string' ? (read('_remove') as string) : '{name}';
         const rows: Record<string, Row> = {};
         refs().forEach((item, index) => {
-            if (!isFileRef(item)) return;
-            rows[`f${index}`] = { name: item.name, detail: formatBytes(item.size, locale()), state: 'done', percent: 100, removeLabel: template.replace('{name}', item.name) };
+            if (!isFileRecord(item)) return;
+            const name = item.name ?? '';
+            rows[`f${index}`] = { name, detail: formatBytes(item.size, locale()), state: 'done', percent: 100, removeLabel: template.replace('{name}', name) };
         });
         for (const [key, upload] of uploads) {
             const percent = percentOf(upload.loaded, upload.total);
@@ -183,27 +184,6 @@ export default function controller(context: ControllerContext) {
         return '';
     };
 
-    /** Raises `ui-file-transfer`; the promise rejects with `offline` when nothing answers (the host has no hook) */
-    const hand = (file: File, upload: Upload): Promise<unknown> =>
-        new Promise((resolve, reject) => {
-            let answered = false;
-            const detail = {
-                file,
-                signal: upload.abort.signal,
-                onProgress: (progress: { loaded: number; total: number }): void => {
-                    upload.loaded = progress.loaded;
-                    upload.total = progress.total;
-                    draw();
-                },
-                respond: (result: Promise<unknown>): void => {
-                    answered = true;
-                    result.then(resolve, reject);
-                }
-            };
-            element.dispatchEvent(new CustomEvent(FILE_TRANSFER_EVENT, { detail, bubbles: true, composed: true }));
-            if (!answered) reject({ code: 'offline' });
-        });
-
     const start = (file: File): void => {
         const key = `u${counter}`;
         counter += 1;
@@ -213,17 +193,25 @@ export default function controller(context: ControllerContext) {
         //a file the browser gave no type is sent with the type of its extension, because the host refuses a file with none
         const inferred = file.type === '' ? typeFromName(file.name) : '';
         const sent = inferred === '' ? file : new File([file], file.name, { type: inferred });
-        hand(sent, upload).then(
+        const onProgress = (progress: { loaded: number; total: number }): void => {
+            upload.loaded = progress.loaded;
+            upload.total = progress.total;
+            draw();
+        };
+        //the server appends to a list at the path and writes a bare record anywhere else: the field's value is a list first,
+        //and the host sends that change before the upload
+        if (!Array.isArray(store.get<unknown>(valuePath))) store.set(valuePath, [] as never);
+        uploadStream(element, store.resolve(valuePath), sent, { onProgress, signal: upload.abort.signal }).then(
             (result) => {
                 if (!uploads.delete(key) || disposed) return;
-                if (!isFileRef(result)) {
+                if (!isFileRecord(result.record)) {
                     draw();
                     fail('internal');
                     waiters.wake();
                     return;
                 }
-                const reference: FileRef = { id: result.id, name: result.name, size: result.size, type: result.type };
-                store.set(valuePath, [...refs(), reference] as never);
+                //the server wrote the record; until its change arrives the field writes it where the server put it
+                if (!isFileRecord(store.get<unknown>(result.path))) store.set(result.path, result.record as never);
                 draw();
                 succeed();
                 waiters.wake();
@@ -231,7 +219,7 @@ export default function controller(context: ControllerContext) {
             (error: unknown) => {
                 if (!uploads.delete(key) || disposed) return;
                 draw();
-                fail(transferCode(error));
+                fail(streamErrorCode(error));
                 waiters.wake();
             }
         );

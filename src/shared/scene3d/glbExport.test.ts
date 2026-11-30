@@ -1,8 +1,13 @@
 import type { JsonValue } from '@punyts/stateui-app/core';
+import { MAX_FILE_SIZE } from '../field/files.js';
 import { exportFileName, GLB_FILE_TYPE, requestToken, SceneExport } from './glbExport.js';
+import type { Uploaded } from '../field/files.js';
 import type { ExportedScene, SceneExportHost } from './glbExport.js';
 
-/** A host over plain values; `hand` answers with a reference to the file it got, or with `answer` */
+const SOURCE = `sha256:${'1'.repeat(64)}`;
+const PATH = '$.app.exported.file';
+
+/** A host over plain values; `upload` answers with a stream record of the file it got, or with `answer` */
 function makeHost(values: { request?: JsonValue; exported?: JsonValue; title?: JsonValue; answer?: () => Promise<unknown>; bytes?: number }) {
     const handed: File[] = [];
     const written: JsonValue[] = [];
@@ -20,9 +25,10 @@ function makeHost(values: { request?: JsonValue; exported?: JsonValue; title?: J
         exported: () => values.exported,
         title: () => values.title,
         scene: () => scene,
-        hand: (file) => {
+        upload: (file) => {
             handed.push(file);
-            return values.answer?.() ?? Promise.resolve({ id: 'file-1', name: file.name, size: file.size, type: file.type });
+            const answered = values.answer?.() as Promise<Uploaded> | undefined;
+            return answered ?? Promise.resolve({ path: PATH, record: { type: file.type, size: file.size, source: SOURCE, name: file.name } });
         },
         write: (value) => {
             written.push(value);
@@ -80,7 +86,7 @@ describe('glbExport', () => {
             expect(handed).toHaveLength(1);
             expect(handed[0]?.name).toBe('Board.glb');
             expect(handed[0]?.type).toBe(GLB_FILE_TYPE);
-            const file = { id: 'file-1', name: 'Board.glb', size: 16, type: GLB_FILE_TYPE };
+            const file = { type: GLB_FILE_TYPE, size: 16, source: SOURCE, name: 'Board.glb' };
             expect(written).toEqual([{ request: 1, file }]);
             expect(raised).toEqual([file]);
         });
@@ -135,9 +141,9 @@ describe('glbExport', () => {
             expect(exportCount()).toBe(1);
         });
 
-        it('should refuse a file over 10 MiB as too_large without handing it', async () => {
+        it('should refuse a file over 100 MiB as too_large without uploading it', async () => {
             // Arrange
-            const { host, handed, written } = makeHost({ request: 1, bytes: 10 * 1024 * 1024 + 1 });
+            const { host, handed, written } = makeHost({ request: 1, bytes: MAX_FILE_SIZE + 1 });
 
             // Act
             new SceneExport(host).sync();
@@ -160,15 +166,15 @@ describe('glbExport', () => {
             // Act
             made.values.request = 2;
             exporter.sync();
-            answer({ id: 'old', name: 'scene.glb', size: 16, type: GLB_FILE_TYPE });
+            answer({ path: PATH, record: { type: GLB_FILE_TYPE, size: 16, source: `sha256:${'0'.repeat(64)}`, name: 'scene.glb' } });
             await settle();
-            answer({ id: 'new', name: 'scene.glb', size: 16, type: GLB_FILE_TYPE });
+            answer({ path: PATH, record: { type: GLB_FILE_TYPE, size: 16, source: SOURCE, name: 'scene.glb' } });
             await settle();
 
             // Assert
             expect(made.handed).toHaveLength(2);
             expect(made.handed[0]?.size).toBe(16);
-            expect(made.written).toEqual([{ request: 2, file: { id: 'new', name: 'scene.glb', size: 16, type: GLB_FILE_TYPE } }]);
+            expect(made.written).toEqual([{ request: 2, file: { type: GLB_FILE_TYPE, size: 16, source: SOURCE, name: 'scene.glb' } }]);
         });
 
         it('should write nothing after dispose', async () => {

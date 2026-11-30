@@ -1,7 +1,8 @@
 import { report } from '@punyts/core';
-import type { FileData, ReadFile } from '@punyts/stateui-app';
+import type { ReadStream } from '@punyts/stateui-app';
 import { afterEach, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
+import { recordOf } from '../harness/fakeStreams.js';
 import type { MountedComponent } from '../harness/createMountComponent.js';
 import { isScene3dChunk } from '../../src/shared/scene3d/load.js';
 import type { Scene3dChunk } from '../../src/shared/scene3d/load.js';
@@ -17,7 +18,7 @@ const fixture = (): ArrayBuffer => Uint8Array.from(atob(fixtureText), (c) => c.c
 const MODEL_ID = '6f1c2a4e-8d3b-4c7a-9e21-3b5d7f9a1c11';
 const CHAIR = '$.app.children.chair';
 const BAR = '$.app.children.bar';
-const reference = { id: MODEL_ID, name: 'chair.glb', size: 2976, type: 'model/gltf-binary' };
+const reference = recordOf(MODEL_ID, 'model/gltf-binary', 2976, 'chair.glb');
 
 /** Answers `ui-load-3d` with the real chunk's global, as the runtime's `load3d` hook does */
 function answerWith(chunk: unknown): () => void {
@@ -28,11 +29,8 @@ function answerWith(chunk: unknown): () => void {
     return () => document.removeEventListener('ui-load-3d', listener);
 }
 
-/** A `readFile` hook that answers the fixture for its id */
-const readFile: ReadFile = async (id) => {
-    const result: FileData = { file: { ...reference, id }, data: fixture() };
-    return result;
-};
+/** A `readStream` hook that answers the fixture for any path */
+const readFile: ReadStream = async () => ({ record: { ...reference }, data: fixture() });
 
 /** The number of red pixels on the row of the canvas a fraction of its height from the top, read in the task of the frame */
 function redOnRow(element: Element, fy: number): number {
@@ -50,7 +48,7 @@ function redOnRow(element: Element, fy: number): number {
 /** Mounts a scene and waits until its first frame is on screen */
 function mountReady(state: Record<string, unknown>, motion?: string): Promise<MountedComponent> {
     return new Promise((resolve, reject) => {
-        const mounted = mountComponent('scene3d', state, { hooks: { readFile }, ...(motion === undefined ? {} : { motion }) });
+        const mounted = mountComponent('scene3d', state, { hooks: { readStream: readFile }, ...(motion === undefined ? {} : { motion }) });
         const timer = setTimeout(() => reject(new Error(`the scene is still ${mounted.element.getAttribute('data-render')}`)), 8000);
         const observer = new MutationObserver(() => {
             if (mounted.element.getAttribute('data-render') !== 'ready') return;

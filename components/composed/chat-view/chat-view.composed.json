@@ -32,7 +32,7 @@
         "children.composer.suggestions": "Prompts offered while the composer is empty: a map of { _label, _prompt }; a press sends the prompt",
         "children.composer.attach": "Whether files can be attached (default true); accept and maxFiles narrow them",
         "children.composer._placeholder": "The hint in the empty composer",
-        "children.composer.on.send": "What sending does with { text, attachments } (attachments are file references); give the composer an @id and the host is told of each send and stop instead. The composer clears itself",
+        "children.composer.on.send": "What sending does with { text, attachments } (attachments are file records: stream records, or text records for imported text files); give the composer an @id and the host is told of each send and stop instead. The composer clears itself",
         "children.composer.on.stop": "What the stop button does"
     }
 }

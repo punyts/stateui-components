@@ -1,10 +1,10 @@
 import type { JsonValue } from '@punyts/stateui-app/core';
-import { isFileRef, MAX_FILE_SIZE, transferCode } from '../field/files.js';
-import type { FileRef } from '../field/files.js';
+import { isStreamRecord, MAX_FILE_SIZE, streamErrorCode } from '../field/files.js';
+import type { StreamRecord, Uploaded } from '../field/files.js';
 
 // The scene3d's GLB export (docs/design/stateui-3d-glb-export.md): when `exportRequest` changes to a value that is set
-// and differs from `exported.request`, the drawn scene is written as a GLB, handed to the host's file hook and recorded
-// in `exported`
+// and differs from `exported.request`, the drawn scene is written as a GLB, uploaded to `exported.file` through the
+// host's `upload` hook, and its stream record is recorded in `exported`
 
 /** The media type of an exported scene */
 export const GLB_FILE_TYPE = 'model/gltf-binary';
@@ -40,12 +40,12 @@ export interface SceneExportHost {
     title(): JsonValue | undefined;
     /** The drawn scene, undefined before it is made and after it is disposed */
     scene(): ExportedScene | undefined;
-    /** Hands the file to the host (`ui-file-transfer`); rejects with `{ code }` */
-    hand(file: File, signal: AbortSignal): Promise<unknown>;
+    /** Uploads the file to `exported.file` (`ui-stream-upload`); rejects with `{ code }` */
+    upload(file: File, signal: AbortSignal): Promise<Uploaded>;
     /** Writes `exported` */
     write(value: JsonValue): void;
     /** Raises the `exported` event */
-    raise(file: FileRef): void;
+    raise(file: StreamRecord): void;
 }
 
 /** Lets any draw the change asked for run first: the store's watchers draw in a microtask */
@@ -98,15 +98,15 @@ export class SceneExport {
             const bytes = scene.exportGlb();
             if (bytes.byteLength > MAX_FILE_SIZE) throw { code: 'too_large' };
             const name = exportFileName(this.host.title());
-            const result = await this.host.hand(new File([bytes], name, { type: GLB_FILE_TYPE }), signal);
+            const result = await this.host.upload(new File([bytes], name, { type: GLB_FILE_TYPE }), signal);
             if (signal.aborted) return;
-            if (!isFileRef(result)) throw { code: 'internal' };
-            const file: FileRef = { id: result.id, name: result.name, size: result.size, type: result.type };
+            if (!isStreamRecord(result.record)) throw { code: 'internal' };
+            const file: StreamRecord = { ...result.record };
             finish({ request, file: { ...file } });
             this.host.raise(file);
         } catch (error) {
             if (signal.aborted) return;
-            finish({ request, error: transferCode(error) });
+            finish({ request, error: streamErrorCode(error) });
         }
     }
 }

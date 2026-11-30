@@ -1,8 +1,9 @@
 import { report } from '@punyts/core';
-import { FileTransferError } from '@punyts/stateui-app';
-import type { FileData, ReadFile } from '@punyts/stateui-app';
+import { StreamError } from '@punyts/stateui-app';
+import type { ReadStream } from '@punyts/stateui-app';
 import { afterEach, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
+import { fakeReadStream, recordOf } from '../harness/fakeStreams.js';
 import type { MountedComponent } from '../harness/createMountComponent.js';
 import { isScene3dChunk } from '../../src/shared/scene3d/load.js';
 import type { Scene3dChunk } from '../../src/shared/scene3d/load.js';
@@ -16,9 +17,9 @@ const CHAIR = '$.app.children.chair';
 
 /** The fixture `box.glb` of `@punyts/stateui-3d`: a unit box whose faces show an unlit texture, red above and green below */
 const fixture = (): ArrayBuffer => Uint8Array.from(atob(fixtureText), (c) => c.charCodeAt(0)).buffer;
-/** The file ids (the file store's UUIDs, as the `fileRef` validator wants them) */
+/** The ids the tests name streams by (`recordOf` makes each a source) */
 const IDS = { chair: '6f1c2a4e-8d3b-4c7a-9e21-3b5d7f9a1c01', gone: '6f1c2a4e-8d3b-4c7a-9e21-3b5d7f9a1c02', packed: '6f1c2a4e-8d3b-4c7a-9e21-3b5d7f9a1c03' } as const;
-const reference = (id: string) => ({ id, name: 'model.glb', size: 2268, type: 'model/gltf-binary' });
+const reference = (id: string) => recordOf(id, 'model/gltf-binary', 2268, 'model.glb');
 
 /** Answers `ui-load-3d` with the real chunk's global, as the runtime's `load3d` hook does */
 function answerWith(chunk: unknown): () => void {
@@ -29,18 +30,10 @@ function answerWith(chunk: unknown): () => void {
     return () => document.removeEventListener('ui-load-3d', listener);
 }
 
-/** A `readFile` hook over a map of stored files (`not_found` for another id); `gate` holds the answers back */
-function fakeRead(files: Record<string, ArrayBuffer>, gate: Promise<void> = Promise.resolve()): { readFile: ReadFile; reads: string[] } {
-    const reads: string[] = [];
-    const readFile: ReadFile = async (id) => {
-        reads.push(id);
-        await gate;
-        const data = files[id];
-        if (data === undefined) throw new FileTransferError('not_found', 'no such file');
-        const result: FileData = { file: reference(id), data: data.slice(0) };
-        return result;
-    };
-    return { readFile, reads };
+/** A `readStream` hook over a map of stored files (`not_found` for another id); `gate` holds the answers back */
+function fakeRead(files: Record<string, ArrayBuffer>, gate: Promise<void> = Promise.resolve()) {
+    const { readStream, reads } = fakeReadStream(files, gate);
+    return { readFile: readStream, reads };
 }
 
 /** The colour at a point of the scene's canvas, as fractions of its size from the top-left */
@@ -112,13 +105,13 @@ describe.skipIf(script === '' || fixtureText === '')('scene3d model from a GLB f
         vi.restoreAllMocks();
     });
 
-    it('should read the model file through ui-file-read, stay pending until it is drawn, and show its embedded texture', async () => {
+    it('should read the model file through ui-stream-read, stay pending until it is drawn, and show its embedded texture', async () => {
         // Arrange
         remove = answerWith(chunk);
         const spy = vi.spyOn(report, 'error');
         let open: () => void = () => undefined;
         const read = fakeRead({ [IDS.chair]: fixture() }, new Promise<void>((resolve) => (open = resolve)));
-        const mounted = mountComponent('scene3d', viewer({ chair: { component: 'model', src: reference(IDS.chair) } }), { hooks: { readFile: read.readFile } });
+        const mounted = mountComponent('scene3d', viewer({ chair: { component: 'model', src: reference(IDS.chair) } }), { hooks: { readStream: read.readFile } });
         const drawn = ready(mounted);
 
         // Act: the file is answered only after a while
@@ -149,7 +142,7 @@ describe.skipIf(script === '' || fixtureText === '')('scene3d model from a GLB f
                 sun: { component: 'light', kind: 'directional', position: [0, 0, 10], target: [0, 0, 0] },
                 post: { component: 'mesh', geometry: { kind: 'box', width: 0.2, height: 2, depth: 0.2 }, material: { color: '#ff0000' }, position: [0, 0, -2] }
             }),
-            { hooks: { readFile: read.readFile } }
+            { hooks: { readStream: read.readFile } }
         );
         const { above } = await ready(mounted);
 
@@ -181,7 +174,7 @@ describe.skipIf(script === '' || fixtureText === '')('scene3d model from a GLB f
         const read = fakeRead({ [IDS.packed]: out.buffer });
 
         // Act
-        const mounted = mountComponent('scene3d', viewer({ chair: { component: 'model', src: reference(IDS.packed) } }), { hooks: { readFile: read.readFile } });
+        const mounted = mountComponent('scene3d', viewer({ chair: { component: 'model', src: reference(IDS.packed) } }), { hooks: { readStream: read.readFile } });
         const { above } = await ready(mounted);
 
         // Assert

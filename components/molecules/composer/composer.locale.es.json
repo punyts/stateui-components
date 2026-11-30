@@ -15,6 +15,7 @@
         "quota": "Se alcanzó el límite de almacenamiento de esta app",
         "not_found": "No se encontró la app",
         "unauthorized": "No tienes permiso para subir archivos",
+        "refused": "El archivo fue rechazado",
         "offline": "No se pudo enviar el archivo",
         "cancelled": "Se canceló la subida",
         "internal": "La subida falló"

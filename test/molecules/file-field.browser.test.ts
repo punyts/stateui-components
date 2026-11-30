@@ -1,5 +1,5 @@
-import { FileTransferError, snapshotState } from '@punyts/stateui-app';
-import type { FileReference, TransferFile, TransferFileOptions } from '@punyts/stateui-app';
+import { StreamError, snapshotState } from '@punyts/stateui-app';
+import type { Upload, UploadOptions, UploadResult } from '@punyts/stateui-app';
 import { report } from '@punyts/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
@@ -8,11 +8,21 @@ interface CommandElement extends Element {
     commands: { validate(): void; reset(): void; focus(): void; clear(): void };
 }
 
+/** A stream record as the server writes it; its source is made from the name, so two files differ */
+interface Rec {
+    type: string;
+    size: number;
+    source: string;
+    name: string;
+}
+
 interface Call {
+    path: string;
     file: File;
-    options: TransferFileOptions;
-    resolve(reference: FileReference): void;
-    reject(code: ConstructorParameters<typeof FileTransferError>[0]): void;
+    options: UploadOptions;
+    /** Appends the record to the list at `path`, as the server does, and resolves the upload with the item's path */
+    resolve(record: Rec): void;
+    reject(code: ConstructorParameters<typeof StreamError>[0]): void;
 }
 
 const part = <T extends Element>(element: Element, selector: string): T => element.shadowRoot?.querySelector(selector) as T;
@@ -31,17 +41,31 @@ const events = (element: Element, name: string): unknown[] => {
 };
 
 const file = (content: string, name = 'a.txt', type = 'text/plain'): File => new File([content], name, { type });
-const reference = (name = 'a.txt', size = 1, type = 'text/plain', id = `id-${name}`): FileReference => ({ id, name, size, type });
+const sourceOf = (name: string): string => `sha256:${Array.from(name, (char) => char.charCodeAt(0).toString(16).padStart(2, '0')).join('').padEnd(64, '0').slice(0, 64)}`;
+const reference = (name = 'a.txt', size = 1, type = 'text/plain'): Rec => ({ type, size, source: sourceOf(name), name });
 
-/** A `transferFile` hook the test settles by hand */
-function fakeHook(): { calls: Call[]; transferFile: TransferFile } {
-    const calls: Call[] = [];
-    const transferFile: TransferFile = (given, options = {}) =>
-        new Promise<FileReference>((resolve, reject) => {
-            calls.push({ file: given, options, resolve, reject: (code) => reject(new FileTransferError(code, 'rejected')) });
-            options.signal?.addEventListener('abort', () => reject(new FileTransferError('cancelled', 'cancelled')));
+interface FakeHook {
+    calls: Call[];
+    upload: Upload;
+    /** The store the fake server appends to; `mountFiles` sets it */
+    store?: { get(path: string): unknown; set(path: string, value: never): void };
+}
+
+/** An `upload` hook the test settles by hand */
+function fakeHook(): FakeHook {
+    const hook: FakeHook = { calls: [], upload: () => Promise.reject(new StreamError('internal', 'unset')) };
+    hook.upload = (path, given, options = {}) =>
+        new Promise<UploadResult>((resolve, reject) => {
+            const append = (record: Rec): void => {
+                const list = hook.store?.get(path);
+                const items = Array.isArray(list) ? [...(list as unknown[])] : [];
+                hook.store?.set(path, [...items, record] as never);
+                resolve({ path: `${path}.${items.length}`, record: { ...record } });
+            };
+            hook.calls.push({ path, file: given, options, resolve: append, reject: (code) => reject(new StreamError(code, 'rejected')) });
+            options.signal?.addEventListener('abort', () => reject(new StreamError('cancelled', 'cancelled')));
         });
-    return { calls, transferFile };
+    return hook;
 }
 
 async function pick(element: Element, ...files: File[]): Promise<void> {
@@ -59,8 +83,10 @@ function dragEvent(type: string, files: File[]): DragEvent {
     return new DragEvent(type, { dataTransfer: transfer, bubbles: true, composed: true, cancelable: true });
 }
 
-function mountFiles(hook: { transferFile?: TransferFile } | undefined, extra: Record<string, unknown> = {}, value: unknown[] = []): ReturnType<typeof mountComponent> {
-    return mountComponent('fileField', { '<-value': '$.data.files', ...extra }, { data: { files: value }, ...(hook?.transferFile ? { hooks: { transferFile: hook.transferFile } } : {}) });
+function mountFiles(hook: Partial<FakeHook> | undefined, extra: Record<string, unknown> = {}, value: unknown[] = []): ReturnType<typeof mountComponent> {
+    const mounted = mountComponent('fileField', { '<-value': '$.data.files', ...extra }, { data: { files: value }, ...(hook?.upload ? { hooks: { upload: hook.upload } } : {}) });
+    if (hook) hook.store = mounted.store as unknown as FakeHook['store'];
+    return mounted;
 }
 
 describe('fileField in Chromium', () => {
@@ -111,11 +137,28 @@ describe('fileField in Chromium', () => {
         expect(hook.calls).toHaveLength(1);
         expect(hook.calls[0]?.file.name).toBe('a.txt');
         expect(hook.calls[0]?.options.signal).toBeInstanceOf(AbortSignal);
-        expect(mounted.store.get('$.data.files')).toEqual([{ id: 'id-a.txt', name: 'a.txt', size: 5, type: 'text/plain' }]);
+        expect(mounted.store.get('$.data.files')).toEqual([reference('a.txt', 5, 'text/plain')]);
         expect(names(mounted.element)).toEqual(['a.txt']);
         expect(details(mounted.element)).toEqual(['5 B']);
-        expect(changes).toEqual([{ value: [{ id: 'id-a.txt', name: 'a.txt', size: 5, type: 'text/plain' }] }]);
+        expect(changes).toEqual([{ value: [reference('a.txt', 5, 'text/plain')] }]);
         expect(get(mounted, 'error')).toBe('');
+    });
+
+    it('should make its value an empty list before the first upload, so the server appends rather than writes a bare record', async () => {
+        // Arrange
+        const hook = fakeHook();
+        const mounted = mountComponent('fileField', { '<-value': '$.data.files' }, { data: {}, hooks: { upload: hook.upload } });
+        hook.store = mounted.store as unknown as FakeHook['store'];
+
+        // Act
+        await pick(mounted.element, file('hello'));
+        const before = mounted.store.get('$.data.files');
+        hook.calls[0]?.resolve(reference('a.txt', 5));
+        await flush();
+
+        // Assert
+        expect(before).toEqual([]);
+        expect(mounted.store.get('$.data.files')).toEqual([reference('a.txt', 5, 'text/plain')]);
     });
 
     it('should take a dropped file, show the drop state while dragging over and clear it on drop', async () => {
@@ -139,7 +182,7 @@ describe('fileField in Chromium', () => {
         expect(draggingOver).toBe(true);
         expect(box.hasAttribute('data-dragging')).toBe(false);
         expect(hook.calls[0]?.file.name).toBe('b.csv');
-        expect(mounted.store.get('$.data.files')).toEqual([{ id: 'id-b.csv', name: 'b.csv', size: 1, type: 'text/csv' }]);
+        expect(mounted.store.get('$.data.files')).toEqual([reference('b.csv', 1, 'text/csv')]);
     });
 
     it('should ignore a drag that carries no files', () => {
@@ -211,10 +254,10 @@ describe('fileField in Chromium', () => {
         expect(hook.calls).toHaveLength(0);
     });
 
-    it('should report a maxSize over 10 MiB as a SUI-STATE error and accept 10 MiB', () => {
+    it('should report a maxSize over 100 MiB as a SUI-STATE error and accept 100 MiB', () => {
         // Act and Assert
-        expect(() => mountFiles(fakeHook(), { maxSize: 10485761 })).toThrow(/SUI-STATE-INVALID.*maxSize/);
-        expect(() => mountFiles(fakeHook(), { maxSize: 10485760 })).not.toThrow();
+        expect(() => mountFiles(fakeHook(), { maxSize: 104857601 })).toThrow(/SUI-STATE-INVALID.*maxSize/);
+        expect(() => mountFiles(fakeHook(), { maxSize: 104857600 })).not.toThrow();
         expect(() => mountFiles(fakeHook(), { maxFiles: 0 })).toThrow(/SUI-STATE-INVALID.*maxFiles/);
     });
 
@@ -360,7 +403,7 @@ describe('fileField in Chromium', () => {
         expect(errorText(mounted.element)).toBe('');
     });
 
-    it('should fail with offline when the host gives no transferFile hook', async () => {
+    it('should fail with offline when the host gives no upload hook', async () => {
         // Arrange
         const mounted = mountFiles(undefined);
 
@@ -420,7 +463,7 @@ describe('fileField in Chromium', () => {
         walk(mounted.store.get('$'), '$');
 
         // Assert
-        expect(snapshotState(mounted.store).data).toEqual({ files: [{ id: 'id-secret.txt', name: 'secret.txt', size: secret.length, type: 'text/plain' }] });
+        expect(snapshotState(mounted.store).data).toEqual({ files: [reference('secret.txt', secret.length, 'text/plain')] });
         expect(snapshot).not.toContain(secret);
         expect(snapshot).not.toContain(btoa(secret));
         expect(whole).not.toContain(secret);
@@ -564,7 +607,7 @@ describe('fileField in Chromium', () => {
         const mounted = mountComponent(
             'form',
             { children: { files: { component: 'fileField', '<-value': '$.data.files' } } },
-            { data: { files: [] }, hooks: { transferFile: hook.transferFile } }
+            { data: { files: [] }, hooks: { upload: hook.upload } }
         );
         const field = (function find(root: ParentNode): Element | undefined {
             for (const child of Array.from(root.children)) {

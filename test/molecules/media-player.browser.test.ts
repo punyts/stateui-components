@@ -18,7 +18,7 @@ const CAPTIONS = '/test/fixtures/captions.en.vtt';
 /** A path the test server does not serve, as a file URL whose grant ran out answers */
 const MISSING = '/test/fixtures/missing-clip.wav';
 /** A stored file's reference, as a fileField writes it */
-const CLIP = { id: '0b6e8c1a-3f1e-4a52-9a43-2f4f1c8f2d10', name: 'briefing.wav', size: 64044, type: 'audio/wav' };
+const CLIP = { type: 'audio/wav', size: 64044, source: `sha256:${'0b6e8c1a'.repeat(8)}`, name: 'briefing.wav' };
 
 describe('mediaPlayer in Chromium', () => {
     afterEach(() => {
@@ -98,21 +98,21 @@ describe('mediaPlayer in Chromium', () => {
         expect(part<HTMLButtonElement>(mounted.element, '.play').disabled).toBe(true);
     });
 
-    it('should play a stored file at the URL the host gives, and play nothing without a host that gives one', async () => {
+    it('should play a stream record at the URL the host gives for its path, and play nothing without a host that gives one', async () => {
         // Arrange
         const asked: string[] = [];
-        const fileUrl = (id: string): string | undefined => {
-            asked.push(id);
-            return id === CLIP.id ? SILENCE : undefined;
+        const streamUrl = (path: string): string | undefined => {
+            asked.push(path);
+            return path === '$.app.file' ? SILENCE : undefined;
         };
 
         // Act
-        const mounted = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP, src: 'https://example.com/other.mp3' }, { hooks: { fileUrl } });
+        const mounted = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP, src: 'https://example.com/other.mp3' }, { hooks: { streamUrl } });
         await until(() => mounted.store.get('$.app.duration') === 4);
         const bare = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP });
 
         // Assert
-        expect(asked).toEqual([CLIP.id]);
+        expect(asked).toEqual(['$.app.file']);
         expect(mounted.store.get('$.app.source')).toBe(SILENCE);
         expect(bare.store.get('$.app.source')).toBe('');
         expect(part<HTMLButtonElement>(bare.element, '.play').disabled).toBe(true);
@@ -121,9 +121,9 @@ describe('mediaPlayer in Chromium', () => {
     it('should ask for a failed file URL once more and play on, and show the failure when the URL stays the same', async () => {
         // Arrange
         let answer = MISSING;
-        const fileUrl = (): string => answer;
-        const mounted = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP }, { hooks: { fileUrl } });
-        const stuck = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP }, { hooks: { fileUrl: () => MISSING } });
+        const streamUrl = (): string => answer;
+        const mounted = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP }, { hooks: { streamUrl } });
+        const stuck = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP }, { hooks: { streamUrl: () => MISSING } });
 
         // Act
         answer = SILENCE;

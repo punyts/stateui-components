@@ -2,7 +2,7 @@ import type { Store } from '@punyts/state';
 import { libraryFromCatalog, mountApp, registerLocaleStep } from '@punyts/stateui-app';
 import type { AppDocument, AppHost, AppState, ComponentLibrary, ComponentOverlays } from '@punyts/stateui-app';
 import type { Catalog } from '@punyts/stateui-app/build';
-import type { BuildError, FileUrl, RaisedReport, ReadFile, ReleaseFile, TransferFile } from '@punyts/stateui-app';
+import type { BuildError, RaisedReport, ReadStream, StreamUrl, Upload } from '@punyts/stateui-app';
 
 /** One line per error: the build's own formatter reads files, so the browser harness cannot import it */
 const formatError = (error: BuildError): string => `${error.code} ${error.message}${error.statePath ? ` (${error.statePath})` : ''}`;
@@ -33,12 +33,12 @@ export interface MountOptions {
     screens?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
     start?: string;
     /**
-     * The host's hooks: `onRaised` receives each event of a node that carries an `@id` (`RaisedReport`), `transferFile` takes the files of a
-     * `fileField` or `paintField`, `releaseFile` takes the files a `paintField` gives back, `readFile` gives the bytes of
-     * a stored file (a `paintField` background), `fileUrl` the URL a stored file is read from (a `mediaPlayer`'s `file`)
-     * (none by default)
+     * The host's hooks: `onRaised` receives each event of a node that carries an `@id` (`RaisedReport`), `upload` takes the
+     * files of a `fileField`, `composer`, `richTextField` or a `scene3d` export by the state path of their record,
+     * `readStream` gives the bytes of the stream whose record is at a path (a `paintField` background, a `drawImage`, a
+     * `model`), `streamUrl` the URL it is read from (a `mediaPlayer`'s `file`, a rich-text image) (none by default)
      */
-    hooks?: { onRaised?(report: RaisedReport): void; transferFile?: TransferFile; releaseFile?: ReleaseFile; readFile?: ReadFile; fileUrl?: FileUrl };
+    hooks?: { onRaised?(report: RaisedReport): void; upload?: Upload; readStream?: ReadStream; streamUrl?: StreamUrl };
     /** The page's app host, which an `embeddedApp` asks for apps by name (none by default) */
     apps?: AppHost;
 }
@@ -81,6 +81,14 @@ export interface ComponentBuild {
 }
 
 const LOCALE_FILE = /^(?:.*\/)?([a-zA-Z0-9-]+)\.locale\.([a-zA-Z-]+)\.json$/;
+
+/** The stores of the components mounted now, oldest first: a fake stream hook reads the record at a path from them */
+const liveStores = new Set<Store<AppState>>();
+
+/** The stores of the components mounted now, oldest first */
+export function mountedStores(): readonly Store<AppState>[] {
+    return [...liveStores];
+}
 
 /** Groups the locale files by component name (camel-cased, as the catalog names it), then by language code */
 export function overlaysFromFiles(files: ComponentBuild['localeFiles']): ComponentOverlays {
@@ -147,6 +155,7 @@ export function createMountComponent(build: ComponentBuild): MountComponent {
             throw new Error(`mountComponent: "${name}" did not mount:\n${app.errors.map(formatError).join('\n')}`);
         }
         const store = app.store;
+        liveStores.add(store);
         const element = findByTag(host, entry.tag);
         if (!element) {
             app.dispose();
@@ -173,6 +182,7 @@ export function createMountComponent(build: ComponentBuild): MountComponent {
             dispose() {
                 if (disposed) return;
                 disposed = true;
+                liveStores.delete(store);
                 app.dispose();
                 locale.unregister();
                 frame.remove();

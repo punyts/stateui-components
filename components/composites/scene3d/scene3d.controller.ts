@@ -3,7 +3,7 @@ import type { ControllerContext } from '@punyts/stateui';
 import { buildError } from '@punyts/stateui-app';
 import type { JsonValue } from '@punyts/stateui-app/core';
 import { resolveColor } from '../shared/drawing/paint.js';
-import { readStoredFile } from '../shared/field/files.js';
+import { readStream, uploadStream } from '../shared/field/files.js';
 import { isReducedMotion } from '../shared/drawing/scheduler.js';
 import { requestScene3dChunk } from '../shared/scene3d/load.js';
 import { Repeat3dFeeder } from '../shared/scene3d/repeat.js';
@@ -14,7 +14,7 @@ import { SceneExport } from '../shared/scene3d/glbExport.js';
 import { SceneLoop } from '../shared/play/loop.js';
 import type { PlayContact, Vec3 } from '../shared/play/play.js';
 import type { Load3dFailure, Scene3dChunk } from '../shared/scene3d/load.js';
-import { isScene3dError, readScene3dTree } from '../shared/scene3d/tree.js';
+import { isScene3dError, readScene3dTree, recordPathOf } from '../shared/scene3d/tree.js';
 import type { ColorResolver, Scene3d, Scene3dIssue, Scene3dSettings, Scene3dStatus } from '../shared/scene3d/tree.js';
 import type { CameraMove, MeshGeometry, MeshPick, NodeMove } from '../shared/scene3d/tree.js';
 import type { Scene3dEvent, Scene3dTree } from '../shared/scene3d/tree.js';
@@ -80,15 +80,16 @@ const THEME_PATHS = ['$.theme.active', '$.theme.active.$all'];
  * `children` that is not a 3D node the renderer draws is reported once as `SUI-RUN-3D` at its own path, and the other
  * nodes draw.
  *
- * A `model`'s GLB file (G3.7b) is read by the controller for the scene (its `readFile` option), with the bubbling
- * `ui-file-read` event (`readStoredFile`, as `drawImage` reads its picture), since the chunk has no access to the store
- * or the host; the scene parses the bytes. A `model` whose `src` is empty or whose file cannot be read draws nothing
+ * A `model`'s GLB file (G3.7b) is a stream record in `src`, read by the controller for the scene (its `readFile`
+ * option) by the resolved state path of the record with the bubbling `ui-stream-read` event (`readStream`, as
+ * `drawImage` reads its picture), since the chunk has no access to the store or the host. The tree hands the chunk
+ * each record as `{ id: '<path>#<source>', type, size }` (`asChunkFile` of `tree.ts`); the scene parses the bytes. A `model` whose `src` is empty or whose file cannot be read draws nothing
  * and is reported as `SUI-RUN-FILE` at the node's path (reason `no_file` or the read's code: `not_found`, `offline`,
  * ...); one whose file is not a GLB the frame can draw (compressed with Draco, Meshopt or KTX2, or with a buffer or image
  * outside the file) as `SUI-RUN-3D` at the node's path with the reason. The other nodes draw, and the element stays
  * `pending` until every model asked for has loaded or failed (the scene's `drawn()` waits for them)
  *
- * Textures (G3.7c): a `mesh`'s `material.map` is a picture file (png, jpeg, gif or webp; the shape's `fileRef`
+ * Textures (G3.7c): a `mesh`'s `material.map` is the stream record of a picture (png, jpeg, gif or webp; the shape's `stream`
  * validator refuses another type, a GLB or a text file among them, as `SUI-STATE-INVALID`) read the same way: the
  * scene decodes it to an `ImageBitmap` (no `blob:` URL) and wraps the mesh in it, the right way up and in sRGB. Until
  * it is drawn, and when its file is missing or does not decode, the mesh shows its colour only and the map is reported
@@ -222,29 +223,13 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** The keys the scene takes: those `keys` lists and those a body's `control` names while the game runs */
     const takenKeys = (): string[] => [...new Set([...readSceneKeys(read(keysPath)), ...loop.controlKeys()])];
 
-    /** Raises `ui-file-transfer`; the promise rejects with `offline` when nothing answers (the host has no hook) */
-    const hand = (file: File, signal: AbortSignal): Promise<unknown> =>
-        new Promise((resolve, reject) => {
-            let answered = false;
-            const detail = {
-                file,
-                signal,
-                respond: (result: Promise<unknown>): void => {
-                    answered = true;
-                    result.then(resolve, reject);
-                }
-            };
-            element.dispatchEvent(new CustomEvent('ui-file-transfer', { detail, bubbles: true, composed: true }));
-            if (!answered) reject({ code: 'offline' });
-        });
-
     /** The GLB export of `exportRequest` (docs/design/stateui-3d-glb-export.md) */
     const exporter = new SceneExport({
         request: () => read(`${basePath}.exportRequest`),
         exported: () => read(`${basePath}.exported`),
         title: () => read(`${basePath}._title`),
         scene: () => (disposed ? undefined : scene),
-        hand,
+        upload: (file, signal) => uploadStream(element, `${store.resolve(`${basePath}.exported`)}.file`, file, { signal }),
         write: (value) => store.set(`${basePath}.exported`, value),
         raise: (file) => {
             report(CATEGORY, 'Exported the scene %s as a GLB of %s bytes', [basePath, file.size]);
@@ -325,7 +310,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     /** Reads a model's or a map's file through the host, as `drawImage` reads its picture */
-    const readFile = (id: string, signal: AbortSignal): Promise<ArrayBuffer> => readStoredFile(element, id, signal).then((stored) => stored.data);
+    /** Reads the stream of a record the tree named `<path>#<source>` by its path */
+    const readFile = (id: string, signal: AbortSignal): Promise<ArrayBuffer> => readStream(element, recordPathOf(id), signal).then((stored) => stored.data);
 
     const showFallback = (reason: string): void => {
         element.setAttribute('data-fallback', '');
@@ -421,7 +407,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         scheduled = false;
         if (disposed || scene === undefined) return;
         const childrenPath = `${basePath}.children`;
-        const { nodes, unknown } = readScene3dTree(read(childrenPath), childrenPath, { read });
+        const { nodes, unknown } = readScene3dTree(read(childrenPath), childrenPath, { read, resolve: (path) => store.resolve(path) });
         for (const node of unknown) {
             const key = `${node.path}\u0000${node.component}`;
             if (reported.has(key)) continue;

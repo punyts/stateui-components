@@ -8,7 +8,7 @@ import type { DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent, ShapeMove
 import '../shared/drawing/canvasRenderer.js';
 import '../shared/drawing/svgRenderer.js';
 import { expandRepeats, targetOf } from '../shared/drawing/rows.js';
-import { readStoredFile } from '../shared/field/files.js';
+import { readStream } from '../shared/field/files.js';
 import { isReducedMotion } from '../shared/drawing/scheduler.js';
 import { locateShape, readShapeTree, shapeProperties } from '../shared/drawing/tree.js';
 import type { ShapeTree } from '../shared/drawing/tree.js';
@@ -58,8 +58,9 @@ const hasInteractive = (shapes: readonly ShapeTree[]): boolean =>
  * the store and without holding `data-render` pending; with reduced motion the shapes rest
  *
  * Pictures (G1.9b): a `drawImage` whose `raster` holds a raster image (usually linked) is decoded with
- * `streamCompressor` and drawn from its pixels; one whose `src` is a file reference is read with the bubbling, composed `ui-file-read`
- * event (the dispatcher answers it with `hooks.readFile`; an unanswered one is `offline`). The drawing stays
+ * `streamCompressor` and drawn from its pixels; one whose `src` is a stream record is read by the resolved state path of
+ * that record with the bubbling, composed `ui-stream-read` event (the dispatcher answers it with `hooks.readStream`; an
+ * unanswered one is `offline`). The drawing stays
  * `pending` until its pictures are decoded and drawn; a picture that cannot be read or decoded is not drawn and is
  * reported once as `SUI-RUN-FILE` with the node's path, and the other shapes draw
  */
@@ -125,7 +126,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                 onEvent: raise,
                 onMove: write,
                 onIssue,
-                readFile: (id, signal) => readStoredFile(element, id, signal),
+                readFile: (path, signal) => readStream(element, store.resolve(path), signal),
                 compressor: streamCompressor
             });
         } catch {

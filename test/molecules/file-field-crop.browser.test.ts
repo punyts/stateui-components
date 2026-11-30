@@ -1,4 +1,4 @@
-import type { FileReference, TransferFile } from '@punyts/stateui-app';
+import type { Upload } from '@punyts/stateui-app';
 import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
@@ -40,14 +40,15 @@ async function look(file: File): Promise<{ width: number; height: number; colour
     return { width: bitmap.width, height: bitmap.height, colour: first === last ? (first as string) : 'mixed' };
 }
 
-/** A `transferFile` hook that answers at once and keeps the files it was given */
-function hook(): { files: File[]; transferFile: TransferFile } {
+/** A `upload` hook that answers at once and keeps the files it was given */
+function hook(): { files: File[]; upload: Upload } {
     const files: File[] = [];
-    const transferFile: TransferFile = (given) => {
+    const upload: Upload = (path, given) => {
         files.push(given);
-        return Promise.resolve<FileReference>({ id: `id-${given.name}`, name: given.name, size: given.size, type: given.type });
+        const record = { type: given.type, size: given.size, source: `sha256:${'0'.repeat(64)}`, name: given.name };
+        return Promise.resolve({ path: `${path}.${files.length - 1}`, record });
     };
-    return { files, transferFile };
+    return { files, upload };
 }
 
 async function pick(element: Element, ...files: File[]): Promise<void> {
@@ -58,8 +59,8 @@ async function pick(element: Element, ...files: File[]): Promise<void> {
     input.dispatchEvent(new Event('change'));
 }
 
-function mountCrop(transfer: { transferFile: TransferFile }, crop = '1:1', extra: Record<string, unknown> = {}): ReturnType<typeof mountComponent> {
-    return mountComponent('fileField', { '<-value': '$.data.files', crop, maxFiles: 3, ...extra }, { data: { files: [] }, hooks: { transferFile: transfer.transferFile } });
+function mountCrop(transfer: { upload: Upload }, crop = '1:1', extra: Record<string, unknown> = {}): ReturnType<typeof mountComponent> {
+    return mountComponent('fileField', { '<-value': '$.data.files', crop, maxFiles: 3, ...extra }, { data: { files: [] }, hooks: { upload: transfer.upload } });
 }
 
 describe('fileField crop step in Chromium', () => {

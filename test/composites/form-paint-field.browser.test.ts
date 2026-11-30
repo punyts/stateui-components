@@ -1,5 +1,5 @@
-import { FileTransferError } from '@punyts/stateui-app';
-import type { FileReference, ReleaseFile, TransferFile, TransferFileOptions } from '@punyts/stateui-app';
+import { StreamError } from '@punyts/stateui-app';
+import type { Upload, UploadOptions } from '@punyts/stateui-app';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearImage, isClearImage, isRasterImage } from '@punyts/stateui-app/core';
 import type { RasterImage } from '@punyts/stateui-app/core';
@@ -14,35 +14,40 @@ import type { MountedComponent, NodeState } from '../harness/createMountComponen
 
 const RED = '#ff0000';
 
+/** A stream record as the server writes it */
+interface Rec {
+    type: string;
+    size: number;
+    source: string;
+    name: string;
+}
+
 interface Call {
+    path: string;
     file: File;
-    options: TransferFileOptions;
-    resolve(reference: FileReference): void;
-    reject(code: ConstructorParameters<typeof FileTransferError>[0]): void;
+    options: UploadOptions;
+    /** Resolves the upload as the first item of the list at its path */
+    resolve(record: Rec): void;
+    reject(code: ConstructorParameters<typeof StreamError>[0]): void;
 }
 
 interface Hooks {
     calls: Call[];
-    released: string[];
-    transferFile: TransferFile;
-    releaseFile: ReleaseFile;
+    upload: Upload;
 }
 
-/** A `transferFile` hook the test settles by hand, and a `releaseFile` hook that records the ids it is given */
+/** An `upload` hook the test settles by hand */
 function fakeHooks(): Hooks {
     const calls: Call[] = [];
-    const released: string[] = [];
-    const transferFile: TransferFile = (given, options = {}) =>
-        new Promise<FileReference>((resolve, reject) => {
-            calls.push({ file: given, options, resolve, reject: (code) => reject(new FileTransferError(code, 'rejected')) });
-            options.signal?.addEventListener('abort', () => reject(new FileTransferError('cancelled', 'cancelled')));
+    const upload: Upload = (path, given, options = {}) =>
+        new Promise((resolve, reject) => {
+            calls.push({ path, file: given, options, resolve: (record) => resolve({ path: `${path}.0`, record: { ...record } }), reject: (code) => reject(new StreamError(code, 'rejected')) });
+            options.signal?.addEventListener('abort', () => reject(new StreamError('cancelled', 'cancelled')));
         });
-    const releaseFile: ReleaseFile = (id) => {
-        released.push(id);
-        return Promise.resolve();
-    };
-    return { calls, released, transferFile, releaseFile };
+    return { calls, upload };
 }
+
+const SOURCE = `sha256:${'f1'.repeat(32)}`;
 
 /** Every element with this tag under the node, through the shadow roots, in document order */
 const deep = (root: ParentNode, tag: string): Element[] => {
@@ -232,7 +237,7 @@ describe('fileField transfers and form submit in Chromium', () => {
     it('should wait for a transfer under way and submit the file it adds', async () => {
         // Arrange
         const hooks = fakeHooks();
-        const mounted = mountComponent('form', { children: { files: { component: 'fileField', '<-value': '$.data.files' } } }, { data: { files: [] }, hooks: { transferFile: hooks.transferFile } });
+        const mounted = mountComponent('form', { children: { files: { component: 'fileField', '<-value': '$.data.files' } } }, { data: { files: [] }, hooks: { upload: hooks.upload } });
         await flush();
         const field = deep(mounted.element.shadowRoot as ShadowRoot, 'ui-file-field')[0] as Element;
         const submitted = record(mounted.element, 'submitted');
@@ -248,19 +253,19 @@ describe('fileField transfers and form submit in Chromium', () => {
         await flush();
         const before = [...submitted];
         const status = mounted.store.get('$.app.status');
-        (hooks.calls[0] as Call).resolve({ id: 'f1', name: 'a.txt', size: 5, type: 'text/plain' });
+        (hooks.calls[0] as Call).resolve({ type: 'text/plain', size: 5, source: SOURCE, name: 'a.txt' });
         await vi.waitFor(() => expect(submitted).toHaveLength(1));
 
         // Assert
         expect(before).toEqual([]);
         expect(status).toBe('submitting');
-        expect(submitted).toEqual([{ values: { files: [{ id: 'f1', name: 'a.txt', size: 5, type: 'text/plain' }] } }]);
+        expect(submitted).toEqual([{ values: { files: [{ type: 'text/plain', size: 5, source: SOURCE, name: 'a.txt' }] } }]);
     });
 
     it('should refuse the submit when the transfer fails', async () => {
         // Arrange
         const hooks = fakeHooks();
-        const mounted = mountComponent('form', { children: { files: { component: 'fileField', '<-value': '$.data.files' } } }, { data: { files: [] }, hooks: { transferFile: hooks.transferFile } });
+        const mounted = mountComponent('form', { children: { files: { component: 'fileField', '<-value': '$.data.files' } } }, { data: { files: [] }, hooks: { upload: hooks.upload } });
         await flush();
         const field = deep(mounted.element.shadowRoot as ShadowRoot, 'ui-file-field')[0] as Element;
         const submitted = record(mounted.element, 'submitted');

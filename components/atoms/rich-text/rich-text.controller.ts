@@ -1,5 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { storedFileUrl } from '../shared/field/files.js';
+import { streamUrlOf } from '../shared/field/files.js';
 import { readRichText } from '../shared/richtext/model.js';
 import { renderRichText } from '../shared/richtext/render.js';
 
@@ -10,7 +10,8 @@ const wholeNumber = (value: unknown, fallback: number): number => (typeof value 
  * order, every field checked, unsafe links dropped) and built with `createElement` and text nodes
  * (`src/shared/richtext/render.ts`), so nothing in it is read as markup. A change of `value` or anything inside it,
  * `headingOffset` or `_empty` redraws once per microtask, and only when what would be shown differs from what is.
- * With no blocks the element shows `_empty` and the host gets `data-empty`.
+ * With no blocks the element shows `_empty` and the host gets `data-empty`. An image block's picture is read at the URL
+ * the runtime's `streamUrl` hook gives for the state path of its `file`, the block's stream record (`ui-stream-url`).
  *
  * A link is a `span` with `role="link"` and `data-href` and no `href`, so it cannot navigate. A click, or Enter on the
  * focused link, raises `press` with `{ href }`, as `markdown` does
@@ -40,7 +41,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             target.replaceChildren(...(empty === '' ? [] : [note]));
             return;
         }
-        renderRichText(target, blocks, { headingOffset, fileUrl: (id) => storedFileUrl(element, id) });
+        renderRichText(target, blocks, { headingOffset, imageUrl: (key) => streamUrlOf(element, `${store.resolve(`${basePath}.value`)}.blocks.${key}.file`) });
     };
     const schedule = (): void => {
         if (scheduled || disposed) return;

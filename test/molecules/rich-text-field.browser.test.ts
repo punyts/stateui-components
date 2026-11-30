@@ -781,7 +781,7 @@ describe('richTextField comments in Chromium', () => {
 
 /** A one-pixel PNG, as the host's URL for a stored picture */
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-const PHOTO = { id: 'f1', name: 'photo.png', size: 2048, type: 'image/png' };
+const PHOTO = { type: 'image/png', size: 2048, source: `sha256:${'f1'.repeat(32)}`, name: 'photo.png' };
 const WITH_IMAGE = {
     blocks: {
         bOne: { order: 'a', type: 'paragraph', runs: [{ text: 'first' }] },
@@ -790,21 +790,22 @@ const WITH_IMAGE = {
     }
 };
 
-/** Answers `ui-file-url` with the pixel for every id */
+/** Answers `ui-stream-url` with the pixel for every path */
 const serveFiles = (element: Element): void => {
-    element.addEventListener('ui-file-url', (event) => (event as CustomEvent<{ respond: (url: string) => void }>).detail.respond(PIXEL));
+    element.addEventListener('ui-stream-url', (event) => (event as CustomEvent<{ respond: (url: string) => void }>).detail.respond(PIXEL));
 };
 
-/** Answers `ui-file-transfer` with a reference once `finish` is called, reporting a quarter done first */
+/** Answers `ui-stream-upload` with a record at the path asked for once `finish` is called, reporting a quarter done first */
 const takeUploads = (element: Element): { names: string[]; finish: () => void } => {
     const names: string[] = [];
     const waiting: Array<() => void> = [];
-    element.addEventListener('ui-file-transfer', (event) => {
-        const detail = (event as CustomEvent).detail as { file: File; onProgress: (progress: { loaded: number; total: number }) => void; respond: (result: Promise<unknown>) => void };
+    element.addEventListener('ui-stream-upload', (event) => {
+        const detail = (event as CustomEvent).detail as { path: string; file: File; onProgress: (progress: { loaded: number; total: number }) => void; respond: (result: Promise<unknown>) => void };
         names.push(detail.file.name);
-        const id = `f${names.length}`;
+        const source = `sha256:${`f${names.length}`.repeat(32)}`;
         detail.onProgress({ loaded: 1, total: 4 });
-        detail.respond(new Promise((resolve) => waiting.push(() => resolve({ id, name: detail.file.name, size: detail.file.size, type: detail.file.type }))));
+        const record = { type: detail.file.type, size: detail.file.size, source, name: detail.file.name };
+        detail.respond(new Promise((resolve) => waiting.push(() => resolve({ path: detail.path, record }))));
     });
     return { names, finish: () => waiting.splice(0).forEach((resolve) => resolve()) };
 };
@@ -859,7 +860,7 @@ describe('richTextField images in Chromium', () => {
         expect(during).toBe('Uploading photo.png 25%');
         expect(part(mounted.element, '.upload')).toBeNull();
         expect(blocks.map((block) => block.type)).toEqual(['paragraph', 'image', 'bullet']);
-        expect(blocks[1]?.file).toEqual({ id: 'f1', name: 'photo.png', size: 4, type: 'image/png' });
+        expect(blocks[1]?.file).toEqual({ type: 'image/png', size: 4, source: `sha256:${'f1'.repeat(32)}`, name: 'photo.png' });
         expect(shapes(stored(mounted))).toEqual(['paragraph:first', 'bullet:item']);
     });
 

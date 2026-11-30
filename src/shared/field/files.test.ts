@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
     ALLOWED_FILE_TYPES,
     MAX_FILE_SIZE,
@@ -7,16 +7,34 @@ import {
     effectiveMaxFiles,
     effectiveMaxSize,
     formatBytes,
-    isFileRef,
+    isFileRecord,
+    isStreamRecord,
     mediaTypeOf,
     percentOf,
-    transferCode,
-    typeFromName
+    readStream,
+    streamErrorCode,
+    streamUrlOf,
+    typeFromName,
+    uploadStream
 } from './files.js';
 
+const SOURCE = `sha256:${'a'.repeat(64)}`;
+
+/** An event target that answers the stream events the way the dispatcher does, with `answer` */
+function answering(answer: (detail: Record<string, unknown>) => unknown): EventTarget {
+    const target = new EventTarget();
+    for (const name of ['ui-stream-upload', 'ui-stream-read', 'ui-stream-url']) {
+        target.addEventListener(name, (event) => {
+            const detail = (event as CustomEvent<Record<string, unknown>>).detail;
+            (detail.respond as (value: unknown) => void)(answer(detail));
+        });
+    }
+    return target;
+}
+
 describe('file field helpers', () => {
-    it('should list exactly the ADR-0017 types, GLB, audio and video, and a 10 MiB limit', () => {
-        // Assert: the same literal as `UiFile.test.ts` in @punyts/stateui-mcp, whose domain cannot import this list
+    it('should list exactly the ADR-0017 types, GLB, audio and video, and a 100 MiB limit', () => {
+        // Assert: the same literal as `detect.test.ts` in @punyts/statenet (`ALLOWED_STREAM_TYPES`), which cannot import this list
         expect(ALLOWED_FILE_TYPES).toEqual([
             'image/png',
             'image/jpeg',
@@ -40,7 +58,7 @@ describe('file field helpers', () => {
         expect(ALLOWED_FILE_TYPES).not.toContain('text/html');
         expect(ALLOWED_FILE_TYPES).not.toContain('model/gltf+json');
         expect(ALLOWED_FILE_TYPES).not.toContain('image/svg+xml');
-        expect(MAX_FILE_SIZE).toBe(10485760);
+        expect(MAX_FILE_SIZE).toBe(104857600);
     });
 
     it('should narrow accept to the allowed list and never widen it', () => {
@@ -53,7 +71,7 @@ describe('file field helpers', () => {
         expect(effectiveAccept(['IMAGE/PNG; charset=x'])).toEqual(['image/png']);
     });
 
-    it('should clamp maxSize to 10 MiB and read maxFiles as a positive integer', () => {
+    it('should clamp maxSize to 100 MiB and read maxFiles as a positive integer', () => {
         // Assert
         expect(effectiveMaxSize(undefined)).toBe(MAX_FILE_SIZE);
         expect(effectiveMaxSize(500)).toBe(500);
@@ -82,12 +100,49 @@ describe('file field helpers', () => {
         expect(acceptAttribute(['model/gltf-binary'])).toBe('model/gltf-binary,.glb');
     });
 
-    it('should recognise a reference and reject anything else', () => {
+    it('should recognise a stream record and an imported text record, and refuse an old reference', () => {
         // Assert
-        expect(isFileRef({ id: 'f1', name: 'a.txt', size: 1, type: 'text/plain' })).toBe(true);
-        expect(isFileRef({ id: '', name: 'a.txt', size: 1, type: 'text/plain' })).toBe(false);
-        expect(isFileRef({ id: 'f1', name: 'a.txt', size: '1', type: 'text/plain' })).toBe(false);
-        expect(isFileRef(null)).toBe(false);
+        expect(isStreamRecord({ type: 'image/png', size: 1, source: SOURCE, name: 'a.png' })).toBe(true);
+        expect(isStreamRecord({ type: 'text/plain', size: 1, content: 'x' })).toBe(false);
+        expect(isFileRecord({ type: 'text/plain', size: 1, content: 'x' })).toBe(true);
+        expect(isFileRecord({ type: 'image/png', size: 1, source: SOURCE })).toBe(true);
+        expect(isFileRecord({ id: 'f1', name: 'a.txt', size: 1, type: 'text/plain' })).toBe(false);
+        expect(isFileRecord(null)).toBe(false);
+    });
+
+    it('should ask for a stream URL, a read and an upload by path with the stream events', async () => {
+        // Arrange
+        const record = { type: 'image/png', size: 1, source: SOURCE };
+        const seen: Record<string, unknown>[] = [];
+        const target = answering((detail) => {
+            seen.push(detail);
+            if ('file' in detail) return Promise.resolve({ path: `${detail.path as string}.0`, record });
+            if ('signal' in detail) return Promise.resolve({ record, data: new ArrayBuffer(1) });
+            return `https://host/${detail.path as string}`;
+        });
+        const onProgress = vi.fn();
+        const signal = new AbortController().signal;
+
+        // Act
+        const url = streamUrlOf(target, '$.data.a.photo');
+        const read = await readStream(target, '$.data.a.photo', signal);
+        const uploaded = await uploadStream(target, '$.data.a.photos', new File(['a'], 'a.png'), { onProgress });
+
+        // Assert
+        expect(url).toBe('https://host/$.data.a.photo');
+        expect(read.record).toEqual(record);
+        expect(uploaded).toEqual({ path: '$.data.a.photos.0', record });
+        expect(seen[2]).toMatchObject({ path: '$.data.a.photos', onProgress });
+    });
+
+    it('should treat an unanswered stream event as offline or no URL', async () => {
+        // Arrange
+        const target = new EventTarget();
+
+        // Act and Assert
+        expect(streamUrlOf(target, '$.data.a')).toBeUndefined();
+        await expect(readStream(target, '$.data.a', new AbortController().signal)).rejects.toEqual({ code: 'offline' });
+        await expect(uploadStream(target, '$.data.a', new File(['a'], 'a.png'))).rejects.toEqual({ code: 'offline' });
     });
 
     it('should format sizes in the locale and percent as a whole number', () => {
@@ -101,11 +156,12 @@ describe('file field helpers', () => {
         expect(percentOf(300, 200)).toBe(100);
     });
 
-    it('should read the code of a rejected transfer and use internal for anything else', () => {
+    it('should read the code of a rejected upload or read and use internal for anything else', () => {
         // Assert
-        expect(transferCode({ code: 'quota' })).toBe('quota');
-        expect(transferCode({ code: 'weird' })).toBe('internal');
-        expect(transferCode(new Error('x'))).toBe('internal');
-        expect(transferCode(undefined)).toBe('internal');
+        expect(streamErrorCode({ code: 'quota' })).toBe('quota');
+        expect(streamErrorCode({ code: 'refused' })).toBe('refused');
+        expect(streamErrorCode({ code: 'weird' })).toBe('internal');
+        expect(streamErrorCode(new Error('x'))).toBe('internal');
+        expect(streamErrorCode(undefined)).toBe('internal');
     });
 });
