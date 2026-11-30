@@ -7,7 +7,7 @@ import { createSelection, readSelectionMode } from '../shared/selection/selectio
 import { checkDraft, draftOf, editableColumns, readEditor } from '../shared/records/cellEdit.js';
 import type { CellEditor } from '../shared/records/cellEdit.js';
 import { fieldMessage } from '../shared/field/field.js';
-import { arrangeView, fillGroupText, GROUP_FIELD, optionLabels, readFilters, readViewColumns, recordLookup } from '../shared/records/tableView.js';
+import { arrangeView, fillGroupText, GROUP_FIELD, hiddenColumns, optionLabels, passesWhere, readFilters, readViewColumns, readWhere, recordLookup } from '../shared/records/tableView.js';
 import type { GroupRow } from '../shared/records/tableView.js';
 import { groupId, isGroupKey } from '../shared/records/placeholder.js';
 
@@ -49,11 +49,21 @@ const RESIZE_STEP = 16;
 const PIN_WIDTH = 'var(--ui-table-pin-width)';
 const COLUMN_MIN = 'var(--ui-table-column-min)';
 
-/** One grid track per column: `auto` and `fr` widths are `minmax(0, …)` so every row's grid takes the same tracks whatever its content */
-function trackOf(width: unknown): string {
+/** A column's `minWidth` in pixels, or `''` for none */
+const minWidthOf = (column: Entry): string => {
+    const value = column['minWidth'];
+    return typeof value === 'number' && Number.isInteger(value) && value > 0 ? `${value}px` : '';
+};
+
+/**
+ * One grid track per column: `auto` and `fr` widths are `minmax(0, …)` (or `minmax(<minWidth>, …)`) so every row's grid
+ * takes the same tracks whatever its content
+ */
+function trackOf(width: unknown, least = ''): string {
     const value = text(width);
-    if (!WIDTH.test(value) || value === 'auto') return 'minmax(0, 1fr)';
-    return value.endsWith('fr') ? `minmax(0, ${value})` : value;
+    const floor = least === '' ? '0' : least;
+    if (!WIDTH.test(value) || value === 'auto') return `minmax(${floor}, 1fr)`;
+    return value.endsWith('fr') ? `minmax(${floor}, ${value})` : value;
 }
 
 const pinOf = (column: Entry): string => {
@@ -75,29 +85,32 @@ interface ColumnLayout {
 
 /**
  * The tracks, the least row width and the sticky offsets of the columns, in key order. `widths` overrides a column's width
- * by key, so a drag draws the new width before it is written
+ * by key, so a drag draws the new width before it is written. The `hidden` columns take no track, no width and no offset
  */
-function layoutOf(columns: unknown, widths: Readonly<Record<string, string>> = {}): ColumnLayout {
-    const list = Object.entries(isEntry(columns) ? columns : {}).filter((entry): entry is [string, Entry] => isEntry(entry[1]));
+function layoutOf(columns: unknown, widths: Readonly<Record<string, string>> = {}, hidden: ReadonlySet<string> = new Set()): ColumnLayout {
+    const all = Object.entries(isEntry(columns) ? columns : {}).filter((entry): entry is [string, Entry] => isEntry(entry[1]));
+    const list = all.map((entry, index) => ({ entry, index })).filter(({ entry }) => !hidden.has(entry[0]));
     if (list.length === 0) return { tracks: 'minmax(0, 1fr)', min: '0px', pins: {} };
     const widthOf = (key: string, column: Entry): string => widths[key] ?? text(column['width']);
-    const tracks = list.map(([key, column]) => (pinOf(column) === '' ? trackOf(widthOf(key, column)) : pinnedWidth(widthOf(key, column))));
-    const mins = list.map(([key, column]) => {
+    const tracks = list.map(({ entry: [key, column] }) => (pinOf(column) === '' ? trackOf(widthOf(key, column), minWidthOf(column)) : pinnedWidth(widthOf(key, column))));
+    const mins = list.map(({ entry: [key, column] }) => {
         const width = widthOf(key, column);
         if (pinOf(column) !== '') return pinnedWidth(width);
-        return PX.test(width) ? width : COLUMN_MIN;
+        if (PX.test(width)) return width;
+        const least = minWidthOf(column);
+        return least === '' ? COLUMN_MIN : least;
     });
     const pins: Record<string, string> = {};
     const offset = (parts: string[]): string => (parts.length === 0 ? '0px' : `calc(${parts.join(' + ')})`);
     let before: string[] = [];
-    list.forEach(([key, column], index) => {
+    list.forEach(({ entry: [key, column], index }) => {
         if (pinOf(column) !== 'start') return;
         pins[`--table-pin-${index}`] = offset(before);
         before = [...before, pinnedWidth(widthOf(key, column))];
     });
     let after: string[] = [];
-    for (let index = list.length - 1; index >= 0; index--) {
-        const [key, column] = list[index] as [string, Entry];
+    for (let at = list.length - 1; at >= 0; at--) {
+        const { entry: [key, column], index } = list[at] as { entry: [string, Entry]; index: number };
         if (pinOf(column) !== 'end') continue;
         pins[`--table-pin-${index}`] = offset(after);
         after = [...after, pinnedWidth(widthOf(key, column))];
@@ -214,6 +227,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const groupsPath = `${runtime}.groups`;
     const filterPath = `${basePath}.filter`;
     const filtersPath = `${basePath}.filters`;
+    const wherePath = `${basePath}.where`;
     const groupByPath = `${basePath}.groupBy`;
     const collapsedPath = `${basePath}.collapsedGroups`;
     const filterRowPath = `${basePath}.filterRow`;
@@ -258,9 +272,23 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     let pinNames: string[] = [];
-    /** Writes the tracks, the least row width and the sticky offsets on the host, for the columns as stored or with a drag's width */
+    let hideNames: string[] = [];
+    /** The table's width from its resize entries (0 until measured) and the columns hidden at it */
+    let tableWidth = 0;
+    let hidden = new Set<string>();
+    /**
+     * Writes the tracks, the least row width and the sticky offsets on the host, for the columns as stored or with a drag's
+     * width, and `--table-hide-<index>: none` for each column hidden at the table's width, which the header, filter and row
+     * cells take as their `display`
+     */
     const drawLayout = (widths?: Readonly<Record<string, string>>): void => {
-        const layout = layoutOf(read(columnsPath), widths);
+        const columns = read(columnsPath);
+        hidden = hiddenColumns(columns, tableWidth);
+        const layout = layoutOf(columns, widths, hidden);
+        const hides = Object.keys(isEntry(columns) ? columns : {}).flatMap((key, index) => (hidden.has(key) ? [`--table-hide-${index}`] : []));
+        for (const name of hideNames) if (!hides.includes(name)) host.style.removeProperty(name);
+        for (const name of hides) host.style.setProperty(name, 'none');
+        hideNames = hides;
         host.style.setProperty('--table-columns', layout.tracks);
         host.style.setProperty('--table-min', layout.min);
         for (const name of pinNames) if (!(name in layout.pins)) host.style.removeProperty(name);
@@ -342,19 +370,22 @@ export default function controller({ element, store, basePath }: ControllerConte
         const filters = readFilters(read(filtersPath));
         const groupField = text(read(groupByPath));
         const groupBy = FIELD.test(groupField) ? groupField : '';
-        if (paged() || (quick.trim() === '' && Object.keys(filters).length === 0 && groupBy === '')) {
+        const where = readWhere(read(wherePath));
+        const fixed = Object.keys(where).length > 0;
+        if (paged() || (quick.trim() === '' && Object.keys(filters).length === 0 && groupBy === '' && !fixed)) {
             writeGroups({});
             return undefined;
         }
         const columns = readViewColumns(read(columnsPath));
-        const fields = [...new Set([...columns.map((column) => column.field), ...(groupBy === '' ? [] : [groupBy])])];
+        const fields = [...new Set([...columns.map((column) => column.field), ...(groupBy === '' ? [] : [groupBy]), ...Object.keys(where)])];
         return {
             fields,
             arrange: (keys: string[]): string[] => {
                 const lookup = recordLookup(read(itemsPath), keyText());
                 const template = text(read(`${basePath}._group`));
                 const noValue = text(read(`${basePath}._noValue`));
-                const { order, groups } = arrangeView(keys, (key) => lookup.get(key), {
+                const kept = fixed ? keys.filter((key) => passesWhere(lookup.get(key), where)) : keys;
+                const { order, groups } = arrangeView(kept, (key) => lookup.get(key), {
                     columns,
                     quick,
                     filters,
@@ -436,8 +467,10 @@ export default function controller({ element, store, basePath }: ControllerConte
     const columnPaths = [columnsPath, `${columnsPath}.$all`];
     const sortPaths = [sortByPath, sortDirPath, groupByPath, collapsedPath, `${collapsedPath}.$all`];
     const filterPaths = [filterPath, filtersPath, `${filtersPath}.$all`];
+    const wherePaths = [wherePath, `${wherePath}.$all`];
     store.on(columnPaths, onColumns);
     store.on(filterPaths, onFilters);
+    store.on(wherePaths, onSort);
     store.on([countPath], syncCount);
     store.on([keyPath], onKey);
     store.on([selectablePath], onSelectable);
@@ -466,6 +499,17 @@ export default function controller({ element, store, basePath }: ControllerConte
         scroller = body()?.shadowRoot?.querySelector<HTMLElement>('.list') ?? undefined;
         scroller?.addEventListener('scroll', onBodyScroll, { passive: true });
     };
+
+    /** The table's width comes from resize entries, not a layout read; a change that hides or shows a column draws the layout again */
+    const onWidth = (width: number): void => {
+        if (disposed || width === 0 || width === tableWidth) return;
+        tableWidth = width;
+        const next = hiddenColumns(read(columnsPath), width);
+        if (next.size === hidden.size && [...next].every((key) => hidden.has(key))) return;
+        drawLayout();
+    };
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => onWidth(entries[entries.length - 1]?.contentRect.width ?? 0)) : undefined;
+    resize?.observe(host);
 
     /** The column a resize handle sits in, by the handle's `data-key` */
     const resizeTarget = (event: Event): { key: string; head: HTMLElement } | undefined => {
@@ -782,6 +826,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             disposed = true;
             store.off(columnPaths, onColumns);
             store.off(filterPaths, onFilters);
+            store.off(wherePaths, onSort);
             store.off([countPath], syncCount);
             store.off(watchedRecords, relocateSoon);
             store.off([keyPath], onKey);
@@ -798,7 +843,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             host.style.removeProperty('--table-columns');
             host.style.removeProperty('--table-min');
             host.removeAttribute('data-pin-end');
-            for (const name of pinNames) host.style.removeProperty(name);
+            for (const name of [...pinNames, ...hideNames]) host.style.removeProperty(name);
+            resize?.disconnect();
             delete host.commands;
         }
     };

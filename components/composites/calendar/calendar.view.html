@@ -57,11 +57,11 @@
             </button>
         </section>
     </div>
-    <div class="timeline" if="{{ $.view === 'timeline' }}" role="grid" aria-labelledby="heading" onclick="{{ onClick }}" onkeydown="{{ onKeyDown }}">
+    <div class="timeline" if="{{ $.view === 'timeline' }}" data-scale="{{ $.scale }}" style="--sui-total: {{ $.track.total }}; --sui-min: {{ $.track.min }}; --sui-ticks: {{ $.track.count }}" role="grid" aria-labelledby="heading" onclick="{{ onClick }}" onkeydown="{{ onKeyDown }}">
         <div class="lane heads" role="row">
             <span class="resource corner" role="columnheader">{{ $._resource }}</span>
-            <div class="track hours" aria-hidden="true">
-                <span class="tick" repeat="{{ $hk,$hi,$h in $.hours }}" key="{{ $hk }}">{{ $h.label }}</span>
+            <div class="track ticks" aria-hidden="true">
+                <span class="tick" repeat="{{ $tk,$ti,$t in $.ticks }}" key="{{ $tk }}" style="--sui-days: {{ $t.days }}">{{ $t.label }}</span>
             </div>
         </div>
         <p class="empty" if="{{ $.empty }}">{{ $._empty }}</p>

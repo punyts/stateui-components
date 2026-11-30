@@ -1,5 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { applyLinks, disposeLinks, resolveRowLinks, runtimePath } from '@punyts/stateui-app/core';
+import { applyLinks, disposeLinks, optionLabels, resolveRowLinks, runtimePath } from '@punyts/stateui-app/core';
 import type { Link, Node } from '@punyts/stateui-app/core';
 import { formatValue } from '../shared/format/format.js';
 
@@ -27,7 +27,7 @@ function removeLinked(tree: Entry, nodePath: string, links: readonly Link[]): vo
 
 /**
  * Writes the rows the view draws: `rows.<key>` holds the term and the formatted text of a `field` item (formatted for
- * `$.locale`). A `node` item gets a runtime node under `$.runtime.nodes.<path>.items.<key>` whose `$row` links point
+ * `$.locale`; a code with an entry in the item's `options` shows that entry's label). A `node` item gets a runtime node under `$.runtime.nodes.<path>.items.<key>` whose `$row` links point
  * at `record`, so the node follows the record, also when `record` is re-linked. `rows.<key>.node` is an alias of the
  * runtime `items.<key>` object that holds the node, which gives `<sui-node>` a store path below the component to draw from
  */
@@ -88,6 +88,8 @@ export default function controller({ store, basePath }: ControllerContext) {
         const field = text(item['field']);
         const value = isEntry(record) && field !== '' ? record[field] : undefined;
         if (value === undefined || value === null || value === '' || typeof value === 'object') return empty;
+        const labels = optionLabels(item['options']);
+        if (typeof value === 'string' && Object.hasOwn(labels, value)) return labels[value] as string;
         const format = text(item['format']);
         if (format === '') return String(value);
         const digits = item['fractionDigits'];

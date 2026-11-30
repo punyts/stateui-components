@@ -32,9 +32,11 @@
         "markerList": { "type": "object", "default": {}, "runtime": true },
         "atMin": { "type": "boolean", "default": false, "runtime": true },
         "atMax": { "type": "boolean", "default": false, "runtime": true },
+        "noTiles": { "type": "boolean", "default": true, "runtime": true },
         "_label": { "type": "string", "kind": "content", "default": "Map" },
         "_attribution": { "type": "string", "kind": "content", "default": "" },
         "_zoomIn": { "type": "string", "kind": "content", "default": "Zoom in" },
-        "_zoomOut": { "type": "string", "kind": "content", "default": "Zoom out" }
+        "_zoomOut": { "type": "string", "kind": "content", "default": "Zoom out" },
+        "_noTiles": { "type": "string", "kind": "content", "default": "No map tiles: the map has no tile source" }
     }
 }

@@ -1,7 +1,7 @@
 {
-    "summary": "A calendar of records: month, week, day, agenda and resource timeline views, with a range event for providers",
+    "summary": "A calendar of records: month, week, day, agenda and resource timeline (hours, days or months) views",
     "category": "data",
-    "purposes": ["show bookings on each day of the month", "plan events by week or day", "see appointments on a schedule", "list upcoming appointments as an agenda", "schedule rooms or people on a timeline"],
+    "purposes": ["show bookings on each day of the month", "plan events by week or day", "see appointments on a schedule", "list upcoming appointments as an agenda", "schedule rooms or people on a timeline", "plan projects across months on a timeline"],
     "tokenGroup": "calendar",
     "events": ["select", "open", "range"],
     "tokens": {
@@ -15,6 +15,7 @@
     },
     "properties": {
         "view": { "type": "string", "values": ["month", "week", "day", "agenda", "timeline"], "default": "month", "reflect": true },
+        "scale": { "type": "string", "values": ["hour", "day", "month"], "default": "hour" },
         "date": { "type": "string", "validators": { "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, "default": "" },
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id" },
         "startField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "start" },
@@ -32,6 +33,8 @@
         "dayCount": { "type": "integer", "default": 7, "runtime": true },
         "agenda": { "type": "object", "default": {}, "runtime": true },
         "rows": { "type": "object", "default": {}, "runtime": true },
+        "ticks": { "type": "object", "default": {}, "runtime": true },
+        "track": { "type": "object", "default": { "total": 1440, "min": 15, "count": 0 }, "runtime": true },
         "empty": { "type": "boolean", "default": false, "runtime": true },
         "_previous": { "type": "string", "kind": "content", "default": "Previous" },
         "_next": { "type": "string", "kind": "content", "default": "Next" },

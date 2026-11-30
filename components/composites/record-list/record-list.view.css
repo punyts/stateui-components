@@ -18,14 +18,16 @@
     --sui-row-h: calc(var(--ui-size-control-lg) * 1.5 * var(--ui-density-factor));
 }
 
-/* At most the viewport height, so a list that grows to its rows still scrolls and renders only the rows in view */
+/* At most the viewport height, so a list that grows to its rows still scrolls and renders only the rows in view; no
+   scrollbar gutter until it scrolls, so rows reach the content edge; a table sets --sui-list-gutter: stable on its body
+   and header alike, so its columns line up without a layout read */
 /* No taller than the window, unless a holder that sets the list's height lifts the cap (a board, through --sui-list-max) */
 .list {
     block-size: 100%;
     max-block-size: var(--sui-list-max, 100dvh);
     overflow-y: var(--sui-list-overflow-y, auto);
     overflow-x: var(--sui-list-overflow-x, hidden);
-    scrollbar-gutter: var(--sui-list-gutter, stable);
+    scrollbar-gutter: var(--sui-list-gutter, auto);
 }
 
 .rows {

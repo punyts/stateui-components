@@ -1,5 +1,5 @@
 {
-    "summary": "Cards in columns from a root, joined by curved edges and links across; the consumer draws each card",
+    "summary": "Cards in columns from a root, joined by edges and links across, scaled to fit; the consumer draws each card",
     "category": "graphics",
     "purposes": ["draw a mind map from one root", "map how the parts of a system link up", "show a hierarchy as cards joined by lines", "lay out an org chart sideways"],
     "tokenGroup": "treediagram",
@@ -36,9 +36,11 @@
         "linksShown": { "type": "string", "values": ["selected", "selectedOnly", "always"], "default": "selected" },
         "edgeStyle": { "type": "string", "values": ["curve", "bus", "straight"], "default": "curve" },
         "spacing": { "type": "string", "values": ["sm", "md", "lg"], "default": "md" },
+        "fit": { "type": "string", "values": ["width", "none"], "default": "width" },
         "_label": { "type": "string", "kind": "content", "default": "Diagram" },
         "edges": { "type": "object", "default": {}, "runtime": true },
         "width": { "type": "number", "default": 0, "runtime": true },
-        "height": { "type": "number", "default": 0, "runtime": true }
+        "height": { "type": "number", "default": 0, "runtime": true },
+        "scale": { "type": "number", "default": 1, "runtime": true }
     }
 }

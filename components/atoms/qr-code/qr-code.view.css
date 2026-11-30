@@ -1,8 +1,19 @@
+/* size: md is the size token, sm half of it, lg one and a half */
 :host {
     display: inline-block;
     vertical-align: middle;
     inline-size: var(--ui-qrcode-size);
     block-size: var(--ui-qrcode-size);
+}
+
+:host([size=sm]) {
+    inline-size: calc(var(--ui-qrcode-size) * 0.5);
+    block-size: calc(var(--ui-qrcode-size) * 0.5);
+}
+
+:host([size=lg]) {
+    inline-size: calc(var(--ui-qrcode-size) * 1.5);
+    block-size: calc(var(--ui-qrcode-size) * 1.5);
 }
 
 .code,

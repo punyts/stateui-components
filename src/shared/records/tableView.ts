@@ -1,4 +1,4 @@
-import { FILTER_KINDS, FIELD_PATTERN, compareSortValues, fieldValue, foldText, optionLabels, passesFilters } from '@punyts/stateui-app/core';
+import { BREAKPOINTS, FILTER_KINDS, FIELD_PATTERN, compareSortValues, fieldValue, foldText, optionLabels, passesFilters } from '@punyts/stateui-app/core';
 import type { FilterColumn, SortDirection } from '@punyts/stateui-app/core';
 import { groupKey } from './placeholder.js';
 
@@ -147,3 +147,75 @@ export function recordLookup(records: unknown, key: string): Map<string, unknown
 
 /** A text with `{label}` and `{count}` filled */
 export const fillGroupText = (template: string, label: string, count: number): string => template.split('{label}').join(label).split('{count}').join(String(count));
+
+/** The container widths below which a column with `hideBelow` is hidden, in px: the layout breakpoints */
+export const HIDE_BELOW = ['none', 'sm', 'md', 'lg', 'xl'] as const;
+
+export type HideBelow = (typeof HIDE_BELOW)[number];
+
+/**
+ * The keys of the columns hidden at a table width: a column with `hideBelow` set to a breakpoint is hidden while the
+ * table is narrower than it (`sm` 480, `md` 768, `lg` 1024, `xl` 1280 px). A width of 0 (not measured yet) hides nothing
+ */
+export function hiddenColumns(columns: unknown, width: number): Set<string> {
+    const hidden = new Set<string>();
+    if (!isEntry(columns) || !(width > 0)) return hidden;
+    for (const [key, column] of Object.entries(columns)) {
+        if (!isEntry(column)) continue;
+        const below = pick(column['hideBelow'], HIDE_BELOW);
+        if (below !== 'none' && width < BREAKPOINTS[below]) hidden.add(key);
+    }
+    return hidden;
+}
+
+/** A fixed filter of a record view: the value each named field must hold, as text */
+export type WhereFilter = Readonly<Record<string, string>>;
+
+/** The entries of a `where` map (a map of strings, as the state schema declares it) whose key is a field name */
+export function readWhere(value: unknown): WhereFilter {
+    if (!isEntry(value)) return {};
+    const where: Record<string, string> = {};
+    for (const [field, wanted] of Object.entries(value)) {
+        if (FIELD_PATTERN.test(field) && typeof wanted === 'string') where[field] = wanted;
+    }
+    return where;
+}
+
+/** A number written plainly: an optional minus, digits with no leading zero and an optional fraction with no trailing zero */
+const PLAIN_NUMBER = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]*[1-9])?$/;
+
+/**
+ * Whether a field value is the wanted one, compared by the field's type: a string is the same text, a number is the
+ * number the wanted text writes plainly (`'2'`, `'-1.5'`), a boolean is `'true'` or `'false'`. A field's value is
+ * never turned into text, so `'02'` or `'2.0'` match no number and a string field `'2'` no number 2
+ */
+function sameTyped(value: unknown, wanted: string): boolean {
+    if (typeof value === 'string') return value === wanted;
+    if (typeof value === 'number') return PLAIN_NUMBER.test(wanted) && Number(wanted) === value;
+    if (typeof value === 'boolean') return wanted === (value ? 'true' : 'false');
+    return false;
+}
+
+/** Whether a record holds every value of `where`, each compared by the field's type (`sameTyped`) */
+export function passesWhere(record: unknown, where: WhereFilter): boolean {
+    for (const [field, wanted] of Object.entries(where)) {
+        if (!sameTyped(fieldValue(record, field), wanted)) return false;
+    }
+    return true;
+}
+
+/**
+ * The arrange step of a record view with only a `where` filter: the fields it reads and the keys whose records pass, or
+ * `undefined` when the filter is empty
+ */
+export function whereArrangement(where: WhereFilter, recordOf: () => (key: string) => unknown): { fields: string[]; arrange: (keys: string[]) => string[] } | undefined {
+    const fields = Object.keys(where);
+    if (fields.length === 0) return undefined;
+    return {
+        fields,
+        arrange: (keys) => {
+            const lookup = recordOf();
+            return keys.filter((key) => passesWhere(lookup(key), where));
+        }
+    };
+}

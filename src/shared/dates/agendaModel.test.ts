@@ -65,7 +65,7 @@ describe('buildTimeline', () => {
             ['b', 585, 1, 2]
         ]);
         expect(timeline.rows[1]?.allDay).toEqual([{ key: 'c', title: 'Trip' }]);
-        expect(timeline.hours).toHaveLength(24);
+        expect(timeline.ticks).toHaveLength(24);
     });
 
     it('should clip a record that began the day before to midnight and leave out its time', () => {
@@ -82,5 +82,49 @@ describe('buildTimeline', () => {
 
         // Assert
         expect(timeline.rows.map((row) => row.key)).toEqual(['south', 'north']);
+    });
+
+    it('should lay out the month of the focused date a day a stretch at the day scale, all-day records on the track', () => {
+        // Act
+        const timeline = buildTimeline({ ...input, resources: [], scale: 'day' });
+
+        // Assert
+        expect(timeline.heading).toBe('March 2026');
+        expect(timeline.range).toEqual({ start: '2026-03-01', end: '2026-03-31' });
+        expect(timeline.ticks).toHaveLength(31);
+        expect(timeline.ticks[0]).toEqual({ label: '1', days: 1 });
+        expect(timeline.total).toBe(31 * 1440);
+        const trip = timeline.rows.find((row) => row.key === 'south')?.records.find((record) => record.key === 'c');
+        expect(trip).toMatchObject({ start: 9 * 1440, span: 2 * 1440, time: '' });
+        expect(trip?.label).toMatch(/^Trip, south, Mar 10\s–\s11, 2026$/);
+        expect(timeline.rows.every((row) => row.allDay.length === 0)).toBe(true);
+    });
+
+    it('should lay out the year a month a stretch at the month scale, each as wide as its days', () => {
+        // Act
+        const timeline = buildTimeline({ ...input, resources: [], scale: 'month' });
+
+        // Assert
+        expect(timeline.heading).toBe('2026');
+        expect(timeline.range).toEqual({ start: '2026-01-01', end: '2026-12-31' });
+        expect(timeline.ticks.map((tick) => tick.days)).toEqual([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]);
+        expect(timeline.ticks[0]?.label).toBe('Jan');
+        expect(timeline.minSpan).toBe((365 * 1440) / 96);
+        const north = timeline.rows.find((row) => row.key === 'north')?.records ?? [];
+        expect(north.map((record) => [record.key, record.lane, record.lanes])).toEqual([
+            ['a', 0, 2],
+            ['b', 1, 2]
+        ]);
+    });
+
+    it('should clip a record to the range it starts before', () => {
+        // Arrange
+        const long = readEvents({ x: { title: 'Lease', start: '2025-12-20', end: '2026-01-05', room: 'north' } }, fields);
+
+        // Act
+        const timeline = buildTimeline({ ...input, events: long, focus: '2026-01-15', resources: [], scale: 'day' });
+
+        // Assert
+        expect(timeline.rows[0]?.records[0]).toMatchObject({ key: 'x', start: 0, span: 5 * 1440 });
     });
 });

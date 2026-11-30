@@ -1,5 +1,6 @@
 {
     "_label": "Carte",
     "_zoomIn": "Zoom avant",
-    "_zoomOut": "Zoom arrière"
+    "_zoomOut": "Zoom arrière",
+    "_noTiles": "Aucune tuile : la carte n’a pas de source de tuiles"
 }

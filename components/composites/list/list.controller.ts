@@ -2,6 +2,7 @@ import type { ControllerContext } from '@punyts/stateui';
 import { runtimePath } from '@punyts/stateui-app/core';
 import { createSortOrder, readSortDirection } from '../shared/order/sortOrder.js';
 import { readTotal } from '../shared/records/recordIndex.js';
+import { readWhere, recordLookup, whereArrangement } from '../shared/records/tableView.js';
 import type { RecordViewElement } from '../shared/records/recordView.js';
 import { createSelection, readSelectionMode } from '../shared/selection/selection.js';
 
@@ -49,6 +50,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const bodyPath = `${basePath}.body`;
     const keyPath = `${basePath}.key`;
     const itemsPath = `${basePath}.items`;
+    const wherePaths = [`${basePath}.where`, `${basePath}.where.$all`];
     const selectablePath = `${basePath}.selectable`;
     const sortByPath = `${basePath}.sortBy`;
     const sortDirPath = `${basePath}.sortDir`;
@@ -127,6 +129,14 @@ export default function controller({ element, store, basePath }: ControllerConte
         schedule: (run) => {
             const id = requestAnimationFrame(run);
             return () => cancelAnimationFrame(id);
+        },
+        //`where` keeps the records whose fields hold its values; a paged source filters for itself
+        arrange: () => {
+            if (paged()) return undefined;
+            return whereArrangement(readWhere(store.get<unknown>(wherePaths[0] as string)), () => {
+                const lookup = recordLookup(store.get<unknown>(itemsPath), text(keyPath, 'id'));
+                return (key) => lookup.get(key);
+            });
         }
     });
 
@@ -158,6 +168,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on([keyPath], onKey);
     store.on([selectablePath], onSelectable);
     store.on(sortPaths, onSort);
+    store.on(wherePaths, onTotal);
     store.on([totalPath], onTotal);
 
     /**
@@ -229,6 +240,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off([keyPath], onKey);
             store.off([selectablePath], onSelectable);
             store.off(sortPaths, onSort);
+            store.off(wherePaths, onTotal);
             store.off([totalPath], onTotal);
             sort.dispose();
             if (aliased) store.unlink(currentAlias);

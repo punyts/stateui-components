@@ -8,6 +8,7 @@
     "commands": ["validate", "focusFirstError", "submit", "reset", "commit"],
     "tokens": {
         "gap": "{space.gap.md}",
+        "width": { "max": "calc({size.control.md} * 16)" },
         "summary": {
             "padding": "{space.inset.md}",
             "radius": "{radius.md}",
@@ -15,6 +16,7 @@
         }
     },
     "properties": {
+        "width": { "type": "string", "values": ["readable", "full"], "default": "readable", "reflect": true },
         "validateOn": { "type": "string", "values": ["blur", "change", "submit"], "default": "blur" },
         "disabled": { "type": "boolean", "default": false },
         "actions": { "type": "node" },

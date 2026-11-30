@@ -3,9 +3,22 @@
     overflow: auto;
 }
 
+/* Sized to the drawing at its scale; the stage holds it unscaled */
 .diagram {
     position: relative;
     min-inline-size: 100%;
+    inline-size: calc(var(--sui-w) * var(--sui-scale, 1));
+    block-size: calc(var(--sui-h) * var(--sui-scale, 1));
+}
+
+.stage {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--sui-w);
+    block-size: var(--sui-h);
+    transform: scale(var(--sui-scale, 1));
+    transform-origin: 0 0;
 }
 
 .edges {

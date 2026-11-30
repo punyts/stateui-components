@@ -1,5 +1,6 @@
 {
     "_label": "Mapa",
     "_zoomIn": "Acercar",
-    "_zoomOut": "Alejar"
+    "_zoomOut": "Alejar",
+    "_noTiles": "Sin teselas: el mapa no tiene fuente de teselas"
 }

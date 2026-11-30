@@ -3,6 +3,7 @@ import type { ControllerContext } from '@punyts/stateui';
 import { runtimePath } from '@punyts/stateui-app/core';
 import { placeholderOwner } from '../shared/records/placeholder.js';
 import type { RecordViewElement } from '../shared/records/recordView.js';
+import { syncTemplate, treeRowFor } from '../shared/records/defaultRows.js';
 import { buildTree, flattenModel } from '../shared/records/tree.js';
 import type { TreeModel, TreeOptions, TreeRow } from '../shared/records/tree.js';
 import { createSelection, readSelectionMode } from '../shared/selection/selection.js';
@@ -10,7 +11,6 @@ import { createSelection, readSelectionMode } from '../shared/selection/selectio
 /** The properties of the tree that its `recordList` body reads through a link, by the body's property name */
 const PASSED: Readonly<Record<string, string>> = {
     records: 'records',
-    row: 'row',
     key: 'key',
     rowHeight: 'rowHeight',
     selected: 'selected'
@@ -26,7 +26,8 @@ interface CommandHost {
 
 /**
  * The body of the tree is a `recordList` node held in the runtime property `body` and drawn with `<sui-node>`, like the
- * list. Its `records`, `row`, `key`, `rowHeight` and `selected` are store aliases of the tree's own, so the slot pool, the `$row` links and
+ * list. Its `records`, `key`, `rowHeight` and `selected` are store aliases of the tree's own and its `row` one of the runtime
+ * `row` (the author's row, or the text of `labelField` while `row` is the default), so the slot pool, the `$row` links and
  * the recycling are the record view's. The tree turns the records into the rows to show (`flattenTree`, in
  * `src/shared/records/tree.ts`): `expanded` lists the keys whose children are shown, and the result is written as the
  * body's `order` (a runtime property aliased as `order`), so opening or closing a record changes the order and nothing else:
@@ -93,7 +94,15 @@ export default function controller({ element, store, basePath }: ControllerConte
         const prefix = segments.slice(0, length).join('.');
         if (store.get<unknown>(prefix) === undefined) store.set(prefix, {});
     }
+    //the body draws the runtime `row`: the author's row, or while that is the default one, a text of `labelField`; the document is never written
+    const rowPath = `${basePath}.row`;
+    const rowPaths = [rowPath, `${rowPath}.$all`, `${basePath}.labelField`];
+    const syncRow = (): void => {
+        if (!disposed) syncTemplate(store, `${runtime}.row`, treeRowFor(store.get<unknown>(rowPath), text('labelField', 'label')));
+    };
+    syncRow();
     const linked: string[] = [];
+    if (store.link(`${bodyPath}.row`, `${runtime}.row`, { allowMissing: true })) linked.push(`${bodyPath}.row`);
     for (const [name, source] of Object.entries(PASSED)) {
         const alias = `${bodyPath}.${name}`;
         if (store.link(alias, `${basePath}.${source}`, { allowMissing: true })) linked.push(alias);
@@ -183,6 +192,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const expandedPaths = [expandedPath, `${expandedPath}.$all`];
     store.on(watchedRecords, onRecords);
     store.on(fieldPaths, onFields);
+    store.on(rowPaths, syncRow);
     store.on(expandedPaths, schedule);
 
     const selection = createSelection({
@@ -361,6 +371,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             disposed = true;
             store.off(watchedRecords, onRecords);
             store.off(fieldPaths, onFields);
+            store.off(rowPaths, syncRow);
             store.off(expandedPaths, schedule);
             store.off([selectablePath], onSelectable);
             selection.dispose();

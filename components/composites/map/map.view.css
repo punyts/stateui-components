@@ -28,6 +28,23 @@
     inset: 0;
 }
 
+/* No tile source: the notice stands in the middle of the fill, under the markers */
+.notice {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: var(--ui-map-padding);
+    color: var(--ui-color-text-muted);
+    font-family: var(--ui-text-caption-family);
+    font-size: var(--ui-text-caption-size);
+    line-height: var(--ui-text-caption-leading);
+    text-align: center;
+    pointer-events: none;
+}
+
 .tile {
     position: absolute;
     display: block;

@@ -1,6 +1,64 @@
 # Changelog
 
 ## Unreleased
+- **`table` columns fit a phone: `minWidth` and `hideBelow`.** A column's `minWidth` (24 to 2000 px) is its least
+  width (track `minmax(<minWidth>px, …)`, counted in the sideways scroll width); `hideBelow` (`sm`, `md`, `lg`, `xl`)
+  hides it while the table is narrower than that breakpoint. The width comes from a resize observer on the host; a
+  hidden column takes no track, and its header, filter and row cells take `display` from `--table-hide-<index>`.
+  Tests: `test/composites/record-views.test.ts`, `src/shared/records/tableView.test.ts`,
+  `test/composites/authoring-layout.browser.test.ts` (not yet run).
+- **`where` on `table`, `list` and `recordGrid`: a fixed filter by field.** A map of field to text; only records
+  whose fields hold those values are shown, so a floor plan lists the rooms of one floor. A field is compared by its
+  type and never turned into text: a string field is the same text, a number field the number the text writes plainly
+  (`'2'`, `'-1.5'`; not `'02'` or `'2.0'`), a boolean field `'true'` or `'false'`; values that are not strings are
+  ignored, as the state schema declares a map of strings. On `recordGrid` the shown keys (its `order` or the record order, filtered) are the runtime `order`. A
+  paged source filters for itself. Tests: `test/composites/record-views.test.ts`,
+  `src/shared/records/tableView.test.ts`.
+- **Record views reserve no scrollbar gutter until they scroll.** Fix: `recordList` and `recordGrid` ended about 15 px
+  short of the content edge. Their gutter is `auto`. A `table` keeps a stable gutter on its header and its body
+  alike, so its columns line up whether the body scrolls or not, with no layout read. Tests:
+  `test/composites/authoring-layout.browser.test.ts`, `test/composites/record-list-viewport.browser.test.ts`
+  (not yet run).
+- **`descriptionList` items take `options`.** A code value with an entry shows its `_label`, as a table column
+  does. Test: `test/composites/record-views.test.ts`.
+- **`panel` header actions wrap.** Fix: at 375 px they overlapped the title and overflowed the edge; the header now
+  wraps, the actions go to the next line at the end and wrap among themselves. Test:
+  `test/composites/authoring-layout.browser.test.ts` (not yet run).
+- **`form` has a readable width.** New `width` (`readable` default, `full`) and token `form.width.max` (16
+  `size.control.md`): a form is at most that wide, so a sign-in form no longer spans 1240 px. Breaking: a form that
+  should fill a wide screen sets `width: full`. Test: `test/composites/authoring-layout.browser.test.ts` (not yet run).
+- **`qrCode` takes the shared `size`.** `sm` is half the `qrcode.size` token, `lg` one and a half. Covered by the
+  catalog test.
+- **`tree`'s default row draws `labelField`.** Fix: the default `text` row read `$row.label` whatever `labelField`
+  said; it now reads `$row.<labelField>`. The default row lives at the runtime path `row` and is never written into the
+  document; an authored `row` is copied there (`treeRowFor` in `src/shared/records/defaultRows.ts`). Test:
+  `test/composites/record-views.test.ts`.
+- **`board` draws cards without a `card` node.** A record is a `card` (`padding: sm`) titled by `labelField`, kept at
+  the runtime path `card` and never written into the document; an authored `card` is copied there and a remount
+  follows `labelField` (`boardCardFor`). Fix: the default card was empty after a remount. Test:
+  `test/composites/record-views.test.ts`.
+- **`treeDiagram` draws after mount and fits its host's width.** Fix: when the layout's `width`, `height` or `edges`
+  are dropped after a layout, as a write over the node at mount does, the diagram lays out again; before, it stayed at
+  no size and the host clipped every card until a viewport resize. New `fit` (`width` default, `none`): a diagram
+  wider than its host is scaled down to the host's width (runtime `scale`, `fitScale` in `layoutTree.ts`), the
+  cards and edges in a `.stage` under `transform: scale()`. While it fits, the host keeps `scrollbar-gutter: stable`,
+  and a width change of at most a scrollbar's width (24 px) back to the width before is ignored (`settleRoom`), so the
+  scale does not swing as a scrollbar comes and goes. Tests: `test/composites/tree-diagram.test.ts`,
+  `src/shared/diagram/layoutTree.test.ts`, `test/composites/tree-diagram.browser.test.ts` (not yet run).
+- **`map` shows a notice when it has no tile source.** With no usable `tiles` template (the empty default, http, or
+  `{s}` subdomains) runtime `noTiles` is true and content `_noTiles` ("No map tiles: the map has no tile source")
+  is shown over the map instead of a silent grey area. Tests: `test/composites/map.test.ts`,
+  `test/composites/map.browser.test.ts` (not yet run).
+- **`calendar` timeline takes a day or month scale.** New `scale` (`hour` default, `day`, `month`): `day` draws
+  the month of `date` a day a column, `month` its year a month a column, each month as wide as its days. Paging and
+  `range` follow the scale. At the wider scales all-day records are placed on the track, clipped to the range, with
+  their dates in their names, and a record is drawn at least a 96th of the track. Runtime `ticks` and `track`
+  (starting as a whole day, so the timeline's `--sui-total` is never empty before the first draw); the
+  timeline model's `hours` is replaced by `ticks`, `total` and `minSpan`. Breaking. Tests:
+  `src/shared/dates/agendaModel.test.ts`, `src/shared/dates/calendarModel.test.ts`,
+  `test/composites/calendar-timeline.test.ts`, `test/composites/calendar-agenda.browser.test.ts` (not yet run).
+- **Every catalog component is placed in the starter seeds** (docs/design/statenet-seed.md, stage 2). The check
+  example's app test made moves here, over statenet's demo and showcase seeds. Covered by `test/seeds.test.ts`.
 - **`drawImage` draws a raster image; `data:` URLs are refused.** Breaking. `raster` takes a raster image (usually
   linked), drawn in place of `src`; `src` is an object, the reference of a png, jpeg, gif or webp file, and any
   string (a `data:`, `https:` or `javascript:` URL, a file name) is `SUI-STATE-INVALID` in the document check and

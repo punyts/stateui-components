@@ -225,4 +225,36 @@ describe('treeDiagram in Chromium', () => {
         expect(selects).toEqual(['orders', '']);
         expect(mounted.store.get('$.app.selected')).toBe('');
     });
+
+    it('should scale a diagram wider than its box down to the box width, and keep full size with fit none', async () => {
+        // Arrange
+        const mounted = await mountDiagram();
+        const width = mounted.store.get('$.app.width') as number;
+
+        // Act
+        (mounted.element as HTMLElement).style.inlineSize = `${Math.round(width / 2)}px`;
+        await settle();
+        const scaled = root(mounted).querySelector<HTMLElement>('.diagram')!.getBoundingClientRect().width;
+        mounted.store.set('$.app.fit', 'none');
+        await settle();
+
+        // Assert
+        expect(scaled).toBeLessThanOrEqual(Math.round(width / 2) + 1);
+        expect(mounted.store.get('$.app.scale')).toBe(1);
+        expect(root(mounted).querySelector<HTMLElement>('.diagram')!.getBoundingClientRect().width).toBeCloseTo(width, 0);
+    });
+
+    it('should draw again when a write drops the size it laid out', async () => {
+        // Arrange
+        const mounted = await mountDiagram();
+        const height = mounted.store.get('$.app.height') as number;
+
+        // Act
+        mounted.store.set('$.app.height', 0);
+        await settle();
+
+        // Assert
+        expect(mounted.store.get('$.app.height')).toBe(height);
+        expect(mounted.element.getBoundingClientRect().height).toBeGreaterThan(0);
+    });
 });

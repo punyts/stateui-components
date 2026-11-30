@@ -232,3 +232,33 @@ describe('buildTimeView', () => {
         expect(model.heading).toContain('März');
     });
 });
+
+describe('timeline scales', () => {
+    it('should page the timeline a day, a month or a year by its scale', () => {
+        // Arrange
+        const focus = '2026-03-31';
+
+        // Act
+        const steps = [stepDate('timeline', focus, 1), stepDate('timeline', focus, 1, 'day'), stepDate('timeline', focus, -1, 'month')];
+        const keys = [
+            dateForKey('PageDown', focus, { view: 'timeline', firstDay: 0, rtl: false, shift: false, scale: 'day' }),
+            dateForKey('PageUp', focus, { view: 'timeline', firstDay: 0, rtl: false, shift: false, scale: 'month' })
+        ];
+
+        // Assert
+        expect(steps).toEqual(['2026-04-01', '2026-04-30', '2025-03-31']);
+        expect(keys).toEqual(['2026-04-30', '2025-03-31']);
+    });
+
+    it('should give the visible range of the timeline at each scale', () => {
+        // Act
+        const ranges = (['hour', 'day', 'month'] as const).map((scale) => visibleRange('timeline', '2028-02-10', 0, scale));
+
+        // Assert
+        expect(ranges).toEqual([
+            { start: '2028-02-10', end: '2028-02-10' },
+            { start: '2028-02-01', end: '2028-02-29' },
+            { start: '2028-01-01', end: '2028-12-31' }
+        ]);
+    });
+});

@@ -429,3 +429,36 @@ export function layoutTree(input: LayoutTreeInput): LayoutTreeOutput {
 function reach(edges: readonly PlacedEdge[], axis: 0 | 1): number[] {
     return edges.flatMap((edge) => (/[CQ]/.test(edge.path) ? [] : [...edge.path.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((match) => Number(match[axis + 1]) + 1)));
 }
+
+/**
+ * The scale a diagram `width` pixels wide is drawn at in a box `room` pixels wide: 1 when it fits or the room is not
+ * known (0 or less), else the share that fits, never above 1. Rounded down to 4 places, so the scaled drawing is never
+ * a fraction of a pixel wider than the box
+ */
+export function fitScale(width: number, room: number): number {
+    if (!Number.isFinite(width) || !Number.isFinite(room) || width <= 0 || room <= 0 || width <= room) return 1;
+    return Math.floor((room / width) * 10000) / 10000;
+}
+
+/** The widest a scrollbar is taken to be, in pixels */
+export const MAX_SCROLLBAR = 24;
+
+/** The widths a fitting diagram's host has had: the one it is scaled to now and the one before the last change */
+export interface RoomHistory {
+    room: number;
+    before: number;
+}
+
+/**
+ * The width a fitting diagram is scaled to once its host measures `width`. A change of at most `MAX_SCROLLBAR` pixels
+ * that goes back to the width before the last change is a scrollbar coming and going as the scale changes the height,
+ * and is ignored, so the scale settles instead of swinging between two values. `history` is updated in place
+ */
+export function settleRoom(history: RoomHistory, width: number): number {
+    if (width === history.room) return history.room;
+    const undoes = width === history.before && Math.abs(width - history.room) <= MAX_SCROLLBAR;
+    if (undoes) return history.room;
+    history.before = history.room;
+    history.room = width;
+    return width;
+}

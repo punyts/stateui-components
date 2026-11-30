@@ -1,6 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { CALENDAR_VIEWS, buildMonth, buildTimeView, dateForKey, stepDate } from '../shared/dates/calendarModel.js';
-import type { CalendarView, MonthCell, TimeDay, VisibleRange } from '../shared/dates/calendarModel.js';
+import { CALENDAR_VIEWS, TIMELINE_SCALES, buildMonth, buildTimeView, dateForKey, stepDate } from '../shared/dates/calendarModel.js';
+import type { CalendarView, MonthCell, TimeDay, TimelineScale, VisibleRange } from '../shared/dates/calendarModel.js';
 import { buildAgenda, buildTimeline } from '../shared/dates/agendaModel.js';
 import type { TimelineResource } from '../shared/dates/agendaModel.js';
 import { readEvents } from '../shared/dates/events.js';
@@ -39,10 +39,13 @@ const fill = (template: unknown, count: number | string): string => (typeof temp
  *
  * `view: "agenda"` lists the days of the month of `date` that have records (`agenda`), each a button that selects the
  * day and its records with their times; Page Up and Page Down move a month. `view: "timeline"` draws the day of `date`
- * with a row per resource (`rows`) and its 24 hours across: `resources` (a keyed map of `_label`) names the rows in
+ * with a row per resource (`rows`) and its ticks across (24 hours by default): `resources` (a keyed map of `_label`) names the rows in
  * order, or, empty, the rows are the resources the day's records name in `resourceField`. A timed record is placed by
  * `--sui-start` and `--sui-span` along the row, and records of a row that overlap take lanes (`--sui-lane`,
- * `--sui-row-lanes`), so the row grows. Both show `_empty` when there is nothing to list
+ * `--sui-row-lanes`), so the row grows. `scale` sets the timeline's span: `hour` (the default) the day, `day` its
+ * month a day each, `month` its year a month each (`ticks`, each as wide as its days); at the wider scales all-day
+ * records are placed on the track too, the previous and next buttons and Page Up and Page Down move a month or a year,
+ * and `range` covers the month or the year. Both show `_empty` when there is nothing to list
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const path = (name: string): string => `${basePath}.${name}`;
@@ -58,6 +61,10 @@ export default function controller({ element, store, basePath }: ControllerConte
     const view = (): CalendarView => {
         const value = read('view');
         return typeof value === 'string' && (CALENDAR_VIEWS as readonly string[]).includes(value) ? (value as CalendarView) : 'month';
+    };
+    const scale = (): TimelineScale => {
+        const value = read('scale');
+        return typeof value === 'string' && (TIMELINE_SCALES as readonly string[]).includes(value) ? (value as TimelineScale) : 'hour';
     };
     /** The focused date: `date` when it is an ISO date, otherwise today */
     const focus = (): string => {
@@ -158,7 +165,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         month: ['weekdays', 'weeks'],
         time: ['days', 'hours'],
         agenda: ['agenda'],
-        timeline: ['rows', 'hours']
+        timeline: ['rows', 'ticks']
     };
     const clearOthers = (kind: keyof typeof OWN): void => {
         const kept = new Set(OWN[kind]);
@@ -193,7 +200,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     const drawTimeline = (): VisibleRange => {
-        const model = buildTimeline({ focus: focus(), events: loadEvents(), locale: locale(), today: todayIso(), resources: resourceRows() });
+        const model = buildTimeline({ focus: focus(), events: loadEvents(), locale: locale(), today: todayIso(), resources: resourceRows(), scale: scale() });
         const rows: Record<string, unknown> = {};
         model.rows.forEach((row, index) => {
             const records: Record<string, unknown> = {};
@@ -206,13 +213,14 @@ export default function controller({ element, store, basePath }: ControllerConte
             });
             rows[`r${index}`] = { key: row.key, label: row.label, lanes: Math.max(1, ...row.records.map((record) => record.lanes)), records, allDay };
         });
-        const hours: Record<string, unknown> = {};
-        model.hours.forEach((label, index) => {
-            hours[`h${index}`] = { label };
+        const ticks: Record<string, unknown> = {};
+        model.ticks.forEach((tick, index) => {
+            ticks[`t${index}`] = { label: tick.label, days: tick.days };
         });
         clearOthers('timeline');
         store.set(path('heading'), model.heading);
-        store.set(path('hours'), hours);
+        store.set(path('track'), { total: model.total, min: model.minSpan, count: model.ticks.length });
+        store.set(path('ticks'), ticks);
         store.set(path('rows'), rows);
         store.set(path('empty'), model.rows.length === 0);
         return model.range;
@@ -263,7 +271,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         onRecords();
     };
     const fieldPaths = FIELD_NAMES.map(path);
-    const settingPaths = [path('date'), path('view'), path('_more'), path('_moreLabel'), path('resources'), `${path('resources')}.$all`, '$.locale'];
+    const settingPaths = [path('date'), path('view'), path('scale'), path('_more'), path('_moreLabel'), path('resources'), `${path('resources')}.$all`, '$.locale'];
     store.on(watchedRecords, onRecords);
     store.on(fieldPaths, onFields);
     store.on(settingPaths, schedule);
@@ -287,8 +295,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     return {
-        onPrevious: () => moveTo(stepDate(view(), focus(), -1), false),
-        onNext: () => moveTo(stepDate(view(), focus(), 1), false),
+        onPrevious: () => moveTo(stepDate(view(), focus(), -1, scale()), false),
+        onNext: () => moveTo(stepDate(view(), focus(), 1, scale()), false),
         onToday: () => moveTo(todayIso(), false),
         onClick: (event: Event) => {
             const record = marked(event, 'record');
@@ -316,7 +324,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (!NAVIGATION_KEYS.has(event.key)) return;
             // The agenda lists only days with records, so only a page (a month) is a move there
             if (view() === 'agenda' && event.key !== 'PageUp' && event.key !== 'PageDown') return;
-            const next = dateForKey(event.key, current, { view: view(), firstDay: firstDayOf(locale()), rtl: rtl(), shift: event.shiftKey });
+            const next = dateForKey(event.key, current, { view: view(), firstDay: firstDayOf(locale()), rtl: rtl(), shift: event.shiftKey, scale: scale() });
             if (next === undefined) return;
             event.preventDefault();
             moveTo(next, true);

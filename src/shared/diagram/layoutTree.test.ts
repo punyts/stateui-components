@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutTree } from './layoutTree.js';
+import { MAX_SCROLLBAR, fitScale, layoutTree, settleRoom } from './layoutTree.js';
 import type { TreeNodeIn } from './layoutTree.js';
 
 const card = (id: string, parent: string | null, width = 100, height = 20): TreeNodeIn => ({ id, parent, width, height });
@@ -168,5 +168,62 @@ describe('layoutTree', () => {
         expect(path('home', 'reports')).toBe('M224,180 L256,180 L256,344 L287,344');
         expect(path('theme', 'frame')).toBe('M120,584 L120,516');
         expect(output.edges.some((edge) => edge.kind === 'tree' && edge.from === 'frame')).toBe(false);
+    });
+});
+
+describe('fitScale', () => {
+    it('should keep a diagram that fits its box at full size', () => {
+        // Arrange
+        const width = 600;
+
+        // Act
+        const scale = fitScale(width, 800);
+
+        // Assert
+        expect(scale).toBe(1);
+    });
+
+    it('should scale a wider diagram down to the width of its box, never past it', () => {
+        // Arrange
+        const width = 1000;
+
+        // Act
+        const scale = fitScale(width, 343);
+
+        // Assert
+        expect(scale).toBe(0.343);
+        expect(fitScale(3, 1) * 3).toBeLessThanOrEqual(1);
+    });
+
+    it('should keep full size while the box or the diagram has no width yet', () => {
+        // Arrange
+        const cases: [number, number][] = [
+            [1000, 0],
+            [0, 300],
+            [Number.NaN, 300]
+        ];
+
+        // Act
+        const scales = cases.map(([width, room]) => fitScale(width, room));
+
+        // Assert
+        expect(scales).toEqual([1, 1, 1]);
+    });
+});
+
+describe('settleRoom', () => {
+    it('should ignore a scrollbar that comes and goes, and take any other width', () => {
+        // Arrange
+        const history = { room: 0, before: 0 };
+
+        // Act
+        const first = settleRoom(history, 800);
+        const narrowed = settleRoom(history, 785);
+        const undone = settleRoom(history, 800);
+        const resized = settleRoom(history, 600);
+        const wide = settleRoom(history, 600 + MAX_SCROLLBAR + 1);
+
+        // Assert
+        expect([first, narrowed, undone, resized, wide]).toEqual([800, 785, 785, 600, 600 + MAX_SCROLLBAR + 1]);
     });
 });

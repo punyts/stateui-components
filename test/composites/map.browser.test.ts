@@ -124,4 +124,19 @@ describe('map in Chromium', () => {
         expect(all(mounted.element, '.tile')).toHaveLength(0);
         expect(all(mounted.element, '.marker')).toHaveLength(2);
     });
+
+    it('should show its notice over the fill when it has no tile source, and none with one', async () => {
+        // Arrange
+        const mounted = await mountMap({ tiles: '' });
+        const shown = all(mounted.element, '.notice').map((node) => node.textContent?.trim());
+
+        // Act
+        mounted.store.set('$.app.tiles', TILES);
+        await until(() => all(mounted.element, '.tile').length > 0);
+
+        // Assert
+        expect(shown).toEqual(['No map tiles: the map has no tile source']);
+        expect(all(mounted.element, '.notice')).toHaveLength(0);
+        expect(all(mounted.element, '.marker')).toHaveLength(2);
+    });
 });

@@ -1,5 +1,6 @@
 {
     "_label": "Karte",
     "_zoomIn": "Vergrößern",
-    "_zoomOut": "Verkleinern"
+    "_zoomOut": "Verkleinern",
+    "_noTiles": "Keine Kartenkacheln: die Karte hat keine Kachelquelle"
 }

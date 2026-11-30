@@ -238,12 +238,12 @@ describe('recordList positioning and observer in Chromium', () => {
         expect(mounted.store.get<unknown>('$.app.window')).toEqual({ first: 40, count: runtime?.count });
     });
 
-    it('should keep a stable scrollbar gutter on the scrolling body', async () => {
+    it('should keep no scrollbar gutter on its own, so a list that does not scroll reaches its edge', async () => {
         // Arrange
         const mounted = await mountList(10, 200);
 
         // Act and Assert
-        expect(getComputedStyle(scroller(mounted)).scrollbarGutter).toBe('stable');
+        expect(getComputedStyle(scroller(mounted)).scrollbarGutter).toBe('auto');
     });
 });
 

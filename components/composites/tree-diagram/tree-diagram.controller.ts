@@ -2,9 +2,10 @@ import { report } from '@punyts/core';
 import { applyLinks, disposeLinks, resolveRowLinks, runtimePath } from '@punyts/stateui-app/core';
 import type { Link, Node } from '@punyts/stateui-app/core';
 import type { ControllerContext } from '@punyts/stateui';
-import { layoutTree } from '../shared/diagram/layoutTree.js';
-import type { LayoutTreeOptions, TreeLinkIn, TreeNodeIn } from '../shared/diagram/layoutTree.js';
+import { fitScale, layoutTree, settleRoom } from '../shared/diagram/layoutTree.js';
+import type { LayoutTreeOptions, RoomHistory, TreeLinkIn, TreeNodeIn } from '../shared/diagram/layoutTree.js';
 import { removeLinked } from '../shared/records/slotPool.js';
+import { isUnrendered } from '../shared/records/viewport.js';
 
 /** A card as the view draws it, under `cards.<name>`; `node.main` is the card template drawn for its record */
 interface Card {
@@ -80,7 +81,11 @@ const textOf = (value: unknown): string => (typeof value === 'string' ? value : 
  * is the card's own. A double press or Enter raises `open` with { id, box }. `box` is the card's place in the diagram
  * ({ x, y, width, height }), for a viewport's `lookAt`. The cards are a tree for the keyboard: one tab stop, the arrows move along the tree, Space selects.
  * The layout runs again when the records, the links, the template or the options change and when a card's size changes;
- * a layout of a new size or a new set of cards raises `layout` with { width, height }.
+ * a layout of a new size or a new set of cards raises `layout` with { width, height }. With `fit: "width"` (the default)
+ * a diagram wider than the component is drawn scaled down to its width (`scale`, from a `ResizeObserver` on the
+ * host); `fit: "none"` keeps it at full size and the component scrolls. `width`, `height` and `box` stay unscaled.
+ * The layout's outputs (`width`, `height`, `edges`) are watched: a write over the diagram's node that drops them (an
+ * instance laid over the definition after mount) places the cards again.
  * A parent loop leaves its cards out, reported once as `SUI-RUN-BINDING`
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
@@ -93,6 +98,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     const edgesPath = `${basePath}.edges`;
     const fieldNames = ['key', 'parentField', 'wrapField', 'xField', 'yField', 'edgeField', 'widthField', 'heightField'] as const;
     const optionPaths = ['twoSided', 'columns', 'spacing', 'leafBlock', 'blockGap', 'linksShown', 'edgeStyle'].map((name) => `${basePath}.${name}`);
+    const fitPath = `${basePath}.fit`;
+    const scalePath = `${basePath}.scale`;
+    const outputPaths = [`${basePath}.width`, `${basePath}.height`, edgesPath];
     let disposed = false;
     let scheduled = false;
     let cards = new Map<string, Card>();
@@ -103,6 +111,11 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** The size and card count of the last layout raised */
     let laidOut = '';
     let observer: ResizeObserver | undefined;
+    let hostObserver: ResizeObserver | undefined;
+    /** The host's content width (0 until it is measured) and the one before, so a scrollbar that comes and goes is ignored */
+    const rooms: RoomHistory = { room: 0, before: 0 };
+    /** The size of the last layout written, so a write that drops it is seen */
+    let written: { width: number; height: number } | undefined;
     let reportedLoop = '';
     let tabId = '';
     const names = new Map<string, string>();
@@ -259,6 +272,8 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     /** Measures the drawn cards, lays them out with `layoutTree`, and places them and the edges */
     const place = (): void => {
+        // The outputs are rewritten below: until then a write of one does not mean they were dropped
+        written = undefined;
         sizes = new Map();
         for (const card of cardElements()) {
             const id = card.dataset['id'];
@@ -324,12 +339,32 @@ export default function controller({ element, store, basePath }: ControllerConte
         store.set(edgesPath, map);
         setIfChanged(`${basePath}.width`, layout.width);
         setIfChanged(`${basePath}.height`, layout.height);
+        written = { width: layout.width, height: layout.height };
+        rescale();
         // A new size or a new set of cards is a new layout: a viewport around the diagram can fit it now
         const laid = `${layout.width}x${layout.height}x${layout.nodes.length}`;
         if (laid !== laidOut) {
             laidOut = laid;
             element.dispatchEvent(new CustomEvent('layout', { detail: { width: layout.width, height: layout.height }, bubbles: true, composed: true }));
         }
+    };
+
+    /** The scale the diagram is drawn at: it fits the host's width unless `fit` is `none` */
+    const rescale = (): void => {
+        const width = store.get<unknown>(`${basePath}.width`);
+        const fitting = text('fit', 'width') !== 'none';
+        // A fitting host keeps the room of its scrollbar, so the scrollbar a taller drawing brings does not change the width it fits
+        if (fitting) (element as HTMLElement).style.setProperty('scrollbar-gutter', 'stable');
+        else (element as HTMLElement).style.removeProperty('scrollbar-gutter');
+        setIfChanged(scalePath, !fitting || typeof width !== 'number' ? 1 : fitScale(width, rooms.room));
+    };
+
+    /** Places the cards again when a write over the node dropped the layout's outputs, which the view sizes the diagram by */
+    const onOutputs = (): void => {
+        if (written === undefined || scheduled || disposed) return;
+        const edgesNow = store.get<unknown>(edgesPath);
+        const intact = store.get<unknown>(`${basePath}.width`) === written.width && store.get<unknown>(`${basePath}.height`) === written.height && isRecord(edgesNow);
+        if (!intact) schedule();
     };
 
     const show = (): void => {
@@ -382,6 +417,20 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(optionPaths, schedule);
     store.on([cardPath], schedule);
     store.on([selectedPath], onSelected);
+    store.on([fitPath, scalePath], rescale);
+    store.on(outputPaths, onOutputs);
+
+    /** The host's width, which a diagram that fits is scaled to */
+    if (typeof ResizeObserver !== 'undefined') {
+        hostObserver = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                if (disposed || isUnrendered(entry)) continue;
+                settleRoom(rooms, Math.floor(entry.contentRect.width));
+                rescale();
+            }
+        });
+        hostObserver.observe(element);
+    }
 
     /** The card's place in the diagram, for a viewport's `lookAt` */
     const boxOf = (id: string): { x: number; y: number; width: number; height: number } => {
@@ -460,12 +509,15 @@ export default function controller({ element, store, basePath }: ControllerConte
         dispose: () => {
             disposed = true;
             observer?.disconnect();
+            hostObserver?.disconnect();
             store.off(watched, schedule);
             store.off(fieldPaths, onFields);
             store.off(linkPaths, schedule);
             store.off(optionPaths, schedule);
             store.off([cardPath], schedule);
             store.off([selectedPath], onSelected);
+            store.off([fitPath, scalePath], rescale);
+            store.off(outputPaths, onOutputs);
             for (const id of cards.keys()) unlinkCard(id);
             store.set(cardsPath, {});
             store.unlink(`${basePath}.cards`);

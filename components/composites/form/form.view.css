@@ -1,5 +1,11 @@
+/* readable: at most the width.max token wide (16 control heights), so fields stay a readable length on a wide screen */
 :host {
     display: block;
+    max-inline-size: var(--ui-form-width-max);
+}
+
+:host([width=full]) {
+    max-inline-size: none;
 }
 
 .form {

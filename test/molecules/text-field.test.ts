@@ -20,7 +20,7 @@ describe('textField shape', () => {
         expect(result).toEqual([]);
     });
 
-    it.each(['email', 'url', 'integer', 'decimal', 'tel', 'alphanumeric', '^[A-Z]{2}[0-9]{4}$', '(a|b)+c'])(
+    it.each(['email', 'url', 'integer', 'decimal', 'tel', 'alphanumeric', '^[A-Z]{2}[0-9]{4}$', '[ab]+c'])(
         'should accept the pattern %s',
         (pattern) => {
             // Act
@@ -31,7 +31,7 @@ describe('textField shape', () => {
         }
     );
 
-    it.each(['(', '[a-', '(a+)+', '(a*)*', '(a+){2,}', 'a'.repeat(121)])('should report SUI-STATE-INVALID for the pattern %s', (pattern) => {
+    it.each(['(', '[a-', '(a+)+', '(a*)*', '(a+){2,}', '(a|b)+c', '^(a|a)*$', 'a'.repeat(121)])('should report SUI-STATE-INVALID for the pattern %s', (pattern) => {
         // Act
         const result = codes({ pattern });
 

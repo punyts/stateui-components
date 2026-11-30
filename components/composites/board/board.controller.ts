@@ -6,13 +6,13 @@ import { leaveToViewport } from '../shared/gestures/gestures.js';
 import type { ColumnBox, ColumnSize, Place } from '../shared/drag/drag.js';
 import { toNumber } from '../shared/format/format.js';
 import { buildBoard, planMove } from '../shared/records/board.js';
+import { boardCardFor, syncTemplate } from '../shared/records/defaultRows.js';
 import type { RecordViewElement } from '../shared/records/recordView.js';
 import { isUnrendered } from '../shared/records/viewport.js';
 
 /** The properties of the board that a column body reads through a link, by the body's property name */
 const PASSED: Readonly<Record<string, string>> = {
     records: 'records',
-    row: 'card',
     key: 'key'
 };
 
@@ -78,7 +78,8 @@ const bodyNode = (): Record<string, unknown> => ({
 /**
  * Draws a column per key of `columns`; the key is the value of `columnField` that puts a record in the column. Each column
  * body is a `recordList` node in the runtime property `cols` (`cols.<name>.body.main`), drawn with `<sui-node>` like the
- * body of a `list`: its `records`, `row` and `key` are store aliases of the board's `records`, `card` and `key`, so the slot
+ * body of a `list`: its `records` and `key` are store aliases of the board's, and its `row` of the runtime `card` (the
+ * author's `card`, or with none a card titled by `labelField`), so the slot
  * pool, the `$row` links and the recycling are the record view's, and a column of 2,000 cards holds only the slots that fit
  * the viewport. The board turns the records into one `order` per column (`buildBoard`, in `src/shared/records/board.ts`: the
  * records with that column value, sorted by `orderField`), written as a runtime array aliased as the body's `order`, so
@@ -143,6 +144,15 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (store.get<unknown>(prefix) === undefined) store.set(prefix, {});
     }
 
+    //the column bodies draw the runtime `card`: the author's card, or with none a card titled by `labelField`; the document is never written
+    const cardPath = `${basePath}.card`;
+    const cardPaths = [cardPath, `${cardPath}.$all`, `${basePath}.labelField`];
+    const syncCard = (): void => {
+        if (!disposed) syncTemplate(store, `${runtime}.card`, boardCardFor(store.get<unknown>(cardPath), text('labelField', 'title')));
+    };
+    syncCard();
+    store.on(cardPaths, syncCard);
+
     /**
      * The column is stored with `ready: false` and its body node, which the view does not draw yet; the aliases of the body
      * are linked, and only then `ready` is written, so the record view finds its data when it starts, also for a column
@@ -155,6 +165,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             const alias = `${bodyPath}.${property}`;
             if (store.link(alias, `${basePath}.${source}`, { allowMissing: true })) aliases.push(alias);
         }
+        if (store.link(`${bodyPath}.row`, `${runtime}.card`, { allowMissing: true })) aliases.push(`${bodyPath}.row`);
         store.set(`${ordersPath}.${name}`, []);
         const orderAlias = `${bodyPath}.order`;
         if (store.link(orderAlias, `${ordersPath}.${name}`, { allowMissing: true })) aliases.push(orderAlias);
@@ -529,6 +540,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     return {
         dispose: () => {
             disposed = true;
+            store.off(cardPaths, syncCard);
             observer?.disconnect();
             if (boardElement !== null) {
                 boardElement.removeEventListener('pointerdown', onPointerDown);

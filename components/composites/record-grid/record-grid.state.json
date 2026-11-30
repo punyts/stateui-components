@@ -16,6 +16,7 @@
         "follow": { "type": "boolean", "default": false },
         "records": { "type": ["array", "object"] },
         "order": { "type": "array" },
+        "where": { "type": "map", "items": "string", "default": {} },
         "row": { "type": "node", "row": true },
         "count": { "type": "integer", "default": 0, "runtime": true },
         "atEnd": { "type": "boolean", "default": true, "runtime": true },

@@ -26,6 +26,7 @@
         "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc" },
         "filter": { "type": "string", "default": "" },
         "filters": { "type": "map", "items": "string", "default": {} },
+        "where": { "type": "map", "items": "string", "default": {} },
         "groupBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "" },
         "collapsedGroups": { "type": "array", "default": [] },
         "columns": {
@@ -34,6 +35,8 @@
                 "_title": { "type": "string", "kind": "content", "default": "" },
                 "field": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" } },
                 "width": { "type": "string", "validators": { "pattern": "^(auto|(0|[1-9][0-9]*)(\\.[0-9]+)?(fr|px|%))$" }, "default": "auto" },
+                "minWidth": { "type": "integer", "validators": { "range": { "min": 24, "max": 2000 } } },
+                "hideBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none" },
                 "align": { "type": "string", "values": ["start", "center", "end"], "default": "start" },
                 "sortable": { "type": "boolean", "default": false },
                 "pin": { "type": "string", "values": ["none", "start", "end"], "default": "none" },

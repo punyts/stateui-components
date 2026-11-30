@@ -57,6 +57,12 @@ export function formatMonthYear(iso: string, locale: string): string {
     return parts === undefined ? '' : formatterFor(locale, { month: 'long', year: 'numeric' }).format(utc(parts));
 }
 
+/** A year as the locale writes it, such as `2026` or `2026年` */
+export function formatYear(iso: string, locale: string): string {
+    const parts = partsOf(iso);
+    return parts === undefined ? '' : formatterFor(locale, { year: 'numeric' }).format(utc(parts));
+}
+
 /** A whole date with the weekday and the month in words, such as `Saturday, March 14, 2026` */
 export function formatLongDate(iso: string, locale: string): string {
     const parts = partsOf(iso);

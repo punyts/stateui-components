@@ -123,9 +123,9 @@ export interface Placed extends Segment {
  * Lays out the segments of one day so records that overlap in time sit side by side. A group is a run of records that
  * overlap, one after another; inside it each record takes the first column that is free when it starts, and every record
  * of the group shares the group's column count. Records are judged by the time they are drawn for, so a record shorter
- * than `MIN_SPAN` counts as `MIN_SPAN` long
+ * than `minSpan` (`MIN_SPAN` unless given) counts as `minSpan` long
  */
-export function layoutOverlaps(segments: readonly Segment[]): Placed[] {
+export function layoutOverlaps(segments: readonly Segment[], minSpan = MIN_SPAN): Placed[] {
     const sorted = [...segments].sort((a, b) => a.start - b.start || b.span - a.span || a.event.position - b.event.position);
     const placed: Placed[] = [];
     let group: { segment: Segment; column: number }[] = [];
@@ -138,7 +138,7 @@ export function layoutOverlaps(segments: readonly Segment[]): Placed[] {
     };
     for (const segment of sorted) {
         if (group.length > 0 && segment.start >= groupEnd) close();
-        const end = segment.start + Math.max(segment.span, MIN_SPAN);
+        const end = segment.start + Math.max(segment.span, minSpan);
         let column = columnEnds.findIndex((columnEnd) => columnEnd <= segment.start);
         if (column < 0) column = columnEnds.length;
         columnEnds[column] = end;

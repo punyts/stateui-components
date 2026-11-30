@@ -8,6 +8,23 @@ export const CALENDAR_VIEWS = ['month', 'week', 'day', 'agenda', 'timeline'] as 
 
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 
+/** What one stretch of the timeline view's track is: an hour of a day, a day of a month, or a month of a year */
+export const TIMELINE_SCALES = ['hour', 'day', 'month'] as const;
+
+export type TimelineScale = (typeof TIMELINE_SCALES)[number];
+
+/** The days the timeline shows around the focused date at a scale: the day, its month, or its year */
+export function timelineRange(focus: string, scale: TimelineScale): VisibleRange {
+    const parts = parseIsoDate(focus);
+    if (parts === undefined || scale === 'hour') return { start: focus, end: focus };
+    if (scale === 'day') return { start: toIso({ ...parts, day: 1 }), end: toIso({ ...parts, day: daysInMonth(parts.year, parts.month) }) };
+    return { start: toIso({ year: parts.year, month: 1, day: 1 }), end: toIso({ year: parts.year, month: 12, day: 31 }) };
+}
+
+/** How far the timeline pages at a scale: a day, a month or a year */
+const timelineStep = (focus: string, scale: TimelineScale, direction: 1 | -1): string =>
+    scale === 'hour' ? addDays(focus, direction) : addMonths(focus, scale === 'day' ? direction : direction * 12);
+
 /** The most records a day shows in the month view; the rest collapse into one `+n` entry */
 export const MAX_PER_DAY = 3;
 
@@ -106,7 +123,7 @@ export function buildMonth(input: MonthInput): MonthModel {
 }
 
 /** The visible range of a view around a focused date, without building the cells: the grid of the month, the week, or the day */
-export function visibleRange(view: CalendarView, focus: string, firstDay: number): VisibleRange {
+export function visibleRange(view: CalendarView, focus: string, firstDay: number, scale: TimelineScale = 'hour'): VisibleRange {
     const days = dayOf(focus);
     const parts = parseIsoDate(focus);
     if (days === undefined || parts === undefined) return { start: focus, end: focus };
@@ -122,13 +139,14 @@ export function visibleRange(view: CalendarView, focus: string, firstDay: number
         case 'agenda':
             return { start: toIso({ ...parts, day: 1 }), end: toIso({ ...parts, day: daysInMonth(parts.year, parts.month) }) };
         case 'day':
-        case 'timeline':
             return { start: focus, end: focus };
+        case 'timeline':
+            return timelineRange(focus, scale);
     }
 }
 
 /** The date one page before (`-1`) or after (`1`) the focused date: a month in the month view, a week in the week view, a day in the day view */
-export function stepDate(view: CalendarView, focus: string, direction: 1 | -1): string {
+export function stepDate(view: CalendarView, focus: string, direction: 1 | -1, scale: TimelineScale = 'hour'): string {
     switch (view) {
         case 'month':
         case 'agenda':
@@ -136,8 +154,9 @@ export function stepDate(view: CalendarView, focus: string, direction: 1 | -1): 
         case 'week':
             return addDays(focus, direction * COLUMNS);
         case 'day':
-        case 'timeline':
             return addDays(focus, direction);
+        case 'timeline':
+            return timelineStep(focus, scale, direction);
     }
 }
 
@@ -148,11 +167,13 @@ export interface KeyOptions {
     /** True in right-to-left text, where Left and Right swap */
     readonly rtl: boolean;
     readonly shift: boolean;
+    /** The timeline's scale, which sets how far it pages; `hour` unless given */
+    readonly scale?: TimelineScale;
 }
 
 /**
  * The date a navigation key moves the focus to, or `undefined` for a key the view does not use. Left and Right move a day
- * in every view (swapped in right-to-left text). The agenda pages a month with Page Up and Page Down and the timeline a day. In the month view Up and Down move a week, Home and End go to the first
+ * in every view (swapped in right-to-left text). The agenda pages a month with Page Up and Page Down and the timeline a day, a month or a year by its scale. In the month view Up and Down move a week, Home and End go to the first
  * and last day of the week, and Page Up and Page Down move a month, with Shift a year; the day of the month is kept as far as
  * the new month reaches. In the week view Home and End do the same, Page Up and Page Down move a week, and Up and Down are
  * left to the page. In the day view Page Up and Page Down move a day and the other keys are left to the page
@@ -197,8 +218,9 @@ export function dateForKey(key: string, focus: string, options: KeyOptions): str
         case 'agenda':
             return key === 'PageUp' ? addMonths(focus, -1) : key === 'PageDown' ? addMonths(focus, 1) : undefined;
         case 'day':
-        case 'timeline':
             return key === 'PageUp' ? addDays(focus, -1) : key === 'PageDown' ? addDays(focus, 1) : undefined;
+        case 'timeline':
+            return key === 'PageUp' ? timelineStep(focus, options.scale ?? 'hour', -1) : key === 'PageDown' ? timelineStep(focus, options.scale ?? 'hour', 1) : undefined;
     }
 }
 

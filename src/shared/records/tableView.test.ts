@@ -2,7 +2,7 @@ import { createStore } from '@punyts/state';
 import { describe, expect, it, vi } from 'vitest';
 import { groupKey } from './placeholder.js';
 import { createRecordIndex } from './recordIndex.js';
-import { arrangeView, fillGroupText, foldText, passesFilters, readFilters, readViewColumns, recordLookup } from './tableView.js';
+import { arrangeView, fillGroupText, foldText, hiddenColumns, passesFilters, passesWhere, readFilters, readViewColumns, readWhere, recordLookup, whereArrangement } from './tableView.js';
 import type { ViewSettings } from './tableView.js';
 
 const records = [
@@ -121,5 +121,84 @@ describe('createRecordIndex with group rows', () => {
         expect(index.pathOf(groupKey('g0'))).toBe('$.data.groups.g0');
         expect(index.pathOf(groupKey('gx'))).toBeUndefined();
         expect(index.loadedKeys()).toEqual(['a', 'b']);
+    });
+});
+
+describe('hiddenColumns', () => {
+    it('should hide a column while the table is narrower than its hideBelow breakpoint', () => {
+        // Arrange
+        const columns = { name: { field: 'name' }, email: { field: 'email', hideBelow: 'md' }, notes: { field: 'notes', hideBelow: 'lg' } };
+
+        // Act
+        const phone = hiddenColumns(columns, 375);
+        const tablet = hiddenColumns(columns, 800);
+        const desktop = hiddenColumns(columns, 1240);
+
+        // Assert
+        expect([...phone]).toEqual(['email', 'notes']);
+        expect([...tablet]).toEqual(['notes']);
+        expect([...desktop]).toEqual([]);
+    });
+
+    it('should hide nothing before the table is measured or for an unknown breakpoint', () => {
+        // Arrange
+        const columns = { email: { field: 'email', hideBelow: 'md' }, notes: { field: 'notes', hideBelow: 'huge' } };
+
+        // Act
+        const unmeasured = hiddenColumns(columns, 0);
+        const unknown = hiddenColumns(columns, 375);
+
+        // Assert
+        expect(unmeasured.size).toBe(0);
+        expect([...unknown]).toEqual(['email']);
+    });
+});
+
+describe('where filters', () => {
+    it('should keep the records whose fields hold every value, a number matching its text', () => {
+        // Arrange
+        const where = readWhere({ floor: '2', kind: 'room', ignored: { nested: true } });
+        const records: Record<string, unknown> = {
+            a: { floor: 2, kind: 'room' },
+            b: { floor: '2', kind: 'hall' },
+            c: { floor: 3, kind: 'room' },
+            d: { kind: 'room' }
+        };
+
+        // Act
+        const kept = whereArrangement(where, () => (key) => records[key])?.arrange(['a', 'b', 'c', 'd']);
+
+        // Assert
+        expect(where).toEqual({ floor: '2', kind: 'room' });
+        expect(kept).toEqual(['a']);
+    });
+
+    it('should match a boolean field by its text and arrange nothing for an empty filter', () => {
+        // Arrange
+        const where = readWhere({ active: 'true' });
+
+        // Act
+        const active = passesWhere({ active: true }, where);
+        const inactive = passesWhere({ active: false }, where);
+        const none = whereArrangement(readWhere({}), () => () => undefined);
+
+        // Assert
+        expect(active).toBe(true);
+        expect(inactive).toBe(false);
+        expect(none).toBeUndefined();
+    });
+
+    it('should compare by the field type and read only string values, as the state schema declares', () => {
+        // Arrange
+        const where = readWhere({ floor: '2', rate: '-1.5', flag: true, count: 3 });
+
+        // Act
+        const matched = [passesWhere({ floor: 2, rate: -1.5 }, where), passesWhere({ floor: '2', rate: '-1.5' }, where)];
+        const loose = [passesWhere({ floor: 2, rate: -1.5 }, readWhere({ floor: '02' })), passesWhere({ floor: 2 }, readWhere({ floor: '2.0' })), passesWhere({ flag: 1 }, readWhere({ flag: 'true' }))];
+
+        // Assert
+        expect(where).toEqual({ floor: '2', rate: '-1.5' });
+        expect(matched).toEqual([true, true]);
+        expect(loose).toEqual([false, false, false]);
     });
 });

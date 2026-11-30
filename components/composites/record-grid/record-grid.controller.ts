@@ -1,6 +1,8 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { runtimePath } from '@punyts/stateui-app/core';
+import { createSortOrder } from '../shared/order/sortOrder.js';
 import { createRecordIndex } from '../shared/records/recordIndex.js';
+import { readWhere, recordLookup, whereArrangement } from '../shared/records/tableView.js';
 import { bandOffset, columnsFor, createGridViewport } from '../shared/records/gridViewport.js';
 import type { GridViewport } from '../shared/records/gridViewport.js';
 import { createRowLayout, layoutWindow } from '../shared/records/rowLayout.js';
@@ -61,6 +63,10 @@ export default function controller({ element, store, basePath }: ControllerConte
     const followPath = `${basePath}.follow`;
     const atEndPath = `${basePath}.atEnd`;
     const windowPath = `${runtimePath(basePath)}.window`;
+    const orderPath = `${basePath}.order`;
+    const shownOrderPath = `${runtimePath(basePath)}.order`;
+    const wherePaths = [`${basePath}.where`, `${basePath}.where.$all`];
+    const ownOrderPaths = [orderPath, `${orderPath}.$all`];
     let revealKey: string | undefined;
     let shownRows = -1;
     let shownColumns = -1;
@@ -92,6 +98,46 @@ export default function controller({ element, store, basePath }: ControllerConte
         return typeof value === 'number' && value >= 0 ? Math.floor(value) : 2;
     };
 
+    //the store creates no parents, so each missing object between `$.runtime.nodes` and the grid's branch is written first
+    const segments = runtimePath(basePath).split('.');
+    for (let length = 3; length <= segments.length; length++) {
+        const prefix = segments.slice(0, length).join('.');
+        if (store.get<unknown>(prefix) === undefined) store.set(prefix, {});
+    }
+
+    /**
+     * The keys the grid shows, in its runtime branch: `order` (or the record order) with only the records that hold every
+     * value of `where`; deleted while there is neither, so the records show in their own order
+     */
+    const shownOrder = createSortOrder({
+        store,
+        recordsPath: `${basePath}.records`,
+        orderPath: shownOrderPath,
+        key: () => text(keyPath, 'id'),
+        sortBy: () => '',
+        direction: () => 'asc',
+        schedule: (run) => {
+            const id = requestAnimationFrame(run);
+            return () => cancelAnimationFrame(id);
+        },
+        arrange: () => {
+            const own = store.get<unknown>(orderPath);
+            const keys = Array.isArray(own) ? own.flatMap((key) => (typeof key === 'string' || typeof key === 'number' ? [String(key)] : [])) : undefined;
+            const filter = whereArrangement(readWhere(store.get<unknown>(wherePaths[0] as string)), () => {
+                const lookup = recordLookup(store.get<unknown>(`${basePath}.records`), text(keyPath, 'id'));
+                return (key) => lookup.get(key);
+            });
+            if (filter === undefined) return keys === undefined ? undefined : { fields: [], arrange: () => keys };
+            return keys === undefined ? filter : { fields: filter.fields, arrange: () => filter.arrange(keys) };
+        }
+    });
+    const onShownOrder = (): void => {
+        shownOrder.refresh();
+        shownOrder.compute();
+    };
+    store.on(wherePaths, onShownOrder);
+    store.on(ownOrderPaths, onShownOrder);
+
     const layout = createRowLayout({
         total: () => index.size(),
         keyAt: (position) => index.keyAt(position),
@@ -100,7 +146,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const index = createRecordIndex({
         store,
         recordsPath: `${basePath}.records`,
-        orderPath: `${basePath}.order`,
+        orderPath: shownOrderPath,
         key: text(keyPath, 'id'),
         onChange: (reload) => {
             layout.invalidate();
@@ -419,6 +465,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         dispose: () => {
             disposed = true;
+            store.off(wherePaths, onShownOrder);
+            store.off(ownOrderPaths, onShownOrder);
+            shownOrder.dispose();
             store.off([keyPath], onKey);
             store.off([overscanPath], onOverscan);
             store.off([followPath], onFollow);

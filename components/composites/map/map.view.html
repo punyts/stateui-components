@@ -2,6 +2,7 @@
     <div class="tiles" aria-hidden="true">
         <img class="tile" repeat="{{ $k,$i,$v in $.tileList }}" key="{{ $k }}" src="{{ $v.src }}" alt="" draggable="false" style="left: {{ $v.left }}px; top: {{ $v.top }}px; width: {{ $v.size }}px; height: {{ $v.size }}px" />
     </div>
+    <p class="notice" if="{{ $.noTiles }}">{{ $._noTiles }}</p>
     <button class="marker" type="button" repeat="{{ $k,$i,$v in $.markerList }}" key="{{ $k }}" data-key="{{ $k }}" aria-label="{{ $v.label }}" aria-pressed="{{ $v.selected ? 'true' : 'false' }}" title="{{ $v.label }}" style="left: {{ $v.left }}px; top: {{ $v.top }}px" onclick="{{ onMarker }}">
         <ui-icon name="map-pin"></ui-icon>
     </button>

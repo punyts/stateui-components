@@ -19,6 +19,7 @@
     line-height: var(--ui-text-body-leading);
 }
 
+/* the header and the body both keep the scrollbar's width, so the columns line up whether the body scrolls or not */
 .header {
     flex: none;
     overflow: hidden;
@@ -142,6 +143,7 @@
     grid-template-columns: minmax(0, 1fr);
     min-block-size: calc(var(--ui-recordlist-row) * 3);
     --sui-list-overflow-x: auto;
+    --sui-list-gutter: stable;
     --sui-rows-min: var(--table-min, 0px);
 }
 

@@ -87,4 +87,31 @@ describe('calendar agenda and timeline views in Chromium', () => {
         // Assert
         expect(texts(mounted, '.lane[data-resource] .resource > .name')).toEqual(['north', 'south']);
     });
+
+    it('should draw the month a day a tick at the day scale, an all-day record placed on its days', async () => {
+        // Arrange and Act
+        const mounted = await mountCalendar({ view: 'timeline', scale: 'day' });
+
+        // Assert
+        expect(texts(mounted, '.heading')).toEqual(['March 2026']);
+        expect(texts(mounted, '.tick')).toHaveLength(31);
+        const track = root(mounted).querySelector<HTMLElement>('.lane[data-resource="south"] .track') as HTMLElement;
+        const offsite = root(mounted).querySelector<HTMLElement>('.record.placed[data-record="d"]') as HTMLElement;
+        const box = track.getBoundingClientRect();
+        expect(Math.abs(offsite.getBoundingClientRect().left - (box.left + (box.width * 17) / 31))).toBeLessThan(2);
+    });
+
+    it('should draw the year a month a tick at the month scale and page a year', async () => {
+        // Arrange
+        const mounted = await mountCalendar({ view: 'timeline', scale: 'month' });
+
+        // Act
+        (root(mounted).querySelectorAll<HTMLButtonElement>('.nav')[1] as HTMLButtonElement).click();
+        await settle();
+
+        // Assert
+        expect(texts(mounted, '.tick')).toHaveLength(12);
+        expect(texts(mounted, '.heading')).toEqual(['2027']);
+        expect(mounted.store.get('$.app.date')).toBe('2027-03-10');
+    });
 });

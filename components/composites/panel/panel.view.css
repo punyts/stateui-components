@@ -120,8 +120,10 @@
     border-style: dashed;
 }
 
+/* the actions wrap under the title when both do not fit on one line, and keep to the end */
 .header {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--ui-panel-gap);
@@ -130,6 +132,7 @@
 .heading {
     flex: 1 1 auto;
     min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .title {
@@ -169,10 +172,15 @@
 }
 
 .actions {
-    flex: none;
+    flex: 0 1 auto;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--ui-space-gap-sm);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-inline-start: auto;
 }
 
 :host([collapsed]) .content {

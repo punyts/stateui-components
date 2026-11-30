@@ -1,7 +1,7 @@
 <div class="table" onclick="{{ onClick }}" ondblclick="{{ onDoubleClick }}" onkeydown="{{ onKeyDown }}">
     <div class="header" role="rowgroup">
         <div class="head-row" role="row" aria-rowindex="1">
-            <div class="head" role="columnheader" if="{{ $.columns }}" repeat="{{ $k,$i,$v in $.columns }}" key="{{ $k }}" data-key="{{ $k }}" data-align="{{ $v.align || 'start' }}" data-pin="{{ ($v.pin === 'start' || $v.pin === 'end') ? $v.pin : null }}" style="--pin-at: var(--table-pin-{{ $i }}, 0px)" aria-sort="{{ ($v.sortable &amp;&amp; $v.field) ? (($.sortBy === $v.field) ? (($.sortDir === 'desc') ? 'descending' : 'ascending') : 'none') : null }}">
+            <div class="head" role="columnheader" if="{{ $.columns }}" repeat="{{ $k,$i,$v in $.columns }}" key="{{ $k }}" data-key="{{ $k }}" data-align="{{ $v.align || 'start' }}" data-pin="{{ ($v.pin === 'start' || $v.pin === 'end') ? $v.pin : null }}" style="--pin-at: var(--table-pin-{{ $i }}, 0px); display: var(--table-hide-{{ $i }}, block)" aria-sort="{{ ($v.sortable &amp;&amp; $v.field) ? (($.sortBy === $v.field) ? (($.sortDir === 'desc') ? 'descending' : 'ascending') : 'none') : null }}">
                 <button class="sort" type="button" if="{{ $v.sortable &amp;&amp; $v.field }}" data-key="{{ $k }}" onclick="{{ onSortHeader }}">
                     <span class="title">{{ $v._title }}</span>
                     <span class="arrow" aria-hidden="true">{{ ($.sortBy === $v.field) ? (($.sortDir === 'desc') ? '▼' : '▲') : '' }}</span>
@@ -11,7 +11,7 @@
             </div>
         </div>
         <div class="head-row filter-row" role="row" aria-rowindex="2" if="{{ $.filterRow.show }}">
-            <div class="head filter-cell" role="cell" if="{{ $.filterRow.cells }}" repeat="{{ $k,$i,$v in $.filterRow.cells }}" key="{{ $k }}" data-key="{{ $k }}" data-pin="{{ ($v.pin === 'start' || $v.pin === 'end') ? $v.pin : null }}" style="--pin-at: var(--table-pin-{{ $i }}, 0px)">
+            <div class="head filter-cell" role="cell" if="{{ $.filterRow.cells }}" repeat="{{ $k,$i,$v in $.filterRow.cells }}" key="{{ $k }}" data-key="{{ $k }}" data-pin="{{ ($v.pin === 'start' || $v.pin === 'end') ? $v.pin : null }}" style="--pin-at: var(--table-pin-{{ $i }}, 0px); display: var(--table-hide-{{ $i }}, block)">
                 <input class="filter" type="search" if="{{ $v.kind === 'text' }}" data-key="{{ $k }}" value="{{ $v.value }}" aria-label="{{ $v.label }}" oninput="{{ onFilterInput }}"/>
                 <select class="filter" if="{{ $v.kind === 'select' }}" data-key="{{ $k }}" aria-label="{{ $v.label }}" oninput="{{ onFilterInput }}">
                     <option value="" selected="{{ $v.value === '' }}">{{ $._filterAll }}</option>

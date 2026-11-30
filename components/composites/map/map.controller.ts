@@ -1,5 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { clampMapZoom, coverTiles, normalizeCenter, panBy, placeMarkers, zoomAround } from '../shared/map/map.js';
+import { clampMapZoom, coverTiles, isTileTemplate, normalizeCenter, panBy, placeMarkers, zoomAround } from '../shared/map/map.js';
 import type { LatLng, MapView } from '../shared/map/map.js';
 import { isUnrendered } from '../shared/records/viewport.js';
 
@@ -20,7 +20,8 @@ const roundDegrees = (value: number): number => Math.round(value * 1e7) / 1e7;
 
 /**
  * A street map of raster tiles. `tiles` is a URL template with `{z}`, `{x}` and `{y}` (https or a path of the app's own
- * origin, our server's tile route; anything else draws no tiles), `lat`, `lng` and `zoom` are the view, kept between
+ * origin, our server's tile route; anything else draws no tiles, and the map shows `_noTiles` over its fill, runtime
+ * `noTiles`, so an empty or refused source reads as one and not as a grey map), `lat`, `lng` and `zoom` are the view, kept between
  * `minZoom` and `maxZoom`, and a document links them to keep it. The tiles covering the view and the markers in it are
  * runtime state (`tileList`, `markerList`), recomputed when the view, its size, the tiles or the markers change; the
  * size comes from a `ResizeObserver`. `markers` is a keyed map or a list of `{ lat, lng, _label }`; pressing a marker
@@ -61,6 +62,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         const { min, max } = limits();
         const template = read('tiles');
         store.set(path('tileList'), coverTiles(now, typeof template === 'string' ? template : ''));
+        store.set(path('noTiles'), !isTileTemplate(template));
         store.set(path('markerList'), placeMarkers(read('markers'), now, typeof read('selected') === 'string' ? (read('selected') as string) : ''));
         store.set(path('atMin'), now.zoom <= min);
         store.set(path('atMax'), now.zoom >= max);
