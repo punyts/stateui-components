@@ -47,6 +47,7 @@ The components report through `@punyts/core`'s `report` under categories that ar
 - `stateui-components.viewport`: the view settled after a pan, pinch, wheel, key or command, with its zoom.
 - `stateui-components.board`: a card picked up (by pointer or keyboard, from which column), moved (from and to column ids, at which index), dropped where it was, or put back.
 - `stateui-components.embed`: an `embeddedApp` asking for an app (live or preview, fill or fixed size), mounted (with the time it took), refused by the host, dropped for a newer ask, moved to a screen, unmounted.
+- `stateui-components.frame`: an `appFrame` (by node path, never the address) asking for an app, mounted (with the time it took), refused, dropped, moved, unmounted; the branches it reads; a grant handed or refused; a message sent or refused (by name, never its payload); a host that takes no grants or messages.
 - `stateui-components.form`: a validation (fields, issues and the failing field names), a submit waiting on fields, refused or submitted (field counts), a reset and a commit.
 - `stateui-components.conversation`: a `messageList` marked unread when a message came while away from the end, and a scroll to the newest message.
 - `stateui-components.scene3d`: for `scene3d` and so for `@punyts/stateui-3d`, which has no reporter: the runtime chunk loaded or not (with its time), the scene made or not, each issue the renderer passes to `onIssue` (the node path, the code, the kind and the reason code), the dispose.
@@ -636,6 +637,28 @@ Neither field is `required` here, because either one signs; whoever handles the 
   `{ id, event, value?, row? }` for each event of a node of the app inside that carries an `@id`. The app inside keeps its own store; the page reaches it only
   through these properties and events. Tests: `test/composites/embedded-app.browser.test.ts`.
 - The `app` root component leaves the document title alone in an app mounted this way (`$.runtime.embedded`).
+- The app's `sui-navigate` and `ui-app-open` events stop at the holder: they never move the page's route or reach the
+  page's app host.
+
+## Layout: `appFrame`
+
+- Another StateUI app inside a node, framed by its statenet address (`<owner>/<key>/<name>`: an app, or a person's
+  instance of one), never a URL. `appScreen`, `width`, `height`, `fill`, `live`, `active` and `_label` work as in
+  `embeddedApp`; its tokens are the `appframe` group. It asks with `ui-app-open` and `by: "address"`; a host that does
+  not resolve addresses refuses it, and the frame shows `_label`.
+- Live state, read only: each branch of the framed app that `reads` names (`data`, `route`, `app`, `screens`, `theme`;
+  `["data", "route"]` by default) is copied into the exposed runtime property `state` and follows every change of the
+  framed app. `state` lives under `$.runtime` (aliased at the node's `state`), so it never syncs, and it is protected:
+  logic reads it, nothing writes it. An inspector or a screens board binds to `state.data` and `state.route`. A host
+  that keeps the framed app's state to itself leaves `state` empty.
+- Commands: `grant` hands the framed app a grant, the read grant of its files (two base64url parts joined by a dot, at
+  most 4096 characters; anything else is refused), when the host takes grants;
+  `message` (`{ name, payload? }`) raises the app event `message.<name>` in the framed app, which its root node's `on`
+  entries take. The payload is JSON only; a message whose payload is not, or whose name is not a word, is refused.
+- Events: `press`, `menu`, `navigated` and `raised`, as `embeddedApp` (`app` in `press` and `menu` is the address).
+  The framed app's `sui-navigate` and `ui-app-open` stop at the frame, and it calls no route unless the host gives it
+  a request adapter. Reports name the node path, never the address.
+  Tests: `test/composites/app-frame.browser.test.ts`.
 
 ## Graphics: `drawing` and the 2D shapes (G1.3)
 - **Overview.** A `drawing` node (category `graphics`) holds shape nodes in its `children`; shapes are accepted nowhere else (`drawGroup` and `drawRepeat` hold shapes in turn). The drawing reads the shape nodes into a shape tree (`src/shared/drawing/`, see `src/shared/README.md`) and hands it to a renderer: SVG by default, or a canvas. A shape value is a literal, a theme token (`"fill": "{color.accent.base}"`, recoloured on a theme or mode switch) or a link (`"<-cx": "$.data.chart.x"`); in a `drawRepeat` row, `$row` links read the record, as in a list row. A shape with `interactive: true` and a `_label` is pressable and focusable, and its `on` entries run on `press` and `hover` like a button's; with `draggable` a person drags it (or moves it with the arrow keys) and its new `x` and `y` are written on release, followed by `dragEnd`; in a `drawRepeat` the drag writes the record. A shape with `transition` eases to a changed value instead of jumping, unless the theme's motion is reduced. The checks (`SUI-STATE-PAINT`, `SUI-STATE-TOKEN`, `SUI-STATE-LABEL`) and the run-time reports (`SUI-RUN-DRAW`, `SUI-RUN-CAP`) are in the stateui-app README; how an agent checks a drawing (`ui_screenshot`, `ui_tree` with `rendered: true`, `ui_interact` on a shape path, `drag` by `+dx,+dy`) is in the stateui-mcp README. The parts below: the `drawing` component, the SVG renderer, `drawRepeat`, the canvas renderer, events in SVG and in canvas, drag and keyboard move, the shapes and their properties, transitions and reduced motion, and the checks. A seat map, where pressing a seat records it:

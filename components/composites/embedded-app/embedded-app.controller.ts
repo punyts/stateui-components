@@ -4,6 +4,17 @@ import type { ControllerContext } from '@punyts/stateui';
 /** The event that asks the page's app host for an app (the `mountApp` of `@punyts/stateui-app` answers it) */
 const APP_OPEN_EVENT = 'ui-app-open';
 
+/** The event an app's elements raise to move its route (`NAVIGATE_EVENT` of `@punyts/stateui-app`) */
+const NAVIGATE_EVENT = 'sui-navigate';
+
+/** The events of the app inside that stop at its holder: they belong to that app, never to the page around it */
+const BOUNDARY_EVENTS = [NAVIGATE_EVENT, APP_OPEN_EVENT];
+
+/** Stops an event of the app inside at the holder */
+const stopAtBoundary = (event: Event): void => {
+    event.stopPropagation();
+};
+
 /** The category of the embedded apps' reports: an app asked for, mounted, refused, moved and unmounted */
 const CATEGORY = 'stateui-components.embed';
 
@@ -71,6 +82,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     let opening: Opening | undefined;
     let disposed = false;
     let scheduled = false;
+    /** The holders that stop the app inside's navigation and app requests at the boundary */
+    const bounded = new Set<HTMLElement>();
 
     const close = (): void => {
         if (opening?.app !== undefined) report(CATEGORY, 'Unmounted app %s from %s', [opening.name, basePath]);
@@ -106,6 +119,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         }
         close();
         holder.inert = !isLive;
+        if (!bounded.has(holder)) {
+            bounded.add(holder);
+            for (const name of BOUNDARY_EVENTS) holder.addEventListener(name, stopAtBoundary);
+        }
         const screen = text('appScreen');
         const current: Opening = { key, name: app, live: isLive, asked: performance.now(), screen };
         report(CATEGORY, 'Asked for app %s in %s: %s, %s', [app, basePath, isLive ? 'live' : 'preview', read('fill') === true ? 'fill' : 'fixed size']);
@@ -176,6 +193,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             disposed = true;
             store.off(paths, schedule);
             close();
+            for (const holder of bounded) for (const name of BOUNDARY_EVENTS) holder.removeEventListener(name, stopAtBoundary);
         }
     };
 }

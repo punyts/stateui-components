@@ -1,0 +1,68 @@
+:host {
+    display: block;
+    inline-size: max-content;
+}
+
+.frame {
+    position: relative;
+    inline-size: var(--sui-app-frame-width);
+    block-size: var(--sui-app-frame-height);
+    overflow: hidden;
+    background-color: var(--ui-appframe-fill);
+    border: var(--ui-border-width-thin) solid var(--ui-appframe-border);
+    border-radius: var(--ui-appframe-radius);
+}
+
+/* With fill the app takes the size its node is given, not width by height */
+:host([fill]) {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+:host([fill]) .frame {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+:host(:not([live])) .frame {
+    cursor: pointer;
+}
+
+.frame:focus-visible {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 2px;
+}
+
+.app {
+    block-size: 100%;
+}
+
+/* An app taller than its screen scrolls inside it, as it would in a window of that size; with fill the app sizes
+   itself to its node */
+:host(:not([fill])) .app {
+    overflow: auto;
+    scrollbar-color: var(--ui-appframe-scrollbar) transparent;
+}
+
+/* Until an app is mounted, and while none is, the frame shows its name */
+:host(:not([mounted])) .app {
+    display: none;
+}
+
+.label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--ui-space-inset-md);
+    color: var(--ui-appframe-label);
+    font-family: var(--ui-text-title-family);
+    font-size: var(--ui-text-title-size);
+    line-height: var(--ui-text-title-leading);
+    text-align: center;
+}
+
+:host([mounted]) .label {
+    display: none;
+}

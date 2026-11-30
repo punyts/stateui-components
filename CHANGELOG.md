@@ -1,6 +1,19 @@
 # Changelog
 
 ## Unreleased
+- **`appFrame` frames an app by its address and reads its live state.** A new layout component: it asks the page's
+  app host with `ui-app-open` and `by: "address"`, mounts the answer like `embeddedApp`, and copies the branches
+  `reads` names (`data`, `route`, `app`, `screens`, `theme`) of the framed app into its exposed runtime `state`,
+  following every change; `state` never syncs and is protected. Commands `grant` (text) and `message`
+  (`{ name, payload? }`, JSON only) reach the framed app; a message raises `message.<name>` there. Reports go to
+  `stateui-components.frame`, naming the node path, never the address; a grant must have the grant token's form (two
+  base64url parts and a dot, at most 4096 characters). The framed app's navigation and app requests stop at its
+  holder, and it calls no route unless its host gives it an adapter. The example places one on its catalog screen.
+  Tests: `test/catalog.test.ts`, `test/composites/app-frame.browser.test.ts`.
+- **Fix: an `embeddedApp`'s app keeps its navigation to itself.** `sui-navigate` and `ui-app-open` raised inside the
+  app stop at the holder, so they never move the page's route or reach the page's app host. Test:
+  `test/composites/embedded-app.browser.test.ts` ("should stop navigation and app requests of the app inside at its
+  holder").
 - **A chip can be capped in width.** The `chip` token group has `max` (`calc({size.control.md} * 1000)`, no cap by
   default); a chip is at most that wide and at most its container's width, and its words end in an ellipsis past it.
   Test: `test/catalog.test.ts`.

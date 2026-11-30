@@ -1,0 +1,28 @@
+{
+    "summary": "Another app framed by its statenet address, its live state read into the node, with grants and messages sent to it",
+    "category": "layout",
+    "purposes": ["frame an app by its address", "read another app's live state", "inspect the state of a running app", "pass a grant to a framed app", "send a message to a framed app"],
+    "tokenGroup": "appframe",
+    "events": ["press", "menu", "navigated", "raised"],
+    "commands": ["grant", "message"],
+    "commandNeeds": { "grant": "value", "message": "value" },
+    "tokens": {
+        "fill": "{color.surface.base}",
+        "border": "{color.border.base}",
+        "radius": "{radius.md}",
+        "label": "{color.text.muted}",
+        "scrollbar": "{color.text.muted}"
+    },
+    "properties": {
+        "address": { "type": "string", "default": "" },
+        "appScreen": { "type": "string", "default": "" },
+        "reads": { "type": "array", "default": ["data", "route"], "validators": { "eachOf": ["data", "route", "app", "screens", "theme"] } },
+        "state": { "type": "object", "default": {}, "runtime": true, "exposed": true },
+        "width": { "type": "number", "default": 800, "validators": { "range": { "min": 1, "max": 10000 } } },
+        "height": { "type": "number", "default": 600, "validators": { "range": { "min": 1, "max": 10000 } } },
+        "fill": { "type": "boolean", "default": false, "reflect": true },
+        "live": { "type": "boolean", "default": false, "reflect": true },
+        "active": { "type": "boolean", "default": true },
+        "_label": { "type": "string", "kind": "content", "default": "App" }
+    }
+}

@@ -263,4 +263,27 @@ describe('embeddedApp in Chromium', () => {
         expect(presses).toEqual([{ app: 'shop', screen: 'home' }, { app: 'shop', screen: 'home' }]);
         expect(menus).toEqual([{ app: 'shop', screen: 'home' }]);
     });
+
+    it('should stop navigation and app requests of the app inside at its holder', async () => {
+        // Arrange
+        const apps = shopHost();
+        const mounted = mountComponent('embeddedApp', { app: 'shop', live: true }, { apps });
+        await flush();
+        const seen: string[] = [];
+        const listen = (event: Event): void => {
+            seen.push(event.type);
+        };
+        document.addEventListener('sui-navigate', listen);
+        document.addEventListener('ui-app-open', listen);
+        const inside = holder(mounted).firstElementChild ?? holder(mounted);
+
+        // Act
+        inside.dispatchEvent(new CustomEvent('sui-navigate', { detail: { screen: 'about' }, bubbles: true, composed: true }));
+        inside.dispatchEvent(new CustomEvent('ui-app-open', { detail: {}, bubbles: true, composed: true }));
+        document.removeEventListener('sui-navigate', listen);
+        document.removeEventListener('ui-app-open', listen);
+
+        // Assert
+        expect(seen).toEqual([]);
+    });
 });
