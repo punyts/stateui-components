@@ -1,5 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { initialsOf } from '../shared/avatar/initials.js';
+import { pictureSource } from '../shared/raster/source.js';
 
 /** One avatar the view draws: the person's name (its accessible name), the initials and the picture, if any */
 interface Shown {
@@ -10,11 +11,8 @@ interface Shown {
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-/** A picture address the group draws: `https:` or a `data:` image, as the shape's pattern allows; anything else draws the initials */
-const pictureOf = (value: unknown): string => {
-    const src = text(value);
-    return src.startsWith('https:') || src.startsWith('data:image/') ? src : '';
-};
+/** A picture address the group draws: `https:` or an SVG `data:` image, by the shape's own pattern; anything else draws the initials */
+const pictureOf = (value: unknown): string => pictureSource(text(value));
 
 /**
  * Keeps the runtime properties `shown` (the first `max` people, each with `name`, `initials` and `src`, keyed `a0`,

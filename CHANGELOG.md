@@ -1,6 +1,38 @@
 # Changelog
 
 ## Unreleased
+- **`image` draws a raster image from state.** `raster` takes a raster image (`{ width, height, block, pixel, pixels }`,
+  statenet-media stage 1), usually linked. While it holds an object the image shows a canvas in place of `src` (the
+  runtime `rastered`; `raster: {}` keeps `src` showing), sized from the image, with the picture's role and name; its blocks are decoded and drawn with
+  `putImageData`, one row of blocks per animation frame, and a later write to one block repaints only that block.
+  Nothing reads layout. A bad value or block is reported as `SUI-IMAGE-*` with the image's state path, a broken block
+  once until its value changes. The painting
+  lives in `src/shared/raster/view.ts` (`createRasterView`). Tests: `test/image.browser.test.ts` ("image raster in
+  Chromium"), `src/shared/raster/view.test.ts`, `test/image.test.ts`.
+- **`paintField`'s value is a raster image, written block by block.** Breaking. The value is no longer a PNG file
+  reference: the first stroke writes the whole image (`rgba8`, 64-pixel blocks) and every later stroke, undo, redo or
+  clear writes only the blocks it changed, at `<value>.pixels.r<row>.c<col>`, in the held image's encoding; a stroke
+  that needs more than a held `gray8` or `rgb8` keeps writes the whole image again as `rgba8`. `changed` carries
+  `{ blocks }`. Blocks written from outside under the same header are decoded and patched in under the strokes,
+  keeping undo and the writes under way; an image with a new header, or a reset, is decoded onto the canvas as the new
+  start of the painting (undo stops there), and writes begun before it write nothing. A block that does not decode is
+  reported and left clear while the rest load, and an image the field could not read is never written over whole. A form's submit waits for the writes under way.
+  `width` and `height` are capped at 2048; the canvas takes a held image's size (runtime `paintWidth`, `paintHeight`).
+  `background` is no longer in the value. The PNG save, its pause and focus-out triggers, `transferFile` and
+  `releaseFile` use, and the error codes `too_large`, `unsupported_type`, `quota` and `offline` are removed (`_errors`
+  keeps `required` and `internal` in every locale). The paint engine gains `load`, `patch` and `pixels`; the block
+  sync is `src/shared/raster/sync.ts` (`createRasterSync`). Tests: `src/shared/raster/sync.test.ts`,
+  `src/shared/paint/draw.test.ts` ("should patch a rectangle of the base under the strokes and keep undo"),
+  `test/molecules/paint-field-blocks.browser.test.ts` (replaces `paint-field-save.browser.test.ts`),
+  `test/molecules/paint-field.browser.test.ts`, `test/molecules/paint-field-background.browser.test.ts` ("should keep
+  the background out of the blocks it writes"), `test/molecules/paint-field-tools.browser.test.ts` ("should write
+  blocks only once a large fill under way is on the canvas"), `test/composites/form-paint-field.browser.test.ts`.
+- **Raster `data:` URLs are refused in pictures.** Breaking. `image.src`, `avatar.src`, `avatarGroup`'s people and
+  `mediaPlayer.poster` take `https:` and `data:image/svg+xml` only; a PNG, JPEG, GIF or WebP `data:` URL is
+  `SUI-STATE-INVALID` (pictures are raster images in state or stored media). A linked value skips the pattern, so the
+  views draw only what `pictureSource` (`src/shared/raster/source.ts`, the same pattern) passes. Tests:
+  `src/shared/raster/source.test.ts`, `test/image.test.ts` ("should report
+  SUI-STATE-INVALID for the src %s"), and the browser tests that used PNG data URLs now use an SVG one.
 - **`appFrame` frames an app by its address and reads its live state.** A new layout component: it asks the page's
   app host with `ui-app-open` and `by: "address"`, mounts the answer like `embeddedApp`, and copies the branches
   `reads` names (`data`, `route`, `app`, `screens`, `theme`) of the framed app into its exposed runtime `state`,

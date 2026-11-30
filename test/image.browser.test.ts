@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { libraryFromCatalog, mountApp } from '@punyts/stateui-app';
+import { report } from '@punyts/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { libraryFromCatalog, mountApp, streamCompressor } from '@punyts/stateui-app';
+import { clearImage, encodeImage } from '@punyts/stateui-app/core';
+import type { RasterImage } from '@punyts/stateui-app/core';
 import type { AppDocument } from '@punyts/stateui-app';
 import type { Catalog } from '@punyts/stateui-app/build';
 import catalog from '../.test-build/real/components/catalog.json';
@@ -206,5 +209,100 @@ describe('image in Chromium', () => {
         // Assert
         expect(mounted.store.get('$.locale')).toBe('de');
         expect(imgOf(mounted.element)?.getAttribute('alt')).toBe('Logo');
+    });
+});
+
+/** The canvas a raster image is drawn on */
+const rasterOf = (element: Element): HTMLCanvasElement | null => element.shadowRoot?.querySelector('canvas.raster') ?? null;
+/** The RGBA of one pixel of the raster canvas */
+const rasterPixel = (element: Element, x: number, y: number): number[] => {
+    const canvas = rasterOf(element) as HTMLCanvasElement;
+    return [...(canvas.getContext('2d') as CanvasRenderingContext2D).getImageData(x, y, 1, 1).data];
+};
+/** Waits until the condition holds (blocks are painted a row per animation frame), failing after two seconds */
+async function until(condition: () => boolean): Promise<void> {
+    const end = Date.now() + 2000;
+    while (!condition()) {
+        if (Date.now() > end) throw new Error('The condition did not hold in time');
+        await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+}
+/** An image of width by height pixels: red on the left half and blue on the right */
+async function halves(width: number, height: number): Promise<RasterImage> {
+    const pixels = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) pixels.set(x < width / 2 ? [255, 0, 0, 255] : [0, 0, 255, 255], (y * width + x) * 4);
+    }
+    return encodeImage(pixels, width, height, streamCompressor);
+}
+
+describe('image raster in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+        vi.restoreAllMocks();
+    });
+
+    it('should draw a linked raster image on a canvas of its size, in place of src', async () => {
+        // Arrange
+        const image = await halves(150, 70);
+
+        // Act
+        const mounted = mountComponent('image', { src: RED, _alt: 'Sketch', '<-raster': '$.data.sketch' }, { data: { sketch: image } });
+        await until(() => rasterOf(mounted.element) !== null && rasterPixel(mounted.element, 149, 69)[3] === 255);
+
+        // Assert
+        const canvas = rasterOf(mounted.element) as HTMLCanvasElement;
+        expect([canvas.width, canvas.height]).toEqual([150, 70]);
+        expect(canvas.getAttribute('role')).toBe('img');
+        expect(canvas.getAttribute('aria-label')).toBe('Sketch');
+        expect(imgOf(mounted.element)).toBeNull();
+        expect(rasterPixel(mounted.element, 10, 10)).toEqual([255, 0, 0, 255]);
+        expect(rasterPixel(mounted.element, 140, 60)).toEqual([0, 0, 255, 255]);
+    });
+
+    it('should paint a block written to state without painting the others again', async () => {
+        // Arrange
+        const mounted = mountComponent('image', { _alt: 'Sketch', '<-raster': '$.data.sketch' }, { data: { sketch: clearImage(128, 128) } });
+        await until(() => rasterOf(mounted.element) !== null);
+        const canvas = rasterOf(mounted.element) as HTMLCanvasElement;
+        const context = canvas.getContext('2d') as CanvasRenderingContext2D;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        context.fillStyle = '#00ff00';
+        context.fillRect(0, 0, 1, 1);
+
+        // Act
+        mounted.store.set('$.data.sketch.pixels.r1.c1' as never, '#ff0000ff' as never);
+        await until(() => rasterPixel(mounted.element, 100, 100)[3] === 255);
+
+        // Assert: the marker in block r0.c0 was not painted over
+        expect(rasterPixel(mounted.element, 100, 100)).toEqual([255, 0, 0, 255]);
+        expect(rasterPixel(mounted.element, 0, 0)).toEqual([0, 255, 0, 255]);
+        expect(rasterPixel(mounted.element, 10, 100)).toEqual([0, 0, 0, 0]);
+    });
+
+    it('should go back to src when the raster is removed', async () => {
+        // Arrange
+        const mounted = mountComponent('image', { src: RED, '<-raster': '$.data.sketch' }, { data: { sketch: clearImage(64, 64) } });
+        await until(() => rasterOf(mounted.element) !== null);
+
+        // Act
+        mounted.store.set('$.data.sketch' as never, null as never);
+        await until(() => rasterOf(mounted.element) === null);
+
+        // Assert
+        expect(imgOf(mounted.element)?.getAttribute('src')).toBe(RED);
+    });
+
+    it('should report a raster value that is not an image with its state path and paint nothing', async () => {
+        // Arrange
+        const error = vi.spyOn(report, 'error').mockImplementation(() => undefined);
+
+        // Act
+        mountComponent('image', { '<-raster': '$.data.sketch' }, { data: { sketch: { width: 10 } } });
+        await until(() => error.mock.calls.length > 0);
+
+        // Assert
+        expect(error.mock.calls[0]?.[1]).toMatchObject({ code: 'SUI-IMAGE-SHAPE', path: '$.app' });
+        expect(String(error.mock.calls[0]?.[0])).toContain('$.data.sketch');
     });
 });

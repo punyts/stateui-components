@@ -19,7 +19,7 @@ const AVAILABILITY = Object.freeze([
     Object.freeze({ id: 'w2', start: '2026-11-16', end: '2026-11-20', title: '1 room free' })
 ]);
 const ROOMS = Object.freeze([
-    Object.freeze({ id: 'r1', title: 'Garden room', price: 90, description: 'Looks over the garden', image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' }),
+    Object.freeze({ id: 'r1', title: 'Garden room', price: 90, description: 'Looks over the garden', image: 'data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%271%27%20height=%271%27/%3E' }),
     Object.freeze({ id: 'r2', title: 'Sea room', price: 120, description: 'Looks over the sea', image: '' })
 ]);
 const BOOKINGS = Object.freeze([Object.freeze({ id: 'b1', title: 'Ada, 2 guests' })]);

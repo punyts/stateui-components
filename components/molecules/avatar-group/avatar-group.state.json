@@ -9,7 +9,7 @@
             "default": [],
             "items": {
                 "name": { "type": "string", "default": "" },
-                "src": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:|https:|$)" } }
+                "src": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" } }
             }
         },
         "max": { "type": "integer", "default": 4, "validators": { "range": { "min": 1 } } },

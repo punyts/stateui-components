@@ -157,6 +157,29 @@ describe('createPainter', () => {
         expect(pixel(bitmap, 30, 5)[3]).toBe(0);
     });
 
+    it('should patch a rectangle of the base under the strokes and keep undo', () => {
+        // Arrange
+        const { painter, bitmap } = setup();
+        painter.begin({ tool: 'brush', color: '#ff0000', size: 4 }, { x: 2, y: 2 });
+        painter.extend({ x: 6, y: 2 });
+        painter.end();
+        const block = createFakeBitmap(8, 8);
+        for (let at = 0; at < block.data.length; at += 4) block.data.set([0, 0, 255, 255], at);
+
+        // Act
+        const held = painter.patch(0, 0, block);
+        const outside = painter.patch(44, 0, block);
+
+        // Assert
+        expect(held?.data).toEqual(block.data);
+        expect(outside).toBeUndefined();
+        expect(pixel(bitmap, 4, 2)).toEqual([255, 0, 0, 255]);
+        expect(pixel(bitmap, 7, 7)).toEqual([0, 0, 255, 255]);
+        expect(painter.canUndo).toBe(true);
+        expect(painter.undo()).toBe(true);
+        expect(pixel(bitmap, 4, 2)).toEqual([0, 0, 255, 255]);
+    });
+
     it('should forget everything on reset', () => {
         const { painter, bitmap } = setup(2);
         for (let i = 0; i < 4; i++) {

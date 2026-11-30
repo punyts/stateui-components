@@ -17,7 +17,7 @@
         "src": { "type": "url", "default": "" },
         "file": { "type": "object", "default": {} },
         "kind": { "type": "string", "values": ["video", "audio"], "default": "video", "reflect": true },
-        "poster": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:|https:|$)" } },
+        "poster": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" } },
         "tracks": {
             "type": "map",
             "default": {},

@@ -1,15 +1,16 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
-import { buildError } from '@punyts/stateui-app';
+import { MAX_RASTER_SIDE, buildError, isClearImage, readRasterImage, streamCompressor } from '@punyts/stateui-app';
+import type { BuildError, RasterImage } from '@punyts/stateui-app';
 import { resolveColor } from '../shared/drawing/paint.js';
 import { createField, createWaiters } from '../shared/field/field.js';
-import { IMAGE_FILE_TYPES, isFileRef, MAX_FILE_SIZE, readImageBitmap, readStoredFile, transferCode } from '../shared/field/files.js';
-import type { FileRef } from '../shared/field/files.js';
+import { IMAGE_FILE_TYPES, isFileRef, readImageBitmap, readStoredFile } from '../shared/field/files.js';
 import { createPainter } from '../shared/paint/draw.js';
 import type { Painter } from '../shared/paint/draw.js';
 import { clampBrushSize, clampDimension, clampSizes, containBox } from '../shared/paint/size.js';
-import { isPaintTool, strokeColor } from '../shared/paint/strokes.js';
+import { isPaintTool } from '../shared/paint/strokes.js';
 import type { PaintTool } from '../shared/paint/strokes.js';
+import { createRasterSync } from '../shared/raster/sync.js';
 
 /** The width and height of a painting when the node gives none that can be used */
 const DEFAULT_WIDTH = 480;
@@ -27,29 +28,11 @@ const TOOL_ICONS: Readonly<Record<PaintTool, string>> = { brush: 'brush', eraser
 /** The widest dot a size button shows, in pixels */
 const MAX_DOT = 16;
 
-/** The event that hands a file to the host's `transferFile` hook (the dispatcher of `@punyts/stateui-app` answers it) */
-const FILE_TRANSFER_EVENT = 'ui-file-transfer';
-
-/** The event that gives a stored file back through the host's `releaseFile` hook (G2.5; unanswered when there is none) */
-const FILE_RELEASE_EVENT = 'ui-file-release';
-
 /** The types a background file may have: the ones the file store holds as images (the `fileRef` validator of the shape) */
 const BACKGROUND_TYPES: readonly string[] = IMAGE_FILE_TYPES;
 
 /** The colour under a background file, and in its place while it is read or when it cannot be read */
 const FILE_BACKDROP = '#ffffff';
-
-/** How long painting must pause before the field saves, in milliseconds */
-const SAVE_DELAY_MS = 1500;
-
-/** The codes a failed save sets as the field's error; any other failure is `internal` */
-const SAVE_CODES: readonly string[] = ['too_large', 'unsupported_type', 'quota', 'offline', 'internal'];
-
-/** The name of the saved file when `_label` gives none */
-const DEFAULT_NAME = 'painting.png';
-
-/** Characters a file name cannot hold: control characters and the path and wildcard characters */
-const NAME_UNSAFE = /[\u0000-\u001f\u007f/\\:*?"<>|]+/g;
 
 /** One button of the toolbar as the view draws it; `pressed` is the `aria-pressed` text */
 interface ToolButton {
@@ -83,69 +66,62 @@ interface Gesture {
 const fill = (template: unknown, value: string): string => (typeof template === 'string' ? template : '{value}').replace('{value}', value);
 
 /**
- * A painting field on the field base (G2.7 of the graphics epic 2): a canvas of `width` by `height` pixels (each 1..4096,
- * scaled to its container by CSS, drawn at its own size) on which a person paints with a pointer, using the painting
- * engine of `src/shared/paint/` (`createPainter`). The toolbar has a button per entry of `tools` (`brush`, `eraser`, and
- * since G2.6b `line`, `rect`, `ellipse` and `fill`: a shape follows the pointer as a live preview and is drawn when the
- * pointer is released, a pointer cancel drops it; `fill` flood fills from where the pointer is released), of
- * `colors` (literals or tokens, the first is the default) and of `sizes`, each with `aria-pressed` for the current
- * `tool`, `color` and `brushSize`, which are writable: a write from outside moves the choice, a press writes it. The
- * buttons and the commands `undo`, `redo` and `clear` work the stroke log; `clear` also empties `value`.
+ * A painting field on the field base: a canvas on which a person paints with a pointer, using the painting engine of
+ * `src/shared/paint/` (`createPainter`). The toolbar has a button per entry of `tools` (`brush`, `eraser`, `line`,
+ * `rect`, `ellipse`, `fill`), of `colors` (literals or tokens, the first is the default) and of `sizes`, each with
+ * `aria-pressed` for the current `tool`, `color` and `brushSize`, which are writable. The buttons and the commands
+ * `undo`, `redo` and `clear` work the stroke log.
  *
- * Pixels never enter the store: the field writes only its runtime properties (the button rows, `dirty`, `error`, ...)
- * and `value`, the reference `{ id, name, size, type }` of the saved PNG, or an empty object. `dirty` is `true` while
- * the painting has changed since it was last saved (with no file in `value`: while it is not blank). A disabled,
- * readonly or locked field draws nothing and its buttons are disabled; the canvas takes no keyboard input. `required`
- * fails while `value` holds no file reference. A change of `value` raises `changed` with it (beside the field base's
- * `change`, which a form listens for). A change of `width` or `height` starts a new, empty painting at the new size.
+ * The value is a raster image (`@punyts/stateui-app`'s `{ width, height, block, pixel, pixels }`), usually linked to its
+ * state path (`"<-value": "$.data.order.signature"`). At the end of each stroke, undo, redo, clear and finished fill,
+ * the field reads the painting's pixels back, diffs them against the pixels the value holds (`diffPixels`) and writes
+ * only the blocks that changed, each as one change at `value.pixels.r<row>.c<col>`, in the image's encoding (a painting
+ * that needs more than `gray8` or `rgb8` keeps is written again whole as `rgba8`); a value that is no image yet is
+ * written whole, at `width` by `height` (at most `MAX_RASTER_SIDE`) in `rgba8`. A value that holds an image sets the
+ * canvas's size and is decoded onto it when the field mounts. Blocks written from elsewhere (another person) under the
+ * same header are decoded and patched in under the strokes, keeping undo and the writes under way; a new header or a
+ * reset is decoded onto the canvas again, which starts a new undo history (all in `src/shared/raster/sync.ts`).
+ * `changed` is raised with the keys of the blocks written (`{ blocks: ['r0.c1'] }`), never their pixels. A block that
+ * cannot be encoded sets the error `internal`; one that cannot be decoded is reported (`SUI-IMAGE-*`, with the value's
+ * state path) and left clear, and the other blocks still load.
  *
- * Saving (G2.8): when painting pauses for `SAVE_DELAY_MS` (after a stroke, an undo or a redo) or focus leaves the field,
- * and the field is `dirty`, the canvas is encoded as a PNG (`toBlob('image/png')`, over the `background` colour when
- * there is one, else transparent) and handed to the host as a `File` named `<_label>.png` (`painting.png` without a
- * label) with the bubbling, composed `ui-file-transfer` event, which the dispatcher answers with `hooks.transferFile`.
- * The next stroke aborts a pending save through its `AbortSignal`; the next pause starts it again. On success `value`
- * becomes the returned reference, `dirty` goes `false`, `changed` is raised, and the file it replaced is given back
- * with the bubbling, composed `ui-file-release` event (`hooks.releaseFile`; an event nobody answers leaves the file to
- * the host's sweep). A PNG over 10 MiB fails as `too_large` before it is sent; a rejection sets the error to its code
- * (`too_large`, `unsupported_type`, `quota`, `offline`, else `internal`), and so does a host with no hook
- * (`offline`). A failed save keeps the strokes and `dirty`, and the field does not try again until the painting
- * changes. `clear` empties `value` and gives back the file it held; a reset aborts the save, restores the baseline
- * value and gives back every file the field saved that the restored value does not reference; dispose aborts the save,
- * and no late result reaches the store. Only files this field saved are given back: a file the value held when the
- * field mounted (the document's) may come back with a reset, so it is left to the host's sweep.
- *
- * Background files (G2.9b): `background` is a colour, a token, or the reference of an image file of the app's store
- * (`image/png`, `image/jpeg`, `image/gif`, `image/webp`; the shape's `fileRef` validator refuses any other type as
- * `SUI-STATE-INVALID`). The file is read with the bubbling, composed `ui-file-read` event (the dispatcher answers it
- * with `hooks.readFile`) and drawn on the backdrop canvas under the painting, over white, scaled to fit the field
- * without changing its aspect ratio (`contain`, centred). The eraser and `clear` take strokes away down to it, and a
- * saved PNG has it under the strokes (a save waits for the read). A file that is missing, cannot be read (an unanswered
- * event is `offline`) or cannot be decoded leaves the backdrop white and is reported as `SUI-RUN-FILE` with the field's
- * path; painting and saving still work. The background file is not the field's: it is never given back.
- *
- * In a form (G2.9): the field's `settle` (the form's submit asks it) saves a dirty painting at once instead of after the
- * pause, and returns a promise that resolves when the save (or a stroke under way) ends; the form then validates, so a
- * failed save is the field's error and refuses the submit, and a finished one submits the new reference
+ * `required` fails while the value holds no image or only clear blocks. `background` (a colour, a token, or the
+ * reference of an image file read with `ui-file-read`) lies under the painting on its own canvas and is not part of the
+ * image. In a form, `settle` waits for the writes under way, a stroke being drawn and a fill being written
  */
 export default function controller(context: ControllerContext) {
     const { element, store, basePath } = context;
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
     const valuePath = `${basePath}.value`;
-    const dirtyPath = `${basePath}.dirty`;
+    const imagePath = (): string => store.resolve(valuePath);
     let painter: Painter | undefined;
     let surface: HTMLCanvasElement | undefined;
     let gesture: Gesture | undefined;
     let disposed = false;
     /** The canvas under the painting that shows the background file */
     let backdrop: HTMLCanvasElement | undefined;
-    /** The decoded background file, the id of the file it is (or is being read), the read under way, and its end */
+    /** The decoded background file, the id of the file it is (or is being read), and the read under way */
     let picture: ImageBitmap | undefined;
     let pictureId: string | undefined;
     let reading: AbortController | undefined;
-    let pictureLoaded: Promise<void> = Promise.resolve();
 
     const blocked = (): boolean => read('disabled') === true || read('readonly') === true || read('locked') === true;
-    const size = (): { width: number; height: number } => ({ width: clampDimension(read('width'), DEFAULT_WIDTH), height: clampDimension(read('height'), DEFAULT_HEIGHT) });
+    /** The image the value holds, or undefined */
+    const heldImage = (): RasterImage | undefined => readRasterImage(store.get<unknown>(valuePath), imagePath()).image;
+    /**
+     * The painting's size: the image's the field holds or is loading (known without reading the grid again), else the
+     * held image's, else `width` by `height` (each 1..`MAX_RASTER_SIDE`)
+     */
+    const size = (): { width: number; height: number } => {
+        const known = sync.size();
+        if (known !== undefined) return known;
+        const image = heldImage();
+        if (image !== undefined) return { width: image.width, height: image.height };
+        return {
+            width: Math.min(clampDimension(read('width'), DEFAULT_WIDTH), MAX_RASTER_SIDE),
+            height: Math.min(clampDimension(read('height'), DEFAULT_HEIGHT), MAX_RASTER_SIDE)
+        };
+    };
 
     /** The usable tools of `tools`, in order, repeats left out; none usable gives the brush and the eraser */
     const tools = (): PaintTool[] => {
@@ -223,95 +199,56 @@ export default function controller(context: ControllerContext) {
         reportTools();
     };
 
-    /** Counts the changes of the painting (strokes, undo, redo, clear, a new painting); `saved` is the count `value` shows */
-    let revision = 0;
-    let saved = 0;
-    /** The pause before the next save */
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    /** The save under way: aborting it stops the encoding and the transfer */
-    let saving: AbortController | undefined;
-    /** The code of the last failed save, or an empty string; the field does not try again until the painting changes */
-    let failure = '';
-    /** The ids of the files this field saved and has not given back */
-    const owned = new Set<string>();
-    /** The promises of `settle` (a form's submit): woken whenever a save or a stroke ends, so the form asks again */
+    /** The promises of `settle` (a form's submit): woken whenever a write, a load or a stroke ends */
     const waiters = createWaiters();
-    /** Whether a save waits for a flood fill to be written to the canvas */
-    let awaitingFill = false;
+    /** The code of the last failed write, or an empty string */
+    let failure = '';
 
-    /** Whether the painting changed since it was last saved: with no file in `value`, whether it is not blank */
-    const isDirty = (): boolean => {
-        if (painter === undefined) return false;
-        return isFileRef(store.get<unknown>(valuePath)) ? revision !== saved : !painter.blank;
-    };
-    /** Writes `dirty` from `isDirty` */
-    const syncDirty = (): void => {
-        const dirty = isDirty();
-        if (store.get<unknown>(dirtyPath) !== dirty) store.set(dirtyPath, dirty);
+    const reportImage = (error: BuildError): void => {
+        report.error(error.message, { code: error.code, path: basePath });
     };
 
-    /** Stops the pause timer and aborts the save under way */
-    const cancelSave = (): void => {
-        if (timer !== undefined) clearTimeout(timer);
-        timer = undefined;
-        saving?.abort();
-        saving = undefined;
-        waiters.wake();
-    };
-
-    /**
-     * Gives a stored file back with `ui-file-release`, one task later, so the write of the value that let go of it
-     * reaches the host first. A failed or unanswered release leaves the file to the host's sweep
-     */
-    const release = (id: string): void => {
-        owned.delete(id);
-        setTimeout(() => {
-            const detail = {
-                id,
-                respond: (result: Promise<void>): void => {
-                    result.catch(() => undefined);
-                }
-            };
-            element.dispatchEvent(new CustomEvent(FILE_RELEASE_EVENT, { detail, bubbles: true, composed: true }));
-        }, 0);
-    };
-    /** The id of the file `value` holds, or undefined. An id, not the object: the store writes an object value into the one it holds, key by key */
-    const heldId = (): string | undefined => {
-        const value = store.get<unknown>(valuePath);
-        return isFileRef(value) ? value.id : undefined;
-    };
-    /** Gives back every file this field saved except the one `value` holds now */
-    const releaseUnheld = (): void => {
-        const kept = heldId();
-        for (const id of [...owned]) if (id !== kept) release(id);
-    };
+    const sync = createRasterSync({
+        value: () => store.get<unknown>(valuePath),
+        path: imagePath,
+        painter: () => ensurePainter(),
+        setBlock: (path, value) => store.set(`${valuePath}.${path}`, value),
+        setImage: (image) => store.set(valuePath, image as never),
+        compressor: streamCompressor,
+        onError: reportImage,
+        onWritten: (blocks) => raise(blocks),
+        onWriteEnd: (error) => {
+            if (error !== undefined) failure = 'internal';
+            else if (failure === '') return;
+            else failure = '';
+            field.validate();
+        },
+        onSettled: () => waiters.wake()
+    });
+    const loading = (): boolean => sync.loading;
 
     const field = createField(context, 'value', {
         entryRule: () => {
             if (failure !== '') return failure;
-            return read('required') === true && !isFileRef(store.get<unknown>(valuePath)) ? 'required' : '';
+            if (read('required') !== true) return '';
+            const image = heldImage();
+            return image === undefined || isClearImage(image) ? 'required' : '';
         },
         exclusive: true,
+        deep: true,
         empty: () => ({}),
-        //a form's submit: save a dirty painting now, and wait while a save or a stroke is under way. A failed save stays
-        //failed (its code is the error the form's validation finds) until the painting changes
         settle: () => {
             if (disposed) return undefined;
-            save();
-            return saving !== undefined || gesture !== undefined || awaitingFill ? waiters.wait() : undefined;
+            return sync.busy || gesture !== undefined || painter?.busy === true ? waiters.wait() : undefined;
         },
-        //a reset (the command, or a form's) aborts the save and starts a new painting: the strokes and their undo go. Once
-        //the baseline value is back, the files the field saved that it does not hold are given back
+        //a reset (the command, or a form's) drops the stroke under way and any write begun, then loads the baseline value
+        //it restores, even when that value is the one the field last wrote
         onReset: () => {
             gesture = undefined;
-            cancelSave();
             failure = '';
-            painter?.reset();
-            revision += 1;
-            saved = revision;
-            queueMicrotask(() => {
-                if (!disposed) releaseUnheld();
-            });
+            sync.invalidate();
+            reloadQueued = true;
+            onValue();
         }
     });
 
@@ -325,14 +262,13 @@ export default function controller(context: ControllerContext) {
         painter?.dispose();
         painter = undefined;
         gesture = undefined;
-        //a new painting: a save of the old one stops, and the value stands for the new, blank painting
-        cancelSave();
-        revision += 1;
-        saved = revision;
+        sync.invalidate();
         surface.width = width;
         surface.height = height;
+        store.set(`${basePath}.paintWidth`, width);
+        store.set(`${basePath}.paintHeight`, height);
         const canvas = surface;
-        const context2d = canvas.getContext('2d');
+        const context2d = canvas.getContext('2d', { willReadFrequently: true });
         if (context2d === null) return undefined;
         const view = canvas.ownerDocument.defaultView;
         painter = createPainter({
@@ -344,49 +280,15 @@ export default function controller(context: ControllerContext) {
         return painter;
     };
 
-    /** The point of a pointer event in canvas pixels: the canvas is drawn at `width` by `height` and scaled by CSS */
-    const pointOf = (canvas: HTMLCanvasElement, event: PointerEvent): { x: number; y: number } => {
-        const box = canvas.getBoundingClientRect();
-        const scaleX = box.width > 0 ? canvas.width / box.width : 1;
-        const scaleY = box.height > 0 ? canvas.height / box.height : 1;
-        return { x: (event.clientX - box.left) * scaleX, y: (event.clientY - box.top) * scaleY };
+    /** Writes the blocks that changed once any fill is written (see `createRasterSync`) */
+    const write = (): void => {
+        if (painter !== undefined && !disposed) sync.write(painter);
     };
 
-    /** The name of the saved file: `<_label>.png`, or `painting.png` when the label gives no usable name */
-    const fileName = (): string => {
-        const label = read('_label');
-        const base = typeof label === 'string' ? label.replace(NAME_UNSAFE, ' ').trim().slice(0, 100).trim() : '';
-        return base === '' ? DEFAULT_NAME : `${base}.png`;
+    /** Raises `changed` with the keys of the blocks written */
+    const raise = (blocks: string[]): void => {
+        element.dispatchEvent(new CustomEvent('changed', { detail: { blocks }, bubbles: true, composed: true }));
     };
-
-    /**
-     * Encodes the painting as a PNG: the visible canvas drawn over the `background` colour (none: transparent), or over
-     * the background file on white once its read has ended
-     */
-    const encode = (canvas: HTMLCanvasElement): Promise<Blob> => pictureLoaded.then(() => encodeNow(canvas));
-    const encodeNow = (canvas: HTMLCanvasElement): Promise<Blob> =>
-        new Promise((resolve, reject) => {
-            const flat = canvas.ownerDocument.createElement('canvas');
-            flat.width = canvas.width;
-            flat.height = canvas.height;
-            const context2d = flat.getContext('2d');
-            if (context2d === null) {
-                reject({ code: 'internal' });
-                return;
-            }
-            const view = canvas.ownerDocument.defaultView;
-            const background = strokeColor(read('background'), (name) => view?.getComputedStyle(canvas).getPropertyValue(name));
-            if (background !== undefined) {
-                context2d.fillStyle = background;
-                context2d.fillRect(0, 0, flat.width, flat.height);
-            } else if (isFileRef(read('background'))) {
-                context2d.fillStyle = FILE_BACKDROP;
-                context2d.fillRect(0, 0, flat.width, flat.height);
-                drawPicture(context2d, flat.width, flat.height);
-            }
-            context2d.drawImage(canvas, 0, 0);
-            flat.toBlob((blob) => (blob === null ? reject({ code: 'internal' }) : resolve(blob)), 'image/png');
-        });
 
     /** Draws the decoded background file into a context of `width` by `height`, scaled to fit (`contain`) and centred */
     const drawPicture = (context2d: CanvasRenderingContext2D, width: number, height: number): void => {
@@ -433,14 +335,11 @@ export default function controller(context: ControllerContext) {
         picture = undefined;
         pictureId = id;
         drawBackdrop();
-        if (id === undefined) {
-            pictureLoaded = Promise.resolve();
-            return;
-        }
+        if (id === undefined) return;
         const abort = new AbortController();
         reading = abort;
         // Read with `ui-file-read` (`readStoredFile`) and decoded, as `drawImage` reads its file on canvas
-        pictureLoaded = readImageBitmap((fileId, signal) => readStoredFile(element, fileId, signal), id, abort.signal)
+        void readImageBitmap((fileId, signal) => readStoredFile(element, fileId, signal), id, abort.signal)
             .then(
                 (bitmap) => {
                     if (abort.signal.aborted || disposed) {
@@ -471,103 +370,9 @@ export default function controller(context: ControllerContext) {
         });
     };
 
-    /** Raises `ui-file-transfer`; the promise rejects with `offline` when nothing answers (the host has no hook) */
-    const hand = (file: File, signal: AbortSignal): Promise<unknown> =>
-        new Promise((resolve, reject) => {
-            let answered = false;
-            const detail = {
-                file,
-                signal,
-                respond: (result: Promise<unknown>): void => {
-                    answered = true;
-                    result.then(resolve, reject);
-                }
-            };
-            element.dispatchEvent(new CustomEvent(FILE_TRANSFER_EVENT, { detail, bubbles: true, composed: true }));
-            if (!answered) reject({ code: 'offline' });
-        });
-
-    /** A save failed: the error shows its code, the strokes and `dirty` stay */
-    const fail = (code: string): void => {
-        failure = SAVE_CODES.includes(code) ? code : 'internal';
-        field.validate();
-        syncDirty();
-    };
-
-    /** Saves the painting when it is dirty and no stroke, save or earlier failure is in the way */
-    const save = (): void => {
-        if (timer !== undefined) clearTimeout(timer);
-        timer = undefined;
-        const canvas = surface;
-        if (disposed || failure !== '' || gesture !== undefined || saving !== undefined || canvas === undefined || !isDirty()) return;
-        //a fill still being written: save once the canvas holds it
-        const engine = painter;
-        if (engine?.busy === true) {
-            if (awaitingFill) return;
-            awaitingFill = true;
-            void engine.idle().then(() => {
-                awaitingFill = false;
-                if (painter === engine) save();
-                waiters.wake();
-            });
-            return;
-        }
-        const at = revision;
-        const abort = new AbortController();
-        saving = abort;
-        const name = fileName();
-        encode(canvas)
-            .then((blob) => {
-                if (abort.signal.aborted) return undefined;
-                if (blob.size > MAX_FILE_SIZE) throw { code: 'too_large' };
-                return hand(new File([blob], name, { type: 'image/png' }), abort.signal);
-            })
-            .then(
-                (result) => {
-                    if (saving === abort) saving = undefined;
-                    if (abort.signal.aborted || disposed) {
-                        //a file that arrived after its save was stopped is held by nothing: give it back
-                        if (!disposed && isFileRef(result)) release(result.id);
-                        return;
-                    }
-                    if (!isFileRef(result)) {
-                        fail('internal');
-                        waiters.wake();
-                        return;
-                    }
-                    const previous = heldId();
-                    const reference: FileRef = { id: result.id, name: result.name, size: result.size, type: result.type };
-                    owned.add(reference.id);
-                    saved = at;
-                    failure = '';
-                    store.set(valuePath, reference as never);
-                    syncDirty();
-                    if (read('error') !== '') field.validate();
-                    if (previous !== undefined && previous !== reference.id && owned.has(previous)) release(previous);
-                    waiters.wake();
-                },
-                (error: unknown) => {
-                    if (saving === abort) saving = undefined;
-                    if (abort.signal.aborted || disposed) return;
-                    fail(transferCode(error));
-                    waiters.wake();
-                }
-            );
-    };
-
-    /** Starts the pause after which the field saves */
-    const schedule = (): void => {
-        if (timer !== undefined) clearTimeout(timer);
-        timer = disposed ? undefined : setTimeout(save, SAVE_DELAY_MS);
-    };
-
-    /** The painting changed: a save under way is stale, an earlier failure may be tried again, and the pause starts */
+    /** The painting changed: a failed write may be tried again, and the changed blocks are written */
     const changed = (): void => {
-        revision += 1;
-        failure = '';
-        cancelSave();
-        syncDirty();
-        schedule();
+        write();
     };
 
     const finish = (): void => {
@@ -577,43 +382,30 @@ export default function controller(context: ControllerContext) {
         const stroke = painter?.end();
         if (canvas.hasPointerCapture?.(pointerId)) canvas.releasePointerCapture(pointerId);
         if (stroke !== undefined) changed();
-        else syncDirty();
         waiters.wake();
     };
 
     const undo = (): void => {
         gesture = undefined;
-        if (ensurePainter()?.undo()) changed();
+        if (!loading() && ensurePainter()?.undo()) changed();
         waiters.wake();
     };
     const redo = (): void => {
         gesture = undefined;
-        if (ensurePainter()?.redo()) changed();
+        if (!loading() && ensurePainter()?.redo()) changed();
         waiters.wake();
     };
-    /** Wipes the painting (one undoable entry), empties `value` through the field base and gives back the file it held */
+    /** Wipes the painting as one undoable entry; the blocks that held paint are written clear */
     const clear = (): void => {
         gesture = undefined;
-        const previous = heldId();
-        cancelSave();
-        if (ensurePainter()?.clear()) revision += 1;
         failure = '';
-        baseClear?.();
-        syncDirty();
-        if (previous !== undefined && owned.has(previous)) release(previous);
+        store.set(`${basePath}.error`, '');
+        if (!loading() && ensurePainter()?.clear()) changed();
+        waiters.wake();
     };
 
-    /** Focus left the field (not only moved inside it): save now */
-    const onFocusOut = (event: Event): void => {
-        const next = (event as FocusEvent).relatedTarget;
-        if (next instanceof Node && (next === element || element.contains(next) || element.shadowRoot?.contains(next) === true)) return;
-        save();
-    };
-    element.addEventListener('focusout', onFocusOut);
-
-    //the command object belongs to the field base: `clear` is wrapped so it wipes the painting too, `undo` and `redo` are added
+    //the command object belongs to the field base: `clear` is replaced so it wipes the painting, `undo` and `redo` are added
     const host = element as Element & CommandHost;
-    const baseClear = host.commands?.clear;
     if (host.commands) {
         host.commands.clear = clear;
         host.commands.undo = undo;
@@ -621,36 +413,35 @@ export default function controller(context: ControllerContext) {
     }
 
     /**
-     * After every write of `value` (the field base sets `dirty` from the value there) and of `dirty` from outside (a form's
-     * rebase), `dirty` goes back to what the canvas holds. A new value raises `changed` once, after the microtask: the
-     * store writes an object key by key, so a value written whole passes through partial ones first
+     * A change of the value is taken once, after the microtask: the field's own writes are known, blocks written from
+     * elsewhere are patched in, and a new image (or a reset) is loaded
      */
-    let announced = JSON.stringify(store.get<unknown>(valuePath) ?? {});
-    let announcing = false;
-    const announce = (): void => {
-        announcing = false;
-        if (disposed) return;
-        const value = store.get<unknown>(valuePath);
-        const text = JSON.stringify(value ?? {});
-        if (text === announced) return;
-        announced = text;
-        element.dispatchEvent(new CustomEvent('changed', { detail: { value: isFileRef(value) ? { id: value.id, name: value.name, size: value.size, type: value.type } : {} }, bubbles: true, composed: true }));
-    };
+    let valueQueued = false;
+    let reloadQueued = false;
     const onValue = (): void => {
-        syncDirty();
-        if (announcing) return;
-        announcing = true;
-        queueMicrotask(announce);
+        if (valueQueued) return;
+        valueQueued = true;
+        queueMicrotask(() => {
+            valueQueued = false;
+            if (disposed) return;
+            if (reloadQueued) {
+                reloadQueued = false;
+                sync.load();
+            } else sync.take();
+            drawBackdrop();
+        });
     };
     const onResize = (): void => {
-        if (ensurePainter() !== undefined) syncDirty();
+        if (heldImage() !== undefined) return;
+        ensurePainter();
         drawBackdrop();
     };
 
     const toolbarPaths = ['tools', 'colors', 'sizes', 'tool', 'color', 'brushSize', '_tools', '_color', '_size'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]);
     const sizePaths = [`${basePath}.width`, `${basePath}.height`];
+    const valuePaths = [valuePath, `${valuePath}.$all`];
     store.on(toolbarPaths, drawToolbar);
-    store.on([valuePath, `${valuePath}.$all`, dirtyPath], onValue);
+    store.on(valuePaths, onValue);
     store.on(sizePaths, onResize);
     const backgroundPaths = [`${basePath}.background`, `${basePath}.background.$all`];
     store.on(backgroundPaths, onBackground);
@@ -661,13 +452,21 @@ export default function controller(context: ControllerContext) {
         if (disposed) return;
         if (ensurePainter() === undefined && attempts > 0) queueMicrotask(() => start(attempts - 1));
         else {
-            syncDirty();
+            if (heldImage() !== undefined) sync.load();
             loadBackground();
         }
     };
     queueMicrotask(() => start(8));
 
     const fromKey = (event: Event): string | undefined => (event.currentTarget as HTMLElement | null)?.dataset.key;
+
+    /** The point of a pointer event in canvas pixels: the canvas is drawn at its bitmap size and scaled by CSS */
+    const pointOf = (canvas: HTMLCanvasElement, event: PointerEvent): { x: number; y: number } => {
+        const box = canvas.getBoundingClientRect();
+        const scaleX = box.width > 0 ? canvas.width / box.width : 1;
+        const scaleY = box.height > 0 ? canvas.height / box.height : 1;
+        return { x: (event.clientX - box.left) * scaleX, y: (event.clientY - box.top) * scaleY };
+    };
 
     return {
         ...field,
@@ -708,13 +507,11 @@ export default function controller(context: ControllerContext) {
         },
         onPointerDown: (event: PointerEvent) => {
             const canvas = event.currentTarget as HTMLCanvasElement | null;
-            if (canvas === null || blocked() || !event.isPrimary || event.button !== 0) return;
+            if (canvas === null || blocked() || loading() || !event.isPrimary || event.button !== 0) return;
             const engine = ensurePainter();
             if (engine === undefined) return;
             finish();
             if (!engine.begin({ tool: currentTool(), color: currentColor(), size: currentSize() }, pointOf(canvas, event))) return;
-            //a new stroke stops a pending save; the pause after it starts the save again
-            cancelSave();
             event.preventDefault();
             gesture = { pointerId: event.pointerId, canvas };
             try {
@@ -749,10 +546,9 @@ export default function controller(context: ControllerContext) {
         dispose: () => {
             disposed = true;
             gesture = undefined;
-            cancelSave();
-            element.removeEventListener('focusout', onFocusOut);
+            sync.dispose();
             store.off(toolbarPaths, drawToolbar);
-            store.off([valuePath, `${valuePath}.$all`, dirtyPath], onValue);
+            store.off(valuePaths, onValue);
             store.off(sizePaths, onResize);
             store.off(backgroundPaths, onBackground);
             reading?.abort();
@@ -761,6 +557,7 @@ export default function controller(context: ControllerContext) {
             picture = undefined;
             painter?.dispose();
             painter = undefined;
+            waiters.wake();
             field.dispose();
         }
     };

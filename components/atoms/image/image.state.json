@@ -1,17 +1,19 @@
 {
-    "summary": "A picture from an https URL or inline data, with a fit, a ratio and a corner radius; interactive raises press",
+    "summary": "A picture from raster image state, an https URL or an SVG data URL, with a fit, ratio and radius; can raise press",
     "category": "content",
     "purposes": ["show a picture or photo", "display a product photo", "show a thumbnail with a fixed aspect ratio", "crop a picture to fit a frame", "make a logo or a picture a button"],
     "events": ["press"],
     "tokens": { "fill": "{color.surface.sunken}" },
     "properties": {
-        "src": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:|https:|$)" } },
+        "src": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" } },
+        "raster": { "type": "object" },
         "_alt": { "type": "string", "kind": "content", "requiredWhen": { "property": "decorative", "equals": false } },
         "decorative": { "type": "boolean", "default": false },
         "fit": { "type": "string", "values": ["cover", "contain"], "default": "cover", "reflect": true },
         "ratio": { "type": "string", "values": ["1:1", "4:3", "16:9", "auto"], "default": "16:9", "reflect": true },
         "radius": { "type": "string", "values": ["none", "sm", "md", "lg", "full"], "default": "none", "reflect": true },
         "backdrop": { "type": "boolean", "default": true, "reflect": true },
-        "interactive": { "type": "boolean", "default": false, "reflect": true }
+        "interactive": { "type": "boolean", "default": false, "reflect": true },
+        "rastered": { "type": "boolean", "default": false, "runtime": true }
     }
 }

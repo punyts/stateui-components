@@ -1,5 +1,6 @@
 import { report } from '@punyts/core';
-import type { FileReference, TransferFile } from '@punyts/stateui-app';
+import { isRasterImage } from '@punyts/stateui-app/core';
+import type { RasterImage } from '@punyts/stateui-app/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CORE_ICON_NAMES } from '../../src/icons/coreNames.js';
 import { mountComponent } from '../harness/mountComponent.js';
@@ -222,36 +223,20 @@ describe('paintField shape and fill tools in Chromium (G2.6b)', () => {
         expect(get(mounted, 'dirty')).toBe(true);
     });
 
-    it('should save a painting only once a large fill under way is on the canvas', async () => {
+    it('should write blocks only once a large fill under way is on the canvas', async () => {
         // Arrange
-        const files: File[] = [];
-        const transferFile: TransferFile = (file) => {
-            files.push(file);
-            return new Promise<FileReference>(() => undefined);
-        };
-        const mounted = mountComponent('paintField', { width: 2000, height: 2000, tools: ALL_TOOLS, tool: 'fill', colors: [RED] }, { hooks: { transferFile } });
+        const mounted = mountComponent('paintField', { width: 2000, height: 2000, tools: ALL_TOOLS, tool: 'fill', colors: [RED], '<-value': '$.data.picture' }, { data: { picture: {} } });
         await flush();
-        const canvas = canvasOf(mounted.element);
 
-        // Act: fill, then leave the field at once, while the fill is still being written
+        // Act: fill; the write waits for the fill to be on the canvas
         drag(mounted.element, [1000, 1000]);
         const early = pixel(mounted.element, 1999, 1999);
-        canvas.focus();
-        const outside = document.createElement('button');
-        document.body.append(outside);
-        outside.focus();
-        await expect.poll(() => files.length, { timeout: 10000 }).toBe(1);
-        outside.remove();
+        await expect.poll(() => isRasterImage(mounted.store.get('$.data.picture' as never)), { timeout: 10000 }).toBe(true);
+        const value = mounted.store.get('$.data.picture' as never) as RasterImage;
 
         // Assert
         expect(early).toEqual([0, 0, 0, 0]);
-        const bitmap = await createImageBitmap(files[0] as File);
-        const copy = document.createElement('canvas');
-        copy.width = bitmap.width;
-        copy.height = bitmap.height;
-        const context = copy.getContext('2d') as CanvasRenderingContext2D;
-        context.drawImage(bitmap, 0, 0);
-        expect([...context.getImageData(1999, 1999, 1, 1).data]).toEqual([255, 0, 0, 255]);
-        expect([...context.getImageData(0, 0, 1, 1).data]).toEqual([255, 0, 0, 255]);
+        expect(value.pixels.r0?.c0).toBe('#ff0000ff');
+        expect(value.pixels.r31?.c31).toBe('#ff0000ff');
     });
 });

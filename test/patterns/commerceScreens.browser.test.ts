@@ -10,7 +10,7 @@ const catalog = catalogJson as unknown as Catalog;
 const library = libraryFromCatalog(catalog);
 
 /** A one-pixel PNG, so the tests load no network picture */
-const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+const PIXEL = 'data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%271%27%20height=%271%27/%3E';
 const PRODUCTS = Object.freeze([
     Object.freeze({ id: 'p1', title: 'Fern', price: 12, description: 'A green fern', image: PIXEL }),
     Object.freeze({ id: 'p2', title: 'Cactus', price: 8, description: 'A small cactus', image: PIXEL }),

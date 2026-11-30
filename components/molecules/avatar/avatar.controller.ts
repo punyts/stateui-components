@@ -1,7 +1,11 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { initialsOf } from '../shared/avatar/initials.js';
+import { pictureSource } from '../shared/raster/source.js';
 
-/** Keeps the runtime property `initials` in step with `_name`, so a language switch or a linked name redraws them */
+/**
+ * Keeps the runtime property `initials` in step with `_name`, so a language switch or a linked name redraws them. The
+ * picture is drawn only when `src` is `https:` or an SVG `data:` URL (`pictureOf`), also when it is linked
+ */
 export default function controller({ store, basePath }: ControllerContext) {
     const path = `${basePath}._name`;
     const refresh = (): void => {
@@ -11,6 +15,7 @@ export default function controller({ store, basePath }: ControllerContext) {
     store.on(path, refresh);
     refresh();
     return {
+        pictureOf: pictureSource,
         dispose: () => {
             store.off(path, refresh);
         }

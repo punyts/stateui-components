@@ -312,6 +312,20 @@ export interface Painter {
     redo(): boolean;
     /** Wipes the painting as one undoable entry; gives whether anything changed. A stroke being drawn is dropped first */
     clear(): boolean;
+    /**
+     * Forgets everything, undo included, and starts from these pixels (`width` by `height`, RGBA): a painting read
+     * from state. They are the base under the log: the eraser takes them away like strokes, `clear` wipes them and its
+     * undo brings them back. Pixels of another size are ignored
+     */
+    load(pixels: PaintPixels): void;
+    /**
+     * Replaces one rectangle of the base with these pixels (`pixels.width` by `pixels.height` at `x`, `y`), keeping the
+     * log and undo: a block someone else wrote. The strokes of the log are drawn over it again. Gives the rectangle as
+     * the base now holds it (a canvas may round translucent pixels), or undefined when it does not fit the painting
+     */
+    patch(x: number, y: number, pixels: PaintPixels): PaintPixels | undefined;
+    /** The committed painting's pixels (no stroke being drawn), or undefined after dispose */
+    pixels(): PaintPixels | undefined;
     /** Forgets everything, undo included, and shows an empty canvas (a reset or a new painting) */
     reset(): void;
     /** Draws the painting onto the visible canvas again (after the canvas was resized or lost its bitmap) */
@@ -549,6 +563,32 @@ export function createPainter<Image = CanvasImageSource>(options: PainterOptions
             base = undefined;
             rebuild();
             show();
+        },
+        load(pixels: PaintPixels): void {
+            if (disposed || pixels.width !== width || pixels.height !== height) return;
+            live = undefined;
+            dropFill();
+            log.reset();
+            base = createSurface(width, height);
+            const data = base.context.createImageData(width, height);
+            data.data.set(pixels.data);
+            base.context.putImageData(data, 0, 0, 0, 0, width, height);
+            rebuild();
+            show();
+        },
+        patch(x: number, y: number, pixels: PaintPixels): PaintPixels | undefined {
+            if (disposed || x < 0 || y < 0 || x + pixels.width > width || y + pixels.height > height) return undefined;
+            base ??= createSurface(width, height);
+            const data = base.context.createImageData(pixels.width, pixels.height);
+            data.data.set(pixels.data);
+            base.context.putImageData(data, x, y, 0, 0, pixels.width, pixels.height);
+            const held = base.context.getImageData(x, y, pixels.width, pixels.height);
+            rebuild();
+            show();
+            return held;
+        },
+        pixels(): PaintPixels | undefined {
+            return committed?.context.getImageData(0, 0, width, height);
         },
         render(): void {
             if (!disposed) show();

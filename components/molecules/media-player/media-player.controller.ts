@@ -1,6 +1,7 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { isFileRef, storedFileUrl } from '../shared/field/files.js';
 import { captionTracks, formatTime, mediaSource } from '../shared/media/media.js';
+import { pictureSource } from '../shared/raster/source.js';
 
 interface CommandHost {
     commands?: Record<string, () => void>;
@@ -105,6 +106,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     host.commands = { play, pause, toggle };
 
     return {
+        /** The poster to draw: `https:` or an SVG `data:` URL, also when it is linked; anything else draws none */
+        pictureOf: pictureSource,
         onToggle: toggle,
         onPlay: (): void => {
             store.set(path('playing'), true);

@@ -1,5 +1,5 @@
 {
-    "summary": "A labelled field to paint with brush, eraser, shapes and fill, with undo, redo and clear; the value is a PNG file",
+    "summary": "A labelled field to paint with brush, eraser, shapes and fill, with undo, redo and clear; the value is a raster image",
     "category": "forms",
     "purposes": ["capture a handwritten signature", "sketch a drawing by hand", "mark up a picture with a brush", "draw freehand with a pen or finger", "paint a quick doodle to attach"],
     "events": ["changed", "change", "invalid", "valid"],
@@ -12,8 +12,8 @@
     },
     "properties": {
         "value": { "type": "object", "default": {} },
-        "width": { "type": "integer", "default": 480, "validators": { "range": { "min": 1, "max": 4096 } } },
-        "height": { "type": "integer", "default": 200, "validators": { "range": { "min": 1, "max": 4096 } } },
+        "width": { "type": "integer", "default": 480, "validators": { "range": { "min": 1, "max": 2048 } } },
+        "height": { "type": "integer", "default": 200, "validators": { "range": { "min": 1, "max": 2048 } } },
         "background": { "type": ["string", "object"], "validators": { "color": true, "fileRef": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } },
         "tools": { "type": "array", "default": ["brush", "eraser"], "validators": { "eachOf": ["brush", "eraser", "line", "rect", "ellipse", "fill"] } },
         "colors": { "type": "array", "default": ["{color.text.base}", "#d32f2f", "#1976d2", "#2e7d32"] },
@@ -29,6 +29,8 @@
         "dirty": { "type": "boolean", "default": false, "runtime": true },
         "locked": { "type": "boolean", "default": false, "runtime": true },
         "message": { "type": "string", "default": "", "runtime": true },
+        "paintWidth": { "type": "integer", "default": 480, "runtime": true },
+        "paintHeight": { "type": "integer", "default": 200, "runtime": true },
         "toolButtons": { "type": "object", "default": {}, "runtime": true },
         "colorButtons": { "type": "object", "default": {}, "runtime": true },
         "sizeButtons": { "type": "object", "default": {}, "runtime": true },
@@ -52,10 +54,6 @@
             "kind": "content",
             "default": {
                 "required": "Draw something here",
-                "too_large": "The drawing is too large to save",
-                "unsupported_type": "The drawing could not be saved in this format",
-                "quota": "The storage limit of this app is reached",
-                "offline": "The drawing could not be saved",
                 "internal": "Saving the drawing failed"
             }
         }

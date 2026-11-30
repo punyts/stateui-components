@@ -1,11 +1,21 @@
 import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it } from 'vitest';
+import { clearImage, isClearImage, isRasterImage } from '@punyts/stateui-app/core';
+import type { RasterImage } from '@punyts/stateui-app/core';
 import { mountComponent } from '../harness/mountComponent.js';
 import type { MountedComponent, NodeState } from '../harness/createMountComponent.js';
 
 const RED = '#ff0000';
 const BLUE = '#0000ff';
-const REF = { id: '3f0c8a52-1d3e-4b7a-9c61-0a2b4c6d8e10', name: 'painting.png', size: 1234, type: 'image/png' };
+
+/** Waits until the condition holds (block writes are encoded off the stroke), failing after two seconds */
+async function until(condition: () => boolean): Promise<void> {
+    const end = Date.now() + 2000;
+    while (!condition()) {
+        if (Date.now() > end) throw new Error('The condition did not hold in time');
+        await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+}
 
 const root = (element: Element): ShadowRoot => element.shadowRoot as ShadowRoot;
 const part = <T extends Element = HTMLElement>(element: Element, selector: string): T => root(element).querySelector(selector) as T;
@@ -213,59 +223,63 @@ describe('paintField in Chromium', () => {
         expect(pixel(mounted.element, 100, 50)).toEqual([255, 0, 0, 255]);
     });
 
-    it('should undo, redo and clear from the commands, and clear empties the value', async () => {
+    it('should undo, redo and clear from the commands, and clear writes the painted blocks clear', async () => {
         // Arrange
-        const mounted = await mountPaint({ '<-value': '$.data.signature' }, { data: { signature: REF } });
+        const mounted = await mountPaint({ '<-value': '$.data.signature' }, { data: { signature: {} } });
         const changed = record(mounted.element, 'changed');
+        const signature = (): unknown => mounted.store.get('$.data.signature' as never);
         across(mounted.element);
+        await until(() => isRasterImage(signature()));
 
         // Act and assert
         command(mounted.element, 'undo');
         expect(blank(mounted.element)).toBe(true);
+        await until(() => isClearImage(signature() as RasterImage));
         command(mounted.element, 'redo');
         expect(pixel(mounted.element, 100, 50)).toEqual([255, 0, 0, 255]);
+        await until(() => !isClearImage(signature() as RasterImage));
         command(mounted.element, 'clear');
         expect(blank(mounted.element)).toBe(true);
-        expect(mounted.store.get('$.data.signature' as never)).toEqual({});
-        await flush();
-        expect(changed).toEqual([{ value: {} }]);
+        await until(() => isClearImage(signature() as RasterImage));
+        expect(changed.length).toBe(4);
+        expect(changed[0]).toEqual({ blocks: ['r0.c0', 'r0.c1', 'r0.c2', 'r0.c3', 'r1.c0', 'r1.c1', 'r1.c2', 'r1.c3'] });
+        expect((changed[3] as { blocks: string[] }).blocks.every((key) => /^r\d+\.c\d+$/.test(key))).toBe(true);
     });
 
-    it('should keep dirty true in the runtime state while unsaved strokes exist', async () => {
+    it('should be dirty once the painting differs from the value it mounted with, and not after a reset', async () => {
         // Arrange
         const mounted = await mountPaint();
         expect(get(mounted, 'dirty')).toBe(false);
 
-        // Act and assert
+        // Act
         across(mounted.element);
-        expect(get(mounted, 'dirty')).toBe(true);
-        command(mounted.element, 'undo');
-        expect(get(mounted, 'dirty')).toBe(false);
-        command(mounted.element, 'redo');
-        expect(get(mounted, 'dirty')).toBe(true);
-        command(mounted.element, 'clear');
-        expect(get(mounted, 'dirty')).toBe(false);
-        command(mounted.element, 'undo');
-        expect(get(mounted, 'dirty')).toBe(true);
+        await until(() => get(mounted, 'dirty') === true);
         command(mounted.element, 'reset');
+        await flush();
+
+        // Assert
         expect(get(mounted, 'dirty')).toBe(false);
+        expect(JSON.stringify(get(mounted, 'value'))).toBe('{}');
         expect(blank(mounted.element)).toBe(true);
     });
 
-    it('should hold no image data in the store', async () => {
+    it('should hold the painting as a raster image in blocks, never as an encoded picture', async () => {
         // Arrange
         const mounted = await mountPaint();
 
         // Act
         across(mounted.element);
         stroke(mounted.element, [20, 20], [180, 80]);
+        await until(() => isRasterImage(get(mounted, 'value')));
+        const value = get(mounted, 'value') as RasterImage;
         const state = JSON.stringify(mounted.store.get('$' as never));
 
         // Assert
+        expect([value.width, value.height, value.block, value.pixel]).toEqual([200, 100, 64, 'rgba8']);
+        expect(Object.keys(value.pixels)).toEqual(['r0', 'r1']);
+        expect(Object.keys(value.pixels.r0 ?? {})).toEqual(['c0', 'c1', 'c2', 'c3']);
+        expect(Object.values(value.pixels).flatMap((cells) => Object.values(cells)).every((block) => /^(?:#[0-9a-f]{8}|deflate:[A-Za-z0-9_-]+)$/.test(block))).toBe(true);
         expect(state).not.toContain('data:image');
-        expect(state).not.toMatch(/\[(?:\d{1,3},){64}/);
-        expect(state.length).toBeLessThan(200_000);
-        expect(JSON.stringify(get(mounted, 'value'))).toBe('{}');
     });
 
     it('should be registered by a surrounding form, and required makes it invalid while empty', async () => {
@@ -289,17 +303,34 @@ describe('paintField in Chromium', () => {
         expect(part(field, '.field').getAttribute('aria-describedby')).toBe('help error');
     });
 
-    it('should pass required with a file reference and give the form that value', async () => {
+    it('should pass required with a painted image and give the form that image', async () => {
         // Arrange
-        const mounted = mountComponent('form', { children: { signature: { component: 'paintField', required: true, value: REF } } });
+        const image = clearImage(200, 100);
+        (image.pixels.r0 as Record<string, string>).c0 = '#ff0000ff';
+        const mounted = mountComponent('form', { children: { signature: { component: 'paintField', required: true, value: image as never } } });
         await flush();
         const submitted = record(mounted.element, 'submitted');
 
         // Act
         command(mounted.element, 'submit');
+        await until(() => submitted.length > 0);
 
         // Assert
-        expect(submitted).toEqual([{ values: { signature: REF } }]);
+        expect(submitted).toEqual([{ values: { signature: image } }]);
+    });
+
+    it('should fail required with an image of clear blocks only', async () => {
+        // Arrange
+        const mounted = mountComponent('form', { children: { signature: { component: 'paintField', required: true, value: clearImage(200, 100) as never } } });
+        await flush();
+        const invalid = record(mounted.element, 'invalid');
+
+        // Act
+        command(mounted.element, 'submit');
+        await flush();
+
+        // Assert
+        expect(invalid).toContainEqual({ rule: 'required' });
     });
 
     it('should be a group labelled by its label and described by its description, with the canvas an image named by the label', async () => {

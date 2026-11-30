@@ -1,6 +1,7 @@
 import { report } from '@punyts/core';
 import { FileTransferError } from '@punyts/stateui-app';
-import type { FileData, FileReference, ReadFile, ReleaseFile, TransferFile } from '@punyts/stateui-app';
+import type { FileData, FileReference, ReadFile } from '@punyts/stateui-app';
+import type { RasterImage } from '@punyts/stateui-app/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 import type { MountedComponent, NodeState } from '../harness/createMountComponent.js';
@@ -8,13 +9,12 @@ import type { MountedComponent, NodeState } from '../harness/createMountComponen
 /*
  * paintField background files (G2.9b of the graphics epic 2): `background` may be the reference of an image file of the
  * app's store. The field reads it through the host's `readFile` hook, draws it under the strokes scaled to fit
- * (`contain`), and a saved PNG has it under the strokes. The hooks here are fakes.
+ * (`contain`). The background is presentation only: the value's blocks hold the strokes. The hooks here are fakes.
  */
 
 const RED = '#ff0000';
 const GREEN = [0, 255, 0, 255];
 const BLUE = [0, 0, 255, 255];
-const WHITE = [255, 255, 255, 255];
 const CLEAR = [0, 0, 0, 0];
 
 const PICTURE_ID = '6a1f2c3d-4e5b-4a7c-8d9e-0f1a2b3c4d5e';
@@ -77,24 +77,12 @@ function stroke(element: Element, y = 50): void {
     pointer(canvas, 'pointerup', 190, y, { buttons: 0 });
 }
 
-async function decode(file: Blob): Promise<(x: number, y: number) => number[]> {
-    const bitmap = await createImageBitmap(file);
-    const canvas = document.createElement('canvas');
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const context = canvas.getContext('2d') as CanvasRenderingContext2D;
-    context.drawImage(bitmap, 0, 0);
-    return (x, y) => [...context.getImageData(x, y, 1, 1).data];
-}
-
 interface Hooks {
     readFile?: ReadFile;
-    transferFile?: TransferFile;
-    releaseFile?: ReleaseFile;
 }
 
 async function mountPaint(background: unknown, hooks: Hooks, extra: NodeState = {}): Promise<MountedComponent> {
-    const mounted = mountComponent('paintField', { width: 200, height: 100, colors: [RED], sizes: [6], background: background as never, ...extra }, { hooks });
+    const mounted = mountComponent('paintField', { width: 200, height: 100, colors: [RED], sizes: [6], background: background as never, ...extra }, { hooks, data: { signature: {} } });
     await flush();
     return mounted;
 }
@@ -229,39 +217,19 @@ describe('paintField background files in Chromium', () => {
         expect(getComputedStyle(backdrop).backgroundColor).toBe('rgb(0, 0, 255)');
     });
 
-    it('should save a PNG with the background under the strokes, and never give the background file back', async () => {
+    it('should keep the background out of the blocks it writes', async () => {
         // Arrange
-        const read = fakeRead(new Map([[PICTURE_ID, await png(400, 100, true)]]));
-        const files: File[] = [];
-        const released: string[] = [];
-        const transferFile: TransferFile = (file) => {
-            files.push(file);
-            return Promise.resolve({ id: OTHER_ID, name: file.name, size: file.size, type: 'image/png' });
-        };
-        const releaseFile: ReleaseFile = (id) => {
-            released.push(id);
-            return Promise.resolve();
-        };
-        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile, transferFile, releaseFile });
+        const read = fakeRead(new Map([[PICTURE_ID, await png(200, 100, true)]]));
+        const mounted = await mountPaint(referenceOf(PICTURE_ID, 1), { readFile: read.readFile }, { '<-value': '$.data.signature' });
+        await vi.waitFor(() => expect(at(backdropOf(mounted.element), 20, 20)).toEqual(GREEN));
 
-        // Act: paint at once, before the read has ended: the save waits for it
+        // Act: the stroke at y 50 touches the first row of blocks only
         stroke(mounted.element);
-        canvasOf(mounted.element).focus();
-        const outside = document.createElement('button');
-        document.body.append(outside);
-        outside.focus();
-        await vi.waitFor(() => expect(files).toHaveLength(1));
-        (mounted.element as Element & { commands: Record<string, () => void> }).commands.clear?.();
-        await new Promise((resolve) => setTimeout(resolve, 20));
-        outside.remove();
+        await vi.waitFor(() => expect((mounted.store.get('$.data.signature' as never) as RasterImage | undefined)?.pixels).toBeDefined());
+        const value = JSON.parse(JSON.stringify(mounted.store.get('$.data.signature' as never))) as RasterImage;
 
-        // Assert: 400 by 100 is drawn at 200 by 50, from y 25 to 75; green on the left, blue on the right
-        const pixel = await decode(files[0] as File);
-        expect(pixel(100, 50)).toEqual([255, 0, 0, 255]);
-        expect(pixel(40, 35)).toEqual(GREEN);
-        expect(pixel(160, 65)).toEqual(BLUE);
-        expect(pixel(100, 10)).toEqual(WHITE);
-        expect(released).toEqual([OTHER_ID]);
-        expect(released).not.toContain(PICTURE_ID);
+        // Assert
+        expect(value.pixels.r1).toEqual({ c0: '#00000000', c1: '#00000000', c2: '#00000000', c3: '#00000000' });
+        expect(value.pixels.r0?.c1).toMatch(/^deflate:/);
     });
 });

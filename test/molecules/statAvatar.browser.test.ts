@@ -241,7 +241,7 @@ describe('avatar in Chromium', () => {
 
     it('should show the image instead of the initials when src is set', () => {
         // Arrange
-        const src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+        const src = 'data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%271%27%20height=%271%27/%3E';
         const mounted = mountComponent('avatar', { _name: 'Ada Lovelace' });
 
         // Act

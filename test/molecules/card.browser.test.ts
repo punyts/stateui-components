@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 import type { MountedComponent } from '../harness/createMountComponent.js';
 
-const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+const PIXEL = 'data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%271%27%20height=%271%27/%3E';
 
 const root = (element: Element): ShadowRoot => element.shadowRoot as ShadowRoot;
 const part = (element: Element, selector: string): HTMLElement | null => root(element).querySelector(selector);

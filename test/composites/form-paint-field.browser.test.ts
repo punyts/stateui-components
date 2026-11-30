@@ -1,18 +1,18 @@
 import { FileTransferError } from '@punyts/stateui-app';
 import type { FileReference, ReleaseFile, TransferFile, TransferFileOptions } from '@punyts/stateui-app';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clearImage, isClearImage, isRasterImage } from '@punyts/stateui-app/core';
+import type { RasterImage } from '@punyts/stateui-app/core';
 import { mountComponent } from '../harness/mountComponent.js';
 import type { MountedComponent, NodeState } from '../harness/createMountComponent.js';
 
 /*
- * paintField in a form (G2.9 of the graphics epic 2): a submit waits for the field's pending save (through the field
- * base's `settle`), refuses after a failed one, never submits twice or the previous file, and a reset leaves no painting
- * behind. fileField takes part in the same mechanism: a submit waits for its transfers.
+ * paintField in a form: a submit waits for the field's block writes under way (through the field base's `settle`) and
+ * submits the raster image, and a reset leaves no painting behind and drops the writes begun before it. fileField takes
+ * part in the same mechanism: a submit waits for its transfers.
  */
 
 const RED = '#ff0000';
-/** The file the document holds before the field saves anything */
-const STORED = { id: '3f0c8a52-1d3e-4b7a-9c61-0a2b4c6d8e10', name: 'before.png', size: 1234, type: 'image/png' };
 
 interface Call {
     file: File;
@@ -44,8 +44,6 @@ function fakeHooks(): Hooks {
     return { calls, released, transferFile, releaseFile };
 }
 
-const reference = (id: string, size = 100): FileReference => ({ id, name: 'Signature.png', size, type: 'image/png' });
-
 /** Every element with this tag under the node, through the shadow roots, in document order */
 const deep = (root: ParentNode, tag: string): Element[] => {
     const found: Element[] = [];
@@ -59,6 +57,7 @@ const deep = (root: ParentNode, tag: string): Element[] => {
 const paintOf = (mounted: MountedComponent): Element => deep(mounted.element.shadowRoot as ShadowRoot, 'ui-paint-field')[0] as Element;
 const canvasOf = (element: Element): HTMLCanvasElement => element.shadowRoot?.querySelector('canvas') as HTMLCanvasElement;
 const errorText = (element: Element): string => element.shadowRoot?.querySelector('.error')?.textContent ?? '';
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 /** A copy of the bound value: the store writes an object value into the one it holds */
 const signature = (mounted: MountedComponent): unknown => JSON.parse(JSON.stringify(mounted.store.get('$.data.signature' as never) ?? null));
 const fieldState = (mounted: MountedComponent, name: string): unknown => mounted.store.get(`$.app.children.signature.${name}` as never);
@@ -100,7 +99,7 @@ function blank(element: Element): boolean {
 }
 
 /** A form holding one paintField `signature` linked to `$.data.signature`, and a text field `name` */
-async function mountForm(hooks: Hooks, extra: NodeState = {}, value: unknown = {}): Promise<MountedComponent> {
+async function mountForm(extra: NodeState = {}, value: unknown = {}): Promise<MountedComponent> {
     const mounted = mountComponent(
         'form',
         {
@@ -109,7 +108,7 @@ async function mountForm(hooks: Hooks, extra: NodeState = {}, value: unknown = {
                 signature: { component: 'paintField', width: 200, height: 100, colors: [RED], sizes: [8], _label: 'Signature', '<-value': '$.data.signature', ...extra }
             }
         },
-        { data: { signature: value }, hooks: { transferFile: hooks.transferFile, releaseFile: hooks.releaseFile } }
+        { data: { signature: value } }
     );
     await flush();
     await flush();
@@ -122,139 +121,28 @@ describe('paintField in a form in Chromium', () => {
         vi.restoreAllMocks();
     });
 
-    it('should save an unsaved painting at once on submit and submit only when the save is done', async () => {
+    it('should submit right after a stroke only once its blocks are written, with the raster image', async () => {
         // Arrange
-        const hooks = fakeHooks();
-        const mounted = await mountForm(hooks);
-        const paint = paintOf(mounted);
+        const mounted = await mountForm();
         const submitted = record(mounted.element, 'submitted');
-        stroke(paint);
-        expect(fieldState(mounted, 'dirty')).toBe(true);
-
-        // Act: submit without waiting for the pause
-        command(mounted.element, 'submit');
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(1));
-        await flush();
-        const before = [...submitted];
-        const status = mounted.store.get('$.app.status');
-        (hooks.calls[0] as Call).resolve(reference('a1'));
-        await vi.waitFor(() => expect(submitted).toHaveLength(1));
-
-        // Assert
-        expect(before).toEqual([]);
-        expect(status).toBe('submitting');
-        expect(submitted).toEqual([{ values: { name: 'Ada', signature: reference('a1') } }]);
-        expect(mounted.store.get('$.app.status')).toBe('submitted');
-        expect(fieldState(mounted, 'dirty')).toBe(false);
-    });
-
-    it('should wait for a save already under way when the submit comes', async () => {
-        // Arrange
-        const hooks = fakeHooks();
-        const mounted = await mountForm(hooks);
-        const paint = paintOf(mounted);
-        const submitted = record(mounted.element, 'submitted');
-        stroke(paint);
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(1), { timeout: 3000 });
 
         // Act
+        stroke(paintOf(mounted));
         command(mounted.element, 'submit');
-        await flush();
-        const before = [...submitted];
-        (hooks.calls[0] as Call).resolve(reference('a1'));
+        const early = submitted.length;
         await vi.waitFor(() => expect(submitted).toHaveLength(1));
 
         // Assert
-        expect(before).toEqual([]);
-        expect(hooks.calls).toHaveLength(1);
-        expect(submitted).toEqual([{ values: { name: 'Ada', signature: reference('a1') } }]);
-    });
-
-    it('should refuse the submit with the field invalid when the save fails', async () => {
-        // Arrange
-        const hooks = fakeHooks();
-        const mounted = await mountForm(hooks);
-        const paint = paintOf(mounted);
-        const submitted = record(mounted.element, 'submitted');
-        const invalid = record(mounted.element, 'invalid');
-        stroke(paint);
-
-        // Act
-        command(mounted.element, 'submit');
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(1));
-        (hooks.calls[0] as Call).reject('quota');
-        await vi.waitFor(() => expect(formInvalid(invalid)).toHaveLength(1));
-        // a second submit after the failure does not try again and refuses at once
-        command(mounted.element, 'submit');
-        await flush();
-
-        // Assert
-        expect(submitted).toEqual([]);
-        expect(formInvalid(invalid)).toEqual([{ keys: ['signature'] }, { keys: ['signature'] }]);
-        expect(hooks.calls).toHaveLength(1);
-        expect(fieldState(mounted, 'error')).toBe('quota');
-        expect(errorText(paint)).toBe('The storage limit of this app is reached');
-        expect(fieldState(mounted, 'dirty')).toBe(true);
-        expect(mounted.store.get('$.app.status')).toBe('invalid');
-        expect(mounted.store.get('$.app.errorCount')).toBe(1);
-    });
-
-    it('should submit once, with the new file and not the previous one, when submit is pressed twice during a save', async () => {
-        // Arrange: a first painting saved as a1, then painted over
-        const hooks = fakeHooks();
-        const mounted = await mountForm(hooks);
-        const paint = paintOf(mounted);
-        stroke(paint);
-        command(mounted.element, 'submit');
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(1));
-        (hooks.calls[0] as Call).resolve(reference('a1'));
-        await vi.waitFor(() => expect(signature(mounted)).toEqual(reference('a1')));
-        await flush();
-        const submitted = record(mounted.element, 'submitted');
-        stroke(paint, 80);
-
-        // Act
-        command(mounted.element, 'submit');
-        command(mounted.element, 'submit');
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(2));
-        command(mounted.element, 'submit');
-        await flush();
-        const before = [...submitted];
-        (hooks.calls[1] as Call).resolve(reference('a2'));
-        await vi.waitFor(() => expect(submitted).toHaveLength(1));
-        await new Promise((resolve) => setTimeout(resolve, 50));
-
-        // Assert
-        expect(before).toEqual([]);
-        expect(hooks.calls).toHaveLength(2);
-        expect(submitted).toEqual([{ values: { name: 'Ada', signature: reference('a2') } }]);
-        await vi.waitFor(() => expect(hooks.released).toEqual(['a1']));
-    });
-
-    it('should wait again when a stroke stops the save the submit waits for', async () => {
-        // Arrange
-        const hooks = fakeHooks();
-        const mounted = await mountForm(hooks);
-        const paint = paintOf(mounted);
-        const submitted = record(mounted.element, 'submitted');
-        stroke(paint);
-        command(mounted.element, 'submit');
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(1));
-
-        // Act: a stroke aborts the first save; the form asks again and the field saves the new painting at once
-        stroke(paint, 80);
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(2));
-        (hooks.calls[1] as Call).resolve(reference('a2'));
-        await vi.waitFor(() => expect(submitted).toHaveLength(1));
-
-        // Assert
-        expect((hooks.calls[0] as Call).options.signal?.aborted).toBe(true);
-        expect(submitted).toEqual([{ values: { name: 'Ada', signature: reference('a2') } }]);
+        expect(early).toBe(0);
+        const value = (submitted[0] as { values: Record<string, unknown> }).values.signature as RasterImage;
+        expect(isRasterImage(value)).toBe(true);
+        expect(isClearImage(value)).toBe(false);
+        expect(signature(mounted)).toEqual(JSON.parse(JSON.stringify(value)));
     });
 
     it('should give the required message to a required field with no painting, and submit a blank optional one as empty', async () => {
         // Arrange
-        const required = await mountForm(fakeHooks(), { required: true });
+        const required = await mountForm({ required: true });
         const invalid = record(required.element, 'invalid');
 
         // Act
@@ -266,45 +154,42 @@ describe('paintField in a form in Chromium', () => {
         mountComponent.unmountAll();
 
         // Arrange: optional, nothing painted
-        const optional = await mountForm(fakeHooks());
+        const optional = await mountForm();
         const submitted = record(optional.element, 'submitted');
 
         // Act
         command(optional.element, 'submit');
 
-        // Assert: nothing to save, so the submit runs at once
+        // Assert: nothing to write, so the submit runs at once
         expect(submitted).toEqual([{ values: { name: 'Ada', signature: {} } }]);
     });
 
-    it('should collect the reference the document holds as one file of fileField does', async () => {
+    it('should submit the image the document holds when nothing is painted', async () => {
         // Arrange
-        const mounted = await mountForm(fakeHooks(), { required: true }, STORED);
+        const held = clearImage(200, 100);
+        held.pixels.r0 = { ...held.pixels.r0, c0: '#ff0000ff' };
+        const mounted = await mountForm({ required: true }, held);
         const submitted = record(mounted.element, 'submitted');
 
         // Act
         command(mounted.element, 'submit');
+        await vi.waitFor(() => expect(submitted).toHaveLength(1));
 
         // Assert
-        expect(submitted).toEqual([{ values: { name: 'Ada', signature: STORED } }]);
-        const value = (submitted[0] as { values: Record<string, unknown> }).values.signature;
-        expect(Object.keys(value as object).sort()).toEqual(['id', 'name', 'size', 'type']);
+        expect(JSON.parse(JSON.stringify(submitted[0]))).toEqual({ values: { name: 'Ada', signature: held } });
     });
 
-    it('should leave no painting behind on a form reset: empty, not dirty, the saved file given back', async () => {
+    it('should leave no painting behind on a form reset: empty, not dirty, nothing written after', async () => {
         // Arrange
-        const hooks = fakeHooks();
-        const mounted = await mountForm(hooks);
+        const mounted = await mountForm();
         const paint = paintOf(mounted);
         stroke(paint);
-        command(mounted.element, 'submit');
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(1));
-        (hooks.calls[0] as Call).resolve(reference('a1'));
-        await vi.waitFor(() => expect(signature(mounted)).toEqual(reference('a1')));
+        await vi.waitFor(() => expect(isRasterImage(signature(mounted))).toBe(true));
         stroke(paint, 80);
 
         // Act
         command(mounted.element, 'reset');
-        await flush();
+        await wait(200);
 
         // Assert
         expect(signature(mounted)).toEqual({});
@@ -312,35 +197,27 @@ describe('paintField in a form in Chromium', () => {
         expect(fieldState(mounted, 'error')).toBe('');
         expect(blank(paint)).toBe(true);
         expect(mounted.store.get('$.app.status')).toBe('pristine');
-        await vi.waitFor(() => expect(hooks.released).toEqual(['a1']));
-        await new Promise((resolve) => setTimeout(resolve, 1700));
-        expect(hooks.calls).toHaveLength(1);
     });
 
-    it('should drop a submit that waits for a save when the form is reset', async () => {
+    it('should drop a submit that waits for a block write when the form is reset', async () => {
         // Arrange
-        const hooks = fakeHooks();
-        const mounted = await mountForm(hooks);
+        const mounted = await mountForm();
         const paint = paintOf(mounted);
         const submitted = record(mounted.element, 'submitted');
         const invalid = record(mounted.element, 'invalid');
         stroke(paint);
         command(mounted.element, 'submit');
-        await vi.waitFor(() => expect(hooks.calls).toHaveLength(1));
 
         // Act
         command(mounted.element, 'reset');
-        await flush();
-        await flush();
+        await wait(200);
 
         // Assert
-        expect((hooks.calls[0] as Call).options.signal?.aborted).toBe(true);
         expect(submitted).toEqual([]);
         expect(formInvalid(invalid)).toEqual([]);
         expect(signature(mounted)).toEqual({});
         expect(fieldState(mounted, 'dirty')).toBe(false);
         expect(blank(paint)).toBe(true);
-        expect(mounted.store.get('$.app.status')).toBe('pristine');
         // a submit after the reset runs again
         command(mounted.element, 'submit');
         expect(submitted).toEqual([{ values: { name: 'Ada', signature: {} } }]);
