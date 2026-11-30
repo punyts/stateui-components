@@ -64,8 +64,9 @@ async function mountFrame(name: string, width: number): Promise<Mounted> {
     }
     const applied = applyPattern(pattern(name));
     expect(applied.errors).toEqual([]);
-    const root = applied.tree as unknown as { children: { content: { children: Record<string, unknown> } } };
-    root.children.content.children['stub'] = { component: 'text', _text: STUB };
+    const root = applied.tree as unknown as Record<string, unknown>;
+    const content = (pattern(name).slots['content']?.path ?? '').split('.').reduce<Record<string, unknown>>((node, key) => node[key] as Record<string, unknown>, root);
+    content['stub'] = { component: 'text', _text: STUB };
     const document = {
         locale: 'en',
         data: {},
@@ -98,7 +99,7 @@ afterEach(() => {
 });
 
 const FRAMES = ['marketing', 'side-navigation', 'top-navigation'] as const;
-const MENU = '$.screens.home.children.menu';
+const MENU = '$.screens.home.children.body.children.menu';
 
 describe('frame screen patterns', () => {
     it.each(FRAMES)('should show the content and the title in %s', async (name) => {

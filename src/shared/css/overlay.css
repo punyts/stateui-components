@@ -120,3 +120,8 @@
     flex: 1 1 auto;
     min-inline-size: 0;
 }
+
+/* flush: see panel */
+.frame :is(.heading, .body, .footer) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+    --sui-flush: 0px;
+}

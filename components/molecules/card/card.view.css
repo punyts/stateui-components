@@ -100,3 +100,8 @@
     align-items: center;
     gap: var(--ui-card-gap);
 }
+
+/* flush: see panel */
+:host(:not([padding=none])) :is(.body, .footer) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+    --sui-flush: 0px;
+}

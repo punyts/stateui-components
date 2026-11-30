@@ -23,11 +23,12 @@
     flex: none;
     overflow: hidden;
     scrollbar-gutter: stable;
-    background: var(--ui-table-header-fill);
-    border-block-end: var(--ui-border-width-thin) solid var(--ui-table-border);
 }
 
+/* the fill ends where the rows end, not across the gutter */
 .head-row {
+    background: var(--ui-table-header-fill);
+    border-block-end: var(--ui-border-width-thin) solid var(--ui-table-border);
     display: grid;
     min-inline-size: var(--table-min, 0px);
     grid-template-columns: var(--table-columns, minmax(0, 1fr));

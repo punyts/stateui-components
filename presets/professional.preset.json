@@ -33,7 +33,7 @@
             "lg": "6px"
         },
         "density": {
-            "factor": "0.75"
+            "factor": "1"
         },
         "motion": {
             "duration": {

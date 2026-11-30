@@ -1,5 +1,7 @@
+/* flush: see panel */
 :host {
     display: block;
+    --sui-toolbar-pad: var(--sui-flush, var(--ui-toolbar-padding));
 }
 
 .row {
@@ -9,7 +11,12 @@
     align-items: center;
     justify-content: flex-start;
     gap: var(--ui-toolbar-gap);
-    padding: var(--ui-toolbar-padding);
+    padding: var(--sui-toolbar-pad);
+    --sui-flush: initial;
+}
+
+.row > sui-node > ui-toolbar {
+    --sui-flush: 0px;
 }
 
 /* Fields titled on top differ in height (help text, errors): line them up at their titles, not their centers */
@@ -42,5 +49,10 @@
 
     .row > sui-node > * {
         max-inline-size: 100%;
+    }
+
+    /* between: a wrapped last item keeps to the end */
+    :host([align=between]) .row > sui-node:last-child > * {
+        margin-inline-start: auto;
     }
 }

@@ -5,7 +5,7 @@
     "shared": { "density": {} },
     "tokens": {
         "gap": "{space.gap.md}",
-        "padding": "{space.inset.sm}"
+        "padding": "{space.inset.md}"
     },
     "properties": {
         "align": { "type": "string", "values": ["start", "center", "end", "between"], "default": "start", "reflect": true },

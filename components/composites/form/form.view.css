@@ -36,3 +36,17 @@
     flex: 1 1 auto;
     min-inline-size: 0;
 }
+
+/* flush: passed through, as panel padding none */
+:host {
+    --sui-own-flush: var(--sui-flush);
+}
+
+.form {
+    --sui-flush: initial;
+    --sui-pass-flush: var(--sui-own-flush);
+}
+
+:is(.body, .actions) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+    --sui-flush: var(--sui-pass-flush);
+}

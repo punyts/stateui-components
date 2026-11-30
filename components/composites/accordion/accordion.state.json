@@ -8,7 +8,7 @@
     "commands": ["open", "close", "expandAll", "collapseAll"],
     "commandNeeds": { "open": "value" },
     "tokens": {
-        "gap": "{space.gap.sm}",
+        "gap": "{space.gap.md}",
         "radius": "{radius.md}",
         "padding": "{space.inset.sm}"
     },

@@ -1,5 +1,7 @@
+/* flush: see panel */
 :host {
     display: block;
+    --sui-nav-pad: var(--sui-flush, var(--ui-nav-padding));
 }
 
 .nav {
@@ -9,7 +11,8 @@
     gap: var(--ui-nav-gap);
     inline-size: var(--ui-nav-width);
     max-inline-size: 100%;
-    padding: var(--ui-nav-padding);
+    padding: var(--sui-nav-pad);
+    --sui-flush: initial;
     color: var(--ui-color-text-base);
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);
@@ -103,17 +106,22 @@
     background: transparent;
 }
 
+/* the button keeps the nav's inset; the menu opens under it */
+:host([compact]) .frame {
+    padding-inline: var(--sui-nav-pad);
+}
+
 :host([compact]) .nav {
     display: none;
     position: absolute;
     inset-block-start: 100%;
-    inset-inline-start: 0;
     z-index: 11;
     flex-direction: column;
     align-items: stretch;
     inline-size: min(20rem, calc(100vw - 2rem));
     max-inline-size: none;
     max-block-size: 70dvb;
+    padding: var(--ui-nav-padding);
     overflow: auto;
     background: var(--ui-color-surface-base);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);

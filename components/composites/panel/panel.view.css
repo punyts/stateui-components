@@ -3,6 +3,8 @@
 :host {
     display: flex;
     flex-direction: column;
+    --sui-panel-pad: var(--sui-flush, var(--ui-panel-padding));
+    --sui-own-flush: var(--sui-flush);
 }
 
 .panel {
@@ -13,7 +15,10 @@
     gap: var(--ui-panel-gap);
     /* fills a stretched grid or row cell, so panels side by side end at one height; an auto height stays auto */
     block-size: 100%;
-    padding: var(--ui-panel-padding);
+    padding: var(--sui-panel-pad);
+    --sui-flush: initial;
+    /* for child hosts: no cycle with their own */
+    --sui-pass-flush: var(--sui-own-flush);
     color: var(--ui-color-text-base);
     background: var(--surface);
     border: var(--ui-panel-border-width) solid transparent;
@@ -26,6 +31,16 @@
 
 /* md keeps the panel.padding token (one to four lengths); none, sm and lg are fixed steps, so a layout-only panel
    drops its padding without a theme override that would reach the panels inside it */
+
+/* Flush: a child panel or form with no surface of its own sits on this panel's content edge; through padding none it
+   is flush when this panel is */
+:host(:not([padding=none])) .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+    --sui-flush: 0px;
+}
+
+:host([padding=none]) .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+    --sui-flush: var(--sui-pass-flush);
+}
 :host([padding=none]) .panel {
     padding: 0px;
 }

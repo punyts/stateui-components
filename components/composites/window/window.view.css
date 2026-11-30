@@ -211,3 +211,8 @@
 :host([maximized]) .grip {
     display: none;
 }
+
+/* flush: see panel */
+.body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+    --sui-flush: 0px;
+}

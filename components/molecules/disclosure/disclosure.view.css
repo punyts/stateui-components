@@ -94,3 +94,8 @@
 :host .body[layout-host]:not(:has(> sui-node)) {
     display: none;
 }
+
+/* flush: see panel */
+.content .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+    --sui-flush: 0px;
+}

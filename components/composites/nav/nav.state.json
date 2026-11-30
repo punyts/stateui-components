@@ -6,7 +6,7 @@
     "childComponents": ["menuItem"],
     "tokens": {
         "width": "calc({size.control.md} * 6)",
-        "padding": "{space.inset.sm}",
+        "padding": "{space.inset.md}",
         "gap": "{space.gap.sm}"
     },
     "properties": {

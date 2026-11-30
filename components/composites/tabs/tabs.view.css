@@ -130,3 +130,8 @@
     color: var(--ui-color-text-disabled);
     cursor: not-allowed;
 }
+
+/* flush: see panel */
+.panel > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+    --sui-flush: 0px;
+}

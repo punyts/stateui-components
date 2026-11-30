@@ -36,7 +36,8 @@
                         },
                         "description": {
                             "component": "text",
-                            "<-_text": "$row.description"
+                            "<-_text": "$row.description",
+                            "truncate": 3
                         }
                     }
                 }
