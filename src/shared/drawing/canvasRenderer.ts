@@ -3,7 +3,7 @@ import { FITS, IDENTITY, boundsAt, fitViewBox, hitTest, localBounds, multiply, r
 import type { Bounds, Fit, Matrix, ViewBox, Viewport } from './geometry.js';
 import { buildPath } from './canvasPath.js';
 import { createShapeDrag, dragAxes } from './drag.js';
-import { createImageLoader, imageSourceOf, loadImageBitmap, placeImage } from './images.js';
+import { RasterSources, createImageLoader, imageSourceOf, loadImageBitmap, placeImage } from './images.js';
 import { createPaintResolver, placeGradient } from './paint.js';
 import type { Paint, PaintResolver } from './paint.js';
 import { registerDrawingRenderer } from './render.js';
@@ -337,11 +337,13 @@ export function createCanvasRenderer(target: Element, options: DrawingRendererOp
     };
 
     /**
-     * Pictures (G1.9b): each `src` is loaded once as a decoded `ImageBitmap` (`loadImageBitmap`); a draw draws the
+     * Pictures (G1.9b): each picture (`raster` or `src`) is loaded once as a decoded `ImageBitmap` (`loadImageBitmap`); a draw draws the
      * loaded ones, and a load that ends asks for another draw. The bitmaps no draw used are closed after it
      */
+    // The raster sources by shape path, kept while their blocks are the same
+    const rasters = new RasterSources();
     const images = createImageLoader<ImageBitmap>({
-        load: loadImageBitmap(document, options.readFile),
+        load: loadImageBitmap(document, options.readFile, options.compressor),
         release: (bitmap) => bitmap.close(),
         onSettled() {
             if (disposed) return;
@@ -355,7 +357,7 @@ export function createCanvasRenderer(target: Element, options: DrawingRendererOp
      * `SUI-RUN-FILE`); throws `Unusable` for a `src` that is not a picture
      */
     const pictureOf = (shape: ShapeTree): ImageBitmap | undefined => {
-        const source = imageSourceOf(shape.properties.src);
+        const source = imageSourceOf(shape.properties.src, shape.properties.raster, shape.path, rasters);
         if (source === undefined) return undefined;
         const state = images.use(source);
         if (state.status === 'ready') return state.value;
@@ -535,6 +537,7 @@ export function createCanvasRenderer(target: Element, options: DrawingRendererOp
             );
             // The pictures no shape drew from are let go
             images.sweep();
+            rasters.sweep();
         }
         placeProxies();
         settle();

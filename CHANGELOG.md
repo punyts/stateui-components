@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased
+- **`drawImage` draws a raster image; `data:` URLs are refused.** Breaking. `raster` takes a raster image (usually
+  linked), drawn in place of `src`; `src` is an object, the reference of a png, jpeg, gif or webp file, and any
+  string (a `data:`, `https:` or `javascript:` URL, a file name) is `SUI-STATE-INVALID` in the document check and
+  `SUI-RUN-DRAW` at run time. `createDrawingRenderer` takes a `compressor` (a `BlockCompressor`) to decode rasters; the
+  `drawing` component passes `streamCompressor`. The SVG renderer shows a raster as a PNG `data:` URL, the canvas
+  renderer as an `ImageBitmap`. Each renderer keeps its raster sources by shape path (`RasterSources`): a raster with the
+  same header and block strings (compared, never hashed) keeps its source and key; a block written in place or in a new
+  value gives a new copy and key, so it redraws; a sweep lets go of shapes no longer drawn. Tests:
+  `src/shared/drawing/images.test.ts`, `test/graphics.test.ts`.
+- **`image` and `avatar` draw a vector image.** `vector` takes `{ viewBox, children }` of 2D shape nodes (what
+  `convertSvg` of `@punyts/stateui-app/core` gives), usually linked; while it holds shapes the view draws it with the
+  drawing model's SVG renderer in place of `src` (the runtime `vectored`; in `image` after `raster`), `image` filling
+  its frame as `fit` says. `vector` declares the `vectorImage` validator, so the document check refuses a shape of
+  another kind or one with `interactive`, `draggable` or `animate` (`SUI-IMAGE-VECTOR`) and checks each shape against
+  the catalog; for a linked value the view (`vectorShapes`) leaves out other kinds and strips those three properties.
+  Problems of a shape are reported once as `SUI-RUN-DRAW`. SVG `data:` URLs stay allowed in `src`. The feeder is
+  `src/shared/drawing/vectorView.ts`, bound to a component by `vectorHost.ts`. Tests: `test/graphics.test.ts`,
+  `src/shared/drawing/vectorView.test.ts`.
 - **`image` draws a raster image from state.** `raster` takes a raster image (`{ width, height, block, pixel, pixels }`,
   statenet-media stage 1), usually linked. While it holds an object the image shows a canvas in place of `src` (the
   runtime `rastered`; `raster: {}` keeps `src` showing), sized from the image, with the picture's role and name; its blocks are decoded and drawn with

@@ -12,6 +12,8 @@ img, .raster { display: block; width: 100%; height: 100%; object-fit: cover; }
 :host([fit="contain"]) :is(img, .raster) { object-fit: contain; }
 :host([ratio="auto"]) :is(img, .raster) { height: auto; }
 .frame { width: 100%; height: 100%; }
+.vector { width: 100%; height: 100%; color: var(--ui-color-text-base); }
+.vector > svg { display: block; width: 100%; height: 100%; }
 /* Without its backdrop a picture with clear parts (a logo) shows what is behind it */
 :host(:not([backdrop])) { background: none; }
 :host([interactive]) { cursor: pointer; }

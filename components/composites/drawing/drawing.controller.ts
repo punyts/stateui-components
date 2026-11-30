@@ -1,5 +1,6 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
+import { streamCompressor } from '@punyts/stateui-app';
 import type { JsonValue } from '@punyts/stateui-app/core';
 import { lockUnlinkedCopies } from '../shared/drawing/drag.js';
 import { createDrawingRenderer, drawingIssueError, isRendererKind } from '../shared/drawing/render.js';
@@ -56,7 +57,8 @@ const hasInteractive = (shapes: readonly ShapeTree[]): boolean =>
  * screenshot shows the shapes where they go. The renderer also plays each shape's `animate` (G1.8b) without writing to
  * the store and without holding `data-render` pending; with reduced motion the shapes rest
  *
- * Pictures (G1.9b): a `drawImage` whose `src` is a file reference is read with the bubbling, composed `ui-file-read`
+ * Pictures (G1.9b): a `drawImage` whose `raster` holds a raster image (usually linked) is decoded with
+ * `streamCompressor` and drawn from its pixels; one whose `src` is a file reference is read with the bubbling, composed `ui-file-read`
  * event (the dispatcher answers it with `hooks.readFile`; an unanswered one is `offline`). The drawing stays
  * `pending` until its pictures are decoded and drawn; a picture that cannot be read or decoded is not drawn and is
  * reported once as `SUI-RUN-FILE` with the node's path, and the other shapes draw
@@ -123,7 +125,8 @@ export default function controller({ element, store, basePath }: ControllerConte
                 onEvent: raise,
                 onMove: write,
                 onIssue,
-                readFile: (id, signal) => readStoredFile(element, id, signal)
+                readFile: (id, signal) => readStoredFile(element, id, signal),
+                compressor: streamCompressor
             });
         } catch {
             // Both kinds are registered (the imports above); a renderer that is not draws nothing

@@ -1,4 +1,5 @@
 <span class="avatar" role="img" aria-label="{{ $._name }}">
-    <img if="{{ pictureOf($.src) }}" src="{{ pictureOf($.src) }}" alt="" />
-    <span else="" class="initials" aria-hidden="true">{{ $.initials }}</span>
+    <span if="{{ $.vectored }}" class="vector" aria-hidden="true"></span>
+    <img if="{{ !$.vectored &amp;&amp; pictureOf($.src) }}" src="{{ pictureOf($.src) }}" alt="" />
+    <span if="{{ !$.vectored &amp;&amp; !pictureOf($.src) }}" class="initials" aria-hidden="true">{{ $.initials }}</span>
 </span>

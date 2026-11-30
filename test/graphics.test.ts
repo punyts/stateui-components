@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { themeTokenLookup, libraryFromCatalog, validateDocument } from '@punyts/stateui-app/core';
+import { convertSvg, drawingOfVector, themeTokenLookup, libraryFromCatalog, validateDocument } from '@punyts/stateui-app/core';
 import { formatError } from '@punyts/stateui-app/build';
 import type { Catalog, RootCatalogEntry, ShapeCatalogEntry } from '@punyts/stateui-app/build';
 import catalogJson from '../.test-build/real/components/catalog.json';
@@ -24,6 +24,7 @@ const SHAPES = {
 } as const;
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+const PICTURE = { id: '6a1f2c3d-4e5b-4a7c-8d9e-0f1a2b3c4d5e', name: 'plan.png', size: 10, type: 'image/png' };
 
 /** One node of each shape, with the properties that make it draw something */
 const ONE_OF_EACH: Record<string, Record<string, unknown>> = {
@@ -35,7 +36,7 @@ const ONE_OF_EACH: Record<string, Record<string, unknown>> = {
     area: { component: 'polygon', points: [[0, 100], [40, 120], [0, 140]], fill: 'sky', rotate: 15, origin: [10, 120] },
     wave: { component: 'path', d: 'M0 150 Q 50 120 100 150 T 200 150', stroke: 'hsl(200, 50%, 40%)', transition: { duration: 200, easing: 'standard' } },
     label: { component: 'drawText', _text: 'Total', x: 100, y: 180, anchor: 'middle', baseline: 'middle', font: '{text.body.family}', fontSize: 12 },
-    picture: { component: 'drawImage', src: PNG, x: 150, y: 80, width: 40, height: 40, fit: 'cover' },
+    picture: { component: 'drawImage', src: PICTURE, x: 150, y: 80, width: 40, height: 40, fit: 'cover' },
     cluster: {
         component: 'drawGroup',
         x: 20,
@@ -55,7 +56,7 @@ const SEATS = { a: { x: 0, y: 0, fill: '{color.accent.base}', name: 'A1' } };
 function drawingDocument(children: Record<string, unknown>, own: Record<string, unknown> = {}): Record<string, unknown> {
     return {
         locale: 'en',
-        data: { seats: SEATS },
+        data: { seats: SEATS, sketch: {} },
         app: {
             component: 'drawing',
             viewBox: { x: 0, y: 0, width: 200, height: 200 },
@@ -116,6 +117,84 @@ describe('the drawing and the 2D shapes in the catalog', () => {
 });
 
 describe('a drawing document', () => {
+    it('should refuse a drawImage src that is any text, a data:, https: or javascript: URL among them, and take a linked raster (stage 1 of the media design)', () => {
+        // Act
+        const result = validate(
+            drawingDocument({
+                inline: { component: 'drawImage', src: PNG, width: 10, height: 10 },
+                remote: { component: 'drawImage', src: 'https://example.com/a.png', width: 10, height: 10 },
+                script: { component: 'drawImage', src: 'javascript:x', width: 10, height: 10 },
+                named: { component: 'drawImage', src: 'plan.png', width: 10, height: 10 },
+                painted: { component: 'drawImage', '<-raster': '$.data.sketch', width: 10, height: 10 }
+            })
+        );
+
+        // Assert
+        expect(result.errors.map((error) => [error.code, error.statePath])).toEqual([
+            ['SUI-STATE-INVALID', '$.app.children.inline.src'],
+            ['SUI-STATE-INVALID', '$.app.children.remote.src'],
+            ['SUI-STATE-INVALID', '$.app.children.script.src'],
+            ['SUI-STATE-INVALID', '$.app.children.named.src']
+        ]);
+    });
+
+    it('should check the shapes of an image or avatar vector against the catalog (stage 3 of the media design)', () => {
+        // Arrange
+        const converted = convertSvg('<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#ff0000"/><g><path d="M0 0L4 4"/></g></svg>');
+        const bad = {
+            viewBox: { x: 0, y: 0, width: 24, height: 24 },
+            children: {
+                pic: { component: 'drawImage', src: PICTURE, width: 4, height: 4 },
+                dot: { component: 'circle', r: 'big', interactive: true },
+                group: { component: 'drawGroup', children: { deep: { component: 'button' } } }
+            }
+        };
+        const document = (vector: unknown) => ({
+            locale: 'en',
+            data: {},
+            app: { component: 'panel', children: { logo: { component: 'image', _alt: 'Logo', vector }, face: { component: 'avatar', _name: 'Ada', vector } } }
+        });
+
+        // Act
+        const good = validate(document(converted.image));
+        const refused = validate(document(bad));
+        const malformed = validate(document({ children: [] }));
+
+        // Assert
+        expect(good.errors.map(formatError)).toEqual([]);
+        expect(refused.errors.map((error) => [error.code, error.statePath])).toEqual(
+            ['logo', 'face'].flatMap((key) => [
+                ['SUI-IMAGE-VECTOR', `$.app.children.${key}.vector.children.pic`],
+                ['SUI-IMAGE-VECTOR', `$.app.children.${key}.vector.children.dot.interactive`],
+                ['SUI-STATE-INVALID', `$.app.children.${key}.vector.children.dot.r`],
+                ['SUI-IMAGE-VECTOR', `$.app.children.${key}.vector.children.group.children.deep`]
+            ])
+        );
+        expect(malformed.errors.map((error) => [error.code, error.statePath])).toEqual([
+            ['SUI-STATE-INVALID', '$.app.children.logo.vector'],
+            ['SUI-STATE-INVALID', '$.app.children.face.vector']
+        ]);
+    });
+
+    it('should validate the drawing the SVG converter makes, with the shape properties of the catalog (stage 3 of the media design)', () => {
+        // Arrange
+        const svg =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<g transform="translate(2 2) rotate(15)" opacity="0.5"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 2"/></g>' +
+            '<rect x="1" y="1" width="4" height="4" rx="1" fill="#ff000080" transform="rotate(45 3 3)"/><ellipse cx="3" cy="3" rx="1" ry="2" transform="skewX(20)"/>' +
+            '<line x1="0" y1="0" x2="24" y2="24" stroke-dasharray="2 1"/><polyline points="0 0 1 1 2 0"/><polygon points="0 0 4 0 2 3"/>' +
+            '<text x="12" y="20" font-size="4" font-weight="bold" text-anchor="middle" fill="black">Hi</text></svg>';
+        const converted = convertSvg(svg);
+
+        // Act
+        const result = validate({ locale: 'en', data: {}, app: drawingOfVector(converted.image!) });
+
+        // Assert
+        expect(converted.errors).toEqual([]);
+        expect(result.errors.map(formatError)).toEqual([]);
+        expect(result.valid).toBe(true);
+    });
+
     it('should validate with one of each shape, a gradient, tokens and a repeat over records', () => {
         // Act
         const result = validate(drawingDocument(ONE_OF_EACH));

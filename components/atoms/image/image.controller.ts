@@ -1,6 +1,7 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
 import { streamCompressor } from '@punyts/stateui-app';
+import { bindVectorProperty } from '../shared/drawing/vectorHost.js';
 import { pictureSource } from '../shared/raster/source.js';
 import { createRasterView } from '../shared/raster/view.js';
 import type { RasterCanvas } from '../shared/raster/view.js';
@@ -18,7 +19,11 @@ const isRaster = (value: unknown): value is Record<string, unknown> => typeof va
  * object with keys the view shows a canvas in place of `src` (the runtime `rastered`), sized from the image's `width` and `height`;
  * its blocks are painted with `putImageData`, one row per animation frame, and afterwards only the blocks that change.
  * Nothing reads layout. A value that is no raster image, or a block that does not decode, is reported (`SUI-IMAGE-*`,
- * with the image's state path) and left unpainted
+ * with the image's state path) and left unpainted.
+ *
+ * `vector` is a vector image (`{ viewBox, children }` of 2D shape nodes, what `convertSvg` gives), usually linked. While
+ * no raster shows and it holds shapes, the view draws it with the drawing model's SVG renderer in place of `src` (the
+ * runtime `vectored`), filling the frame as `fit` says; a shape without a colour takes the text colour
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const interactive = (): boolean => store.get(`${basePath}.interactive`) === true;
@@ -62,6 +67,16 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(rasterPaths, onRaster);
     if (isRaster(store.get<unknown>(rasterPath))) onRaster();
 
+    const fitPath = `${basePath}.fit`;
+    const vector = bindVectorProperty({
+        element,
+        store,
+        basePath,
+        selector: '.vector',
+        fit: () => (store.get(fitPath) === 'contain' ? 'contain' : 'cover')
+    });
+    store.on([fitPath, rasteredPath], vector.refresh);
+
     return {
         pictureOf: pictureSource,
         onClick: () => {
@@ -75,7 +90,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         dispose: () => {
             disposed = true;
             store.off(rasterPaths, onRaster);
+            store.off([fitPath, rasteredPath], vector.refresh);
             view.dispose();
+            vector.dispose();
         }
     };
 }

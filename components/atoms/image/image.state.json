@@ -1,5 +1,5 @@
 {
-    "summary": "A picture from raster image state, an https URL or an SVG data URL, with a fit, ratio and radius; can raise press",
+    "summary": "A picture from raster or vector image state, an https URL or an SVG data URL, with a fit and ratio; can raise press",
     "category": "content",
     "purposes": ["show a picture or photo", "display a product photo", "show a thumbnail with a fixed aspect ratio", "crop a picture to fit a frame", "make a logo or a picture a button"],
     "events": ["press"],
@@ -7,6 +7,7 @@
     "properties": {
         "src": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" } },
         "raster": { "type": "object" },
+        "vector": { "type": "object", "validators": { "vectorImage": true } },
         "_alt": { "type": "string", "kind": "content", "requiredWhen": { "property": "decorative", "equals": false } },
         "decorative": { "type": "boolean", "default": false },
         "fit": { "type": "string", "values": ["cover", "contain"], "default": "cover", "reflect": true },
@@ -14,6 +15,7 @@
         "radius": { "type": "string", "values": ["none", "sm", "md", "lg", "full"], "default": "none", "reflect": true },
         "backdrop": { "type": "boolean", "default": true, "reflect": true },
         "interactive": { "type": "boolean", "default": false, "reflect": true },
-        "rastered": { "type": "boolean", "default": false, "runtime": true }
+        "rastered": { "type": "boolean", "default": false, "runtime": true },
+        "vectored": { "type": "boolean", "default": false, "runtime": true }
     }
 }

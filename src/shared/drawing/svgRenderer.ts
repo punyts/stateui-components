@@ -2,7 +2,7 @@ import { createAnimations } from './animate.js';
 import { FITS, IDENTITY, boundsAt, hitTest, preserveAspectRatioOf, readFit, readViewBox, transformOf } from './geometry.js';
 import type { Bounds, Matrix, ViewBox } from './geometry.js';
 import { createShapeDrag, dragAxes } from './drag.js';
-import { createImageLoader, imageSourceOf, loadImageUrl } from './images.js';
+import { RasterSources, createImageLoader, imageSourceOf, loadImageUrl } from './images.js';
 import { createPaintResolver } from './paint.js';
 import type { Gradient, Paint, PaintResolver } from './paint.js';
 import { registerDrawingRenderer } from './render.js';
@@ -304,13 +304,15 @@ export function createSvgRenderer(target: Element, options: DrawingRendererOptio
     };
 
     /**
-     * Pictures (G1.9b): each `src` is loaded once as a `data:` URL (`loadImageUrl`: the source's own, or one built from
+     * Pictures (G1.9b): each picture is loaded once as a `data:` URL (`loadImageUrl`: a PNG of a raster, or one built from
      * the file's bytes, decoded before it is used); the `image` element gets it as `href` once it is loaded. The
      * `drawImage` shapes still loading are drawn again when a load ends
      */
     let loading = new Set<string>();
+    // The raster sources by shape path, kept while their blocks are the same
+    const rasters = new RasterSources();
     const images = createImageLoader<string>({
-        load: loadImageUrl(document, options.readFile),
+        load: loadImageUrl(document, options.readFile, options.compressor),
         onSettled() {
             if (disposed) return;
             const paths = [...loading];
@@ -328,7 +330,7 @@ export function createSvgRenderer(target: Element, options: DrawingRendererOptio
      * be loaded (reported once as `SUI-RUN-FILE`, the shape not drawn); throws `Unusable` for a `src` that is not a picture
      */
     const pictureOf = (shape: ShapeTree): string | false | undefined => {
-        const source = imageSourceOf(shape.properties.src);
+        const source = imageSourceOf(shape.properties.src, shape.properties.raster, shape.path, rasters);
         if (source === undefined) return undefined;
         const state = images.use(source);
         if (state.status === 'ready') return state.value;
@@ -577,6 +579,7 @@ export function createSvgRenderer(target: Element, options: DrawingRendererOptio
             for (const path of [...drawn.keys()]) if (!seen.has(path)) drop(path);
             // The pictures no shape uses any more are let go
             images.sweep();
+            rasters.sweep();
             for (const [path, clip] of clips) {
                 if (seen.has(path) && drawn.get(path)?.attrs['clip-path'] !== undefined) continue;
                 clip.element.remove();

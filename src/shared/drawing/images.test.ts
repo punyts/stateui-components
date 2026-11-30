@@ -1,13 +1,20 @@
+import { deflateSync, inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { clearImage, encodeImage } from '@punyts/stateui-app/core';
+import type { BlockCompressor } from '@punyts/stateui-app/core';
 import { readStoredFile } from '../field/files.js';
 import type { StoredFile } from '../field/files.js';
-import { createImageLoader, imageSourceOf, placeImage } from './images.js';
+import { RasterSources, createImageLoader, imageSourceOf, placeImage, rasterPixels } from './images.js';
 import type { ImageSource } from './images.js';
 import { drawingIssueError } from './render.js';
 import { Unusable } from './shapeReader.js';
 
 const ID = '6a1f2c3d-4e5b-4a7c-8d9e-0f1a2b3c4d5e';
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+const zlib: BlockCompressor = {
+    deflate: async (bytes) => new Uint8Array(deflateSync(bytes)),
+    inflate: async (bytes, maxBytes) => new Uint8Array(inflateSync(bytes, { maxOutputLength: Math.max(maxBytes, 1) }))
+};
 const reference = (type: string) => ({ id: ID, name: 'plan', size: 10, type });
 
 /** A promise with its settle functions, so a test ends a load when it wants */
@@ -21,16 +28,72 @@ function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reje
     return { promise, resolve, reject };
 }
 
-describe('imageSourceOf (G1.9b)', () => {
-    it('should take a data: URL of a png, jpeg, gif or webp picture as written', () => {
-        // Assert
-        expect(imageSourceOf(PNG)).toEqual({ kind: 'data', key: PNG, url: PNG });
-        for (const type of ['image/jpeg', 'image/gif', 'image/webp', 'IMAGE/PNG']) expect(imageSourceOf(`data:${type};base64,AAAA`)?.kind).toBe('data');
-    });
-
+describe('imageSourceOf (G1.9b, raster images in stage 1 of the media design)', () => {
     it('should take the reference of a picture file, keyed by its id', () => {
         // Assert
         expect(imageSourceOf(reference('image/webp'))).toEqual({ kind: 'file', key: `file:${ID}`, id: ID, type: 'image/webp' });
+    });
+
+    it('should take a raster image over src, keyed by the shape path, its header and its blocks', async () => {
+        // Arrange
+        const image = await encodeImage(new Uint8ClampedArray(20 * 10 * 4).fill(255), 20, 10, zlib, { block: 16 });
+        const changed = { ...image, pixels: { ...image.pixels, r0: { ...image.pixels.r0, c1: '#ff0000ff' } } };
+        const rasters = new RasterSources();
+
+        // Act
+        const source = imageSourceOf(reference('image/png'), image as never, '$.app.children.plan', rasters);
+        const again = imageSourceOf(undefined, structuredClone(image) as never, '$.app.children.plan', rasters);
+        const after = imageSourceOf(undefined, changed as never, '$.app.children.plan', rasters);
+
+        // Assert
+        expect(source).toMatchObject({ kind: 'raster', path: '$.app.children.plan.raster', image });
+        expect(source?.key.startsWith('raster:$.app.children.plan:20x10/16/gray8:')).toBe(true);
+        expect(again).toBe(source);
+        expect(after?.key).not.toBe(source?.key);
+    });
+
+    it('should give a new key when a block of the same raster value is written in place, as a linked raster is', async () => {
+        // Arrange
+        const image = (await encodeImage(new Uint8ClampedArray(32 * 16 * 4).fill(255), 32, 16, zlib, { block: 16 })) as unknown as { pixels: Record<string, Record<string, string>> };
+        const rasters = new RasterSources();
+        const first = imageSourceOf(undefined, image as never, '$.app.children.plan', rasters);
+
+        // Act
+        image.pixels.r0!.c1 = '#ff0000ff';
+        const written = imageSourceOf(undefined, image as never, '$.app.children.plan', rasters);
+        const unchanged = imageSourceOf(undefined, image as never, '$.app.children.plan', rasters);
+
+        // Assert
+        expect(written?.key).not.toBe(first?.key);
+        expect((written as { image: { pixels: Record<string, Record<string, string>> } }).image.pixels.r0!.c1).toBe('#ff0000ff');
+        expect((first as { image: { pixels: Record<string, Record<string, string>> } }).image.pixels.r0!.c1).not.toBe('#ff0000ff');
+        expect(unchanged).toBe(written);
+    });
+
+    it('should let go of the raster sources of shapes not drawn since the last sweep', async () => {
+        // Arrange
+        const image = await encodeImage(new Uint8ClampedArray(16 * 16 * 4).fill(255), 16, 16, zlib, { block: 16 });
+        const rasters = new RasterSources();
+        const kept = imageSourceOf(undefined, image as never, '$.a', rasters);
+        const gone = imageSourceOf(undefined, image as never, '$.b', rasters);
+        rasters.sweep();
+
+        // Act
+        imageSourceOf(undefined, image as never, '$.a', rasters);
+        rasters.sweep();
+        const keptAgain = imageSourceOf(undefined, image as never, '$.a', rasters);
+        const goneAgain = imageSourceOf(undefined, image as never, '$.b', rasters);
+
+        // Assert
+        expect(keptAgain).toBe(kept);
+        expect(goneAgain?.key).not.toBe(gone?.key);
+    });
+
+    it('should treat an empty raster as unset and refuse one that is no raster image', () => {
+        // Assert
+        expect(imageSourceOf(undefined, {})).toBeUndefined();
+        expect(imageSourceOf(reference('image/png'), {})?.kind).toBe('file');
+        expect(() => imageSourceOf(undefined, { width: 2 })).toThrow('property "raster" is not a raster image');
     });
 
     it('should give nothing for an unset src', () => {
@@ -40,12 +103,41 @@ describe('imageSourceOf (G1.9b)', () => {
         expect(imageSourceOf('')).toBeUndefined();
     });
 
-    it('should refuse an SVG or any other type, and a value that is no picture', () => {
+    it('should refuse data: URLs, raster ones among them, other types, and a value that is no picture', () => {
         // Assert
-        for (const value of ['data:image/svg+xml;base64,PHN2Zz4=', 'data:text/plain,hi', 'https://example.com/a.png', 'plan.png', 42, reference('image/svg+xml'), reference('application/pdf'), { id: ID }]) {
+        for (const value of [PNG, 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/plain,hi', 'https://example.com/a.png', 'plan.png', 42, reference('image/svg+xml'), reference('application/pdf'), { id: ID }]) {
             expect(() => imageSourceOf(value as never)).toThrow(Unusable);
         }
-        expect(() => imageSourceOf('data:image/svg+xml,<svg/>')).toThrow('property "src" is not a data: URL of a png, jpeg, gif or webp picture');
+        expect(() => imageSourceOf(PNG)).toThrow('property "src" is not the reference of a png, jpeg, gif or webp file');
+    });
+});
+
+describe('rasterPixels (stage 1 of the media design)', () => {
+    it('should decode a raster source to its RGBA pixels', async () => {
+        // Arrange
+        const pixels = new Uint8ClampedArray(20 * 10 * 4);
+        for (let at = 0; at < pixels.length; at += 4) pixels.set([at % 256, 10, 200, 255], at);
+        const image = await encodeImage(pixels, 20, 10, zlib, { block: 16 });
+        const source = imageSourceOf(undefined, image as never, '$.plan');
+
+        // Act
+        const decoded = await rasterPixels(source as Extract<ImageSource, { kind: 'raster' }>, zlib);
+
+        // Assert
+        expect([...decoded]).toEqual([...pixels]);
+    });
+
+    it('should reject with not_an_image when a block does not decode', async () => {
+        // Arrange
+        const image = clearImage(20, 10, 16);
+        const broken = { ...image, pixels: { ...image.pixels, r0: { ...image.pixels.r0, c0: 'deflate:AAAA' } } };
+        const source = imageSourceOf(undefined, broken as never, '$.plan');
+
+        // Act
+        const failure = await rasterPixels(source as Extract<ImageSource, { kind: 'raster' }>, zlib).catch((error: unknown) => error);
+
+        // Assert
+        expect(failure).toEqual({ reason: 'not_an_image' });
     });
 });
 
@@ -75,7 +167,7 @@ describe('placeImage (G1.9b)', () => {
 });
 
 describe('createImageLoader (G1.9b)', () => {
-    const source = imageSourceOf(PNG) as ImageSource;
+    const source = imageSourceOf({ id: 'a1f2c3d4-4e5b-4a7c-8d9e-0f1a2b3c4d5e', name: 'a', size: 1, type: 'image/png' }) as ImageSource;
     const other = imageSourceOf(reference('image/png')) as ImageSource;
 
     it('should load a source once, be pending until it ends, and say when it has', async () => {
@@ -101,14 +193,14 @@ describe('createImageLoader (G1.9b)', () => {
         // Assert
         expect(first).toEqual({ status: 'pending' });
         expect(second).toEqual({ status: 'pending' });
-        expect(calls).toEqual([PNG]);
+        expect(calls).toEqual([source.key]);
         expect(settledCount).toBe(1);
         expect(loader.use(source)).toEqual({ status: 'ready', value: 'loaded' });
     });
 
     it('should keep the reason of a failed load, and internal for a failure with none', async () => {
         // Arrange
-        const loader = createImageLoader<string>({ load: (from) => Promise.reject(from.kind === 'file' ? { reason: 'not_found' } : new Error('x')), onSettled: () => undefined });
+        const loader = createImageLoader<string>({ load: (from) => Promise.reject(from.key === other.key ? { reason: 'not_found' } : new Error('x')), onSettled: () => undefined });
 
         // Act
         loader.use(source);
@@ -128,7 +220,7 @@ describe('createImageLoader (G1.9b)', () => {
         const loader = createImageLoader<string>({
             load: (from, signal) => {
                 signals.push(signal);
-                return from.kind === 'data' ? Promise.resolve('picture') : late.promise;
+                return from.key === source.key ? Promise.resolve('picture') : late.promise;
             },
             release: (value) => released.push(value),
             onSettled: () => undefined

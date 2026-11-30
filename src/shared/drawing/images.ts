@@ -1,4 +1,5 @@
-import type { JsonValue } from '@punyts/stateui-app/core';
+import { decodeImage, readRasterImage } from '@punyts/stateui-app/core';
+import type { BlockCompressor, JsonValue, RasterImage } from '@punyts/stateui-app/core';
 import { IMAGE_FILE_TYPES, isFileRef, readImageBitmap, transferCode } from '../field/files.js';
 import type { ReadStoredFile, StoredFile } from '../field/files.js';
 import { fitViewBox } from './geometry.js';
@@ -6,38 +7,115 @@ import type { Bounds, Fit } from './geometry.js';
 import { Unusable } from './shapeReader.js';
 
 /**
- * The pictures of `drawImage` (G1.9b of the graphics epic 1): what a `src` is, how each renderer loads it, and where a
- * picture lies in its box. A `src` is a `data:` URL of a png, jpeg, gif or webp picture, or the reference of such a file
- * of the app's store, read through the host (`ui-file-read`, the feeder's `readFile`). The runtime frame's policy has
- * `img-src data:` and no `blob:` and no network, so the SVG renderer shows a file as a `data:` URL built from its bytes,
- * and the canvas renderer draws the decoded `ImageBitmap` (`createImageBitmap` on a `Blob`, which `img-src` does not
- * govern; a `data:` URL is decoded through an `img` first)
+ * The pictures of `drawImage` (G1.9b of the graphics epic 1, moved to raster images in stage 1 of the media design):
+ * what a picture is, how each renderer loads it, and where a picture lies in its box. A picture is a raster image in
+ * state (`raster`, usually linked), decoded with the image codec of `@punyts/stateui-app/core`, or the reference of a
+ * png, jpeg, gif or webp file of the app's store (`src`), read through the host (`ui-file-read`, the feeder's
+ * `readFile`). `data:` URLs are refused: a small picture is raster state. The runtime frame's policy has
+ * `img-src data:` and no `blob:` and no network, so the SVG renderer shows a picture as a `data:` URL it builds (a PNG
+ * of the raster's pixels, or the file's bytes), and the canvas renderer draws the decoded `ImageBitmap`
  */
 
-/** Where a picture comes from: a `data:` URL as written, or a stored file by its id */
+/** Where a picture comes from: a raster image of state (a copy, keyed by the shape's path and its blocks), or a stored file by its id */
 export type ImageSource =
-    | { readonly kind: 'data'; readonly key: string; readonly url: string }
+    | { readonly kind: 'raster'; readonly key: string; readonly path: string; readonly image: RasterImage }
     | { readonly kind: 'file'; readonly key: string; readonly id: string; readonly type: string };
 
-/** The head of a `data:` URL and its media type */
-const DATA_URL = /^data:([a-z]+\/[a-z0-9.+-]+)[;,]/i;
-
 /** The reason a `src` is refused with (`SUI-RUN-DRAW`); the document check refuses the same values as `SUI-STATE-INVALID` */
-const NOT_A_PICTURE = 'property "src" is not a data: URL of a png, jpeg, gif or webp picture, or the reference of such a file';
+const NOT_A_PICTURE = 'property "src" is not the reference of a png, jpeg, gif or webp file';
+
+/** The reason a `raster` is refused with (`SUI-RUN-DRAW`) */
+const NOT_A_RASTER = 'property "raster" is not a raster image';
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A plain copy of a raster image, so a load decodes the blocks its key was made from */
+function copyRaster(image: RasterImage): RasterImage {
+    const pixels: Record<string, Record<string, string>> = {};
+    for (const [row, cells] of Object.entries(image.pixels)) pixels[row] = { ...cells };
+    return { width: image.width, height: image.height, block: image.block, pixel: image.pixel, pixels };
+}
+
+/** True when two raster images have the same header and the same block strings */
+function sameRaster(held: RasterImage, image: RasterImage): boolean {
+    if (held.width !== image.width || held.height !== image.height || held.block !== image.block || held.pixel !== image.pixel) return false;
+    const rows = Object.keys(image.pixels);
+    if (rows.length !== Object.keys(held.pixels).length) return false;
+    for (const row of rows) {
+        const cells = image.pixels[row]!;
+        const kept = held.pixels[row];
+        if (kept === undefined) return false;
+        const cols = Object.keys(cells);
+        if (cols.length !== Object.keys(kept).length) return false;
+        for (const col of cols) if (kept[col] !== cells[col]) return false;
+    }
+    return true;
+}
+
+/** Counts the raster sources made, so each new copy of a raster has a key no other has had */
+let rasterVersion = 0;
+
+type RasterSource = Extract<ImageSource, { kind: 'raster' }>;
+
+function newRasterSource(path: string, image: RasterImage): RasterSource {
+    const copy = copyRaster(image);
+    rasterVersion += 1;
+    const header = `${copy.width}x${copy.height}/${copy.block}/${copy.pixel}`;
+    return { kind: 'raster', key: `raster:${path}:${header}:${rasterVersion.toString(36)}`, path: `${path}.raster`, image: copy };
+}
 
 /**
- * The source of a `drawImage`'s `src`, or undefined when it is unset. Throws `Unusable` for any other value: a `data:`
- * URL of another type (an SVG among them), a file of another type, or text that is not a `data:` URL
+ * The raster sources of one renderer, by shape path. A source is kept while the raster has the same header and the
+ * same block strings (compared, never hashed, so two rasters never share a key) and is not copied again; a changed
+ * block, written in place through a link or as a new value, gives a new source with a new key, which the loader decodes
+ * again. A renderer sweeps it with its loader, letting go of the shapes gone
  */
-export function imageSourceOf(value: JsonValue | undefined): ImageSource | undefined {
-    if (value === undefined || value === null || value === '') return undefined;
-    if (typeof value === 'string') {
-        const type = DATA_URL.exec(value)?.[1]?.toLowerCase();
-        if (type !== undefined && IMAGE_FILE_TYPES.includes(type)) return { kind: 'data', key: value, url: value };
-    } else if (isFileRef(value) && IMAGE_FILE_TYPES.includes(value.type)) {
-        return { kind: 'file', key: `file:${value.id}`, id: value.id, type: value.type };
+export class RasterSources {
+    private readonly held = new Map<string, RasterSource>();
+    private used = new Set<string>();
+
+    /** The source of the raster `image` of the shape at `path` */
+    of(path: string, image: RasterImage): RasterSource {
+        this.used.add(path);
+        const known = this.held.get(path);
+        if (known !== undefined && sameRaster(known.image, image)) return known;
+        const source = newRasterSource(path, image);
+        this.held.set(path, source);
+        return source;
     }
+
+    /** Lets go of the sources no shape asked for since the last sweep */
+    sweep(): void {
+        for (const path of [...this.held.keys()]) if (!this.used.has(path)) this.held.delete(path);
+        this.used = new Set();
+    }
+}
+
+/**
+ * The source of a `drawImage`: its `raster` when that holds an object with keys (`{}`, a link to nothing yet, is
+ * unset), else its `src`; undefined when neither is set. `path` is the shape's state path, for the raster's key and
+ * errors; `rasters` holds the renderer's raster sources, so an unchanged raster keeps its key (without it each call
+ * gives a new key). Throws `Unusable` for any other value: a `raster` that is no raster image (`readRasterImage`), a
+ * `src` that is a `data:` URL or any other text, or a file of another type (an SVG among them)
+ */
+export function imageSourceOf(src: JsonValue | undefined, raster?: JsonValue, path = '$', rasters?: RasterSources): ImageSource | undefined {
+    if (isObject(raster) && Object.keys(raster).length > 0) {
+        const read = readRasterImage(raster, `${path}.raster`);
+        if (read.image === undefined) throw new Unusable(NOT_A_RASTER);
+        return rasters === undefined ? newRasterSource(path, read.image) : rasters.of(path, read.image);
+    }
+    if (src === undefined || src === null || src === '') return undefined;
+    if (isFileRef(src) && IMAGE_FILE_TYPES.includes(src.type)) return { kind: 'file', key: `file:${src.id}`, id: src.id, type: src.type };
     throw new Unusable(NOT_A_PICTURE);
+}
+
+/** The RGBA pixels of a raster source (`decodeImage`); rejects with `{ reason: 'not_an_image' }` when a block does not decode */
+export async function rasterPixels(source: Extract<ImageSource, { kind: 'raster' }>, compressor: BlockCompressor): Promise<Uint8ClampedArray> {
+    try {
+        return await decodeImage(source.image, compressor, source.path);
+    } catch {
+        throw { reason: 'not_an_image' };
+    }
 }
 
 /** Where a picture of `width` by `height` pixels is drawn in its box by `fit`, and whether it must be cut to the box (`cover`) */
@@ -152,6 +230,21 @@ export function createImageLoader<T>(options: ImageLoaderOptions<T>): ImageLoade
     };
 }
 
+/** A canvas of the raster's size holding its pixels */
+async function rasterCanvas(document: Document, source: Extract<ImageSource, { kind: 'raster' }>, compressor: BlockCompressor | undefined): Promise<HTMLCanvasElement> {
+    if (compressor === undefined) throw { reason: 'internal' };
+    const pixels = await rasterPixels(source, compressor);
+    const canvas = document.createElement('canvas');
+    canvas.width = source.image.width;
+    canvas.height = source.image.height;
+    const context = canvas.getContext('2d');
+    if (context === null) throw { reason: 'internal' };
+    const data = context.createImageData(source.image.width, source.image.height);
+    data.data.set(pixels);
+    context.putImageData(data, 0, 0);
+    return canvas;
+}
+
 /** Decodes a picture through an `img` (allowed by `img-src data:`); rejects with `{ reason: 'not_an_image' }` */
 function decodeUrl(document: Document, url: string): Promise<HTMLImageElement> {
     const image = document.createElement('img');
@@ -184,15 +277,15 @@ function readOf(readFile: ReadStoredFile | undefined): ReadStoredFile {
 }
 
 /**
- * The SVG renderer's load: a `data:` URL for the `image` element's `href`, the source's own or one built from the file's
- * bytes. Either is decoded once before it is used, so a picture that does not decode is reported (`not_an_image`) and
+ * The SVG renderer's load: a `data:` URL for the `image` element's `href`, a PNG of the raster's pixels or one built
+ * from the file's bytes. Without a `compressor` a raster is not loaded (`internal`). Either is decoded once before it is used, so a picture that does not decode is reported (`not_an_image`) and
  * the drawing is not ready before its pictures are
  */
-export function loadImageUrl(document: Document, readFile: ReadStoredFile | undefined): (source: ImageSource, signal: AbortSignal) => Promise<string> {
+export function loadImageUrl(document: Document, readFile: ReadStoredFile | undefined, compressor?: BlockCompressor): (source: ImageSource, signal: AbortSignal) => Promise<string> {
     const read = readOf(readFile);
     return async (source, signal) => {
         let url: string;
-        if (source.kind === 'data') url = source.url;
+        if (source.kind === 'raster') url = (await rasterCanvas(document, source, compressor)).toDataURL('image/png');
         else {
             const stored = await read(source.id, signal).catch((error: unknown) => {
                 throw { reason: transferCode(error) };
@@ -204,13 +297,13 @@ export function loadImageUrl(document: Document, readFile: ReadStoredFile | unde
     };
 }
 
-/** The canvas renderer's load: the decoded `ImageBitmap` of a file's bytes, or of a `data:` URL decoded through an `img` */
-export function loadImageBitmap(document: Document, readFile: ReadStoredFile | undefined): (source: ImageSource, signal: AbortSignal) => Promise<ImageBitmap> {
+/** The canvas renderer's load: the decoded `ImageBitmap` of a file's bytes, or of a raster's pixels */
+export function loadImageBitmap(document: Document, readFile: ReadStoredFile | undefined, compressor?: BlockCompressor): (source: ImageSource, signal: AbortSignal) => Promise<ImageBitmap> {
     const read = readOf(readFile);
     return async (source, signal) => {
         if (source.kind === 'file') return readImageBitmap(read, source.id, signal);
-        const image = await decodeUrl(document, source.url);
-        return createImageBitmap(image).catch(() => {
+        const canvas = await rasterCanvas(document, source, compressor);
+        return createImageBitmap(canvas).catch(() => {
             throw { reason: 'not_an_image' };
         });
     };
