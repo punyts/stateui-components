@@ -1,6 +1,7 @@
 {
     "summary": "A table over records: keyed columns, a virtual body, sortable, resizable and pinned columns, and row selection",
     "category": "data",
+    "package": "extended",
     "purposes": ["list transactions in sortable columns", "show records in rows and columns", "select rows of a large data set", "keep a column in view while scrolling sideways", "edit values in a grid of records", "filter the rows of a grid by column", "group records with subtotals", "export the rows of a grid to a spreadsheet file"],
     "events": ["sort", "select", "activate", "columnResize", "edit", "filter", "groupToggle", "export"],
     "commands": ["delete", "clearSelection", "selectAll", "clearFilters", "export"],

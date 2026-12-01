@@ -1,6 +1,7 @@
 {
     "summary": "A modal search box over a grouped list of commands, filtered as you type; Enter runs the active command",
     "category": "overlays",
+    "package": "extended",
     "purposes": ["run an action by typing its name", "search the actions of an app", "jump to a page or setting by name", "offer keyboard users every command in one place", "show commands with their shortcuts"],
     "shared": { "elevation": { "default": "overlay" }, "density": {} },
     "events": ["run", "open", "close"],

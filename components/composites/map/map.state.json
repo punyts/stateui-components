@@ -1,6 +1,7 @@
 {
     "summary": "A street map of tiles from our own server with markers; its centre and zoom are state, moved by drag, wheel and keys",
     "category": "data",
+    "package": "extended",
     "purposes": ["show places on a street map", "find stores near a place on a map", "plan delivery stops on a map", "mark a pickup point on a map", "pan and zoom a street map"],
     "events": ["change", "select"],
     "eventPayloads": { "change": "place", "select": "place" },

@@ -1,6 +1,7 @@
 {
     "summary": "An open line through a list of [x, y] points in a drawing",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["draw a line through several points", "draw a route or a zigzag", "draw a hand-made line graph"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {

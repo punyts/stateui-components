@@ -1,6 +1,7 @@
 {
     "summary": "The camera a 3D scene is seen through: perspective or orthographic, placed and aimed at a target",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["set the viewpoint of a 3D scene", "aim a camera at a 3D model", "switch between views of a 3D scene"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {

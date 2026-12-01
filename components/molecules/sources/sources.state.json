@@ -1,6 +1,7 @@
 {
     "summary": "Numbered citations of an answer: each source a link with its title, its host and an excerpt",
     "category": "conversation",
+    "package": "extended",
     "purposes": [
         "cite the sources of an AI answer",
         "list numbered references with links",

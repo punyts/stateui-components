@@ -1,6 +1,7 @@
 {
     "summary": "A bar or ring that shows how far a task has got, or that it is running with no known end",
     "category": "feedback",
+    "package": "core",
     "purposes": ["show how far a task has got", "show how much of a budget is used as a bar", "track an upload or download", "show a quota or limit filling up", "show work running with no known end", "show a percentage in a compact circle"],
     "shared": { "tone": { "default": "accent" }, "size": { "default": "md" } },
     "properties": {

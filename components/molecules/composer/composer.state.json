@@ -1,6 +1,7 @@
 {
     "summary": "Where the next chat message is written: text, attachments, suggested prompts, and a stop button while a reply streams",
     "category": "conversation",
+    "package": "extended",
     "purposes": [
         "write the next message to an assistant",
         "attach files to a chat message",

@@ -1,6 +1,7 @@
 {
     "summary": "A calendar of records: month, week, day, agenda and resource timeline (hours, days or months) views",
     "category": "data",
+    "package": "extended",
     "purposes": ["show bookings on each day of the month", "plan events by week or day", "see appointments on a schedule", "list upcoming appointments as an agenda", "schedule rooms or people on a timeline", "plan projects across months on a timeline"],
     "tokenGroup": "calendar",
     "events": ["select", "open", "range"],

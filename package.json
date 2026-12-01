@@ -25,6 +25,7 @@
             "types": "./dist/functions.d.ts",
             "default": "./dist/functions.js"
         },
+        "./functions/*": "./dist/functions/*",
         "./register": {
             "types": "./dist/register.d.ts",
             "default": "./dist/register.js"

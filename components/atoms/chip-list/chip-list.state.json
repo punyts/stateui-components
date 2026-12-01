@@ -1,6 +1,7 @@
 {
     "summary": "A wrapping row of chips from a keyed map, each with a × that raises remove with its key",
     "category": "content",
+    "package": "core",
     "purposes": [
         "show what a request is about as removable chips",
         "show the active filters, each removable",

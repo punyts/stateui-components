@@ -1,6 +1,7 @@
 {
     "summary": "A picture placed in a drawing from raster image state or an uploaded file",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["place a picture inside a drawing", "use a map or plan image as a backdrop", "put a photo behind shapes"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {

@@ -1,6 +1,7 @@
 {
     "summary": "A mesh or group3d template drawn once per record ($row links) as instanced meshes, up to 20,000 records",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["draw one 3D mesh per record", "draw a 3D scatter of points from data", "draw many boxes from a dataset in 3D", "draw a game piece of several parts per record"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {

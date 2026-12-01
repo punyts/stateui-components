@@ -1,6 +1,7 @@
 {
     "summary": "An ellipse in a drawing, by centre and two radii",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["draw an ellipse or oval", "draw an oval area on a plan", "draw a stretched round shape"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {

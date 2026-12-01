@@ -1,6 +1,7 @@
 {
     "summary": "A text label in a 3D scene: _text in the page font at a 3D position, always facing the camera",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["label a part of a 3D model", "show a name or price tag in a 3D scene", "annotate a point in a 3D scene"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {

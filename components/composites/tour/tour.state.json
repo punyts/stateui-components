@@ -1,6 +1,7 @@
 {
     "summary": "A guided tour: steps shown one at a time beside the node each points at, with next, back and skip",
     "category": "overlays",
+    "package": "extended",
     "purposes": ["walk a new user through a screen", "point out a new feature on first visit", "explain the parts of a dashboard step by step", "onboard someone with a guided tour"],
     "events": ["change", "finish"],
     "commands": ["start", "next", "back", "skip"],

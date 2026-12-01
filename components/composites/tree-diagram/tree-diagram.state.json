@@ -1,6 +1,7 @@
 {
     "summary": "Cards in columns from a root, joined by edges and links across, scaled to fit; the consumer draws each card",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["draw a mind map from one root", "map how the parts of a system link up", "show a hierarchy as cards joined by lines", "lay out an org chart sideways"],
     "tokenGroup": "treediagram",
     "events": ["select", "open", "layout"],

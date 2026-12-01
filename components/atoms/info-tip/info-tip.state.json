@@ -1,6 +1,7 @@
 {
     "summary": "An info button beside a label that shows a short note on press or keyboard focus, never on hover",
     "category": "overlays",
+    "package": "core",
     "purposes": ["explain a field or heading in more detail", "show a note when an info icon is pressed", "define a term beside its label", "give a toggletip that works on touch"],
     "events": ["open", "close"],
     "commands": ["open", "close", "toggle"],

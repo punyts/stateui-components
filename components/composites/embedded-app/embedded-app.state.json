@@ -1,6 +1,7 @@
 {
     "summary": "Another app inside a node, asked for by name from the page: live and taking input, or a preview of it",
     "category": "layout",
+    "package": "core",
     "purposes": ["show another app inside a page", "preview a screen of an app", "place a live app on a board", "embed an app by its name"],
     "tokenGroup": "embed",
     "events": ["press", "menu", "navigated", "raised"],

@@ -1,6 +1,7 @@
 {
     "summary": "Joined buttons for related actions, or a split button whose second half opens a menu of more actions",
     "category": "forms",
+    "package": "core",
     "purposes": ["join related action buttons", "offer a main action with alternatives in a split button", "group save and save as", "show a primary action with a menu of variants"],
     "events": ["action"],
     "shared": { "tone": { "default": "accent" }, "variant": { "default": "outline", "values": ["solid", "soft", "outline", "ghost"] }, "size": { "default": "md" }, "corners": {} },

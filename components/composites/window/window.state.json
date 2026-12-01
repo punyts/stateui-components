@@ -1,6 +1,7 @@
 {
     "summary": "A window with a title bar and frame buttons; dragged and resized in an adhoc layout, written on release",
     "category": "layout",
+    "package": "core",
     "purposes": ["show an app in a window on a desktop", "drag a floating panel around a surface", "resize a floating panel by its edge", "minimize, maximize or close a window", "stack overlapping windows"],
     "shared": { "elevation": { "default": "overlay" }, "density": {} },
     "layout": true,

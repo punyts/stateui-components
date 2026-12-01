@@ -1,6 +1,7 @@
 {
     "summary": "Video or audio from an https URL or the app's files, with themed controls, captions and full screen",
     "category": "content",
+    "package": "graphics",
     "purposes": ["play a video", "play an audio clip or podcast", "show a recorded talk with captions", "embed a product demo video"],
     "events": ["play", "pause", "ended"],
     "commands": ["play", "pause", "toggle"],

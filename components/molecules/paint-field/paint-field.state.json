@@ -1,6 +1,7 @@
 {
     "summary": "A labelled field to paint with brush, eraser, shapes and fill, with undo, redo and clear; the value is a raster image",
     "category": "forms",
+    "package": "graphics",
     "purposes": ["capture a handwritten signature", "sketch a drawing by hand", "mark up a picture with a brush", "draw freehand with a pen or finger", "paint a quick doodle to attach"],
     "events": ["changed", "change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "undo", "redo", "clear"],

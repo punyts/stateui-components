@@ -1,6 +1,7 @@
 {
     "summary": "A button that stays pressed or not (aria-pressed), with an icon and label like button; a press flips pressed",
     "category": "forms",
+    "package": "core",
     "purposes": ["turn a setting on and off with one button", "toggle bold or italic in an editor", "mute or unmute sound", "switch a view option such as a grid", "mark an item as a favourite"],
     "events": ["change"],
     "commands": ["focus"],

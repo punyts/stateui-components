@@ -1,6 +1,7 @@
 {
     "summary": "A 3D object with a material: a primitive (box, sphere, cylinder, cone, plane, torus, capsule) or custom faces",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["draw a box or sphere in 3D", "place a primitive 3D object", "draw a floor or plane in a 3D scene", "make a pressable 3D hotspot", "model a custom 3D shape from vertices and faces"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {

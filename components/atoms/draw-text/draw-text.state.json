@@ -1,6 +1,7 @@
 {
     "summary": "A text label placed in a drawing at x, y, with anchor and baseline",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["write a label inside a drawing", "name a part of a diagram", "put a number next to a shape"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {

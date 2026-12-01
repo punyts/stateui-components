@@ -1,6 +1,7 @@
 {
     "summary": "A separating line, horizontal or vertical, with an optional label in the line",
     "category": "content",
+    "package": "core",
     "purposes": ["separate sections with a line", "split a menu into groups", "label a break between parts", "draw a vertical rule between toolbar items"],
     "shared": {},
     "properties": {

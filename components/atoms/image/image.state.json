@@ -1,6 +1,7 @@
 {
     "summary": "A picture from raster or vector image state, an https URL or an SVG data URL, with a fit and ratio; can raise press",
     "category": "content",
+    "package": "core",
     "purposes": ["show a picture or photo", "display a product photo", "show a thumbnail with a fixed aspect ratio", "crop a picture to fit a frame", "make a logo or a picture a button"],
     "events": ["press"],
     "tokens": { "fill": "{color.surface.sunken}" },

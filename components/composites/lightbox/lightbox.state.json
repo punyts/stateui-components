@@ -1,6 +1,7 @@
 {
     "summary": "A full-screen viewer over a set of pictures with previous, next, zoom and captions, opened by a command",
     "category": "overlays",
+    "package": "extended",
     "purposes": ["view photos full screen", "enlarge a product picture", "page through a photo gallery at full size", "zoom into a picture to see detail"],
     "events": ["open", "close", "change"],
     "commands": ["open", "close", "next", "previous"],

@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Every component names its runtime package.** Each `state.json` and `*.composed.json` has `"package"`: 65 are
+  `core`, 43 `extended` (records, charts, calendar, board, map, timeline, tree, the richer fields, rich text and code,
+  command palette, lightbox, tour, conversation, the composed components) and 24 `graphics` (drawing and its shapes,
+  `treeDiagram`, `paintField`, `mediaPlayer`, `qrCode`, `scene3d` and its 3D shapes). The build refuses a component
+  with no package, and a composed component in a package that loads before one its tree uses (`packageProblems`).
+  Tests: none (owner, 2026-11-30).
+- **Component functions by file.** `src/functions/` holds each component's catalog (`FUNCTIONS` of `treeDiagram.ts` and
+  `richText.ts`, `componentFunctionCatalog(name, parts)`), exported as `./functions/*`, so a runtime package carries
+  only its own; `COMPONENT_FUNCTIONS` is built from them.
 - **`fileField` makes its value a list before its first upload.** Fix: a field with no list at its value wrote a bare
   record on the server; it now sets `[]` first, which the host sends before the upload, so the server appends. Test:
   `test/molecules/file-field.browser.test.ts` ("should make its value an empty list before the first upload"; not run

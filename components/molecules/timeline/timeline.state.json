@@ -1,6 +1,7 @@
 {
     "summary": "A vertical list of events in the order given, each a dot or icon on a line with a title, its time as given and text",
     "category": "data",
+    "package": "extended",
     "purposes": ["show the history of an order or ticket", "list recent activity on a record", "show the milestones of a project", "show an audit trail of changes", "track the steps of a delivery"],
     "shared": { "tone": { "default": "neutral" }, "size": { "default": "md" } },
     "tokens": {

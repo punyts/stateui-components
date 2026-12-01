@@ -2,6 +2,7 @@
     "component": "panel",
     "summary": "A settings panel: a menu of sections beside a form for the chosen section; the menu folds behind a button on a phone",
     "category": "layout",
+    "package": "extended",
     "purposes": ["build a settings screen with sections", "change account preferences", "group options under a side menu"],
     "_title": "Settings",
     "layout": { "type": "row", "collapseBelow": "md" },

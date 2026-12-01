@@ -1,6 +1,7 @@
 {
     "summary": "A labelled star rating from 0 to max, set by press or arrow keys, with a hover preview and a read-only display",
     "category": "forms",
+    "package": "extended",
     "purposes": ["rate a product or service with stars", "collect a score from one to five", "show an average review score", "give feedback on a scale"],
     "events": ["change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],

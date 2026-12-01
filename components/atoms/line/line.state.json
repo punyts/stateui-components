@@ -1,6 +1,7 @@
 {
     "summary": "A straight line in a drawing between two [x, y] points",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["draw a straight line between two points", "connect two shapes with a line", "draw an axis or guide line"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {

@@ -2,6 +2,7 @@
     "component": "panel",
     "summary": "A chat screen: the conversation above and a composer to write and send the next message",
     "category": "conversation",
+    "package": "extended",
     "purposes": [
         "chat with an assistant",
         "write and send messages in a conversation",

@@ -1,6 +1,7 @@
 {
     "summary": "An action an agent proposes, with its details and buttons to approve or reject it, then the decision",
     "category": "conversation",
+    "package": "extended",
     "purposes": [
         "ask the user to approve an action an agent wants to take",
         "confirm a tool call before it runs",

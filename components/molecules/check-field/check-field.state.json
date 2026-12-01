@@ -1,6 +1,7 @@
 {
     "summary": "A labelled checkbox that validates and resets like every other field, plain or as a choice card",
     "category": "forms",
+    "package": "core",
     "purposes": ["accept terms before going on", "opt in to a newsletter", "confirm a statement with a ticked box", "add an extra as a choice card"],
     "events": ["change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],

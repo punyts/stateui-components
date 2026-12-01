@@ -1,6 +1,7 @@
 {
     "summary": "A labelled rich-text editor writing block JSON: headings, lists, checks, quotes, code, tables, images and mentions",
     "category": "forms",
+    "package": "extended",
     "purposes": ["write formatted notes with headings and lists", "write text with links pasted from documents", "edit a rich-text article with pictures and captions", "write a formatted comment with bold and italic", "keep a checklist inside a form field", "mention people with @ in a note", "insert blocks and tables from a slash menu", "review a document with comments on its text"],
     "events": ["change", "invalid", "valid", "mentionQuery", "comment"],
     "commands": ["validate", "reset", "focus", "clear"],

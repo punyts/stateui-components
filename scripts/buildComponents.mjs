@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 import { buildLibrary } from '@punyts/stateui-app/build';
+import { RUNTIME_PACKAGES } from '@punyts/stateui-app/core';
 import { buildCoreIcons, coreIconsModule, coreIconsTypes } from './core-icons.ts';
 
 /** The shared CSS partials a component's `view.css` pulls in with `@include "<name>.css";` */
@@ -41,6 +42,41 @@ async function writeSharedModules(registerDir) {
         await mkdir(dirname(target), { recursive: true });
         await writeFile(target, output.outputText);
     }
+}
+
+/** The names of the components a composed tree uses */
+function treeComponents(node, found = new Set()) {
+    if (Array.isArray(node)) for (const item of node) treeComponents(item, found);
+    else if (typeof node === 'object' && node !== null) {
+        if (typeof node.component === 'string') found.add(node.component);
+        for (const value of Object.values(node)) treeComponents(value, found);
+    }
+    return found;
+}
+
+/**
+ * The runtime package rules of the library (docs/design/stateui-runtime-packages.md): every component names its
+ * `package`, and a composed component is in the package of the latest-loading component its tree uses, or later.
+ * Returns one message for each component that breaks them
+ */
+export function packageProblems(catalog) {
+    const order = new Map(RUNTIME_PACKAGES.map((name, index) => [name, index]));
+    const packages = new Map(catalog.components.map((entry) => [entry.name, entry.package]));
+    const problems = [];
+    for (const entry of catalog.components) {
+        if (!order.has(entry.package)) {
+            problems.push(`${entry.name} names no runtime package: give its file a "package" of ${RUNTIME_PACKAGES.join(', ')}`);
+            continue;
+        }
+        if (entry.tier !== 'composed') continue;
+        for (const used of treeComponents(entry.tree)) {
+            const usedPackage = packages.get(used);
+            if (usedPackage !== undefined && order.get(usedPackage) > order.get(entry.package)) {
+                problems.push(`The composed ${entry.name} is in ${entry.package} but its tree uses ${used} of ${usedPackage}, which loads later`);
+            }
+        }
+    }
+    return problems;
 }
 
 const REGISTER_JS = `import { components } from './components/index.js';

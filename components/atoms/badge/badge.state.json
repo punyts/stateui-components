@@ -1,6 +1,7 @@
 {
     "summary": "A small status label or count, as a soft, solid, outline or ghost pill, or a dot",
     "category": "feedback",
+    "package": "core",
     "purposes": ["show a count next to a link or icon", "show the number of items in a cart", "mark a status with a small pill", "flag new or unread items", "tag a record with a short label"],
     "tokens": {
         "edge": "{color.border.base}",

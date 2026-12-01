@@ -1,6 +1,7 @@
 {
     "summary": "A labelled one-time code or PIN entered in 4 to 8 boxes, digits only or letters too, optionally masked",
     "category": "forms",
+    "package": "extended",
     "purposes": ["enter a one-time code from a text message", "confirm sign-in with a verification code", "enter a PIN", "type a code sent by email", "unlock a screen with a passcode"],
     "events": ["change", "complete", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],

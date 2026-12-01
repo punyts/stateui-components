@@ -1,6 +1,7 @@
 {
     "summary": "A labelled field that takes files by picker or drop and uploads them, with progress, remove and cancel",
     "category": "forms",
+    "package": "extended",
     "purposes": ["upload a file or attachment", "drop files onto a form", "attach documents with upload progress", "choose a photo to send"],
     "events": ["change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],

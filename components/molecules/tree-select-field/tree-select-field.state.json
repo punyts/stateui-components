@@ -1,6 +1,7 @@
 {
     "summary": "A labelled select whose options are a hierarchy, picked from an expandable tree in a popup",
     "category": "forms",
+    "package": "extended",
     "purposes": ["pick a category from a nested list", "choose a folder or department in a hierarchy", "select a region within a country", "pick one item from an outline of groups"],
     "events": ["change", "invalid", "valid", "expand"],
     "commands": ["validate", "reset", "focus", "clear", "open", "close"],

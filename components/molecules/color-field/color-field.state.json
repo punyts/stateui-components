@@ -1,6 +1,7 @@
 {
     "summary": "A labelled colour field: a swatch that opens the colour picker, the hex text (#rrggbb) and optional preset swatches",
     "category": "forms",
+    "package": "extended",
     "purposes": ["pick a brand or theme colour", "enter a hex colour code", "choose from preset colours", "set the colour of a label or category"],
     "events": ["change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],

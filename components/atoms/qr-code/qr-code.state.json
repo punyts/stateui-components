@@ -1,6 +1,7 @@
 {
     "summary": "A QR code of a text or link, drawn as one SVG path with its quiet zone, at four error correction levels",
     "category": "content",
+    "package": "graphics",
     "purposes": ["show a QR code for a link", "put a scannable code on a ticket or booking", "let a phone open a page by scanning", "share wifi or contact details as a QR code"],
     "shared": { "size": { "default": "md" } },
     "tokenGroup": "qrcode",

@@ -1,6 +1,7 @@
 {
     "summary": "A vector or canvas drawing of shape nodes (rect, circle, path, drawText...) with theme colours and gradients",
     "category": "graphics",
+    "package": "graphics",
     "purposes": ["draw a diagram from shapes", "show a seat map or floor plan", "draw custom graphics and icons in the page", "place pressable shapes on a picture"],
     "tokenGroup": "drawing",
     "tokens": {

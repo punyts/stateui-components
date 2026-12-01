@@ -1,6 +1,7 @@
 {
     "summary": "Code text in a monospace block with an optional language label, line numbers, wrapping and a copy button",
     "category": "content",
+    "package": "extended",
     "purposes": ["show a code sample", "show a command to copy and paste", "show a configuration file", "show JSON or log output", "let a reader copy a snippet"],
     "events": ["copy"],
     "commands": ["copy"],
