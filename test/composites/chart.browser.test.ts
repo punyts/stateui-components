@@ -278,13 +278,13 @@ describe('chart in Chromium', () => {
         expect(marks(mounted, 'text.tick.y').every((tick) => !(tick.textContent ?? '').includes('.'))).toBe(true);
     });
 
-    it('should show the German default title when no title is set', async () => {
+    it('should show no title and label the group by none when no title is set', async () => {
         // Arrange
-        const mounted = mountComponent('chart', { x: 'month', series: SERIES, '<-records': '$.data.sales' }, { data: { sales: SALES }, locale: 'de' });
-        await flush();
+        const mounted = await mountChart({ _title: '' });
 
         // Assert
-        expect(mounted.element.shadowRoot?.querySelector('.title')?.textContent).toBe('Diagramm');
+        expect(mounted.element.shadowRoot?.querySelector('.title')?.textContent).toBe('');
+        expect(svgOf(mounted).getAttribute('aria-labelledby')).toBeNull();
     });
 
     it('should draw axes and no marks for a chart without records', async () => {

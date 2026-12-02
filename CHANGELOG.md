@@ -1,6 +1,25 @@
 # Changelog
 
 ## Unreleased
+- **Fix: `text` shows its text when `filled` is missing.** A node written whole (a replace of a panel's or toolbar's
+  children) drops the runtime `filled`, and the text showed nothing; the view shows `_text` unless `filled` holds a
+  filled text. Test: `test/composites/panel-toolbar.browser.test.ts` ("should remove a child and reorder the keys...").
+- **Fix: `chart` writes its group labels only when they change.** `aria-labelledby` was set on every draw, so a
+  changed value touched the `svg` as well as its marks. Test: `test/composites/chart.browser.test.ts` ("should write
+  only the mark of a changed value...", "should touch only the point and the line...").
+- **Fix: `table` columns line up while the body scrolls where scrollbars take no width.** The body's list keeps the
+  same stable gutter as the header while it scrolls (headless Chromium hides scrollbars, and the header's stable
+  gutter still reserved one). Test: `test/composites/table.browser.test.ts` ("should line the header cells up...").
+- **Fix: `paintField` reports a stored value that is not an image when it mounts.** It loaded only a value that read
+  as an image, so a broken one was neither reported nor drawn; it now loads every value at start (an empty one
+  starts a new painting). Test: `test/molecules/paint-field-blocks.browser.test.ts` ("should report an image that is
+  not valid...").
+- **Browser tests brought up to the media, spacing and kink changes.** `fileField` tests read the stream record
+  (`source`, no `id`) and their fake server appends nothing for an aborted transfer; `drawImage` tests draw stored
+  pictures (a `data:` URL is refused); the image raster tests give `_alt`; `progress` bars carry
+  `aria-valuetext`; `stat` shows a trend only beside a delta; `chart` has no default title; a `table` with fewer
+  than three rows takes their height; `paintField` tests wait for the compressed writes, and a held image sets the
+  size. The full browser suite passes (2,507 tests).
 - **viewport: command `center`.** `center` takes a box of the content (a value or an event's `box`) and puts it in
   the middle of the free area at the zoom the view has; a box larger than the area keeps its leading edges in view.
   Test: `test/composites/viewport.browser.test.ts` ("should put a box in the middle of the view...").

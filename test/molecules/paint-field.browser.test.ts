@@ -101,11 +101,9 @@ describe('paintField in Chromium', () => {
         expect(all<HTMLButtonElement>(mounted.element, 'button').every((each) => each.type === 'button')).toBe(true);
     });
 
-    it('should show a button for each listed tool only, and start a new painting on a new size', async () => {
-        // Arrange
+    it('should show a button for each listed tool only, and size a painting not yet written by width and height', async () => {
+        // Arrange: no image is held, so width and height give the size (a held image sets it)
         const mounted = await mountPaint({ tools: ['brush'] });
-        across(mounted.element);
-        expect(get(mounted, 'dirty')).toBe(true);
 
         // Act
         set(mounted, 'width', 300);
@@ -409,6 +407,9 @@ describe('paintField in Chromium', () => {
         // Arrange
         const mounted = await mountPaint();
         across(mounted.element);
+        // the stroke is written once its blocks are compressed
+        await expect.poll(() => get(mounted, 'dirty')).toBe(true);
+        await expect.poll(() => isRasterImage(mounted.store.get('$.app.value' as never))).toBe(true);
         const before = JSON.stringify(mounted.store.get('$.app' as never));
 
         // Act

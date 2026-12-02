@@ -117,7 +117,7 @@ describe('progress ring in Chromium', () => {
 
         // Assert
         expect(ring(bar.element)).toBeNull();
-        expect(track(bar.element).getAttribute('aria-valuetext')).toBeNull();
+        expect(track(bar.element).getAttribute('aria-valuetext')).toBe('30%');
         expect(track(round.element)).toBeNull();
         expect(round.element.getAttribute('shape')).toBe('ring');
         expect(ring(round.element).getAttribute('role')).toBe('progressbar');

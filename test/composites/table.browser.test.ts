@@ -209,6 +209,7 @@ describe('table columns, cells and rows in Chromium', () => {
 
         // Assert
         expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+        // both keep a stable gutter only while the body scrolls
         expect(getComputedStyle(list).scrollbarGutter).toBe('stable');
         expect(getComputedStyle(shadow(mounted).querySelector('.header') as HTMLElement).scrollbarGutter).toBe('stable');
         const headBoxes = heads(mounted).map((head) => head.getBoundingClientRect());
@@ -342,12 +343,12 @@ describe('table height in Chromium', () => {
         expect(scroller(mounted).scrollHeight).toBe(scroller(mounted).clientHeight);
     });
 
-    it('should keep the height of three rows with fewer rows and no definite height', async () => {
+    it('should take the height of its one row, with no blank band, with fewer than three rows and no definite height', async () => {
         // Arrange and Act
         const mounted = await mountAuto(1);
 
         // Assert
-        expect(scroller(mounted).clientHeight).toBeCloseTo(rowHeight(mounted) * 3, 0);
+        expect(scroller(mounted).clientHeight).toBeCloseTo(rowHeight(mounted), 0);
     });
 
     it('should fill a definite height and scroll the rows that do not fit', async () => {

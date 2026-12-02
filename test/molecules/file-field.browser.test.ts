@@ -57,6 +57,8 @@ function fakeHook(): FakeHook {
     hook.upload = (path, given, options = {}) =>
         new Promise<UploadResult>((resolve, reject) => {
             const append = (record: Rec): void => {
+                // an aborted transfer never reaches the server, so its late result appends nothing
+                if (options.signal?.aborted) return;
                 const list = hook.store?.get(path);
                 const items = Array.isArray(list) ? [...(list as unknown[])] : [];
                 hook.store?.set(path, [...items, record] as never);
@@ -147,17 +149,17 @@ describe('fileField in Chromium', () => {
     it('should make its value an empty list before the first upload, so the server appends rather than writes a bare record', async () => {
         // Arrange
         const hook = fakeHook();
-        const mounted = mountComponent('fileField', { '<-value': '$.data.files' }, { data: {}, hooks: { upload: hook.upload } });
+        const mounted = mountComponent('fileField', { '<-value': '$.data.files' }, { data: { files: null }, hooks: { upload: hook.upload } });
         hook.store = mounted.store as unknown as FakeHook['store'];
 
         // Act
         await pick(mounted.element, file('hello'));
-        const before = mounted.store.get('$.data.files');
+        const before = JSON.stringify(mounted.store.get('$.data.files'));
         hook.calls[0]?.resolve(reference('a.txt', 5));
         await flush();
 
         // Assert
-        expect(before).toEqual([]);
+        expect(before).toBe('[]');
         expect(mounted.store.get('$.data.files')).toEqual([reference('a.txt', 5, 'text/plain')]);
     });
 
@@ -469,7 +471,7 @@ describe('fileField in Chromium', () => {
         expect(whole).not.toContain(secret);
         expect(whole).not.toContain(btoa(secret));
         expect(binary).toEqual([]);
-        expect(Object.keys((mounted.store.get('$.data.files') as Record<string, unknown>[])[0] ?? {}).sort()).toEqual(['id', 'name', 'size', 'type']);
+        expect(Object.keys((mounted.store.get('$.data.files') as Record<string, unknown>[])[0] ?? {}).sort()).toEqual(['name', 'size', 'source', 'type']);
     });
 
     it('should block picking, dropping and removing while disabled or read-only', async () => {

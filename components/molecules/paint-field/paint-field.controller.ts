@@ -453,7 +453,8 @@ export default function controller(context: ControllerContext) {
         if (disposed) return;
         if (ensurePainter() === undefined && attempts > 0) queueMicrotask(() => start(attempts - 1));
         else {
-            if (heldImage() !== undefined) sync.load();
+            //a held image is decoded onto the canvas, and a value that is no image is reported (an empty one is not)
+            sync.load();
             loadBackground();
         }
     };

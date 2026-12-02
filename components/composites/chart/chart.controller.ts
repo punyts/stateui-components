@@ -200,6 +200,12 @@ export default function controller({ element, store, basePath }: ControllerConte
             ? input.categories.map((label, at) => ({ key: label, label, color: seriesClass(at), hidden: hidden.has(label) }))
             : input.series.map((entry, at) => ({ key: entry.key, label: entry.label, color: seriesClass(at), hidden: hidden.has(entry.key) }));
 
+    /** Sets or removes a label attribute of the group, only when it differs */
+    const labelGroup = (name: string, value: string | null): void => {
+        if (group === undefined || group.getAttribute(name) === value) return;
+        if (value === null) group.removeAttribute(name);
+        else group.setAttribute(name, value);
+    };
     const draw = (): void => {
         scheduled = false;
         if (disposed || renderer === undefined) return;
@@ -241,11 +247,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             hidden,
             texts: { total: text(read('_total')), category: text(read('_category')), value: text(read('_value')), share: text(read('_share')) }
         };
-        if (text(read('_title')) === '') group?.removeAttribute('aria-labelledby');
-        else group?.setAttribute('aria-labelledby', 'title');
-        const description = text(read('_description'));
-        if (description === '') group?.removeAttribute('aria-describedby');
-        else group?.setAttribute('aria-describedby', 'description');
+        // written only when they change, so a changed value touches only its own marks
+        labelGroup('aria-labelledby', text(read('_title')) === '' ? null : 'title');
+        labelGroup('aria-describedby', text(read('_description')) === '' ? null : 'description');
         const scene = buildScene(input);
         viewBox = viewBoxOf(scene.viewBox);
         const { shapes } = sceneToTree(scene);

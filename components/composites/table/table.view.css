@@ -151,6 +151,12 @@
     --sui-rows-min: var(--table-min, 0px);
 }
 
+/* while the body scrolls its list keeps the same stable gutter as the header, so the columns line up also where
+   scrollbars take no width of their own (headless Chromium hides them, and a stable gutter still reserves one) */
+:host(:not([data-pin-end])) .table:has(.body [data-overflows]) .body {
+    --sui-list-gutter: stable;
+}
+
 /* Chromium places an end-pinned cell under the scrollbar of a body with a stable gutter, so a table with one keeps its scrollbar instead */
 :host([data-pin-end]) .body {
     --sui-list-overflow-y: scroll;

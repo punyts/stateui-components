@@ -149,7 +149,7 @@ describe('paintField shape and fill tools in Chromium (G2.6b)', () => {
         expect(moved[3]).toBe(0);
         for (const [x, y] of on) expect(pixel(mounted.element, x, y)).toEqual([255, 0, 0, 255]);
         for (const [x, y] of off) expect(pixel(mounted.element, x, y)).toEqual([0, 0, 0, 0]);
-        expect(get(mounted, 'dirty')).toBe(true);
+        await expect.poll(() => get(mounted, 'dirty')).toBe(true);
     });
 
     it.each(SHAPES)('should leave the canvas as it was when a $tool is cancelled before release', async ({ tool }) => {
@@ -202,7 +202,7 @@ describe('paintField shape and fill tools in Chromium (G2.6b)', () => {
         expect(pixel(mounted.element, 100, 20)).toEqual([255, 0, 0, 255]);
         expect(pixel(mounted.element, 5, 5)).toEqual([0, 0, 0, 0]);
         expect(pixel(mounted.element, 195, 95)).toEqual([0, 0, 0, 0]);
-        expect(get(mounted, 'dirty')).toBe(true);
+        await expect.poll(() => get(mounted, 'dirty')).toBe(true);
 
         (root(mounted.element).querySelector('.undo') as HTMLButtonElement).click();
         await flush();
@@ -220,7 +220,7 @@ describe('paintField shape and fill tools in Chromium (G2.6b)', () => {
         // Assert
         await expect.poll(() => pixel(mounted.element, 0, 0)).toEqual([255, 0, 0, 255]);
         expect(pixel(mounted.element, 199, 99)).toEqual([255, 0, 0, 255]);
-        expect(get(mounted, 'dirty')).toBe(true);
+        await expect.poll(() => get(mounted, 'dirty')).toBe(true);
     });
 
     it('should write blocks only once a large fill under way is on the canvas', async () => {

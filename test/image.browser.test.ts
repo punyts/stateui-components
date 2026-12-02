@@ -282,7 +282,7 @@ describe('image raster in Chromium', () => {
 
     it('should go back to src when the raster is removed', async () => {
         // Arrange
-        const mounted = mountComponent('image', { src: RED, '<-raster': '$.data.sketch' }, { data: { sketch: clearImage(64, 64) } });
+        const mounted = mountComponent('image', { _alt: 'Sketch', src: RED, '<-raster': '$.data.sketch' }, { data: { sketch: clearImage(64, 64) } });
         await until(() => rasterOf(mounted.element) !== null);
 
         // Act
@@ -298,7 +298,7 @@ describe('image raster in Chromium', () => {
         const error = vi.spyOn(report, 'error').mockImplementation(() => undefined);
 
         // Act
-        mountComponent('image', { '<-raster': '$.data.sketch' }, { data: { sketch: { width: 10 } } });
+        mountComponent('image', { _alt: 'Sketch', '<-raster': '$.data.sketch' }, { data: { sketch: { width: 10 } } });
         await until(() => error.mock.calls.length > 0);
 
         // Assert

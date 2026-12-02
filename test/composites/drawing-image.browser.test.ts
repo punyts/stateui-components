@@ -7,7 +7,7 @@ import { fakeReadStream, recordOf } from '../harness/fakeStreams.js';
 import type { MountedComponent, NodeState } from '../harness/createMountComponent.js';
 
 /*
- * drawImage (G1.9b of the graphics epic 1): a picture from a `data:` URL or a file of the app's store, in both
+ * drawImage (G1.9b of the graphics epic 1): a picture from a stored stream (`data:` URLs are refused), in both
  * renderers. A file is read through the host's `readStream` hook (a fake here); SVG shows it as a `data:` URL built from
  * the bytes, canvas draws the decoded bitmap. The drawing stays pending until its pictures are decoded.
  */
@@ -40,14 +40,6 @@ async function png(width: number, height: number): Promise<ArrayBuffer> {
     context.fillRect(width / 2, 0, width / 2, height);
     const blob = await new Promise<Blob>((resolve) => canvas.toBlob((made) => resolve(made as Blob), 'image/png'));
     return blob.arrayBuffer();
-}
-
-/** The same picture as a `data:` URL */
-async function pngUrl(width: number, height: number): Promise<string> {
-    const bytes = new Uint8Array(await png(width, height));
-    let text = '';
-    for (const byte of bytes) text += String.fromCharCode(byte);
-    return `data:image/png;base64,${btoa(text)}`;
 }
 
 const referenceOf = (id: string, type = 'image/png') => recordOf(id, type, 1, 'plan.png');
@@ -136,12 +128,12 @@ describe.each(['svg', 'canvas'] as const)('drawImage with the %s renderer in Chr
         }
     });
 
-    it('should draw a data: URL and fit it into its box (contain), centred', async () => {
+    it('should draw a stored picture and fit it into its box (contain), centred', async () => {
         // Arrange
-        const src = await pngUrl(400, 100);
+        const read = fakeRead(new Map([[PICTURE_ID, await png(400, 100)]]));
 
         // Act: 400 by 100 in 200 by 100 is 200 by 50, from y 25 to 75
-        const mounted = mountDrawing(renderer, { plan: { component: 'drawImage', src, x: 0, y: 0, width: 200, height: 100 } });
+        const mounted = mountDrawing(renderer, { plan: { component: 'drawImage', src: referenceOf(PICTURE_ID) as never, x: 0, y: 0, width: 200, height: 100 } }, read.readFile);
         await drawn(mounted);
 
         // Assert
@@ -153,10 +145,10 @@ describe.each(['svg', 'canvas'] as const)('drawImage with the %s renderer in Chr
 
     it('should cut a picture that covers its box', async () => {
         // Arrange: 40 by 20 covering a 20 by 20 box at x 90 shows its middle (green left, blue right), nothing beside
-        const src = await pngUrl(40, 20);
+        const read = fakeRead(new Map([[PICTURE_ID, await png(40, 20)]]));
 
         // Act
-        const mounted = mountDrawing(renderer, { plan: { component: 'drawImage', src, x: 90, y: 40, width: 20, height: 20, fit: 'cover' } });
+        const mounted = mountDrawing(renderer, { plan: { component: 'drawImage', src: referenceOf(PICTURE_ID) as never, x: 90, y: 40, width: 20, height: 20, fit: 'cover' } }, read.readFile);
         await drawn(mounted);
 
         // Assert
@@ -235,7 +227,7 @@ describe.each(['svg', 'canvas'] as const)('drawImage with the %s renderer in Chr
 
         // Assert
         expect(calls(error, 'SUI-RUN-DRAW')[0]?.[1]).toMatchObject({ path: `${ROOT}.plan` });
-        expect(String(calls(error, 'SUI-RUN-DRAW')[0]?.[0])).toContain('property "src" is not a data: URL of a png, jpeg, gif or webp picture');
+        expect(String(calls(error, 'SUI-RUN-DRAW')[0]?.[0])).toContain('property "src" is not the stream record of a png, jpeg, gif or webp file');
         expect(read.reads).toEqual([]);
     });
 });

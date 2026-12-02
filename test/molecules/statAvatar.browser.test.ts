@@ -117,9 +117,9 @@ describe('stat in Chromium', () => {
         expect(part(mounted.element, '.label')?.textContent?.trim()).toBe('Beschriftung');
     });
 
-    it('should draw a different icon for up, down and flat, and none without a trend', () => {
-        // Arrange
-        const mounted = mountComponent('stat', { value: 1 });
+    it('should draw a different icon for up, down and flat beside a delta, and none without a trend', () => {
+        // Arrange: a trend shows only with a delta beside it
+        const mounted = mountComponent('stat', { value: 1, delta: 2 });
         expect(part(mounted.element, '.glyph')).toBeNull();
 
         // Act and Assert
@@ -139,8 +139,8 @@ describe('stat in Chromium', () => {
 
     it('should colour the trend only when tone is set', () => {
         // Arrange
-        const plain = mountComponent('stat', { value: 1, trend: 'up' });
-        const toned = mountComponent('stat', { value: 1, trend: 'up', tone: 'success' });
+        const plain = mountComponent('stat', { value: 1, trend: 'up', delta: 2 });
+        const toned = mountComponent('stat', { value: 1, trend: 'up', delta: 2, tone: 'success' });
         const colour = (element: Element): string => getComputedStyle(part(element, '.change') as Element).color;
 
         // Assert

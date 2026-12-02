@@ -183,10 +183,9 @@ describe('paintField block writes in Chromium', () => {
 
         // Act
         const mounted = await mountPaint(bad);
-        await wait(50);
+        await expect.poll(() => error.mock.calls.some((call) => (call[1] as { code?: string } | undefined)?.code?.startsWith('SUI-IMAGE-') === true)).toBe(true);
 
         // Assert
-        expect(error.mock.calls.some((call) => (call[1] as { code?: string } | undefined)?.code?.startsWith('SUI-IMAGE-') === true)).toBe(true);
         expect(pixel(mounted.element, 10, 10)).toEqual([0, 0, 0, 0]);
     });
 
