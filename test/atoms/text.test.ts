@@ -38,4 +38,19 @@ describe('text controller', () => {
         expect(empty).toBe('');
         expect(filled).toBe('Saved Dec 1, 2026');
     });
+
+    it('should choose the plural form by values.count in the language, with or without placeholders', () => {
+        // Arrange
+        const { store } = start({ _text: { one: '{count} Teil', other: '{count} Teile' }, values: { count: 1 } }, 'de');
+        const one = store.get(`${PATH}.filled`);
+
+        // Act
+        store.set(`${PATH}.values.count`, 1200);
+        const many = store.get(`${PATH}.filled`);
+        store.set(`${PATH}._text`, { one: 'Ein Teil', other: 'Viele Teile' });
+        const plain = store.get(`${PATH}.filled`);
+
+        // Assert
+        expect([one, many, plain]).toEqual(['1 Teil', '1.200 Teile', 'Viele Teile']);
+    });
 });

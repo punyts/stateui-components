@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **`text` takes plural forms.** `_text` may be `{ one: "{count} part", other: "{count} parts" }` (type
+  `["string", "map"]` with the `pluralForms` validator); the controller fills `filled` with the form `values.count`
+  chooses in the language of `$.locale`, with or without placeholders, and refills when a form changes. New purpose
+  "choose the plural form of a text by a count". Test: `test/atoms/text.test.ts`.
 - **Fix: `text` shows its text when `filled` is missing.** A node written whole (a replace of a panel's or toolbar's
   children) drops the runtime `filled`, and the text showed nothing; the view shows `_text` unless `filled` holds a
   filled text. Test: `test/composites/panel-toolbar.browser.test.ts` ("should remove a child and reorder the keys...").
