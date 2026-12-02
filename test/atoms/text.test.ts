@@ -1,0 +1,41 @@
+import { createStore } from '@punyts/state';
+import type { ControllerContext } from '@punyts/stateui';
+import { describe, expect, it } from 'vitest';
+import controller from '../../components/atoms/text/text.controller.ts';
+
+const PATH = '$.app';
+
+function start(app: Record<string, unknown>, locale = 'en') {
+    const store = createStore({ locale, app: { filled: '', values: {}, ...app } });
+    const running = controller({ store, basePath: PATH } as unknown as ControllerContext);
+    return { store, running };
+}
+
+describe('text controller', () => {
+    it('should fill the placeholders of the text from values in the language', () => {
+        // Arrange
+        const { store } = start({ _text: '{used} of {limit:integer} parts', values: { used: 1200, limit: 5000 } }, 'de');
+
+        // Act
+        const filled = store.get(`${PATH}.filled`);
+
+        // Assert
+        expect(filled).toBe('1.200 of 5.000 parts');
+    });
+
+    it('should fill again when a value or the text changes, and stay empty without values', () => {
+        // Arrange
+        const { store, running } = start({ _text: 'Plain text' });
+        const empty = store.get(`${PATH}.filled`);
+
+        // Act
+        store.set(`${PATH}._text`, 'Saved {when:date}');
+        store.set(`${PATH}.values`, { when: '2026-12-01' });
+        const filled = store.get(`${PATH}.filled`);
+        running.dispose();
+
+        // Assert
+        expect(empty).toBe('');
+        expect(filled).toBe('Saved Dec 1, 2026');
+    });
+});

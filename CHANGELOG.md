@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **`text` fills templated texts.** A new `values` property (an object, usually linked) fills the `{name}` and
+  `{name:format}` placeholders of `_text` in the language of `$.locale` into the runtime property `filled`, which the
+  view shows; without values `_text` shows as it is. A new purpose: "fill named values into a translated text".
+  Tests: `test/atoms/text.test.ts`.
 - **Components move between runtime packages; a `standard` package.** Breaking. `core` holds 39 components: the
   sign-in and link pages' needs plus `list`, `recordList` and `skeleton`. `standard` holds 36 (tables, record grids,
   the date, number, radio and choice fields, avatars, overlays, steppers, and the composed dialogs and `crudTable`),
