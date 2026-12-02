@@ -673,7 +673,7 @@ describe('what commands need', () => {
             tabs: { select: 'value' },
             toastRegion: { show: 'value' },
             tree: { expand: 'value', collapse: 'value' },
-            viewport: { lookAt: 'box' }
+            viewport: { lookAt: 'box', center: 'box' }
         });
     });
 

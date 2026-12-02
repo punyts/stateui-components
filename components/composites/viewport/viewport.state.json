@@ -5,8 +5,8 @@
     "purposes": ["pan and zoom a large diagram", "move around a canvas by dragging", "zoom a board with the wheel or a pinch", "fit a drawing into the visible area", "bring a part of a big diagram into view"],
     "tokenGroup": "viewport",
     "events": ["change", "press"],
-    "commands": ["zoomIn", "zoomOut", "zoomReset", "fit", "lookAt"],
-    "commandNeeds": { "lookAt": "box" },
+    "commands": ["zoomIn", "zoomOut", "zoomReset", "fit", "lookAt", "center"],
+    "commandNeeds": { "lookAt": "box", "center": "box" },
     "tokens": {
         "fill": "{color.surface.sunken}",
         "dot": "{color.border.base}",

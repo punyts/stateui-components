@@ -239,6 +239,38 @@ describe('viewport in Chromium', () => {
         expect(viewOf(mounted)).toEqual([-224, 0, 1]);
     });
 
+    it('should put a box in the middle of the view at the zoom it has, and keep the leading edge of a box wider than the view in sight', async () => {
+        // Arrange
+        const mounted = await mountViewport();
+
+        // Act
+        commands(mounted).center({ x: 0, y: 0, width: 320, height: 120 });
+        const centred = viewOf(mounted);
+        commands(mounted).center({ x: 100, y: 50, width: 1000, height: 100 });
+
+        // Assert
+        expect(centred).toEqual([240, 240, 1]);
+        expect(viewOf(mounted)).toEqual([-76, 200, 1]);
+    });
+
+    it('should give a bare board in its world columns of the column token, though the world sizes to its content', async () => {
+        // Arrange: a board of apps, as Magnetic's boards place one on a canvas
+        const board = { component: 'board', key: 'id', columnField: 'column', labelField: 'title', bare: true, theme: { board: { column: '320px' } }, '<-columns': '$.data.lanes', '<-records': '$.data.tiles' };
+        const data = { lanes: { c0: { _title: '' }, c1: { _title: '' } }, tiles: [{ id: 'a', title: 'Notes', column: 'c0' }, { id: 'b', title: 'Orders', column: 'c1' }] };
+
+        // Act
+        const mounted = mountComponent('viewport', { content: board }, { data });
+        (mounted.element as HTMLElement).style.width = '375px';
+        (mounted.element as HTMLElement).style.height = '600px';
+        await settle();
+
+        // Assert
+        const boardRoot = (root(mounted).querySelector('ui-board') as HTMLElement).shadowRoot as ShadowRoot;
+        const columns = [...boardRoot.querySelectorAll('.column')] as HTMLElement[];
+        expect(columns.length).toBe(2);
+        for (const column of columns) expect(column.getBoundingClientRect().width).toBe(320);
+    });
+
     it('should pan with the arrows and zoom with + while it has the focus', async () => {
         // Arrange
         const mounted = await mountViewport();

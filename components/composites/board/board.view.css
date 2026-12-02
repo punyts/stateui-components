@@ -1,7 +1,8 @@
 :host {
     display: block;
     min-inline-size: 0;
-    container-type: inline-size;
+    /* Not a container where its parent sizes to its content (a viewport's world), which would size it to 0 */
+    container-type: var(--layout-contain, inline-size);
     --sui-card-h: var(--ui-board-card);
 }
 
@@ -38,8 +39,12 @@
     background: var(--ui-color-surface-sunken);
 }
 
-/* A bare board is its cards alone: no heads, and the columns have no fill or padding of their own */
+/* A bare board is its cards alone: no heads, and the columns have no fill or padding of their own. Its columns are the
+   column token wide, on a phone too: it is laid out on a canvas (a viewport), where nothing gives it a width to share */
 .board[data-bare] .column {
+    flex: 0 0 var(--ui-board-column);
+    min-inline-size: var(--ui-board-column);
+    max-inline-size: var(--ui-board-column);
     padding: 0;
     border-radius: 0;
     background: transparent;

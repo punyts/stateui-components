@@ -86,7 +86,8 @@ function boxOf(value: unknown, payload: unknown): Box | undefined {
  * panel: the commands work in the area it leaves free. `zoomIn` and `zoomOut` zoom by a step around the middle of that
  * area, `zoomReset` to 1; `fit` (a number value: the margin) shows the whole content, at most at zoom 1; `lookAt` brings
  * a box of the content ({ x, y, width, height }, the value or the `box` of the event's payload) into view, moving as
- * little as it can and keeping the zoom. The content is measured at its own size (`offsetWidth`, `offsetHeight`)
+ * little as it can and keeping the zoom; `center` puts such a box in the middle of that area at the zoom it has. The
+ * content is measured at its own size (`offsetWidth`, `offsetHeight`)
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
@@ -204,13 +205,29 @@ export default function controller({ element, store, basePath }: ControllerConte
         raise('lookAt');
     };
 
+    /** Puts the box in the middle of the free area at the zoom it has; a box larger than the area keeps its leading edges in view */
+    const center = (value: unknown, payload: unknown): void => {
+        const box = boxOf(value, payload);
+        if (box === undefined) return;
+        const free = area();
+        const now = current();
+        const place = (start: number, size: number, areaStart: number, areaSize: number): number =>
+            size + 2 * MARGIN > areaSize ? areaStart + MARGIN - start * now.zoom : areaStart + (areaSize - size) / 2 - start * now.zoom;
+        const x = place(box.x, box.width * now.zoom, free.left, free.width);
+        const y = place(box.y, box.height * now.zoom, free.top, free.height);
+        if (x === now.x && y === now.y) return;
+        write({ x, y, zoom: now.zoom });
+        raise('center');
+    };
+
     const host = element as Element & CommandHost;
     host.commands = {
         zoomIn: () => zoomBy(STEP),
         zoomOut: () => zoomBy(1 / STEP),
         zoomReset: () => zoomBy(1 / current().zoom),
         fit: (value) => fit(value),
-        lookAt: (value, payload) => lookAt(value, payload)
+        lookAt: (value, payload) => lookAt(value, payload),
+        center: (value, payload) => center(value, payload)
     };
 
     /** The click that ends a pan is the pan's, not the content's */

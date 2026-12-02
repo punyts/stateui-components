@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **viewport: command `center`.** `center` takes a box of the content (a value or an event's `box`) and puts it in
+  the middle of the free area at the zoom the view has; a box larger than the area keeps its leading edges in view.
+  Test: `test/composites/viewport.browser.test.ts` ("should put a box in the middle of the view...").
+- **Fix: a bare board inside a viewport.** The board is a size container only where its parent does not size to its
+  content (`--layout-contain`), so in a viewport's world it no longer collapses to 0 wide, and a bare board's columns
+  are the `column` token wide on a phone too. Test: `test/composites/viewport.browser.test.ts` ("should give a bare
+  board in its world columns of the column token...").
 - **`text` fills templated texts.** A new `values` property (an object, usually linked) fills the `{name}` and
   `{name:format}` placeholders of `_text` in the language of `$.locale` into the runtime property `filled`, which the
   view shows; without values `_text` shows as it is. A new purpose: "fill named values into a translated text".
