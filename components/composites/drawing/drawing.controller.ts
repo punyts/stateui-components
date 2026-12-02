@@ -7,6 +7,7 @@ import { createDrawingRenderer, drawingIssueError, isRendererKind } from '../sha
 import type { DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent, ShapeMove } from '../shared/drawing/render.js';
 import '../shared/drawing/canvasRenderer.js';
 import '../shared/drawing/svgRenderer.js';
+import '../shared/drawing/vectorHost.js';
 import { expandRepeats, targetOf } from '../shared/drawing/rows.js';
 import { readStream } from '../shared/field/files.js';
 import { isReducedMotion } from '../shared/drawing/scheduler.js';

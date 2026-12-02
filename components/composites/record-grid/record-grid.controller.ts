@@ -25,7 +25,7 @@ const END_RETRIES = 4;
  * Builds the slot pool of the record grid (see `src/shared/records/`), the same pool, link recycling, key index and window state
  * as `recordList`, but across and down. The viewport observer measures the scroller, the token `recordgrid.itemmin` and the token
  * `recordgrid.itemheight` from `ResizeObserver` entries and the scroll offset once per frame. The columns are
- * `floor(width / itemmin)`, the window is the whole rows that reach into the viewport (`first` is the first item of the topmost
+ * `columns` when it is set (from 1, a 24-well plate's 6), otherwise `floor(width / itemmin)`, the window is the whole rows that reach into the viewport (`first` is the first item of the topmost
  * one, `count` is rows times columns) and the pool is the columns times the visible rows plus the overscan rows on both sides,
  * at most 200 slots. Item `p` is in row `floor(p / columns)` and column `p % columns` (row-major); the slot shows them as the custom
  * properties `--sui-col` and `--sui-row`, so a change of the column count re-points slots and rewrites those properties without
@@ -180,7 +180,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     function recompute(): void {
         if (disposed || viewport === undefined) return;
         const measure = viewport.current();
-        const next = columnsFor(measure.width, measure.itemMin);
+        const fixed = store.get<unknown>(`${basePath}.columns`);
+        const next = columnsFor(measure.width, measure.itemMin, typeof fixed === 'number' ? fixed : 0);
         layout.configure(next, measure.itemHeight);
         let anchor: number | undefined;
         if (next !== columns) {
@@ -378,6 +379,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     const onOverscan = (): void => pool?.schedule();
     store.on([keyPath], onKey);
     store.on([overscanPath], onOverscan);
+    const columnsPath = `${basePath}.columns`;
+    const onColumns = (): void => recompute();
+    store.on([columnsPath], onColumns);
 
     //the view is drawn once the controller has returned, so the observers start in the next microtask, after the pool
     const start = (attempts: number): void => {
@@ -470,6 +474,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             shownOrder.dispose();
             store.off([keyPath], onKey);
             store.off([overscanPath], onOverscan);
+            store.off([columnsPath], onColumns);
             store.off([followPath], onFollow);
             if (endFrame !== 0) cancelAnimationFrame(endFrame);
             endFrame = 0;

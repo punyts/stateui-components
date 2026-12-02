@@ -24,6 +24,29 @@ export function readKeys(records: unknown): string[] {
     return entries.filter(([, value]) => isRecord(value)).map(([key]) => key);
 }
 
+/**
+ * The key and record of each record `readRows` keeps (keys as `readKeys` gives them), in display order: as stored, or
+ * with `sortBy` sorted by that field (numbers by value, other values as text in code-point order, records without it
+ * last; equal ones keep their order)
+ */
+export function readEntries(records: unknown, sortBy = '', direction: 'asc' | 'desc' = 'asc'): [string, Record<string, unknown>][] {
+    const rows = readRows(records);
+    const entries = readKeys(records).map((key, at): [string, Record<string, unknown>] => [key, rows[at] as Record<string, unknown>]);
+    if (sortBy === '') return entries;
+    const sign = direction === 'desc' ? -1 : 1;
+    const has = (row: Record<string, unknown>): boolean => row[sortBy] !== undefined && row[sortBy] !== null && row[sortBy] !== '';
+    return entries
+        .map((entry, at) => ({ entry, at }))
+        .sort((a, b) => {
+            const left = a.entry[1][sortBy];
+            const right = b.entry[1][sortBy];
+            if (!has(a.entry[1]) || !has(b.entry[1])) return has(a.entry[1]) === has(b.entry[1]) ? a.at - b.at : has(a.entry[1]) ? -1 : 1;
+            const order = typeof left === 'number' && typeof right === 'number' ? left - right : String(left) < String(right) ? -1 : String(left) > String(right) ? 1 : 0;
+            return order === 0 ? a.at - b.at : order * sign;
+        })
+        .map(({ entry }) => entry);
+}
+
 /** The series in key order. An entry with no `field` reads the field named like its key; a label defaults to the key */
 export function readSeries(series: unknown): SeriesSpec[] {
     if (!isRecord(series)) return [];

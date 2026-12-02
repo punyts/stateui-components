@@ -5,6 +5,12 @@
     </svg>
     <span class="value" if="{{ $.showValue &amp;&amp; !$.indeterminate }}" aria-hidden="true">{{ $.valueText }}</span>
 </div>
-<div else="" class="progress" role="progressbar" aria-label="{{ $._label }}" aria-valuemin="0" aria-valuemax="{{ $.max }}" aria-valuenow="{{ $.indeterminate ? null : $.value }}">
-    <div class="bar"></div>
+<div else="" class="linear">
+    <div class="head" if="{{ $.showValue }}" aria-hidden="true">
+        <span class="label">{{ $._label }}</span>
+        <span class="value" if="{{ !$.indeterminate }}">{{ $.valueText }}</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="{{ $._label }}" aria-valuemin="0" aria-valuemax="{{ $.max }}" aria-valuenow="{{ $.indeterminate ? null : $.value }}" aria-valuetext="{{ $.indeterminate ? null : $.valueText }}">
+        <div class="bar"></div>
+    </div>
 </div>

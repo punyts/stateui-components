@@ -1,7 +1,7 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
 import { streamCompressor } from '@punyts/stateui-app';
-import { bindVectorProperty } from '../shared/drawing/vectorHost.js';
+import { bindVector } from '../shared/vectorBinding.js';
 import { pictureSource } from '../shared/raster/source.js';
 import { createRasterView } from '../shared/raster/view.js';
 import type { RasterCanvas } from '../shared/raster/view.js';
@@ -68,7 +68,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     if (isRaster(store.get<unknown>(rasterPath))) onRaster();
 
     const fitPath = `${basePath}.fit`;
-    const vector = bindVectorProperty({
+    const vector = bindVector({
         element,
         store,
         basePath,

@@ -1,7 +1,7 @@
 {
     "summary": "Its children shown one slide at a time, with previous and next buttons, dot indicators and optional autoplay",
     "category": "content",
-    "package": "core",
+    "package": "extended",
     "purposes": ["show featured items one at a time", "page through product photos", "rotate announcements or banners", "walk through onboarding slides", "show testimonials in turn"],
     "events": ["change"],
     "commands": ["select", "next", "previous"],

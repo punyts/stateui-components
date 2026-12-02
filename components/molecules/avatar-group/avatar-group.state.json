@@ -1,7 +1,7 @@
 {
     "summary": "A row of overlapping avatars, pictures or initials, with at most max shown and a +N avatar for the rest",
     "category": "content",
-    "package": "core",
+    "package": "standard",
     "purposes": ["show who is assigned to a task", "show the members of a team", "show who is viewing a document", "show participants of a meeting or chat"],
     "shared": { "size": { "default": "md" } },
     "properties": {

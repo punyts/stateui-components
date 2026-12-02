@@ -31,6 +31,19 @@ export interface ChartTexts {
     readonly share: string;
 }
 
+/** The ends an author fixes on an axis; an end left out follows the data */
+export interface AxisRange {
+    readonly min?: number | undefined;
+    readonly max?: number | undefined;
+}
+
+/** The extent with the ends of `range` put in place of the data's; a range whose ends cross is ignored */
+export function withRange(extent: readonly [number, number], range: AxisRange | undefined): [number, number] {
+    const low = range?.min ?? extent[0];
+    const high = range?.max ?? extent[1];
+    return low <= high ? [low, high] : [extent[0], extent[1]];
+}
+
 export interface ChartInput {
     readonly type: ChartType;
     readonly categories: readonly string[];
@@ -44,6 +57,10 @@ export interface ChartInput {
     readonly percent: TickFormatter;
     /** Formats a scatter chart's x value, a plain number in the chart's locale; `String` when absent */
     readonly formatX?: TickFormatter;
+    /** Fixes the value axis's ends (a bar, line, area or scatter chart): an end that is given replaces the data's */
+    readonly yRange?: AxisRange;
+    /** Fixes a scatter chart's x axis ends */
+    readonly xRange?: AxisRange;
     /** The series keys, or for a donut the slice labels, that the user hid with the legend */
     readonly hidden: ReadonlySet<string>;
     readonly texts: ChartTexts;

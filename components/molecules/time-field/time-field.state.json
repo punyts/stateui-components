@@ -1,7 +1,7 @@
 {
     "summary": "A labelled time field that writes a 24-hour time (HH:MM), with optional earliest and latest times and a step",
     "category": "forms",
-    "package": "extended",
+    "package": "standard",
     "purposes": ["enter a time of day", "pick an opening or closing hour", "book a slot between earliest and latest times", "set a reminder or alarm time"],
     "events": ["change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],

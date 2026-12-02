@@ -1,7 +1,7 @@
 {
     "summary": "SVG or canvas bar, line, area, donut, scatter, radar or heatmap chart over records; fractionDigits fixes decimals",
     "category": "data",
-    "package": "extended",
+    "package": "graphics",
     "purposes": ["draw how a total splits across categories", "plot a trend over time", "compare values as bars or a donut", "plot how two measures relate as a scatter", "compare profiles across several measures on a radar", "show intensity across a grid as a heatmap"],
     "events": ["press"],
     "tokenGroup": "chart",
@@ -11,6 +11,13 @@
     "properties": {
         "type": { "type": "string", "values": ["bar", "line", "area", "donut", "scatter", "radar", "heatmap"], "default": "bar", "reflect": true },
         "x": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "x" },
+        "xFormat": { "type": "string", "values": ["text", "number", "date", "dateTime"], "default": "text" },
+        "sortBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "" },
+        "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "xMin": { "type": "number" },
+        "xMax": { "type": "number" },
         "series": {
             "type": "map",
             "default": {},
@@ -42,7 +49,7 @@
         "fractionDigits": { "type": "integer", "validators": { "range": { "min": 0, "max": 10 } } },
         "records": { "type": ["array", "object"] },
         "legendItems": { "type": "object", "default": {}, "runtime": true },
-        "_title": { "type": "string", "kind": "content", "default": "Chart" },
+        "_title": { "type": "string", "kind": "content", "default": "" },
         "_description": { "type": "string", "kind": "content", "default": "" },
         "_legend": { "type": "string", "kind": "content", "default": "Legend" },
         "_total": { "type": "string", "kind": "content", "default": "Total" },

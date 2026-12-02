@@ -224,9 +224,22 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(windowPaths, onRange);
     store.on(watched, syncRowcount);
     store.on([countPath], scheduleClipCheck);
+    store.on([countPath], syncOverflow);
     store.on(multiWatched, syncMultiselectable);
     store.on(selectedPaths, onSelected);
     store.on(loadingWatched, syncLoading);
+
+    /** The last sizes the viewport observer reported, for `data-overflows` */
+    let sizes = { viewport: 0, rowHeight: 0 };
+    /**
+     * `data-overflows` on the host while the rows are taller than the viewport, from the observer's sizes and the count
+     * (no layout read): a holder such as `table` keeps a scrollbar gutter in its header only then
+     */
+    function syncOverflow(): void {
+        const count = store.get<unknown>(countPath);
+        const overflows = typeof count === 'number' && sizes.rowHeight > 0 && sizes.viewport > 0 && count * sizes.rowHeight > sizes.viewport + 0.5;
+        host.toggleAttribute('data-overflows', overflows);
+    }
 
     //the view is drawn once the controller has returned, so the observers start in the next microtask, after the pool
     const start = (attempts: number): void => {
@@ -242,7 +255,11 @@ export default function controller({ element, store, basePath }: ControllerConte
         observer = createViewportObserver({
             scroller,
             probe,
-            onWindow: (next) => store.set(windowPath, { first: next.first, count: next.count })
+            onWindow: (next) => store.set(windowPath, { first: next.first, count: next.count }),
+            onSize: (viewport, rowHeight) => {
+                sizes = { viewport, rowHeight };
+                syncOverflow();
+            }
         });
         syncRowcount();
         syncMultiselectable();
@@ -307,6 +324,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off(windowPaths, onRange);
             store.off(watched, syncRowcount);
             store.off([countPath], scheduleClipCheck);
+            store.off([countPath], syncOverflow);
             store.off(multiWatched, syncMultiselectable);
             store.off(selectedPaths, onSelected);
             store.off(loadingWatched, syncLoading);

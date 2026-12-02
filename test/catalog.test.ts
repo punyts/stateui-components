@@ -90,7 +90,7 @@ function walk(properties: Record<string, PropertyShape>, prefix = ''): [string, 
     const found: [string, PropertyShape][] = [];
     for (const [name, property] of Object.entries(properties)) {
         found.push([`${prefix}${name}`, property]);
-        if (property.items !== undefined && property.items !== 'string') found.push(...walk(property.items, `${prefix}${name}.`));
+        if (typeof property.items === 'object') found.push(...walk(property.items, `${prefix}${name}.`));
     }
     return found;
 }

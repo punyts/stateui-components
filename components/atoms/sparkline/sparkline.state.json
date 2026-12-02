@@ -1,7 +1,7 @@
 {
     "summary": "A small word-sized trend drawn as a line, area or bars from a list of numbers, with no axes",
     "category": "data",
-    "package": "extended",
+    "package": "graphics",
     "purposes": ["show a trend in a small inline line", "show recent history beside a number", "show a tiny trend in a table cell or stat"],
     "tokenGroup": "sparkline",
     "tokens": {

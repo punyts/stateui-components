@@ -171,12 +171,17 @@ export function hiddenColumns(columns: unknown, width: number): Set<string> {
 /** A fixed filter of a record view: the value each named field must hold, as text */
 export type WhereFilter = Readonly<Record<string, string>>;
 
-/** The entries of a `where` map (a map of strings, as the state schema declares it) whose key is a field name */
+/**
+ * The entries of a `where` map (a map of scalars, as the state schema declares it) whose key is a field name, each as
+ * text: a boolean as `'true'` or `'false'`, a finite number as it is written
+ */
 export function readWhere(value: unknown): WhereFilter {
     if (!isEntry(value)) return {};
     const where: Record<string, string> = {};
     for (const [field, wanted] of Object.entries(value)) {
-        if (FIELD_PATTERN.test(field) && typeof wanted === 'string') where[field] = wanted;
+        if (!FIELD_PATTERN.test(field)) continue;
+        if (typeof wanted === 'string') where[field] = wanted;
+        else if (typeof wanted === 'boolean' || (typeof wanted === 'number' && Number.isFinite(wanted))) where[field] = String(wanted);
     }
     return where;
 }

@@ -19,7 +19,7 @@
 }
 
 /* At most the viewport height, so a list that grows to its rows still scrolls and renders only the rows in view; no
-   scrollbar gutter until it scrolls, so rows reach the content edge; a table sets --sui-list-gutter: stable on its body
+   scrollbar gutter until it scrolls, so rows reach the content edge
    and header alike, so its columns line up without a layout read */
 /* No taller than the window, unless a holder that sets the list's height lifts the cap (a board, through --sui-list-max) */
 .list {
@@ -55,6 +55,14 @@
     transform: translateY(calc(var(--sui-index, 0) * var(--sui-row-h)));
     box-shadow: var(--sui-row-divider, none);
     cursor: var(--sui-row-cursor, auto);
+    /* a holder that sets --sui-slot-display: flex (list) centres a row's content in the row's height */
+    display: var(--sui-slot-display, block);
+    flex-direction: column;
+    justify-content: center;
+}
+
+.slot[hidden] {
+    display: none;
 }
 
 .slot[data-selected] {

@@ -8,6 +8,8 @@ export interface ViewportOptions {
     probe: Element;
     /** Called with the rows now in view; only when `first` or `count` differ from the last call */
     onWindow: (window: RecordWindow) => void;
+    /** Called with the viewport height and the row height whenever the resize observer reports either */
+    onSize?: (viewport: number, rowHeight: number) => void;
 }
 
 /** The observer of a record view's viewport */
@@ -63,7 +65,7 @@ export function isUnrendered(entry: ResizeObserverEntry): boolean {
  * of their own. Every change is reported as a window; a resize to nothing (the view is hidden) is ignored
  */
 export function createViewportObserver(options: ViewportOptions): ViewportObserver {
-    const { scroller, probe, onWindow } = options;
+    const { scroller, probe, onWindow, onSize } = options;
     let viewport = 0;
     let rowHeight = 0;
     let frame = 0;
@@ -94,6 +96,7 @@ export function createViewportObserver(options: ViewportOptions): ViewportObserv
             if (entry.target === scroller) viewport = entry.contentRect.height;
             else if (entry.target === probe) rowHeight = entry.contentRect.height;
         }
+        onSize?.(viewport, rowHeight);
         measure();
     });
     scroller.addEventListener('scroll', onScroll, { passive: true });

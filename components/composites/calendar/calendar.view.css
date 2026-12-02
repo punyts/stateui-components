@@ -1,6 +1,7 @@
 :host {
     display: block;
     min-inline-size: 0;
+    container-type: inline-size;
 }
 
 .calendar {
@@ -288,6 +289,21 @@
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
     border-radius: var(--ui-calendar-radius);
     overflow: hidden;
+}
+
+/* The month view's agenda stands in for the grid below `sm` (480 px), where a day cell cuts titles to a letter */
+.agenda[data-view="month"] {
+    display: none;
+}
+
+@container (width < 480px) {
+    .month {
+        display: none;
+    }
+
+    .agenda[data-view="month"] {
+        display: flex;
+    }
 }
 
 .agendaday {

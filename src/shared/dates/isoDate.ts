@@ -143,8 +143,9 @@ export function todayIso(now: Date = new Date()): string {
 
 /**
  * A date or a date and time as a calendar reads it. A date only (`2026-03-14`) has no minute. A date and time
- * (`2026-03-14T09:30`, with seconds and a fraction allowed) is read as the wall-clock time it shows, with no time zone;
- * with a zone (`Z` or `+02:00`) it is the instant, shown at the viewer's local wall-clock time. Anything else is `undefined`
+ * (`2026-03-14T09:30`, with seconds and a fraction allowed) is read as the wall-clock time it shows; with a zone
+ * (`Z` or `+02:00`) too, so a 09:00 booking written with its own offset shows at 09:00 wherever it is viewed. Anything
+ * else is `undefined`
  */
 export function parseMoment(value: unknown): Moment | undefined {
     if (typeof value !== 'string') return undefined;
@@ -158,10 +159,5 @@ export function parseMoment(value: unknown): Moment | undefined {
     const hour = Number(found[4]);
     const minute = Number(found[5]);
     if (hour > 23 || minute > 59 || Number(found[6] ?? '0') > 59) return undefined;
-    if (found[7] !== undefined) {
-        const instant = new Date(value.trim().replace(' ', 'T'));
-        if (Number.isNaN(instant.getTime())) return undefined;
-        return { day: dayNumber({ year: instant.getFullYear(), month: instant.getMonth() + 1, day: instant.getDate() }), minute: instant.getHours() * 60 + instant.getMinutes() };
-    }
     return { day: dayNumber({ year, month, day }), minute: hour * 60 + minute };
 }

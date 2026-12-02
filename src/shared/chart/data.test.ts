@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatOnce, readCategories, readKeys, readRows, readSeries, readValues } from './data.js';
+import { formatOnce, readCategories, readEntries, readKeys, readRows, readSeries, readValues } from './data.js';
+import { withRange } from './scene.js';
 
 describe('readRows', () => {
     it('should read an array as it is and a keyed map in key order', () => {
@@ -79,5 +80,40 @@ describe('formatOnce', () => {
         // Assert
         expect(texts).toEqual(['#1', '#2', '#1', '#2']);
         expect(calls).toEqual([1, 2]);
+    });
+});
+
+describe('readEntries', () => {
+    it('should keep the stored order without sortBy and sort by a field with it, keys following their records', () => {
+        // Arrange
+        const records = { b: { x: '2026-02', v: 2 }, a: { x: '2026-01', v: 1 }, c: { v: 3 }, d: { x: '2026-03', v: 4 } };
+
+        // Act
+        const stored = readEntries(records).map(([key]) => key);
+        const ascending = readEntries(records, 'x').map(([key]) => key);
+        const descending = readEntries(records, 'x', 'desc').map(([key]) => key);
+        const byNumber = readEntries([{ v: 10 }, { v: 9 }], 'v').map(([key]) => key);
+
+        // Assert
+        expect(stored).toEqual(['b', 'a', 'c', 'd']);
+        expect(ascending).toEqual(['a', 'b', 'd', 'c']);
+        expect(descending).toEqual(['d', 'b', 'a', 'c']);
+        expect(byNumber).toEqual(['1', '0']);
+    });
+});
+
+describe('withRange', () => {
+    it('should put the given ends in place of the data and ignore ends that cross', () => {
+        // Act
+        const both = withRange([3, 8], { min: 0, max: 10 });
+        const one = withRange([3, 8], { max: 20 });
+        const crossed = withRange([3, 8], { min: 9, max: 1 });
+        const none = withRange([3, 8], undefined);
+
+        // Assert
+        expect(both).toEqual([0, 10]);
+        expect(one).toEqual([3, 20]);
+        expect(crossed).toEqual([3, 8]);
+        expect(none).toEqual([3, 8]);
     });
 });

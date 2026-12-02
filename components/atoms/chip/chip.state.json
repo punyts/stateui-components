@@ -1,7 +1,7 @@
 {
     "summary": "A compact tag with an optional icon, tone and variant; it can be removed with its × button or toggled on and off",
     "category": "content",
-    "package": "core",
+    "package": "standard",
     "purposes": ["show a removable filter or tag", "toggle a filter on and off", "label a record with a short keyword", "show a chosen value as a compact pill", "pick categories as toggles"],
     "events": ["change", "remove"],
     "commands": ["focus"],

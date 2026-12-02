@@ -149,3 +149,15 @@ describe('formatNumberInput', () => {
         for (const [value, options] of cases) expect(parseNumberInput(formatNumberInput(value, options), options)).toBe(value);
     });
 });
+
+describe('formatNumberInput without grouping', () => {
+    it('should write no group separators when grouping is false', () => {
+        // Act
+        const grouped = formatNumberInput(4211, { locale: 'en' });
+        const plain = formatNumberInput(4211, { locale: 'en', grouping: false });
+
+        // Assert
+        expect(grouped).toBe('4,211');
+        expect(plain).toBe('4211');
+    });
+});

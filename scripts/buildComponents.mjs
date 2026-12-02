@@ -56,7 +56,9 @@ function treeComponents(node, found = new Set()) {
 
 /**
  * The runtime package rules of the library (docs/design/stateui-runtime-packages.md): every component names its
- * `package`, and a composed component is in the package of the latest-loading component its tree uses, or later.
+ * `package`, a composed component is in the package of the latest-loading component its tree uses, or later, and a
+ * component's default nodes (a `list`'s `recordList` body) use only components of its own package or one that loads
+ * before it, since the runtime loads packages for the components a document names, not for those defaults.
  * Returns one message for each component that breaks them
  */
 export function packageProblems(catalog) {
@@ -67,6 +69,12 @@ export function packageProblems(catalog) {
         if (!order.has(entry.package)) {
             problems.push(`${entry.name} names no runtime package: give its file a "package" of ${RUNTIME_PACKAGES.join(', ')}`);
             continue;
+        }
+        for (const used of treeComponents(entry.shape?.properties)) {
+            const usedPackage = packages.get(used);
+            if (used !== entry.name && usedPackage !== undefined && order.get(usedPackage) > order.get(entry.package)) {
+                problems.push(`${entry.name} is in ${entry.package} but a default node uses ${used} of ${usedPackage}, which loads later`);
+            }
         }
         if (entry.tier !== 'composed') continue;
         for (const used of treeComponents(entry.tree)) {

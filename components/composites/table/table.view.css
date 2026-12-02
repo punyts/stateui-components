@@ -19,10 +19,15 @@
     line-height: var(--ui-text-body-leading);
 }
 
-/* the header and the body both keep the scrollbar's width, so the columns line up whether the body scrolls or not */
+/* the header keeps the scrollbar's width only while the body has a scrollbar (its list carries data-overflows, or an
+   end-pinned column keeps one), so the columns line up and a table that does not scroll reaches the content edge */
 .header {
     flex: none;
     overflow: hidden;
+}
+
+.table:has(.body [data-overflows]) .header,
+:host([data-pin-end]) .header {
     scrollbar-gutter: stable;
 }
 
@@ -141,9 +146,8 @@
     display: grid;
     grid-template-rows: auto;
     grid-template-columns: minmax(0, 1fr);
-    min-block-size: calc(var(--ui-recordlist-row) * 3);
+    min-block-size: calc(var(--ui-recordlist-row) * min(var(--table-rows, 3), 3));
     --sui-list-overflow-x: auto;
-    --sui-list-gutter: stable;
     --sui-rows-min: var(--table-min, 0px);
 }
 

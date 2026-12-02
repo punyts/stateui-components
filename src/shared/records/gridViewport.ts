@@ -36,8 +36,12 @@ export interface GridViewport {
     dispose(): void;
 }
 
-/** The columns that fit a width: `floor(width / itemMin)`, at least 1, and 1 while either size is unknown */
-export function columnsFor(width: number, itemMin: number): number {
+/**
+ * The columns that fit a width: `floor(width / itemMin)`, at least 1, and 1 while either size is unknown; a fixed count
+ * (`fixed` from 1, a grid's `columns`) whatever the width
+ */
+export function columnsFor(width: number, itemMin: number, fixed = 0): number {
+    if (Number.isInteger(fixed) && fixed >= 1) return fixed;
     if (!(width > 0) || !(itemMin > 0)) return 1;
     return Math.max(1, Math.floor(width / itemMin));
 }

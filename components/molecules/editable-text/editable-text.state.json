@@ -1,7 +1,7 @@
 {
     "summary": "Text that turns into an input on press and writes its value on Enter or blur; Escape cancels",
     "category": "forms",
-    "package": "core",
+    "package": "standard",
     "purposes": ["rename a title in place", "edit a board column name inline", "change a label without opening a form", "click to edit a heading"],
     "events": ["change"],
     "commands": ["edit", "cancel"],

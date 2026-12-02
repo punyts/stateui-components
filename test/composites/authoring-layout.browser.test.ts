@@ -34,10 +34,10 @@ describe('layout found while authoring the pattern library, in Chromium', () => 
         expect(actions.right).toBeLessThanOrEqual(panel.right + 0.5);
     });
 
-    it('should keep a form to a readable width on a wide screen unless it is full width', async () => {
+    it('should fill the width with a form by default and keep a readable form to a readable width', async () => {
         // Arrange
-        const readable = mountComponent('form', { children: { name: { component: 'textField', _label: 'Name' } } });
-        const full = mountComponent('form', { width: 'full', children: { name: { component: 'textField', _label: 'Name' } } });
+        const readable = mountComponent('form', { width: 'readable', children: { name: { component: 'textField', _label: 'Name' } } });
+        const full = mountComponent('form', { children: { name: { component: 'textField', _label: 'Name' } } });
         readable.host.style.inlineSize = '1240px';
         full.host.style.inlineSize = '1240px';
 
@@ -81,5 +81,27 @@ describe('layout found while authoring the pattern library, in Chromium', () => 
 
         // Assert
         expect(heads.map((head) => getComputedStyle(head).display)).toEqual(['block', 'block', 'none']);
+    });
+
+    it('should let a short table reach its right edge at phone width, and keep no blank band under rows a where leaves', async () => {
+        // Arrange
+        const mounted = mountComponent('table', {
+            items: ROOMS,
+            where: { name: ROOMS[0]?.name ?? '' },
+            columns: { name: { _title: 'Name', field: 'name' }, floor: { _title: 'Floor', field: 'floor' } }
+        });
+        mounted.host.style.inlineSize = '375px';
+
+        // Act
+        await frame();
+        await frame();
+        const table = root(mounted.element);
+        const head = table.querySelector('.head-row') as HTMLElement;
+        const body = table.querySelector('.body') as HTMLElement;
+        const row = root(table.querySelector('ui-record-list') as Element).querySelector('.slot:not([hidden])') as HTMLElement;
+
+        // Assert
+        expect(box(head).right).toBeCloseTo(box(mounted.element).right, 0);
+        expect(box(body).height).toBeLessThan(box(row).height * 2);
     });
 });

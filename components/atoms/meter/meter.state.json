@@ -1,7 +1,7 @@
 {
     "summary": "A bar that shows a measurement within a known range, coloured by whether it is in its good, warning or danger range",
     "category": "data",
-    "package": "core",
+    "package": "standard",
     "purposes": ["show a measurement against its good and bad ranges", "show a score or level as a gauge", "warn when a level is too high or too low", "show a battery, disk or capacity level"],
     "tokenGroup": "meter",
     "tokens": {

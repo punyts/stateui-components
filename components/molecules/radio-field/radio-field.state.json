@@ -1,7 +1,7 @@
 {
     "summary": "A labelled radio group of options from data or a static map, as a list or as choice cards, with help and errors",
     "category": "forms",
-    "package": "core",
+    "package": "standard",
     "purposes": ["choose exactly one of a few visible options", "pick a plan or delivery method", "answer a single-choice question", "pick one of several choice cards"],
     "events": ["change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],

@@ -18,6 +18,8 @@
     flex-direction: column;
     block-size: 100%;
     min-block-size: 0;
+    /* a row's content sits in the middle of the row's fixed height */
+    --sui-slot-display: flex;
 }
 
 .list > sui-node > ui-record-list {

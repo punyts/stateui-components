@@ -1,6 +1,7 @@
 :host {
     display: block;
     min-inline-size: 0;
+    container-type: inline-size;
     --sui-card-h: var(--ui-board-card);
 }
 
@@ -26,10 +27,12 @@
 .column {
     box-sizing: border-box;
     display: flex;
-    flex: 0 0 var(--ui-board-column);
+    /* columns share the width: from 0.7 of the column token (five fit a 1240 px screen) to 1.5 of it */
+    flex: 1 1 var(--ui-board-column);
     flex-direction: column;
     gap: var(--ui-space-gap-sm);
-    min-inline-size: 0;
+    min-inline-size: calc(var(--ui-board-column) * 0.7);
+    max-inline-size: calc(var(--ui-board-column) * 1.5);
     padding: var(--ui-space-inset-sm);
     border-radius: var(--ui-radius-md);
     background: var(--ui-color-surface-sunken);
@@ -40,6 +43,21 @@
     padding: 0;
     border-radius: 0;
     background: transparent;
+}
+
+/* Below sm (480 px) a column is most of the board's width and the board snaps from column to column inside itself,
+   so a phone swipes between columns and the page does not scroll sideways */
+@container (width < 480px) {
+    .board {
+        scroll-snap-type: x mandatory;
+    }
+
+    .column {
+        flex: 0 0 85%;
+        min-inline-size: 0;
+        max-inline-size: none;
+        scroll-snap-align: start;
+    }
 }
 
 .column[data-gone] {

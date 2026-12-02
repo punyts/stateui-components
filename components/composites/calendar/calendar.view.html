@@ -47,7 +47,7 @@
             </div>
         </div>
     </div>
-    <div class="agenda" if="{{ $.view === 'agenda' }}" role="list" aria-labelledby="heading" onclick="{{ onClick }}" onkeydown="{{ onKeyDown }}">
+    <div class="agenda" if="{{ $.view === 'agenda' || $.view === 'month' }}" data-view="{{ $.view }}" role="list" aria-labelledby="heading" onclick="{{ onClick }}" onkeydown="{{ onKeyDown }}">
         <p class="empty" if="{{ $.empty }}">{{ $._empty }}</p>
         <section class="agendaday" role="listitem" repeat="{{ $dk,$di,$d in $.agenda }}" key="{{ $dk }}" aria-label="{{ $d.label }}" data-today="{{ $d.today ? '' : null }}" data-active="{{ $d.active ? '' : null }}">
             <button class="dayname" type="button" data-date="{{ $d.iso }}" aria-current="{{ $d.today ? 'date' : null }}">{{ $d.label }}</button>

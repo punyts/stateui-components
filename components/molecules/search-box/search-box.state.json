@@ -1,7 +1,7 @@
 {
     "summary": "A search input with a search icon and a clear button, for filtering lists",
     "category": "forms",
-    "package": "core",
+    "package": "standard",
     "purposes": ["type a word to find items by name", "filter a list as you type", "search records with a clear button"],
     "tokenGroup": "control",
     "tokens": {

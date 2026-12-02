@@ -1,5 +1,5 @@
 import { createLinearScale, extentOf, niceTicks } from './scale.js';
-import { attrs, emptyScene, markAttrs, px, seriesClass } from './scene.js';
+import { attrs, emptyScene, markAttrs, px, seriesClass, withRange } from './scene.js';
 import type { ChartInput, Point, Primitive, Scene, SeriesInput, TipRow } from './scene.js';
 
 const MARGIN = 8;
@@ -64,10 +64,11 @@ export function buildScatter(input: ChartInput): Scene {
     if (!(width > 0) || !(height > 0)) return emptyScene(width, height);
     const xs = categories.map((category) => (category.trim() === '' ? Number.NaN : Number(category)));
     const kept = xs.map((x, at) => ({ x, at })).filter((entry) => Number.isFinite(entry.x));
-    const [xLow, xHigh] = extentOf(kept.map((entry) => entry.x));
-    const [yLow, yHigh] = extentOf(series.flatMap((entry) => kept.map(({ at }) => entry.values[at] ?? 0)));
+    const [xLow, xHigh] = withRange(extentOf(kept.map((entry) => entry.x)), input.xRange);
+    const [yDataLow, yDataHigh] = extentOf(series.flatMap((entry) => kept.map(({ at }) => entry.values[at] ?? 0)));
+    const [yLow, yHigh] = withRange([Math.min(yDataLow, 0), Math.max(yDataHigh, 0)], input.yRange);
     const count = Math.min(MAX_TICKS, Math.max(2, Math.floor(height / TICK_SPACING) + 1));
-    const yTicks = niceTicks(Math.min(yLow, 0), Math.max(yHigh, 0), count, format);
+    const yTicks = niceTicks(yLow, yHigh, count, format);
     const left = labelRoom(yTicks.labels);
     const plot = { left, top: MARGIN_TOP, right: width - MARGIN_RIGHT, bottom: height - MARGIN_BOTTOM };
     if (plot.right - plot.left <= 0 || plot.bottom - plot.top <= 0) return emptyScene(width, height);

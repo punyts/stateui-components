@@ -20,6 +20,10 @@
     line-height: var(--ui-text-heading-leading);
 }
 
+.title:empty {
+    display: none;
+}
+
 .description,
 .data {
     position: absolute;

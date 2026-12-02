@@ -12,7 +12,7 @@
         "divided": { "type": "boolean", "default": false, "reflect": true },
         "fit": { "type": "boolean", "default": false, "reflect": true },
         "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true },
-        "where": { "type": "map", "items": "string", "default": {} },
+        "where": { "type": "map", "items": "scalar", "default": {} },
         "sortBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "" },
         "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc" },
         "items": { "type": ["array", "object"] },

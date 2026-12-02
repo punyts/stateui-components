@@ -152,3 +152,31 @@ describe('formatValue fractionDigits', () => {
         expect(invalid).toBe('1,234.5');
     });
 });
+
+describe('formatValue with date formats', () => {
+    it('should show a date and a date-time as the locale writes them, at the clock time they were written with', () => {
+        // Act
+        const date = formatValue('2026-11-29', { format: 'date', locale: 'en' });
+        const dateTime = formatValue('2026-11-29T18:15:00+01:00', { format: 'dateTime', locale: 'en' });
+        const utc = formatValue('2026-11-29T09:00:00Z', { format: 'dateTime', locale: 'de' });
+        const dateOfDateTime = formatValue('2026-11-29T23:30:00-05:00', { format: 'date', locale: 'en' });
+
+        // Assert
+        expect(date).toBe('Nov 29, 2026');
+        expect(dateTime).toMatch(/^Nov 29, 2026,? (at )?6:15\sPM$/u);
+        expect(utc).toMatch(/^29\.11\.2026,? 09:00$/u);
+        expect(dateOfDateTime).toBe('Nov 29, 2026');
+    });
+
+    it('should show a text that is no date as it is, and nothing for a value that is no text', () => {
+        // Act
+        const text = formatValue('soon', { format: 'date', locale: 'en' });
+        const impossible = formatValue('2026-02-30', { format: 'date', locale: 'en' });
+        const number = formatValue(12, { format: 'dateTime', locale: 'en' });
+
+        // Assert
+        expect(text).toBe('soon');
+        expect(impossible).toBe('2026-02-30');
+        expect(number).toBe('');
+    });
+});

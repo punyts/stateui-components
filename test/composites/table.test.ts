@@ -34,10 +34,18 @@ describe('table shape', () => {
 
     it('should report an unknown format as SUI-STATE-INVALID', () => {
         // Act
-        const codes = check({ columns: { a: { _title: 'A', field: 'a', format: 'date' } } });
+        const codes = check({ columns: { a: { _title: 'A', field: 'a', format: 'time' } } });
 
         // Assert
         expect(codes).toContain('SUI-STATE-INVALID');
+    });
+
+    it('should accept a date and a dateTime format', () => {
+        // Act
+        const codes = check({ columns: { a: { _title: 'A', field: 'a', format: 'date' }, b: { _title: 'B', field: 'b', format: 'dateTime' } } });
+
+        // Assert
+        expect(codes).toEqual([]);
     });
 
     it('should accept a cell node whose button deletes its $row', () => {

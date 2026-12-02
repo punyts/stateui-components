@@ -1,6 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { initialsOf } from '../shared/avatar/initials.js';
-import { bindVectorProperty } from '../shared/drawing/vectorHost.js';
+import { bindVector } from '../shared/vectorBinding.js';
 import { pictureSource } from '../shared/raster/source.js';
 
 /**
@@ -17,7 +17,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     store.on(path, refresh);
     refresh();
-    const vector = bindVectorProperty({ element, store, basePath, selector: '.vector', fit: () => 'cover' });
+    const vector = bindVector({ element, store, basePath, selector: '.vector', fit: () => 'cover' });
     return {
         pictureOf: pictureSource,
         dispose: () => {

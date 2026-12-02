@@ -1,6 +1,6 @@
 import { createBandScale, createLinearScale, extentOf, niceTicks, stack, stackExtent } from './scale.js';
 import type { Extent, StackedValue } from './scale.js';
-import { attrs, emptyScene, markAttrs, px, seriesClass } from './scene.js';
+import { attrs, emptyScene, markAttrs, px, seriesClass, withRange } from './scene.js';
 import type { ChartInput, Point, Primitive, Scene, SeriesInput, TipRow } from './scene.js';
 
 export { SERIES_COLORS, seriesClass } from './scene.js';
@@ -51,7 +51,7 @@ export function buildCartesian(input: ChartInput): Scene {
     const series: Shown[] = input.series.map((entry, position) => ({ ...entry, position })).filter((entry) => !input.hidden.has(entry.key));
     if (!(width > 0) || !(height > 0)) return emptyScene(width, height);
     const stacks = stacked ? stack(series.map((entry) => entry.values)) : undefined;
-    const [low, high] = valueExtent(series, stacks);
+    const [low, high] = withRange(valueExtent(series, stacks), input.yRange);
     const count = Math.min(MAX_TICKS, Math.max(2, Math.floor(height / TICK_SPACING) + 1));
     const ticks = niceTicks(low, high, count, format);
     const longest = ticks.labels.reduce((most, label) => Math.max(most, label.length), 0);

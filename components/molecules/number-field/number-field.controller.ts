@@ -25,8 +25,9 @@ export default function controller(context: ControllerContext) {
     const textPath = `${basePath}.text`;
     const errorPath = `${basePath}.error`;
     const control = (): HTMLInputElement | null => element.shadowRoot?.querySelector<HTMLInputElement>('#control') ?? null;
-    const options = (): { format: string; currency: string; locale: string } => ({
+    const options = (): { format: string; currency: string; locale: string; grouping: boolean } => ({
         format: text(read('format')),
+        grouping: read('grouping') !== false,
         currency: text(read('currency')),
         locale: text(store.get<unknown>('$.locale'))
     });
@@ -65,7 +66,7 @@ export default function controller(context: ControllerContext) {
         clearNumberError();
         showValue();
     };
-    const watched = [valuePath, `${basePath}.format`, `${basePath}.currency`, '$.locale'];
+    const watched = [valuePath, `${basePath}.format`, `${basePath}.currency`, `${basePath}.grouping`, '$.locale'];
     store.on(watched, onExternal);
     showValue();
 

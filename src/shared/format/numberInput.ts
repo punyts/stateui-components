@@ -10,6 +10,8 @@ export interface NumberInputOptions {
     locale?: string;
     /** An ISO 4217 code for `currency`; without one a `currency` value is a plain number */
     currency?: string;
+    /** False writes no group separators (a seed count of `4211`, a year); a typed separator is still read */
+    grouping?: boolean;
 }
 
 const FALLBACK_LOCALE = 'en';
@@ -118,6 +120,7 @@ export function formatNumberInput(value: unknown, options: NumberInputOptions = 
     if (typeof value !== 'number' || !Number.isFinite(value)) return '';
     const style = styleOf(options);
     const digits = FRACTION_DIGITS[options.format ?? 'number'];
-    const formatter = create(options.locale || FALLBACK_LOCALE, style.style === 'currency' || digits === undefined ? style : { ...style, maximumFractionDigits: digits });
+    const grouping = options.grouping === false ? { useGrouping: false } : {};
+    const formatter = create(options.locale || FALLBACK_LOCALE, style.style === 'currency' || digits === undefined ? { ...style, ...grouping } : { ...style, ...grouping, maximumFractionDigits: digits });
     return formatter?.format(value) ?? String(value);
 }

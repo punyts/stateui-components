@@ -1,7 +1,7 @@
 {
     "summary": "A bar of bulk actions that shows while records are selected: the count, the actions and a way to clear the selection",
     "category": "data",
-    "package": "core",
+    "package": "standard",
     "purposes": ["act on the selected rows at once", "delete or export several selected records", "show how many records are selected", "clear a selection of records"],
     "events": ["action", "clear"],
     "tokenGroup": "actionbar",

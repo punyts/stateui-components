@@ -17,7 +17,7 @@
         }
     },
     "properties": {
-        "width": { "type": "string", "values": ["readable", "full"], "default": "readable", "reflect": true },
+        "width": { "type": "string", "values": ["readable", "full"], "default": "full", "reflect": true },
         "validateOn": { "type": "string", "values": ["blur", "change", "submit"], "default": "blur" },
         "disabled": { "type": "boolean", "default": false },
         "actions": { "type": "node" },

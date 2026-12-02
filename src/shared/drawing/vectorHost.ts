@@ -3,6 +3,7 @@ import type { Store } from '@punyts/state';
 import type { Fit } from './geometry.js';
 import { drawingIssueError } from './render.js';
 import { createVectorView, hasVectorImage } from './vectorView.js';
+import { provideVectorBinding } from '../vectorBinding.js';
 
 /** What a component that shows a `vector` property gives the binding */
 export interface VectorHostOptions {
@@ -82,3 +83,6 @@ export function bindVectorProperty(options: VectorHostOptions): VectorHost {
         }
     };
 }
+
+// The drawing code is here once this module runs: image and avatar draw their vector images from now on
+provideVectorBinding(bindVectorProperty);

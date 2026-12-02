@@ -173,6 +173,18 @@ describe('where filters', () => {
         expect(kept).toEqual(['a']);
     });
 
+    it('should match a boolean and a number written as values, not only as text', () => {
+        // Arrange
+        const where = readWhere({ done: true, floor: 2 });
+
+        // Act
+        const kept = [passesWhere({ done: true, floor: 2 }, where), passesWhere({ done: false, floor: 2 }, where), passesWhere({ done: true, floor: '02' }, where)];
+
+        // Assert
+        expect(where).toEqual({ done: 'true', floor: '2' });
+        expect(kept).toEqual([true, false, false]);
+    });
+
     it('should match a boolean field by its text and arrange nothing for an empty filter', () => {
         // Arrange
         const where = readWhere({ active: 'true' });
@@ -188,9 +200,9 @@ describe('where filters', () => {
         expect(none).toBeUndefined();
     });
 
-    it('should compare by the field type and read only string values, as the state schema declares', () => {
+    it('should compare by the field type and skip values that are not scalars', () => {
         // Arrange
-        const where = readWhere({ floor: '2', rate: '-1.5', flag: true, count: 3 });
+        const where = readWhere({ floor: '2', rate: '-1.5', list: [1], none: null });
 
         // Act
         const matched = [passesWhere({ floor: 2, rate: -1.5 }, where), passesWhere({ floor: '2', rate: '-1.5' }, where)];

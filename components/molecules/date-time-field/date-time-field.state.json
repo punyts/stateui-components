@@ -1,7 +1,7 @@
 {
     "summary": "A labelled date and time field that writes an ISO date-time with the offset of a named time zone",
     "category": "forms",
-    "package": "extended",
+    "package": "standard",
     "purposes": ["enter a date and a time together", "schedule a meeting in a time zone", "set when something starts or ends", "pick an appointment date and hour"],
     "events": ["change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],

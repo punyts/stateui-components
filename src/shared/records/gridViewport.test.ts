@@ -15,6 +15,13 @@ describe('columnsFor', () => {
         expect(columnsFor(500, 0)).toBe(1);
         expect(columnsFor(Number.NaN, 240)).toBe(1);
     });
+
+    it('should give a fixed column count whatever the width', () => {
+        // Act and Assert
+        expect(columnsFor(1000, 240, 6)).toBe(6);
+        expect(columnsFor(0, 0, 6)).toBe(6);
+        expect(columnsFor(1000, 240, 0)).toBe(4);
+    });
 });
 
 describe('rowsFor', () => {

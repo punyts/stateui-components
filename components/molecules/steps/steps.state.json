@@ -1,7 +1,7 @@
 {
     "summary": "The steps an agent takes, with each one's status, folded to a line of progress until opened",
     "category": "conversation",
-    "package": "extended",
+    "package": "standard",
     "purposes": [
         "show the steps an agent is working through",
         "show the tool calls behind an answer",

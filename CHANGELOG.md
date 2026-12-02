@@ -1,6 +1,42 @@
 # Changelog
 
 ## Unreleased
+- **Components move between runtime packages; a `standard` package.** Breaking. `core` holds 39 components: the
+  sign-in and link pages' needs plus `list`, `recordList` and `skeleton`. `standard` holds 36 (tables, record grids,
+  the date, number, radio and choice fields, avatars, overlays, steppers, and the composed dialogs and `crudTable`),
+  `extended` 31 and `graphics` 26 (`chart` and `sparkline` joined it). Tests: `test/catalog.test.ts`.
+- **`image` and `avatar` no longer bundle the drawing code.** `src/shared/vectorBinding.ts` (`bindVector`,
+  `provideVectorBinding`): they wait for the binding `shared/drawing/vectorHost` installs when `drawing`'s package
+  loads, so the drawing code left `core`. Tests: none (browser suites not run).
+- **The package check covers default nodes.** `scripts/buildComponents.mjs` refuses a component whose default nodes
+  (state defaults) use a component of a later package, as it does for composed trees. Tests: none (the build).
+- **`date` and `dateTime` formats.** `table` columns, `descriptionList` items and a chart's `xFormat` show an ISO date or
+  date-time as the locale writes it, at the clock time it was written with (`writtenTime`), instead of ISO text.
+  Tests: `test/format.test.ts`, `test/composites/table.test.ts`.
+- **`chart` titles, sorting and axis ends.** Breaking: `_title` defaults to empty and is drawn only when set, so a chart
+  in a titled section has no second "Chart" heading; the group is labelled by it only then. New `sortBy`/`sortDir`,
+  `xFormat`, `min`/`max` and `xMin`/`xMax`. Tests: `src/shared/chart/data.test.ts`.
+- **`calendar` keeps the written offset.** Breaking: a date-time with `Z` or an offset shows at the clock time it was
+  written with, not converted to the viewer's zone, so a Lisbon flight or a 09:00 booking is not shifted. The month view
+  shows its agenda instead of the grid below `sm`. Tests: `src/shared/dates/dates.test.ts` (parseMoment).
+- **`stepper` on a phone.** Fix: a horizontal stepper below `sm` shows only the current step's text, so labels do not
+  overlap. Tests: none (CSS; browser suites at the end).
+- **`table` gutter and `where` band.** Fix: the header keeps a scrollbar gutter only while the body scrolls
+  (`data-overflows` on the record list), so a table reaches the content edge at 375 px; the body's three-row minimum
+  applies only with three rows or none, so a `where` leaves no blank band. Tests:
+  `test/composites/authoring-layout.browser.test.ts` (written, not run).
+- **`form` fills its holder.** Breaking: `width` defaults to `full`; `readable` (at most `form.width.max`) is opt-in for a
+  sign-in form. Tests: `test/composites/authoring-layout.browser.test.ts` (updated, not run).
+- **`board` columns share the width.** Fix: columns flex from 0.7 to 1.5 of the `column` token (five fit at 1280), and
+  below `sm` a column is 85% of the board, which snaps between columns inside itself. Tests: none (CSS).
+- **`recordGrid` `columns`.** A fixed column count from 1 to 24 whatever the width. Tests:
+  `src/shared/records/gridViewport.test.ts`.
+- **`numberField` `grouping`.** `grouping: false` writes no group separators. Tests:
+  `src/shared/format/numberInput.test.ts`.
+- **`progress` bar label and value.** With `showValue` a bar draws `_label` and the percent above it and carries
+  `aria-valuetext`. Tests: none (view only).
+- **`stat` trend without a delta.** Fix: `trend` with no `delta` draws nothing instead of a lone chevron. Tests: none.
+- **`list` rows centred.** A `list` row's content sits in the middle of the row height. Tests: none (CSS).
 - **Every component names its runtime package.** Each `state.json` and `*.composed.json` has `"package"`: 65 are
   `core`, 43 `extended` (records, charts, calendar, board, map, timeline, tree, the richer fields, rich text and code,
   command palette, lightbox, tour, conversation, the composed components) and 24 `graphics` (drawing and its shapes,

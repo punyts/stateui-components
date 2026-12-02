@@ -115,15 +115,14 @@ describe('parseMoment', () => {
         expect(parseMoment('soon')).toBeUndefined();
     });
 
-    it('should show an instant with a zone at the local wall-clock time', () => {
-        // Arrange
-        const instant = new Date('2026-03-14T12:00:00Z');
-
+    it('should show a date-time with a zone at the wall-clock time it was written with', () => {
         // Act
-        const moment = parseMoment('2026-03-14T12:00:00Z');
+        const utc = parseMoment('2026-03-14T12:00:00Z');
+        const lisbon = parseMoment('2026-03-14T23:30+01:00');
 
         // Assert
-        expect(moment?.minute).toBe(instant.getHours() * 60 + instant.getMinutes());
+        expect(utc?.minute).toBe(720);
+        expect(lisbon).toEqual(parseMoment('2026-03-14T23:30'));
     });
 });
 

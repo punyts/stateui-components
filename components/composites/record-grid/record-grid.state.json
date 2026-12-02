@@ -1,7 +1,7 @@
 {
     "summary": "Draws only the visible records as a grid of cards through a small pool of recycled item nodes",
     "category": "data",
-    "package": "extended",
+    "package": "standard",
     "purposes": ["show products for sale as a grid of cards", "browse a gallery of items with pictures", "scroll a large catalogue of tiles"],
     "commands": ["scrollTo", "scrollToEnd"],
     "commandNeeds": { "scrollTo": "value" },
@@ -14,10 +14,11 @@
     "properties": {
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id" },
         "overscan": { "type": "integer", "validators": { "range": { "min": 0, "max": 20 } }, "default": 2 },
+        "columns": { "type": "integer", "validators": { "range": { "min": 0, "max": 24 } }, "default": 0 },
         "follow": { "type": "boolean", "default": false },
         "records": { "type": ["array", "object"] },
         "order": { "type": "array" },
-        "where": { "type": "map", "items": "string", "default": {} },
+        "where": { "type": "map", "items": "scalar", "default": {} },
         "row": { "type": "node", "row": true },
         "count": { "type": "integer", "default": 0, "runtime": true },
         "atEnd": { "type": "boolean", "default": true, "runtime": true },

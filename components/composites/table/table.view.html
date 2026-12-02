@@ -28,7 +28,7 @@
         </select>
         <p class="edit-error" id="edit-error" role="alert" if="{{ $.editing.message }}">{{ $.editing.message }}</p>
     </div>
-    <div class="body">
+    <div class="body" style="--table-rows: {{ $.body.count === 0 ? 3 : $.body.count }}">
         <sui-node state=".body"></sui-node>
         <div class="empty" if="{{ $.body.count === 0 }}">
             <sui-node if="{{ $.empty }}" state=".empty"></sui-node>

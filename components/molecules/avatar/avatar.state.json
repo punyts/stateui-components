@@ -1,7 +1,7 @@
 {
     "summary": "A person marker: a picture or a vector image when there is one, otherwise the initials of the name",
     "category": "content",
-    "package": "core",
+    "package": "standard",
     "purposes": ["show who a person is with a photo", "show initials when there is no picture", "mark the author of a message or comment", "show the signed-in user"],
     "shared": { "size": { "default": "md" } },
     "properties": {

@@ -1,7 +1,7 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
 import { buildScene } from '../shared/chart/chart.js';
-import { formatOnce, readCategories, readKeys, readRows, readSeries, readValues } from '../shared/chart/data.js';
+import { formatOnce, readCategories, readEntries, readSeries, readValues } from '../shared/chart/data.js';
 import { interactiveMarks, primitivePath, sceneToTree } from '../shared/chart/drawingTree.js';
 import { createChartMotion } from '../shared/chart/motion.js';
 import type { ChartMotion } from '../shared/chart/motion.js';
@@ -27,6 +27,7 @@ import { isUnrendered } from '../shared/records/viewport.js';
 
 const text = (value: unknown, fallback = ''): string => (typeof value === 'string' && value !== '' ? value : fallback);
 const TIP_ANCHOR = '--chart-point';
+const finite = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
 /** The paths of the theme a mode, brand or motion switch writes (as the `drawing` watches them) */
 const THEME_PATHS = ['$.theme.active', '$.theme.active.$all'];
 
@@ -202,9 +203,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     const draw = (): void => {
         scheduled = false;
         if (disposed || renderer === undefined) return;
-        const records = read('records');
-        const rows = readRows(records);
-        recordKeys = readKeys(records);
+        const entries = readEntries(read('records'), text(read('sortBy')), read('sortDir') === 'desc' ? 'desc' : 'asc');
+        const rows = entries.map(([, row]) => row);
+        recordKeys = entries.map(([key]) => key);
         const specs = readSeries(read('series'));
         const type: ChartType = CHART_TYPES.find((candidate) => candidate === read('type')) ?? 'bar';
         const stacked = read('stacked') === true;
@@ -223,9 +224,13 @@ export default function controller({ element, store, basePath }: ControllerConte
         const hidden = readHidden();
         //a value is written in a mark's name, every tooltip row of its category and the data table: formatted once per draw
         const format = formatOnce((value) => formatValue(value, options));
+        const xFormat = text(read('xFormat'), 'text');
+        const categories = readCategories(rows, text(read('x'), 'x'));
         const input: ChartInput = {
             type,
-            categories: readCategories(rows, text(read('x'), 'x')),
+            categories: type === 'scatter' || xFormat === 'text' ? categories : categories.map((category) => formatValue(category, { format: xFormat, locale: shareOptions.locale }) || category),
+            yRange: { min: finite(read('min')), max: finite(read('max')) },
+            xRange: { min: finite(read('xMin')), max: finite(read('xMax')) },
             series: specs.map((spec) => ({ key: spec.key, label: spec.label, values: readValues(rows, spec.field) })),
             stacked,
             width,
@@ -236,6 +241,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             hidden,
             texts: { total: text(read('_total')), category: text(read('_category')), value: text(read('_value')), share: text(read('_share')) }
         };
+        if (text(read('_title')) === '') group?.removeAttribute('aria-labelledby');
+        else group?.setAttribute('aria-labelledby', 'title');
         const description = text(read('_description'));
         if (description === '') group?.removeAttribute('aria-describedby');
         else group?.setAttribute('aria-describedby', 'description');
@@ -341,7 +348,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         `${recordsPath}.$every`,
         ...[text(read('x'), 'x'), ...readSeries(read('series')).map((spec) => spec.field)].map((field) => `${recordsPath}.$every.${field}`)
     ];
-    const propertyPaths = ['type', 'x', 'series', 'series.$all', 'stacked', 'format', 'currency', 'fractionDigits', 'hiddenSeries', 'hiddenSeries.$all', '_title', '_description', '_total', '_category', '_value', '_share']
+    const propertyPaths = ['type', 'x', 'xFormat', 'sortBy', 'sortDir', 'min', 'max', 'xMin', 'xMax', 'series', 'series.$all', 'stacked', 'format', 'currency', 'fractionDigits', 'hiddenSeries', 'hiddenSeries.$all', '_title', '_description', '_total', '_category', '_value', '_share']
         .map((name) => `${basePath}.${name}`)
         .concat('$.locale');
     let watchedRecords = recordPaths();
@@ -456,7 +463,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             }
         }
         group?.setAttribute('role', 'group');
-        group?.setAttribute('aria-labelledby', 'title');
+        if (text(read('_title')) !== '') group?.setAttribute('aria-labelledby', 'title');
         schedule();
     };
 

@@ -45,7 +45,9 @@ const fill = (template: unknown, count: number | string): string => (typeof temp
  * `--sui-row-lanes`), so the row grows. `scale` sets the timeline's span: `hour` (the default) the day, `day` its
  * month a day each, `month` its year a month each (`ticks`, each as wide as its days); at the wider scales all-day
  * records are placed on the track too, the previous and next buttons and Page Up and Page Down move a month or a year,
- * and `range` covers the month or the year. Both show `_empty` when there is nothing to list
+ * and `range` covers the month or the year. Both show `_empty` when there is nothing to list. The month view writes the
+ * agenda of its month too and shows it instead of the grid below `sm` (a 480 px container), where a cell cuts titles to a
+ * letter. A date-time is shown at the clock time it was written with, whatever its offset (`parseMoment`)
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const path = (name: string): string => `${basePath}.${name}`;
@@ -162,7 +164,7 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     /** The runtime properties each kind of view draws; drawing one kind empties the others' */
     const OWN: Readonly<Record<'month' | 'time' | 'agenda' | 'timeline', readonly string[]>> = {
-        month: ['weekdays', 'weeks'],
+        month: ['weekdays', 'weeks', 'agenda'],
         time: ['days', 'hours'],
         agenda: ['agenda'],
         timeline: ['rows', 'ticks']
@@ -172,7 +174,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         for (const name of new Set(Object.values(OWN).flat())) if (!kept.has(name)) store.set(path(name), {});
     };
 
-    const drawAgenda = (): VisibleRange => {
+    /** Writes the agenda of the month of `date`: the agenda view, and the month view below `sm`, where a grid cuts titles */
+    const fillAgenda = (): ReturnType<typeof buildAgenda> => {
         const model = buildAgenda({ focus: focus(), events: loadEvents(), locale: locale(), today: todayIso() });
         const agenda: Record<string, unknown> = {};
         model.days.forEach((day, index) => {
@@ -182,10 +185,15 @@ export default function controller({ element, store, basePath }: ControllerConte
             });
             agenda[`d${index}`] = { iso: day.iso, label: day.label, today: day.today, active: day.active, records };
         });
-        clearOthers('agenda');
-        store.set(path('heading'), model.heading);
         store.set(path('agenda'), agenda);
         store.set(path('empty'), model.days.length === 0);
+        return model;
+    };
+
+    const drawAgenda = (): VisibleRange => {
+        clearOthers('agenda');
+        const model = fillAgenda();
+        store.set(path('heading'), model.heading);
         return model.range;
     };
 
@@ -226,11 +234,17 @@ export default function controller({ element, store, basePath }: ControllerConte
         return model.range;
     };
 
+    const drawMonthAndAgenda = (firstDay: number): VisibleRange => {
+        const range = drawMonth(firstDay);
+        fillAgenda();
+        return range;
+    };
+
     const draw = (): void => {
         const current = view();
         const firstDay = firstDayOf(locale());
         const range =
-            current === 'month' ? drawMonth(firstDay) : current === 'agenda' ? drawAgenda() : current === 'timeline' ? drawTimeline() : drawTime(current, firstDay);
+            current === 'month' ? drawMonthAndAgenda(firstDay) : current === 'agenda' ? drawAgenda() : current === 'timeline' ? drawTimeline() : drawTime(current, firstDay);
         store.set(path('visible'), { start: range.start, end: range.end });
         announceRange(range);
     };
