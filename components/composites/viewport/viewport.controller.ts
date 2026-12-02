@@ -81,6 +81,8 @@ function boxOf(value: unknown, payload: unknown): Box | undefined {
  * 0 resets. Content that takes the pointer itself is left alone: a press inside an element marked `data-own-gestures`
  * never pans, and with `data-own-gestures="all"` neither does the wheel. A drag selects no text and drags nothing out of the content. While a gesture runs the view is written at most once a frame, and `change` ({ x, y, zoom }) is raised when
  * it ends, and after each command. A press on the empty area, not the content, that does not pan raises `press`.
+ * With `hand` on (a held Space, a hand tool) every press pans: the content, marked or not, gets neither the press nor
+ * the click after it, and the focus stays where it was.
  *
  * `inset` ({ top, right, bottom, left } in pixels) is the part of the viewport something covers, such as a floating
  * panel: the commands work in the area it leaves free. `zoomIn` and `zoomOut` zoom by a step around the middle of that
@@ -230,9 +232,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         center: (value, payload) => center(value, payload)
     };
 
-    /** The click that ends a pan is the pan's, not the content's */
+    /** The click that ends a pan is the pan's, not the content's, and with `hand` on every click is */
     const onClickCapture = (event: Event): void => {
-        if (!swallowClick) return;
+        if (!swallowClick && read('hand') !== true) return;
         swallowClick = false;
         event.stopPropagation();
         event.preventDefault();
@@ -330,6 +332,38 @@ export default function controller({ element, store, basePath }: ControllerConte
         raise(state.pinched ? 'a pinch' : 'a pan');
     };
 
+    /** A pointer went down for a pan or a pinch; `empty`: on the empty area, where a press that does not pan raises `press` */
+    const begin = (event: PointerEvent, empty: boolean): void => {
+        const at = local(event);
+        if (gesture === undefined) {
+            gesture = { pointers: new Map(), startX: at.x, startY: at.y, start: current(), distance: 0, middle: at, moved: false, empty, pinched: false };
+            follow(true);
+        }
+        gesture.pointers.set(event.pointerId, at);
+        if (gesture.pointers.size === 2 && !gesture.pinched) {
+            gesture.pinched = true;
+            if (isReported(GESTURES)) report(GESTURES, 'Started a pinch in %s', [basePath]);
+        }
+        restart(gesture);
+    };
+
+    /**
+     * With `hand` on, a press anywhere in the viewport is taken before the content sees it: a pointer starts a pan, and
+     * the mouse press is kept from moving the focus (a held Space must be released where it was pressed)
+     */
+    const onHandPress = (event: Event): void => {
+        if (read('hand') !== true || read('pannable') === false || (event as MouseEvent).button !== 0) return;
+        event.stopPropagation();
+        if (event.type === 'mousedown') {
+            event.preventDefault();
+            return;
+        }
+        if (isReported(GESTURES)) report(GESTURES, 'Took a press in %s with the hand', [basePath]);
+        begin(event as PointerEvent, false);
+    };
+    element.addEventListener('pointerdown', onHandPress, true);
+    element.addEventListener('mousedown', onHandPress, true);
+
     return {
         onPointerDown: (event: PointerEvent) => {
             if (read('pannable') === false || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -337,18 +371,8 @@ export default function controller({ element, store, basePath }: ControllerConte
                 if (isReported(GESTURES)) report(GESTURES, 'Left a press in %s to its content: %s', [basePath, inside(event, FIELDS) ? 'a field' : 'content with its own gestures']);
                 return;
             }
-            const at = local(event);
-            if (gesture === undefined) {
-                const target = event.composedPath()[0];
-                gesture = { pointers: new Map(), startX: at.x, startY: at.y, start: current(), distance: 0, middle: at, moved: false, empty: target === part('.viewport') || target === part('.world'), pinched: false };
-                follow(true);
-            }
-            gesture.pointers.set(event.pointerId, at);
-            if (gesture.pointers.size === 2 && !gesture.pinched) {
-                gesture.pinched = true;
-                if (isReported(GESTURES)) report(GESTURES, 'Started a pinch in %s', [basePath]);
-            }
-            restart(gesture);
+            const target = event.composedPath()[0];
+            begin(event, target === part('.viewport') || target === part('.world'));
         },
         onPointerMove,
         onPointerUp: onPointerEnd,
@@ -392,6 +416,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             clearTimeout(wheelEnd);
             element.removeEventListener('click', onClickCapture, true);
             element.removeEventListener('dragstart', onDragStart, true);
+            element.removeEventListener('pointerdown', onHandPress, true);
+            element.removeEventListener('mousedown', onHandPress, true);
             follow(false);
             delete host.commands;
         }

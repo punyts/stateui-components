@@ -23,6 +23,7 @@
         "inset": { "type": "object", "default": {} },
         "grid": { "type": "boolean", "default": false, "reflect": true },
         "pannable": { "type": "boolean", "default": true },
+        "hand": { "type": "boolean", "default": false },
         "_label": { "type": "string", "kind": "content", "default": "Canvas" }
     }
 }

@@ -25,7 +25,7 @@ const viewOf = (mounted: MountedComponent): [unknown, unknown, unknown] => [moun
 const commands = (mounted: MountedComponent): Commands['commands'] => (mounted.element as unknown as Commands).commands;
 
 const mountViewport = async (extra: Record<string, unknown> = {}): Promise<MountedComponent> => {
-    const mounted = mountComponent('viewport', { content: CONTENT, '<-x': '$.data.view.x', '<-y': '$.data.view.y', '<-zoom': '$.data.view.zoom', ...extra }, { data: { view: { x: 0, y: 0, zoom: 1 } } });
+    const mounted = mountComponent('viewport', { content: CONTENT, '<-x': '$.data.view.x', '<-y': '$.data.view.y', '<-zoom': '$.data.view.zoom', ...extra }, { data: { view: { x: 0, y: 0, zoom: 1 }, hand: false } });
     (mounted.element as HTMLElement).style.width = '800px';
     (mounted.element as HTMLElement).style.height = '600px';
     const world = root(mounted).querySelector('.world') as HTMLElement;
@@ -168,6 +168,41 @@ describe('viewport in Chromium', () => {
         expect(afterDrag).toEqual([0, 0, 1]);
         expect(afterWheel).toEqual([0, -40, 1]);
         expect(viewOf(mounted)).toEqual([0, -40, 1]);
+    });
+
+    it('should pan from a press on marked content while hand is on, keeping the press and the click from the content', async () => {
+        // Arrange
+        const mounted = await mountViewport({ '<-hand': '$.data.hand' });
+        const world = root(mounted).querySelector('.world') as HTMLElement;
+        const own = world.appendChild(document.createElement('div'));
+        own.style.cssText = 'position: absolute; inset: 0';
+        own.setAttribute('data-own-gestures', 'all');
+        let pressed = 0;
+        let clicks = 0;
+        own.addEventListener('pointerdown', () => pressed++);
+        own.addEventListener('click', () => clicks++);
+        mounted.store.set('$.data.hand', true);
+        await settle();
+
+        // Act
+        pointer(own, 'pointerdown', 100, 100);
+        pointer(own, 'pointermove', 150, 130);
+        pointer(own, 'pointerup', 150, 130);
+        own.click();
+        await settle();
+        const held = viewOf(mounted);
+        mounted.store.set('$.data.hand', false);
+        await settle();
+        pointer(own, 'pointerdown', 100, 100);
+        pointer(own, 'pointermove', 150, 130);
+        pointer(own, 'pointerup', 150, 130);
+        await settle();
+
+        // Assert
+        expect(held).toEqual([50, 30, 1]);
+        expect(clicks).toBe(0);
+        expect(pressed).toBe(1);
+        expect(viewOf(mounted)).toEqual([50, 30, 1]);
     });
 
     it('should pan and wheel inside a page that a live embeddedApp holds: only its own content counts as marked', async () => {

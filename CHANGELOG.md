@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The viewport's `hand` makes every press pan.** While `hand` (boolean, default false) is on, a press anywhere in
+  the viewport starts a pan, marked content (`data-own-gestures`) included; the content gets neither the press nor the
+  click after it, and the focus stays where it was, so a held key is released where it was pressed. Bind it to a held
+  Space (`key.space`, `keyup.space`) or a hand tool with `<-hand`. Test: `test/composites/viewport.browser.test.ts`
+  ("should pan from a press on marked content while hand is on").
 - **`text` takes plural forms.** `_text` may be `{ one: "{count} part", other: "{count} parts" }` (type
   `["string", "map"]` with the `pluralForms` validator); the controller fills `filled` with the form `values.count`
   chooses in the language of `$.locale`, with or without placeholders, and refills when a form changes. New purpose
