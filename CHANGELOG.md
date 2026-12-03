@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **`codeEditor`: an editable JSON code area.** A text area over a highlighted copy of its text (text nodes only),
+  with line numbers, problems (`{ path | line, message }`) marked on their lines and listed below it, and a two-way
+  `path`: the JSON path at the cursor, raised as `pathChange`, and a path written from outside moves the cursor
+  (`reveal`). Tab and Shift+Tab indent (Escape lets Tab leave), Enter keeps the indent, Ctrl/Cmd+S raises `save`,
+  `format` lays the JSON out with 4 spaces; `readonly`, `lineNumbers`, `rows`, `fill`. The scanner
+  (`src/shared/code/jsonScan.ts`) is forgiving of half-typed text. Tests: `test/atoms/code-editor.browser.test.ts`,
+  `src/shared/code/jsonScan.test.ts`.
 - **The viewport's `hand` makes every press pan.** While `hand` (boolean, default false) is on, a press anywhere in
   the viewport starts a pan, marked content (`data-own-gestures`) included; the content gets neither the press nor the
   click after it, and the focus stays where it was, so a held key is released where it was pressed. Bind it to a held

@@ -1,0 +1,13 @@
+<div class="editor">
+    <div class="scroll" style="--sui-code-rows: {{ $.rows }}">
+        <div class="gutter" aria-hidden="true" if="{{ $.lineNumbers }}"><span class="number" repeat="{{ $k,$i,$v in $.lines }}" key="{{ $k }}" data-problem="{{ $v.problem !== '' ? '' : null }}">{{ $v.number }}</span></div>
+        <div class="body">
+            <pre class="shown" aria-hidden="true"><span class="line" repeat="{{ $k,$i,$v in $.lines }}" key="{{ $k }}" data-problem="{{ $v.problem !== '' ? '' : null }}" title="{{ $v.problem }}"><span class="token" repeat="{{ $tk,$ti,$t in $v.tokens }}" key="{{ $tk }}" data-kind="{{ $t.kind }}">{{ $t.text }}</span></span></pre>
+            <textarea class="input" aria-label="{{ $._label }}" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" disabled="{{ $.disabled }}" readonly="{{ $.readonly }}" value="{{ $.value }}" bind="value" oninput="{{ onInput }}" onchange="{{ onChange }}" onkeydown="{{ onKeyDown }}" onkeyup="{{ onCursor }}" onclick="{{ onCursor }}" onfocus="{{ onCursor }}"></textarea>
+        </div>
+    </div>
+    <p class="status" role="status" if="{{ !$.parsed }}">{{ $._notJson }}</p>
+    <ul class="problems" if="{{ $.problemCount &gt; 0 }}">
+        <li repeat="{{ $k,$i,$v in $.problemList }}" key="{{ $k }}"><button class="problem" type="button" data-line="{{ $v.line }}" onclick="{{ onProblem }}"><span class="where">{{ $._line }} {{ $v.number }}</span> <span class="message">{{ $v.message }}</span></button></li>
+    </ul>
+</div>

@@ -1,0 +1,189 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+:host([fill]) {
+    block-size: 100%;
+}
+
+.editor {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    color: var(--ui-color-text-base);
+    background: var(--ui-codeeditor-fill);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-radius: var(--ui-codeeditor-radius);
+    font-family: var(--ui-text-code-family);
+    font-size: var(--ui-text-code-size);
+    font-weight: var(--ui-text-code-weight);
+    line-height: var(--ui-text-code-leading);
+}
+
+:host([fill]) .editor {
+    block-size: 100%;
+}
+
+.editor:focus-within {
+    border-color: var(--ui-color-border-strong);
+}
+
+/* The gutter and the text scroll together: the text area is as large as its text, so only this box scrolls */
+.scroll {
+    display: flex;
+    align-items: flex-start;
+    min-block-size: 0;
+    max-block-size: calc(var(--sui-code-rows) * 1lh + 2 * var(--ui-codeeditor-padding));
+    overflow: auto;
+}
+
+:host([fill]) .scroll {
+    flex: 1 1 auto;
+    max-block-size: none;
+}
+
+.gutter {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-block-size: 100%;
+    padding: var(--ui-codeeditor-padding);
+    color: var(--ui-color-text-muted);
+    text-align: end;
+    background: var(--ui-codeeditor-fill);
+    border-inline-end: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    user-select: none;
+}
+
+.number[data-problem] {
+    color: var(--ui-codeeditor-problem-line);
+}
+
+.body {
+    display: grid;
+    flex: 1 0 auto;
+    min-inline-size: 0;
+}
+
+.shown,
+.input {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--ui-codeeditor-padding);
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: normal;
+    tab-size: 4;
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+.shown {
+    pointer-events: none;
+}
+
+.line {
+    display: block;
+}
+
+/* An empty line keeps its height */
+.line::after {
+    content: '\200b';
+}
+
+.line[data-problem] {
+    background: var(--ui-codeeditor-problem-fill);
+}
+
+.token[data-kind='key'] {
+    color: var(--ui-codeeditor-key);
+}
+
+.token[data-kind='string'] {
+    color: var(--ui-codeeditor-string);
+}
+
+.token[data-kind='number'] {
+    color: var(--ui-codeeditor-number);
+}
+
+.token[data-kind='literal'] {
+    color: var(--ui-codeeditor-literal);
+}
+
+.token[data-kind='invalid'] {
+    color: var(--ui-codeeditor-problem-line);
+    text-decoration: underline wavy;
+}
+
+/* The text area holds the text and the caret; the highlighted copy under it shows the text */
+.input {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 100%;
+    overflow: hidden;
+    resize: none;
+    color: transparent;
+    caret-color: var(--ui-color-text-base);
+    background: transparent;
+    border: 0;
+}
+
+.input::selection {
+    color: transparent;
+    background: color-mix(in srgb, var(--ui-codeeditor-key) 30%, transparent);
+}
+
+:host([readonly]) .input {
+    caret-color: var(--ui-color-text-muted);
+}
+
+.status,
+.problems {
+    margin: 0;
+    padding-block: var(--ui-space-gap-sm);
+    padding-inline: var(--ui-codeeditor-padding);
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    font-family: var(--ui-text-caption-family);
+    font-size: var(--ui-text-caption-size);
+    line-height: var(--ui-text-caption-leading);
+}
+
+.status {
+    color: var(--ui-codeeditor-problem-line);
+}
+
+.problems {
+    max-block-size: calc(6 * 1lh);
+    overflow: auto;
+    list-style: none;
+}
+
+.problem {
+    display: block;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    color: var(--ui-color-text-base);
+    font: inherit;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.problem:hover .message,
+.problem:focus-visible .message {
+    text-decoration: underline;
+}
+
+.where {
+    color: var(--ui-codeeditor-problem-line);
+    font-weight: var(--ui-text-label-weight);
+}

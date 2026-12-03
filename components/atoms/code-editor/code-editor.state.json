@@ -1,0 +1,38 @@
+{
+    "summary": "An editable JSON code area with highlighting, line numbers, problems on their lines and the path at the cursor",
+    "category": "forms",
+    "package": "extended",
+    "purposes": ["edit JSON configuration by hand", "edit a document as code with highlighting", "show which line of a document has a problem", "follow the path of the value at the cursor"],
+    "tokenGroup": "codeeditor",
+    "tokens": {
+        "fill": "{color.surface.sunken}",
+        "radius": "{radius.md}",
+        "padding": "{space.inset.sm}",
+        "key": "{color.accent.base}",
+        "string": "{color.success.base}",
+        "number": "{color.warning.base}",
+        "literal": "{color.info.base}",
+        "problem": { "line": "{color.danger.base}", "fill": "{color.danger.soft}" }
+    },
+    "shared": { "size": { "default": "md" } },
+    "events": ["input", "change", "save", "pathChange"],
+    "commands": ["focus", "format", "reveal"],
+    "properties": {
+        "value": { "type": "string", "default": "" },
+        "language": { "type": "string", "values": ["json", "text"], "default": "json" },
+        "readonly": { "type": "boolean", "default": false, "reflect": true },
+        "disabled": { "type": "boolean", "default": false },
+        "lineNumbers": { "type": "boolean", "default": true, "reflect": true },
+        "fill": { "type": "boolean", "default": false, "reflect": true },
+        "rows": { "type": "integer", "default": 12, "validators": { "range": { "min": 1, "max": 200 } } },
+        "path": { "type": "string", "default": "" },
+        "problems": { "type": "object", "default": {} },
+        "lines": { "type": "object", "default": {}, "runtime": true },
+        "problemList": { "type": "object", "default": {}, "runtime": true },
+        "parsed": { "type": "boolean", "default": true, "runtime": true },
+        "problemCount": { "type": "integer", "default": 0, "runtime": true },
+        "_label": { "type": "string", "kind": "content", "default": "Code" },
+        "_notJson": { "type": "string", "kind": "content", "default": "This is not JSON yet" },
+        "_line": { "type": "string", "kind": "content", "default": "Line" }
+    }
+}
