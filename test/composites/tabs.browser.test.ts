@@ -196,6 +196,26 @@ describe('tabs in Chromium', () => {
         expect(radius('pill')).not.toBe('0px');
     });
 
+    it('should scroll a strip wider than its host sideways, keep each label on one line and bring the focused tab into view', async () => {
+        // Arrange
+        const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
+        const mounted = mountComponent('tabs', { children: many });
+        mounted.element.style.display = 'block';
+        mounted.element.style.width = '160px';
+        const strip = part(mounted.element, '[role=tablist]') as HTMLElement;
+        const tabs = all(mounted.element, '[role=tab]');
+
+        // Act
+        tabs[0]?.focus();
+        await userEvent.keyboard('{End}');
+
+        // Assert
+        expect(strip.getBoundingClientRect().width).toBeLessThanOrEqual(160);
+        expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
+        expect(new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().height))).size).toBe(1);
+        expect(strip.scrollLeft).toBeGreaterThan(0);
+    });
+
     it('should translate a placement _tab with a locale overlay', () => {
         // Arrange
         const mounted = mountComponent(
