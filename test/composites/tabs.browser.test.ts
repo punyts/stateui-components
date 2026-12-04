@@ -216,6 +216,23 @@ describe('tabs in Chromium', () => {
         expect(strip.scrollLeft).toBeGreaterThan(0);
     });
 
+    it('should bring a clicked tab that the strip half hides fully into view', () => {
+        // Arrange
+        const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
+        const mounted = mountComponent('tabs', { children: many });
+        mounted.element.style.display = 'block';
+        mounted.element.style.width = '160px';
+        const strip = part(mounted.element, '[role=tablist]') as HTMLElement;
+        const last = all(mounted.element, '[role=tab]').at(-1) as HTMLElement;
+
+        // Act: a DOM click, which scrolls nothing itself
+        last.click();
+
+        // Assert
+        expect(selectedKeys(mounted.element)).toEqual(['five']);
+        expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(strip.getBoundingClientRect().right + 1);
+    });
+
     it('should translate a placement _tab with a locale overlay', () => {
         // Arrange
         const mounted = mountComponent(

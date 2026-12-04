@@ -62,8 +62,12 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(watched, sync);
     return {
         onTab: (event: Event) => {
-            const key = (event.currentTarget as HTMLElement | null)?.dataset.key;
-            if (key !== undefined) select(key);
+            const tab = event.currentTarget as HTMLElement | null;
+            const key = tab?.dataset.key;
+            if (key === undefined) return;
+            select(key);
+            // A strip that scrolls (a phone) brings a half-hidden tab fully into view; a key's focus already does
+            tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         },
         onKeydown: (event: KeyboardEvent) => {
             const tab = target(event, tabs());

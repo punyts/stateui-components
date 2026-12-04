@@ -3,10 +3,11 @@
 ## Unreleased
 - **A tab strip wider than its host scrolls sideways.** Fix: on a phone a horizontal `tabs` strip ran past its host and
   the last tabs were cut off (Magnetic's Your apps lost its Profile tab at 375px). The strip now scrolls sideways
-  with no scrollbar, each tab keeps its width and its label on one line, and the tab the arrow keys move to scrolls
-  into view. The line under a line strip is drawn inside the strip, so scrolling does not clip the open tab's
+  with no scrollbar, each tab keeps its width and its label on one line, and the tab a click or the arrow keys
+  choose scrolls into view. The line under a line strip is drawn inside the strip, so scrolling does not clip the open tab's
   underline. The visual references for tabs and for dark-mode buttons are refreshed (both were stale). Covered by
-  `test/composites/tabs.browser.test.ts` ("should scroll a strip wider than its host sideways…").
+  `test/composites/tabs.browser.test.ts` ("should scroll a strip wider than its host sideways…" and
+  "should bring a clicked tab that the strip half hides fully into view").
 - **`codeEditor`: an editable JSON code area.** A text area over a highlighted copy of its text (text nodes only),
   with line numbers, problems (`{ path | line, message }`) marked on their lines and listed below it, and a two-way
   `path`: the JSON path at the cursor, raised as `pathChange`, and a path written from outside moves the cursor
