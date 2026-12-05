@@ -28,6 +28,25 @@ describe('stepper in Chromium', () => {
         mountComponent.unmountAll();
     });
 
+    it('should keep every label and scroll the line with overflow scroll, and wrap it with overflow wrap', async () => {
+        // Arrange
+        const many = { ...steps, shipping: { _label: 'Shipping address' }, payment: { _label: 'Payment method' }, confirm: { _label: 'Confirmation' } };
+        const scrolling = mountComponent('stepper', { steps: many, overflow: 'scroll' });
+        const wrapping = mountComponent('stepper', { steps: many, overflow: 'wrap' });
+        for (const mounted of [scrolling, wrapping]) (mounted.element as HTMLElement).style.inlineSize = '320px';
+        await flush();
+
+        // Act
+        const line = part(scrolling.element, '.steps') as HTMLElement;
+        const tops = all(wrapping.element, '.step').map((step) => Math.round(step.getBoundingClientRect().top));
+        const labels = all(scrolling.element, '.label').map((label) => label.getBoundingClientRect().width);
+
+        // Assert
+        expect(line.scrollWidth).toBeGreaterThan(line.clientWidth);
+        expect(labels.every((width) => width > 0)).toBe(true);
+        expect(new Set(tops).size).toBeGreaterThan(1);
+    });
+
     it('should render an ordered list named by its label with a step per key in order', async () => {
         // Arrange
         const mounted = mountComponent('stepper', { _label: 'Checkout', steps });

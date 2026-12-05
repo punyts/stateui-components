@@ -8,6 +8,7 @@
             "type": "map",
             "items": {
                 "align": { "type": "string", "values": ["start", "center", "end"], "default": "start" },
+                "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } } },
                 "pin": { "type": "string", "values": ["none", "start", "end"], "default": "none" },
                 "format": { "type": "string", "values": ["number", "percent", "currency", "duration", "date", "dateTime"] },
                 "currency": { "type": "string", "validators": { "pattern": "^[A-Z]{3}$" } },

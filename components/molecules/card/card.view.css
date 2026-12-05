@@ -67,6 +67,19 @@
     display: none;
 }
 
+/* overflow: scroll: a card held to a height (a grid cell, a placement height) keeps its media, header and footer and
+   scrolls its body */
+:host([overflow=scroll]) {
+    min-block-size: 0;
+}
+
+:host([overflow=scroll]) .body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 .body-skeleton {
     padding-inline: var(--pad);
 }

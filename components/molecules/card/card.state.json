@@ -19,6 +19,7 @@
         "draggable": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the card a drag source by the pointer: a press that moves raises dragStart, dragMove and dragEnd" },
         "loading": { "type": "boolean", "default": false, "reflect": true, "description": "Shows skeleton placeholders in place of the title and body and marks the card busy" },
         "padding": { "type": "string", "values": ["md", "none", "sm", "lg"], "default": "md", "reflect": true, "description": "The space inside the card around its content: none, sm, md or lg, read from the card padding token" },
+        "overflow": { "type": "string", "values": ["visible", "scroll"], "default": "visible", "reflect": true, "description": "What happens when the content is taller than the card's place: visible lets the card grow, scroll keeps the header and footer and scrolls the body" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_subtitle": { "type": "string", "kind": "content", "default": "" },
         "media": { "type": "node", "description": "A node shown at the top of the card, such as an image" },

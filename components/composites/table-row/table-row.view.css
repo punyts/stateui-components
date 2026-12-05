@@ -68,6 +68,18 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* A column's truncate: 0 wraps, 2 to 20 clamps the text to that many lines; the row keeps the table's rowHeight */
+.text[data-truncate=wrap],
+.text[data-truncate=lines] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.text[data-truncate=lines] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+}
+
 .cell[data-editable] {
     cursor: text;
 }

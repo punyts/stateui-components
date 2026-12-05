@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **The last behaviour gaps.** `stepper` takes `overflow: shrink | scroll | wrap` (default `shrink`, today's look);
+  `card` takes `overflow: visible | scroll` (a scrolling card keeps its media, header and footer and scrolls its body);
+  `drawer` takes `width: sm | md | lg | fill` from the `size.width` tokens (default `md`, 32rem, where it was
+  28rem). A table column takes `truncate` (default 1; 0 wraps, 2 to 20 clamp) and `width` in `rem` and `ch`, and the
+  table takes `rowHeight` (passed to its `recordList`), so a wrapping column gets rows that fit it. Tests:
+  `test/molecules/stepper.browser.test.ts`, `test/molecules/card.browser.test.ts`,
+  `test/composites/modal-drawer.browser.test.ts` ("drawer widths"), `test/composites/table.browser.test.ts` ("should wrap
+  a column with truncate 0…").
+- **The modal widths test uses `fill`.** Fix: it still asked for the removed `full` width.
 - **Strips collapse into a more menu.** `tabs`, `nav` and `toolbar` take `overflow: collapse`: the strip keeps one
   line and the items that do not fit move into a menu behind a `dots` button, from the first that does not fit on.
   The shown tab and the active nav item stay on the line, a menu entry presses the item it stands for, and in a

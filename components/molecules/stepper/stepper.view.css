@@ -37,6 +37,33 @@
     flex-direction: column;
 }
 
+/* overflow: shrink (the default) narrows the steps and, on a phone, shows only the current label; scroll keeps each step
+   at its width on one line that scrolls sideways with no scrollbar; wrap moves the steps that do not fit to further lines */
+:host([overflow=scroll]:not([orientation=vertical])) .steps {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+:host([overflow=wrap]:not([orientation=vertical])) .steps {
+    flex-wrap: wrap;
+}
+
+:host([overflow=scroll]:not([orientation=vertical])) .step,
+:host([overflow=wrap]:not([orientation=vertical])) .step {
+    flex: none;
+}
+
+:host([overflow=scroll]:not([orientation=vertical])) .label {
+    white-space: nowrap;
+}
+
+:host([overflow=scroll]:not([orientation=vertical])) .connector,
+:host([overflow=wrap]:not([orientation=vertical])) .connector {
+    flex: none;
+    inline-size: calc(var(--ui-stepper-gap) * 2);
+}
+
 .connector {
     flex: 1 1 auto;
     min-inline-size: var(--ui-stepper-gap);
@@ -149,7 +176,7 @@
 /* A horizontal stepper below sm (480 px) shows only the current step's text, so four or five labels do not overlap;
    the others keep it for assistive technology */
 @container (width < 480px) {
-    :host(:not([orientation=vertical])) .step:not([data-current]) .text {
+    :host(:not([orientation=vertical], [overflow=scroll], [overflow=wrap])) .step:not([data-current]) .text {
         position: absolute;
         inline-size: 1px;
         block-size: 1px;
@@ -160,11 +187,11 @@
         white-space: nowrap;
     }
 
-    :host(:not([orientation=vertical])) .step:not([data-current]) {
+    :host(:not([orientation=vertical], [overflow=scroll], [overflow=wrap])) .step:not([data-current]) {
         flex: none;
     }
 
-    :host(:not([orientation=vertical])) .step[data-current] {
+    :host(:not([orientation=vertical], [overflow=scroll], [overflow=wrap])) .step[data-current] {
         flex: 1 1 auto;
     }
 }

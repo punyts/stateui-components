@@ -350,7 +350,7 @@ describe('modal widths in Chromium', () => {
         await page.viewport(414, 896);
     });
 
-    it('should default to md and widen from sm to md to lg, with full the widest', async () => {
+    it('should default to md and widen from sm to md to lg, with fill the widest', async () => {
         // Arrange
         await page.viewport(1400, 900);
         const width = async (value: string): Promise<number> => {
@@ -360,7 +360,7 @@ describe('modal widths in Chromium', () => {
         };
 
         // Act
-        const [sm, md, lg, full] = [await width('sm'), await width('md'), await width('lg'), await width('full')];
+        const [sm, md, lg, full] = [await width('sm'), await width('md'), await width('lg'), await width('fill')];
 
         // Assert
         expect(mountComponent('modal', {}).element.getAttribute('width')).toBe('md');
@@ -384,6 +384,32 @@ describe('modal widths in Chromium', () => {
         expect(Math.abs(rect.left - (1200 - rect.right))).toBeLessThanOrEqual(1);
         expect(Math.abs(rect.top - (800 - rect.bottom))).toBeLessThanOrEqual(1);
         expect(rect.height).toBeLessThan(400);
+    });
+});
+
+describe('drawer widths in Chromium', () => {
+    afterEach(async () => {
+        mountComponent.unmountAll();
+        await page.viewport(414, 896);
+    });
+
+    it('should default to md and widen from sm to md to lg, with fill the whole window', async () => {
+        // Arrange
+        await page.viewport(1400, 900);
+        const width = async (value: string): Promise<number> => {
+            const mounted = mountComponent('drawer', { open: true, width: value, body: text('Body') });
+            await frame();
+            return dialogOf(mounted.element).getBoundingClientRect().width;
+        };
+
+        // Act
+        const [sm, md, lg, fill] = [await width('sm'), await width('md'), await width('lg'), await width('fill')];
+
+        // Assert
+        expect(mountComponent('drawer', {}).element.getAttribute('width')).toBe('md');
+        expect(sm).toBeLessThan(md);
+        expect(md).toBeLessThan(lg);
+        expect(fill).toBe(1400);
     });
 });
 

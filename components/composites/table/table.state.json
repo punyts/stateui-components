@@ -20,6 +20,7 @@
     },
     "properties": {
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for selection, editing and the delete command" },
+        "rowHeight": { "type": "string", "values": ["sm", "md", "lg", "xl"], "default": "md", "description": "The fixed height of each row: md the theme's row height, sm and lg the control heights, xl fits two lines of a column with truncate 2" },
         "striped": { "type": "boolean", "default": false, "reflect": true, "description": "Whether every other row has a shaded background" },
         "resizable": { "type": "boolean", "default": false, "reflect": true, "description": "Whether each column header has a handle to drag or key its width, which writes the column's width" },
         "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true, "description": "Whether rows can be picked: none, single for one record at a time, multi for several; the keys go to selected" },
@@ -35,8 +36,9 @@
             "items": {
                 "_title": { "type": "string", "kind": "content", "default": "" },
                 "field": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" } },
-                "width": { "type": "string", "validators": { "pattern": "^(auto|(0|[1-9][0-9]*)(\\.[0-9]+)?(fr|px|%))$" }, "default": "auto" },
+                "width": { "type": "string", "validators": { "pattern": "^(auto|(0|[1-9][0-9]*)(\\.[0-9]+)?(fr|px|rem|ch|%))$" }, "default": "auto" },
                 "minWidth": { "type": "integer", "validators": { "range": { "min": 24, "max": 2000 } } },
+                "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } } },
                 "hideBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none" },
                 "align": { "type": "string", "values": ["start", "center", "end"], "default": "start" },
                 "sortable": { "type": "boolean", "default": false },

@@ -34,6 +34,22 @@ describe('card in Chromium', () => {
         mountComponent.unmountAll();
     });
 
+    it('should keep the header and scroll the body of a card held to a height with overflow scroll', () => {
+        // Arrange
+        const children = Object.fromEntries(Array.from({ length: 12 }, (_v, index) => [`line${String.fromCharCode(97 + index)}`, text(`Line ${index + 1}`)]));
+        const mounted = mountComponent('card', { _title: 'Activity', overflow: 'scroll', children });
+        (mounted.element as HTMLElement).style.blockSize = '160px';
+
+        // Act
+        const body = part(mounted.element, '.body') as HTMLElement;
+        const card = surface(mounted.element).getBoundingClientRect();
+
+        // Assert
+        expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+        expect(card.height).toBeLessThanOrEqual(161);
+        expect(height(mounted.element, '.header')).toBeGreaterThan(0);
+    });
+
     it('should render each slot, the title and the body when all are present', () => {
         // Arrange
         const mounted = mountComponent('card', {

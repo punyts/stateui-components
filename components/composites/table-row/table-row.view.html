@@ -5,6 +5,6 @@
             <span class="group-text">{{ $.group.text }}</span>
         </button>
         <sui-node if="{{ $v.content &amp;&amp; !$.group }}" repeat="{{ $nk,$ni,$np in $v.content }}" key="{{ $nk }}" state="{{ $np }}"></sui-node>
-        <span class="text" if="{{ $v.text &amp;&amp; !($.group &amp;&amp; $.group.column === $k) }}">{{ $v.text }}</span>
+        <span class="text" data-truncate="{{ $v.truncate === 0 ? 'wrap' : ($v.truncate &gt; 1 ? 'lines' : null) }}" style="-webkit-line-clamp: {{ $v.truncate || 1 }}" if="{{ $v.text &amp;&amp; !($.group &amp;&amp; $.group.column === $k) }}">{{ $v.text }}</span>
     </div>
 </div>

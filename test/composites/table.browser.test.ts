@@ -62,6 +62,21 @@ const mountTable = async (
 describe('table columns, cells and rows in Chromium', () => {
     afterEach(() => mountComponent.unmountAll());
 
+    it('should wrap a column with truncate 0 and keep the others on one line, in rows of the table rowHeight', async () => {
+        // Arrange
+        const columns = { ...COLUMNS, customer: { ...COLUMNS.customer, truncate: 0 } };
+
+        // Act
+        const mounted = await mountTable({ columns, rowHeight: 'xl' });
+        const first = cells(rows(mounted)[0] as HTMLElement);
+        const style = (cell: HTMLElement | undefined): string => getComputedStyle(cell?.querySelector('.text') as HTMLElement).whiteSpace;
+
+        // Assert
+        expect(style(first[0])).toBe('normal');
+        expect(style(first[2])).toBe('nowrap');
+        expect(body(mounted).getAttribute('row-height')).toBe('xl');
+    });
+
     it('should render the header and the cells of each row in the key order of columns, and follow a reorder', async () => {
         // Arrange
         const mounted = await mountTable();

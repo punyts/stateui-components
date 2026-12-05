@@ -9,11 +9,13 @@
     "tokens": {
         "radius": "{radius.lg}",
         "padding": "{space.inset.lg}",
-        "gap": "{space.gap.md}"
+        "gap": "{space.gap.md}",
+        "width": { "sm": "{size.width.sm}", "md": "{size.width.md}", "lg": "{size.width.lg}" }
     },
     "properties": {
         "open": { "type": "boolean", "default": false, "description": "Whether the drawer is open" },
         "side": { "type": "string", "values": ["end", "start", "bottom"], "default": "end", "reflect": true, "description": "The edge the drawer slides in from: end, start or bottom" },
+        "width": { "type": "string", "values": ["sm", "md", "lg", "fill"], "default": "md", "reflect": true, "description": "How wide a start or end drawer is: sm, md and lg read the width tokens of the same names, fill takes the whole window" },
         "dismissible": { "type": "boolean", "default": true, "description": "Whether a close button, Escape and a press on the backdrop close the drawer" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },

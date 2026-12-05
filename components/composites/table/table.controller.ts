@@ -19,13 +19,14 @@ interface CommandHost {
 
 const ALIGNS = new Set(['start', 'center', 'end']);
 const FORMATS = new Set(['number', 'percent', 'currency', 'duration']);
-const WIDTH = /^(auto|(0|[1-9][0-9]*)(\.[0-9]+)?(fr|px|%))$/;
+const WIDTH = /^(auto|(0|[1-9][0-9]*)(\.[0-9]+)?(fr|px|rem|ch|%))$/;
 const FIELD = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
 
 /** The properties of the table that its `recordList` body reads through a link, by the body's property name */
 const PASSED: Readonly<Record<string, string>> = {
     records: 'items',
     key: 'key',
+    rowHeight: 'rowHeight',
     total: 'total',
     selected: 'selected',
     window: 'window'
@@ -38,7 +39,8 @@ const isEntry = (value: unknown): value is Entry => value !== null && typeof val
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-const PX = /^(0|[1-9][0-9]*)(\.[0-9]+)?px$/;
+/** A width that does not depend on the table's: pixels, rem or ch */
+const FIXED = /^(0|[1-9][0-9]*)(.[0-9]+)?(px|rem|ch)$/;
 const PINS = new Set(['start', 'end']);
 /** The narrowest a column is resized to, in CSS pixels */
 const MIN_WIDTH = 48;
@@ -71,8 +73,8 @@ const pinOf = (column: Entry): string => {
     return PINS.has(pin) ? pin : '';
 };
 
-/** The fixed width of a pinned column: its pixel width, or the `pin.width` token for any other width, since a sticky offset needs a fixed size */
-const pinnedWidth = (width: string): string => (PX.test(width) ? width : PIN_WIDTH);
+/** The fixed width of a pinned column: its px, rem or ch width, or the `pin.width` token for any other width, since a sticky offset needs a fixed size */
+const pinnedWidth = (width: string): string => (FIXED.test(width) ? width : PIN_WIDTH);
 
 interface ColumnLayout {
     /** The grid track list, one track per column */
@@ -96,7 +98,7 @@ function layoutOf(columns: unknown, widths: Readonly<Record<string, string>> = {
     const mins = list.map(({ entry: [key, column] }) => {
         const width = widthOf(key, column);
         if (pinOf(column) !== '') return pinnedWidth(width);
-        if (PX.test(width)) return width;
+        if (FIXED.test(width)) return width;
         const least = minWidthOf(column);
         return least === '' ? COLUMN_MIN : least;
     });
@@ -129,6 +131,8 @@ function rowTemplate(columns: unknown): Entry {
         if (!isEntry(column)) continue;
         const align = text(column['align']);
         const cell: Entry = { align: ALIGNS.has(align) ? align : 'start' };
+        const truncate = column['truncate'];
+        if (typeof truncate === 'number' && Number.isInteger(truncate) && truncate >= 0 && truncate !== 1) cell['truncate'] = truncate;
         const pin = pinOf(column);
         if (pin !== '') cell['pin'] = pin;
         const editor = readEditor(column);
