@@ -116,15 +116,13 @@ export declare function register(window: { readonly customElements: CustomElemen
  */
 export async function buildComponents(sourceDir, outDir) {
     const patternsDir = resolve(sourceDir, '../patterns');
-    const presetsDir = resolve(sourceDir, '../presets');
     const result = await buildLibrary(resolve(sourceDir), resolve(outDir), {
         cssTransforms: [],
         cssChecks: [],
         sharedCssDir: SHARED_CSS_DIR,
         sharedShapeDir: SHARED_SHAPE_DIR,
         requireSearchKeys: true,
-        ...(existsSync(patternsDir) ? { patternsDir } : {}),
-        ...(existsSync(presetsDir) ? { presetsDir } : {})
+        ...(existsSync(patternsDir) ? { patternsDir } : {})
     });
     const registerDir = dirname(resolve(outDir));
     await mkdir(registerDir, { recursive: true });

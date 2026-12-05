@@ -200,8 +200,8 @@ describe('tabs in Chromium', () => {
         // Arrange
         const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
         const mounted = mountComponent('tabs', { children: many });
-        mounted.element.style.display = 'block';
-        mounted.element.style.width = '160px';
+        (mounted.element as HTMLElement).style.display = 'block';
+        (mounted.element as HTMLElement).style.width = '160px';
         const strip = part(mounted.element, '[role=tablist]') as HTMLElement;
         const tabs = all(mounted.element, '[role=tab]');
 
@@ -220,8 +220,8 @@ describe('tabs in Chromium', () => {
         // Arrange
         const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
         const mounted = mountComponent('tabs', { children: many });
-        mounted.element.style.display = 'block';
-        mounted.element.style.width = '160px';
+        (mounted.element as HTMLElement).style.display = 'block';
+        (mounted.element as HTMLElement).style.width = '160px';
         const strip = part(mounted.element, '[role=tablist]') as HTMLElement;
         const last = all(mounted.element, '[role=tab]').at(-1) as HTMLElement;
 

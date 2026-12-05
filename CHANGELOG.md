@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The presets are gone.** Breaking: `presets/` (clean, moody, playful, professional) and the build's
+  `presetsDir` are removed; themes to start from are the theme org's (docs/design/shared-themes.md).
+- **The tabs test types its host.** Fix: `test/composites/tabs.browser.test.ts` set `style` on an `Element`, which
+  failed the typecheck.
 - **A tab strip wider than its host scrolls sideways.** Fix: on a phone a horizontal `tabs` strip ran past its host and
   the last tabs were cut off (Magnetic's Your apps lost its Profile tab at 375px). The strip now scrolls sideways
   with no scrollbar, each tab keeps its width and its label on one line, and the tab a click or the arrow keys
