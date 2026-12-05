@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Fix: toolbar, tabs and nav mount without children, and a table's rowHeight reaches its rows.** The more menu's
+  repeat had no `if` guard, so an example with no children reported an invalid iterator; the table body's own
+  `rowHeight: "md"` blocked the link to the table's `rowHeight`. The button, toolbar and table browser tests were
+  updated to `width: 'fill'`, `overflow: 'wrap'` and textField's `_label`. Tests: `catalog.browser.test.ts`,
+  `table.browser.test.ts` "should wrap a column with truncate 0 …", `panel-toolbar.browser.test.ts`.
 - **The last behaviour gaps.** `stepper` takes `overflow: shrink | scroll | wrap` (default `shrink`, today's look);
   `card` takes `overflow: visible | scroll` (a scrolling card keeps its media, header and footer and scrolls its body);
   `drawer` takes `width: sm | md | lg | fill` from the `size.width` tokens (default `md`, 32rem, where it was

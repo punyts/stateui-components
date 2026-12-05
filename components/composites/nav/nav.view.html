@@ -20,7 +20,7 @@
     </nav>
 </div>
 <div class="more-menu" id="more-menu" popover="manual" role="menu" aria-label="{{ $._more }}" onkeydown="{{ onMoreMenuKeyDown }}">
-    <button class="more-item" type="button" role="menuitem" tabindex="-1" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" hidden="{{ !($k isin $.collapsedKeys) }}" data-key="{{ $k }}" aria-current="{{ $k === $.active ? 'true' : null }}" disabled="{{ $v.disabled === true }}" onclick="{{ onMoreItem }}">
+    <button class="more-item" type="button" role="menuitem" tabindex="-1" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" hidden="{{ !($k isin $.collapsedKeys) }}" data-key="{{ $k }}" aria-current="{{ $k === $.active ? 'true' : null }}" disabled="{{ $v.disabled === true }}" onclick="{{ onMoreItem }}">
         <ui-icon size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>
         <span>{{ $v._label || $k }}</span>
     </button>

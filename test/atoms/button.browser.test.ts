@@ -315,14 +315,14 @@ describe('button in Chromium', () => {
         expect(mounted.store.get('$.data.clicked')).toBe(true);
     });
 
-    it('should stretch to the container width with fill', () => {
+    it('should stretch to the container width with width fill', () => {
         // Arrange
         const mounted = mountComponent('button');
         mounted.host.style.width = '400px';
         const natural = native(mounted.element).getBoundingClientRect().width;
 
         // Act
-        mounted.store.set('$.app.fill', true);
+        mounted.store.set('$.app.width', 'fill');
 
         // Assert
         expect(natural).toBeLessThan(200);

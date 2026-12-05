@@ -97,7 +97,6 @@
             "type": "object",
             "default": {
                 "component": "recordList",
-                "rowHeight": "md",
                 "overscan": 5,
                 "role": "rowgroup",
                 "rowIndexOffset": 1,

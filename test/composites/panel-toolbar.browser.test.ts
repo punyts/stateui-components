@@ -409,7 +409,7 @@ describe('toolbar in Chromium', () => {
     it('should move the buttons that do not fit into a more menu with overflow collapse and keep other controls', async () => {
         // Arrange
         const children = {
-            search: { component: 'textField', _title: 'Search' },
+            search: { component: 'textField', _label: 'Search' },
             a: { component: 'button', _title: 'Alpha' },
             b: { component: 'button', _title: 'Bravo' },
             c: { component: 'button', _title: 'Charlie' },
@@ -458,15 +458,15 @@ describe('toolbar in Chromium', () => {
         expect(between.first.left - between.host.left).toBeCloseTo(start.first.left - start.host.left, 0);
     });
 
-    it('should wrap the children only with wrap', () => {
+    it('should wrap the children only with overflow wrap', () => {
         // Arrange
         const many = Object.fromEntries(Array.from({ length: 12 }, (_, index) => [`k${index}`, { component: 'button', _title: `Button number ${index}` }]));
         const narrow = (wrap: boolean): HTMLElement => {
-            const mounted = mountComponent('toolbar', { wrap, children: many });
+            const mounted = mountComponent('toolbar', { overflow: wrap ? 'wrap' : 'scroll', children: many });
             mounted.host.style.width = '320px';
             return part(mounted.element, '.row') as HTMLElement;
         };
-        const tops = (row: HTMLElement): Set<number> => new Set(Array.from(row.children).map((item) => Math.round(box(item.firstElementChild as Element).top)));
+        const tops = (row: HTMLElement): Set<number> => new Set(Array.from(row.querySelectorAll(':scope > sui-node')).map((item) => Math.round(box(item.firstElementChild as Element).top)));
 
         // Assert
         expect(tops(narrow(false)).size).toBe(1);
