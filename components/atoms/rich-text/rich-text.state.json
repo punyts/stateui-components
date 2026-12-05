@@ -14,8 +14,8 @@
         "image": { "missing": "{color.surface.sunken}" }
     },
     "properties": {
-        "value": { "type": "object", "default": {} },
-        "headingOffset": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 5 } } },
+        "value": { "type": "object", "default": {}, "description": "The rich-text value to show: its blocks in order, as a rich-text field writes them" },
+        "headingOffset": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 5 } }, "description": "How many levels headings move down: with 1 a level-one heading is shown as h2" },
         "_empty": { "type": "string", "kind": "content", "default": "Nothing written yet" }
     }
 }

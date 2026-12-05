@@ -92,3 +92,20 @@
 .size {
     margin-inline-start: auto;
 }
+
+/* overflow: scroll keeps the controls on one line that scrolls sideways instead of wrapping */
+:host([overflow=scroll]) .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+:host([overflow=scroll]) .pages {
+    flex-wrap: nowrap;
+}
+
+:host([overflow=scroll]) .nav > *,
+:host([overflow=scroll]) .pages > * {
+    flex: none;
+}

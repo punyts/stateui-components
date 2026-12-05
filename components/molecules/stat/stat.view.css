@@ -1,3 +1,5 @@
+@include "truncate.css";
+
 :host { display: inline-block; }
 .stat { display: flex; flex-direction: column; gap: var(--ui-space-gap-sm); }
 .label {

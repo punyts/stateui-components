@@ -1,6 +1,7 @@
 {
     "properties": {
         "transition": {
+            "description": "Animates changes to the shape's values over a duration and easing instead of jumping",
             "type": "object",
             "validators": {
                 "fields": {
@@ -10,6 +11,7 @@
             }
         },
         "animate": {
+            "description": "A looping animation the shape plays: spin, pulse, fade or blink, with its duration",
             "type": "object",
             "validators": {
                 "fields": {

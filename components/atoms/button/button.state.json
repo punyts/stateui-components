@@ -13,12 +13,13 @@
         "gap": "{space.gap.sm}"
     },
     "properties": {
-        "icon": { "type": "icon", "default": "" },
-        "iconPosition": { "type": "string", "values": ["start", "end", "only"], "default": "start", "reflect": true },
-        "disabled": { "type": "boolean", "default": false },
-        "busy": { "type": "boolean", "default": false },
-        "fill": { "type": "boolean", "default": false, "reflect": true },
-        "pressed": { "type": "object", "default": {} },
+        "icon": { "type": "icon", "default": "", "description": "An icon shown with the label; empty shows none" },
+        "iconPosition": { "type": "string", "values": ["start", "end", "only"], "default": "start", "reflect": true, "description": "Where the icon sits: start before the label, end after it, only shows the icon alone with the title as its name and tip" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys the button out and ignores presses" },
+        "busy": { "type": "boolean", "default": false, "description": "Shows a spinner in place of the label and ignores presses while work runs; the button stays focusable" },
+        "width": { "type": "string", "values": ["auto", "fill"], "default": "auto", "reflect": true, "description": "How wide the button is: auto as wide as its label, fill as wide as its place" },
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
+        "pressed": { "type": "object", "default": {}, "description": "Set by the component on each press to its time and device, so logic can trigger on it; shared, never stored" },
         "_title": { "type": "string", "kind": "content", "default": "Button" }
     },
     "@transient": ["pressed"]

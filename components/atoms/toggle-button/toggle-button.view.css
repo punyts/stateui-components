@@ -1,9 +1,12 @@
+@include "truncate.css";
+
 :host {
     display: inline-block;
+    max-inline-size: 100%;
     vertical-align: middle;
 }
 
-:host([fill]) {
+:host([width=fill]) {
     display: block;
 }
 
@@ -35,7 +38,11 @@
         filter var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }
 
-:host([fill]) .button {
+.button {
+    max-inline-size: 100%;
+}
+
+:host([width=fill]) .button {
     inline-size: 100%;
 }
 
@@ -65,7 +72,7 @@
 }
 
 .label {
-    white-space: nowrap;
+    min-inline-size: 0;
 }
 
 :host([variant=outline]) .button {

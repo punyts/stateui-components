@@ -14,19 +14,19 @@
         "border": { "width": "{border.width.thin}" }
     },
     "properties": {
-        "collapsible": { "type": "boolean", "default": false, "reflect": true },
-        "collapsed": { "type": "boolean", "default": false, "reflect": true },
-        "bordered": { "type": "boolean", "default": false, "reflect": true },
-        "dashed": { "type": "boolean", "default": false, "reflect": true },
-        "scroll": { "type": "boolean", "default": false, "reflect": true },
-        "flow": { "type": "boolean", "default": false, "reflect": true },
-        "passThrough": { "type": "boolean", "default": false, "reflect": true },
-        "padding": { "type": "string", "values": ["md", "none", "sm", "lg"], "default": "md", "reflect": true },
-        "landmark": { "type": "string", "values": ["none", "navigation", "region"], "default": "none" },
+        "collapsible": { "type": "boolean", "default": false, "reflect": true, "description": "Gives the panel a header button that shows and hides its content" },
+        "collapsed": { "type": "boolean", "default": false, "reflect": true, "description": "Hides the content of a collapsible panel, keeping its header" },
+        "bordered": { "type": "boolean", "default": false, "reflect": true, "description": "Draws a border around the panel" },
+        "dashed": { "type": "boolean", "default": false, "reflect": true, "description": "Draws the border in dashes, for a draft or something not made yet" },
+        "overflow": { "type": "string", "values": ["visible", "scroll"], "default": "visible", "reflect": true, "description": "What happens when the content is taller than the panel's place: visible lets it grow, scroll keeps the panel to its place and scrolls the content" },
+        "flow": { "type": "boolean", "default": false, "reflect": true, "description": "Runs the children as inline text that wraps between words, as one sentence; layout settings do not apply" },
+        "passThrough": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the panel's own area see-through to presses and drops its surface, while its children take presses as usual" },
+        "padding": { "type": "string", "values": ["md", "none", "sm", "lg"], "default": "md", "reflect": true, "description": "The space inside the panel's edge: md the theme's panel padding, none, sm and lg fixed steps" },
+        "landmark": { "type": "string", "values": ["none", "navigation", "region"], "default": "none", "description": "The landmark role of the panel for assistive technology: none, navigation or region" },
         "_label": { "type": "string", "kind": "content", "default": "" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_description": { "type": "string", "kind": "content", "default": "" },
         "_toggleLabel": { "type": "string", "kind": "content", "default": "Toggle section" },
-        "actions": { "type": "node" }
+        "actions": { "type": "node", "description": "A node shown at the end of the header, usually buttons" }
     }
 }

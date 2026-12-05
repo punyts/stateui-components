@@ -10,9 +10,9 @@
         "term": { "color": "{color.text.muted}" }
     },
     "properties": {
-        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true },
-        "columns": { "type": "integer", "validators": { "range": { "min": 1, "max": 4 } }, "default": 1, "reflect": true },
-        "termWidth": { "type": "integer", "validators": { "range": { "min": 4, "max": 60 } }, "default": 16 },
+        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Where each value sits: horizontal beside its term, vertical under it" },
+        "columns": { "type": "integer", "validators": { "range": { "min": 1, "max": 4 } }, "default": 1, "reflect": true, "description": "How many columns the pairs flow into, 1 to 4; one column on narrow screens" },
+        "termWidth": { "type": "integer", "validators": { "range": { "min": 4, "max": 60 } }, "default": 16, "description": "How wide the term column is, in characters, when the orientation is horizontal" },
         "items": {
             "type": "map",
             "items": {
@@ -24,10 +24,11 @@
                 "fractionDigits": { "type": "integer", "validators": { "range": { "min": 0, "max": 20 } } },
                 "node": { "type": "node", "row": true }
             },
-            "default": {}
+            "default": {},
+            "description": "The pairs by key, each a term and either a field of the record with its format or a node drawn per record"
         },
         "_empty": { "type": "string", "kind": "content", "default": "—" },
-        "record": { "type": "object" },
-        "rows": { "type": "object", "default": {}, "runtime": true }
+        "record": { "type": "object", "description": "The record the items read their values from, usually linked to a record in the data" },
+        "rows": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component while the app runs: the pairs drawn, each with its term and its formatted text or node" }
     }
 }

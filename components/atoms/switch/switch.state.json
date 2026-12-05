@@ -14,10 +14,10 @@
     "events": ["change"],
     "commands": ["focus", "clear"],
     "properties": {
-        "checked": { "type": "boolean", "default": false },
-        "disabled": { "type": "boolean", "default": false },
-        "readonly": { "type": "boolean", "default": false },
-        "required": { "type": "boolean", "default": false },
+        "checked": { "type": "boolean", "default": false, "description": "Whether the switch is on; a click by the user writes it" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys the switch out and ignores clicks" },
+        "readonly": { "type": "boolean", "default": false, "description": "Shows the state but cancels clicks, so the user cannot change it" },
+        "required": { "type": "boolean", "default": false, "description": "Marks the switch as one that must be on for its form to be valid" },
         "_label": { "type": "string", "kind": "content", "default": "Switch" }
     }
 }

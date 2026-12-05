@@ -6,11 +6,11 @@
     "shared": { "tone": { "default": "accent" }, "size": { "default": "md" } },
     "properties": {
         "_label": { "type": "string", "kind": "content", "default": "Progress" },
-        "value": { "type": "number", "default": 0, "validators": { "range": { "min": 0 } } },
-        "max": { "type": "number", "default": 100, "validators": { "range": { "min": 1 } } },
-        "indeterminate": { "type": "boolean", "default": false, "reflect": true },
-        "shape": { "type": "string", "values": ["bar", "ring"], "default": "bar", "reflect": true },
-        "showValue": { "type": "boolean", "default": false },
-        "valueText": { "type": "string", "default": "", "runtime": true }
+        "value": { "type": "number", "default": 0, "validators": { "range": { "min": 0 } }, "description": "How much is done, from 0 to max" },
+        "max": { "type": "number", "default": 100, "validators": { "range": { "min": 1 } }, "description": "The value at which the work is complete" },
+        "indeterminate": { "type": "boolean", "default": false, "reflect": true, "description": "Shows moving progress with no amount, for work whose length is unknown" },
+        "shape": { "type": "string", "values": ["bar", "ring"], "default": "bar", "reflect": true, "description": "How progress is drawn: bar is a horizontal track, ring a circular dial" },
+        "showValue": { "type": "boolean", "default": false, "description": "Shows the percent done: in the ring's centre, or with the label above the bar" },
+        "valueText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the share done as a percent in the app's language" }
     }
 }

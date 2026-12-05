@@ -9,9 +9,9 @@
         "maxsize": "calc({size.control.md} * 8)"
     },
     "properties": {
-        "side": { "type": "string", "values": ["top", "bottom", "start", "end"], "default": "top", "reflect": true },
-        "delay": { "type": "number", "default": 500 },
+        "side": { "type": "string", "values": ["top", "bottom", "start", "end"], "default": "top", "reflect": true, "description": "Where the tip opens beside its trigger: top, bottom, start or end" },
+        "delay": { "type": "number", "default": 500, "description": "How long the pointer must rest on the trigger before the tip shows, in milliseconds; keyboard focus shows it at once" },
         "_text": { "type": "string", "kind": "content", "default": "Tooltip" },
-        "trigger": { "type": "node" }
+        "trigger": { "type": "node", "description": "The node the tip describes, shown in place; the tip appears when it is hovered or focused" }
     }
 }

@@ -1,11 +1,11 @@
-/* full (the default) fills its holder like the other sections of a screen; readable is at most the width.max token wide
+/* fill (the default) fills its holder like the other sections of a screen; md is at most the width.md token wide
    (16 control heights), so a sign-in form's fields stay a readable length on a wide screen */
 :host {
     display: block;
 }
 
-:host([width=readable]) {
-    max-inline-size: var(--ui-form-width-max);
+:host([width=md]) {
+    max-inline-size: var(--ui-form-width-md);
 }
 
 .form {

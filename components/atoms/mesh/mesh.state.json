@@ -23,7 +23,8 @@
                     "shading": { "type": "string", "values": ["flat", "smooth"] }
                 },
                 "polyMesh": true
-            }
+            },
+            "description": "The shape: a built-in kind (box, sphere, cylinder and so on) with its sizes, or custom with its own vertices and faces"
         },
         "material": {
             "type": "object",
@@ -36,7 +37,8 @@
                     "emissive": { "type": "string", "validators": { "color": true } },
                     "map": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } }
                 }
-            }
+            },
+            "description": "How the surface looks: colour, metalness, roughness, opacity, emissive colour and an image map"
         },
         "edit": {
             "type": "object",
@@ -46,7 +48,8 @@
                     "picked": { "type": "array" },
                     "done": { "type": "object" }
                 }
-            }
+            },
+            "description": "Edit mode of a custom mesh: mode picks vertices, edges or faces on a press, picked holds the pick, done the last request run"
         },
         "editRequest": {
             "type": "object",
@@ -56,9 +59,10 @@
                     "amount": { "type": "number" },
                     "n": { "type": "number" }
                 }
-            }
+            },
+            "description": "An operation to run once on the picked elements of a custom mesh, such as extrude or delete; change n to repeat the same one"
         },
-        "castShadow": { "type": "boolean", "default": false },
-        "receiveShadow": { "type": "boolean", "default": false }
+        "castShadow": { "type": "boolean", "default": false, "description": "Makes the mesh cast shadows from lights that have shadows" },
+        "receiveShadow": { "type": "boolean", "default": false, "description": "Makes the mesh show the shadows cast onto it" }
     }
 }

@@ -1,0 +1,24 @@
+/* truncate: the label carries data-truncate, wrap for 0, line for 1 and lines for 2 to 20, from the integer
+   property truncate. wrap lets it wrap, line keeps it on one line that ends in an ellipsis, lines clamps it to that many
+   lines. A component includes it with @include "truncate.css"; and cuts a label only where it lets the label shrink */
+[data-truncate=wrap] {
+    min-inline-size: 0;
+    white-space: normal;
+}
+
+[data-truncate=line] {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+[data-truncate=lines] {
+    display: -webkit-box;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: break-word;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: {{ $.truncate }};
+}

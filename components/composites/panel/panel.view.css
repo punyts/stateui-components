@@ -72,12 +72,12 @@
     border-color: var(--ui-color-border-base);
 }
 
-/* scroll: content taller than the panel scrolls inside it (a side panel or a page's main area of fixed height) */
-:host([scroll]) {
+/* overflow: scroll: content taller than the panel scrolls inside it (a side panel or a page's main area of fixed height) */
+:host([overflow=scroll]) {
     min-block-size: 0;
 }
 
-:host([scroll]) .panel {
+:host([overflow=scroll]) .panel {
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior: contain;

@@ -34,9 +34,9 @@ describe('layout found while authoring the pattern library, in Chromium', () => 
         expect(actions.right).toBeLessThanOrEqual(panel.right + 0.5);
     });
 
-    it('should fill the width with a form by default and keep a readable form to a readable width', async () => {
+    it('should fill the width with a form by default and keep a md form to a readable width', async () => {
         // Arrange
-        const readable = mountComponent('form', { width: 'readable', children: { name: { component: 'textField', _label: 'Name' } } });
+        const readable = mountComponent('form', { width: 'md', children: { name: { component: 'textField', _label: 'Name' } } });
         const full = mountComponent('form', { children: { name: { component: 'textField', _label: 'Name' } } });
         readable.host.style.inlineSize = '1240px';
         full.host.style.inlineSize = '1240px';

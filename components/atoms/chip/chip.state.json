@@ -13,13 +13,14 @@
     },
     "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" } },
     "properties": {
-        "icon": { "type": "icon", "default": "" },
-        "removable": { "type": "boolean", "default": false },
-        "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true },
-        "selectable": { "type": "boolean", "default": false },
-        "selected": { "type": "boolean", "default": false, "reflect": true },
-        "disabled": { "type": "boolean", "default": false, "reflect": true },
-        "count": { "type": "integer", "validators": { "range": { "min": 0 } } },
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
+        "icon": { "type": "icon", "default": "", "description": "An icon shown before the text; empty shows none" },
+        "removable": { "type": "boolean", "default": false, "description": "Shows a × button that raises remove when pressed; the app drops the chip from its data" },
+        "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true, "description": "A resting border around the chip: none has no border, solid or dashed draws one in the chip edge colour" },
+        "selectable": { "type": "boolean", "default": false, "description": "Makes the chip a toggle button: a press flips selected and raises change" },
+        "selected": { "type": "boolean", "default": false, "reflect": true, "description": "Whether a selectable chip is on; it then takes the selected look" },
+        "disabled": { "type": "boolean", "default": false, "reflect": true, "description": "Greys the chip out and ignores presses on it and its × button" },
+        "count": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "A number shown after the text, such as the matches of a filter; unset shows none" },
         "_text": { "type": "string", "kind": "content", "default": "Chip" },
         "_remove": { "type": "string", "kind": "content", "default": "Remove {text}" }
     }

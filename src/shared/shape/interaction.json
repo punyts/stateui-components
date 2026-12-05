@@ -1,9 +1,10 @@
 {
     "properties": {
-        "interactive": { "type": "boolean", "default": false },
+        "interactive": { "type": "boolean", "default": false, "description": "Makes the shape pressable: it raises press and takes focus" },
         "_label": { "type": "string", "kind": "content", "default": "" },
-        "draggable": { "type": "string", "values": ["x", "y", "both"] },
+        "draggable": { "type": "string", "values": ["x", "y", "both"], "description": "The axes the shape can be dragged along: x, y or both; leave it out for a shape that does not move" },
         "bounds": {
+            "description": "The box, in the drawing's units, that a dragged shape stays inside",
             "type": "object",
             "validators": {
                 "fields": {
@@ -14,7 +15,7 @@
                 }
             }
         },
-        "step": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 1 }
+        "step": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 1, "description": "How far an arrow key moves a draggable shape, in the drawing's units; Shift moves ten steps" }
     },
     "events": ["press", "hover", "dragEnd"]
 }

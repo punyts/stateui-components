@@ -13,11 +13,13 @@ import { describe, expect, it } from 'vitest';
  * `qrCode` encoder, `lightbox`, `mediaPlayer` and `fileField`'s crop step) did, and to 323,941 when the editor's comments (T6) and
  * images (T7) did, and to 342,419 at statenet-seed.md's stage 3: `appFrame` adds about 2.65 KB, and most of the growth
  * since 323,941 is the 3D play and edit code (`shared/play`, `shared/model`, `scene3d/repeat`) in the eager bundle,
- * proposed to move behind the `scene3d` lazy load. Component functions add to this
+ * proposed to move behind the `scene3d` lazy load, and to 363,431 when the layout sheet gained `shrink`, `basis`, `minWidth`,
+ * `maxWidth`, `justify` and `overflow` (copied into each of the six layout components) and nine components the label
+ * truncation rules (component-behaviour-vocabulary.md). Component functions add to this
  * bundle, so it has a gate like stateui-3d's chunk: the test fails when it is more than 5% above the measure. A component
  * that needs more raises the measure in the same commit, with the reason
  */
-const MEASURED_GZIP_BYTES = 342_419;
+const MEASURED_GZIP_BYTES = 363_431;
 const GZIP_LIMIT = Math.floor(MEASURED_GZIP_BYTES * 1.05);
 
 describe('the components bundle', () => {

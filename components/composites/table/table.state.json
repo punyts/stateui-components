@@ -19,17 +19,17 @@
         "group": { "fill": "{color.surface.sunken}" }
     },
     "properties": {
-        "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id" },
-        "striped": { "type": "boolean", "default": false, "reflect": true },
-        "resizable": { "type": "boolean", "default": false, "reflect": true },
-        "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true },
-        "sortBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "" },
-        "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc" },
-        "filter": { "type": "string", "default": "" },
-        "filters": { "type": "map", "items": "string", "default": {} },
-        "where": { "type": "map", "items": "scalar", "default": {} },
-        "groupBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "" },
-        "collapsedGroups": { "type": "array", "default": [] },
+        "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for selection, editing and the delete command" },
+        "striped": { "type": "boolean", "default": false, "reflect": true, "description": "Whether every other row has a shaded background" },
+        "resizable": { "type": "boolean", "default": false, "reflect": true, "description": "Whether each column header has a handle to drag or key its width, which writes the column's width" },
+        "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true, "description": "Whether rows can be picked: none, single for one record at a time, multi for several; the keys go to selected" },
+        "sortBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "", "description": "The field the rows are sorted by; empty keeps the records in their own order" },
+        "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc", "description": "The sort direction of sortBy: asc from smallest to largest, desc the reverse" },
+        "filter": { "type": "string", "default": "", "description": "The quick filter text: a record shows when any column with a field holds it, ignoring case and accents" },
+        "filters": { "type": "map", "items": "string", "default": {}, "description": "The filter value of each column by column key, written by the filter row of columns that set filter" },
+        "where": { "type": "map", "items": "scalar", "default": {}, "description": "Fixed field values by field name: only records whose fields equal them are shown, with no control for the user" },
+        "groupBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "", "description": "The field the records are grouped by, each group under a row with its value, count and column totals; empty for no groups" },
+        "collapsedGroups": { "type": "array", "default": [], "description": "The values of the groups whose records are folded away; a press on a group row writes it" },
         "columns": {
             "type": "map",
             "items": {
@@ -57,13 +57,14 @@
                 "filter": { "type": "string", "values": ["none", "text", "select"], "default": "none" },
                 "total": { "type": "string", "values": ["none", "sum", "average", "min", "max", "count"], "default": "none" }
             },
-            "default": {}
+            "default": {},
+            "description": "The columns by key, each with its title, field, width, alignment, format, sort, pin, edit, filter and total settings"
         },
-        "items": { "type": ["array", "object"] },
-        "selected": { "type": ["string", "number", "array"] },
-        "total": { "type": "integer", "validators": { "range": { "min": 0 } } },
-        "window": { "type": "object" },
-        "empty": { "type": "node" },
+        "items": { "type": ["array", "object"], "description": "The records the rows show, an array or a map keyed by record key, usually linked to a dataset" },
+        "selected": { "type": ["string", "number", "array"], "description": "The key of the selected record, or a list of keys when selectable is multi" },
+        "total": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "The number of records of a paged source; when set the records are read by position and the source sorts, filters and groups" },
+        "window": { "type": "object", "description": "The positions of the rows in view, { first, count }, written by the table for a paged source to load; writing it does not scroll" },
+        "empty": { "type": "node", "description": "The node shown in place of the rows when there are no records, instead of the empty text" },
         "_empty": { "type": "string", "kind": "content", "default": "No records" },
         "_resize": { "type": "string", "kind": "content", "default": "Resize column" },
         "_errors": {
@@ -81,15 +82,15 @@
                 "pattern": "Not in the expected format"
             }
         },
-        "editing": { "type": "object", "default": { "column": "" }, "runtime": true },
+        "editing": { "type": "object", "default": { "column": "" }, "runtime": true, "description": "Set by the component: the cell whose editor is open, by column, with the value being typed" },
         "_filterLabel": { "type": "string", "kind": "content", "default": "Filter {column}" },
         "_filterAll": { "type": "string", "kind": "content", "default": "All" },
         "_group": { "type": "string", "kind": "content", "default": "{label} ({count})" },
         "_exportName": { "type": "string", "kind": "content", "default": "Records" },
-        "exporting": { "type": "boolean", "default": false, "runtime": true, "exposed": true },
+        "exporting": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: whether a CSV export asked for by the export command is running" },
         "_noValue": { "type": "string", "kind": "content", "default": "No value" },
-        "filterRow": { "type": "object", "default": { "show": false, "cells": {} }, "runtime": true },
-        "current": { "type": "object", "default": {}, "runtime": true, "exposed": true },
+        "filterRow": { "type": "object", "default": { "show": false, "cells": {} }, "runtime": true, "description": "Set by the component: whether the filter row under the headers shows and the control of each column in it" },
+        "current": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: a link to the selected record" },
         "body": {
             "type": "object",
             "default": {
@@ -105,7 +106,8 @@
                 "loadingRows": 0,
                 "loadingFirst": 0
             },
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: the record list that draws the rows, built from the table's columns and records"
         }
     }
 }

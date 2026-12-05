@@ -1,9 +1,9 @@
 {
     "properties": {
-        "x": { "type": "number", "default": 0 },
-        "y": { "type": "number", "default": 0 },
-        "rotate": { "type": "number", "default": 0 },
-        "scale": { "type": ["number", "array"], "validators": { "vector": 2 }, "default": 1 },
-        "origin": { "type": "array", "validators": { "vector": 2 } }
+        "x": { "type": "number", "default": 0, "description": "The horizontal position, in the drawing's units" },
+        "y": { "type": "number", "default": 0, "description": "The vertical position, in the drawing's units" },
+        "rotate": { "type": "number", "default": 0, "description": "The rotation in degrees, clockwise, around the origin" },
+        "scale": { "type": ["number", "array"], "validators": { "vector": 2 }, "default": 1, "description": "The scale factor, one number or [x, y]" },
+        "origin": { "type": "array", "validators": { "vector": 2 }, "description": "The point [x, y] that rotate and scale turn around; the shape's centre when left out" }
     }
 }

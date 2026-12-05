@@ -4,7 +4,7 @@ import { fieldDescribedBy, fieldMessage, fieldWidth } from './field.js';
 describe('fieldWidth', () => {
     it('should fill the row for fill and for anything that is not a valid width', () => {
         // Act
-        const widths = ['fill', 'wide', 0, -3, 2.5, null, undefined].map(fieldWidth);
+        const widths = ['fill', 'wide', 20, '20', '1e3px', 'calc(1px)', null, undefined].map(fieldWidth);
 
         // Assert
         expect(new Set(widths)).toEqual(new Set(['100%']));
@@ -15,9 +15,9 @@ describe('fieldWidth', () => {
         expect(fieldWidth('auto')).toBe('fit-content');
     });
 
-    it('should give a ch count for a positive integer', () => {
+    it('should keep a length with a ch, rem, px or % unit', () => {
         // Assert
-        expect(fieldWidth(20)).toBe('20ch');
+        expect(['20ch', '12.5rem', '240px', '50%'].map(fieldWidth)).toEqual(['20ch', '12.5rem', '240px', '50%']);
     });
 });
 

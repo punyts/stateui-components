@@ -3,8 +3,8 @@
     min-block-size: 0;
 }
 
-/* fit: a short list that never scrolls keeps no scrollbar gutter, so its rows take its full width */
-:host([fit]) {
+/* overflow: visible: a short list that never scrolls keeps no scrollbar gutter, so its rows take its full width */
+:host([overflow=visible]) {
     --sui-list-gutter: auto;
     --sui-list-overflow-y: hidden;
 }

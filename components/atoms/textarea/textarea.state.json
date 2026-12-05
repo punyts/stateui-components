@@ -14,13 +14,13 @@
     "events": ["change", "input"],
     "commands": ["focus", "clear"],
     "properties": {
-        "value": { "type": "string", "default": "" },
-        "rows": { "type": "integer", "default": 3, "validators": { "range": { "min": 1, "max": 50 } } },
-        "autoGrow": { "type": "boolean", "default": false },
-        "disabled": { "type": "boolean", "default": false },
-        "readonly": { "type": "boolean", "default": false },
-        "required": { "type": "boolean", "default": false },
-        "maxLength": { "type": "integer", "validators": { "range": { "min": 0 } } },
+        "value": { "type": "string", "default": "", "description": "The text in the area; typing writes it" },
+        "rows": { "type": "integer", "default": 3, "validators": { "range": { "min": 1, "max": 50 } }, "description": "How many lines tall the area is" },
+        "autoGrow": { "type": "boolean", "default": false, "description": "Grows the area to fit its text instead of scrolling" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and refuses focus and typing" },
+        "readonly": { "type": "boolean", "default": false, "description": "Lets the user read and select the value but not change it" },
+        "required": { "type": "boolean", "default": false, "description": "Marks the field as one that must be filled for its form to be valid" },
+        "maxLength": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "The most characters the field accepts" },
         "_placeholder": { "type": "string", "kind": "content", "default": "" },
         "_label": { "type": "string", "kind": "content", "default": "Text area" }
     }

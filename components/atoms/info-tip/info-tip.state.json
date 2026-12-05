@@ -13,9 +13,9 @@
         "active": "{color.accent.base}"
     },
     "properties": {
-        "side": { "type": "string", "values": ["top", "bottom", "start", "end"], "default": "top", "reflect": true },
-        "icon": { "type": "icon", "default": "info-circle" },
-        "open": { "type": "boolean", "default": false, "runtime": true, "reflect": true },
+        "side": { "type": "string", "values": ["top", "bottom", "start", "end"], "default": "top", "reflect": true, "description": "Where the note opens beside its button: top, bottom, start or end" },
+        "icon": { "type": "icon", "default": "info-circle", "description": "The icon on the button that opens the note" },
+        "open": { "type": "boolean", "default": false, "runtime": true, "reflect": true, "description": "Set by the component: whether the note is showing; a press or keyboard focus opens it, a press elsewhere or Escape closes it" },
         "_label": { "type": "string", "kind": "content", "default": "More information" },
         "_text": { "type": "string", "kind": "content", "default": "" }
     }

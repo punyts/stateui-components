@@ -25,7 +25,7 @@
     inline-size: min(48rem, calc(100% - 2 * var(--ui-modal-padding)));
 }
 
-:host([width=full]) .dialog {
+:host([width=fill]) .dialog {
     inline-size: calc(100% - 2 * var(--ui-modal-padding));
     block-size: calc(100% - 2 * var(--ui-modal-padding));
 }

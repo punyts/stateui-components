@@ -89,9 +89,9 @@ describe('list in Chromium', () => {
         expect(emptyText(mounted)).toBeUndefined();
     });
 
-    it("should give a fit list's rows its full width, with no scrollbar gutter", async () => {
+    it("should give a list with overflow visible its rows' full width, with no scrollbar gutter", async () => {
         // Arrange
-        const mounted = await mountList(lines(2), { fit: true });
+        const mounted = await mountList(lines(2), { overflow: 'visible' });
 
         // Act
         const scroller = recordList(mounted)?.shadowRoot?.querySelector<HTMLElement>('.list');

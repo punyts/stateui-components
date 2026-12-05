@@ -5,12 +5,12 @@
     "purposes": ["place a picture inside a drawing", "use a map or plan image as a backdrop", "put a photo behind shapes"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
-        "src": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } },
-        "raster": { "type": "object" },
-        "x": { "type": "number", "default": 0 },
-        "y": { "type": "number", "default": 0 },
-        "width": { "type": "number", "validators": { "range": { "min": 0 } } },
-        "height": { "type": "number", "validators": { "range": { "min": 0 } } },
-        "fit": { "type": "string", "values": ["contain", "cover", "stretch"], "default": "contain" }
+        "src": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } }, "description": "A stored PNG, JPEG, GIF or WebP file to draw, by its stream record; used when raster is unset" },
+        "raster": { "type": "object", "description": "A raster image in state, usually linked, drawn in place of src while it holds one" },
+        "x": { "type": "number", "default": 0, "description": "The x coordinate of the image box's top-left corner" },
+        "y": { "type": "number", "default": 0, "description": "The y coordinate of the image box's top-left corner" },
+        "width": { "type": "number", "validators": { "range": { "min": 0 } }, "description": "The width of the image box in drawing units; unset is 0, which draws nothing" },
+        "height": { "type": "number", "validators": { "range": { "min": 0 } }, "description": "The height of the image box in drawing units; unset is 0, which draws nothing" },
+        "fit": { "type": "string", "values": ["contain", "cover", "stretch"], "default": "contain", "description": "How the picture fills its box: contain shows it whole, cover fills the box and cuts the rest, stretch distorts it to the box" }
     }
 }

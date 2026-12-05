@@ -5,7 +5,7 @@
     <div class="header" if="{{ $.loading || ($._title !== '') || ($._subtitle !== '') || $.actions }}">
         <div class="heading">
             <ui-skeleton class="title-skeleton" if="{{ $.loading }}" width="50%"></ui-skeleton>
-            <div class="title" if="{{ !$.loading &amp;&amp; ($._title !== '') }}">{{ $._title }}</div>
+            <div class="title" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}" if="{{ !$.loading &amp;&amp; ($._title !== '') }}">{{ $._title }}</div>
             <div class="subtitle" if="{{ !$.loading &amp;&amp; ($._subtitle !== '') }}">{{ $._subtitle }}</div>
         </div>
         <div class="actions" if="{{ $.actions }}">

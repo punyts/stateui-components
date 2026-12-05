@@ -14,18 +14,19 @@
     },
     "properties": {
         "_title": { "type": "string", "kind": "content", "default": "" },
-        "icon": { "type": "icon", "default": "" },
+        "icon": { "type": "icon", "default": "", "description": "The icon shown before the title in the title bar" },
         "controls": {
             "type": "array",
             "default": ["minimize", "maximize", "close"],
-            "validators": { "eachOf": ["snapLeft", "snapRight", "minimize", "maximize", "close"] }
+            "validators": { "eachOf": ["snapLeft", "snapRight", "minimize", "maximize", "close"] },
+            "description": "The frame buttons shown in the title bar, in order; they raise their events and the app decides what they do"
         },
-        "movable": { "type": "boolean", "default": true },
-        "resizable": { "type": "boolean", "default": true, "reflect": true },
-        "active": { "type": "boolean", "default": false, "reflect": true },
-        "maximized": { "type": "boolean", "default": false, "reflect": true },
-        "minWidth": { "type": "number", "default": 240, "validators": { "range": { "min": 0 } } },
-        "minHeight": { "type": "number", "default": 160, "validators": { "range": { "min": 0 } } },
+        "movable": { "type": "boolean", "default": true, "description": "Whether dragging the title bar or pressing its arrow keys moves the window" },
+        "resizable": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the edges and corners can be dragged, or Shift with an arrow pressed, to resize the window" },
+        "active": { "type": "boolean", "default": false, "reflect": true, "description": "Whether the window is drawn as the active one, with a stronger border and a tinted title bar" },
+        "maximized": { "type": "boolean", "default": false, "reflect": true, "description": "Whether the window is maximized: it cannot be moved or resized and the maximize button offers restore" },
+        "minWidth": { "type": "number", "default": 240, "validators": { "range": { "min": 0 } }, "description": "The narrowest the window can be resized to, in pixels" },
+        "minHeight": { "type": "number", "default": 160, "validators": { "range": { "min": 0 } }, "description": "The shortest the window can be resized to, in pixels" },
         "_moveLabel": { "type": "string", "kind": "content", "default": "Move window" },
         "_snapLeftLabel": { "type": "string", "kind": "content", "default": "Snap left" },
         "_snapRightLabel": { "type": "string", "kind": "content", "default": "Snap right" },
@@ -33,11 +34,11 @@
         "_maximizeLabel": { "type": "string", "kind": "content", "default": "Maximize" },
         "_restoreLabel": { "type": "string", "kind": "content", "default": "Restore" },
         "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },
-        "show": { "type": "object", "default": {}, "runtime": true },
-        "snapLeftGlyph": { "type": "icon", "default": "layout-sidebar", "runtime": true },
-        "snapRightGlyph": { "type": "icon", "default": "layout-sidebar-right", "runtime": true },
-        "minimizeGlyph": { "type": "icon", "default": "minus", "runtime": true },
-        "maximizeGlyph": { "type": "icon", "default": "square", "runtime": true },
-        "closeGlyph": { "type": "icon", "default": "x", "runtime": true }
+        "show": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: which frame buttons from controls are shown" },
+        "snapLeftGlyph": { "type": "icon", "default": "layout-sidebar", "runtime": true, "description": "Set by the component: the icon of the snap left button" },
+        "snapRightGlyph": { "type": "icon", "default": "layout-sidebar-right", "runtime": true, "description": "Set by the component: the icon of the snap right button" },
+        "minimizeGlyph": { "type": "icon", "default": "minus", "runtime": true, "description": "Set by the component: the icon of the minimize button" },
+        "maximizeGlyph": { "type": "icon", "default": "square", "runtime": true, "description": "Set by the component: the icon of the maximize button, which changes to restore while maximized" },
+        "closeGlyph": { "type": "icon", "default": "x", "runtime": true, "description": "Set by the component: the icon of the close button" }
     }
 }

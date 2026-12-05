@@ -14,9 +14,9 @@
     "events": ["input", "change", "search"],
     "commands": ["focus", "clear"],
     "properties": {
-        "value": { "type": "string", "default": "" },
-        "disabled": { "type": "boolean", "default": false },
-        "readonly": { "type": "boolean", "default": false },
+        "value": { "type": "string", "default": "", "description": "The words typed in the box" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys the box out and ignores input" },
+        "readonly": { "type": "boolean", "default": false, "description": "Shows the words without letting them be changed, and hides the clear button" },
         "_placeholder": { "type": "string", "kind": "content", "default": "Search" },
         "_label": { "type": "string", "kind": "content", "default": "Search" },
         "_clearLabel": { "type": "string", "kind": "content", "default": "Clear search" }

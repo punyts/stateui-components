@@ -1,3 +1,5 @@
+@include "truncate.css";
+
 :host { display: inline-flex; max-inline-size: min(100%, var(--ui-chip-max)); vertical-align: middle; }
 .chip {
     box-sizing: border-box;
@@ -13,7 +15,6 @@
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-chip-weight);
     line-height: var(--ui-text-label-leading);
-    white-space: nowrap;
 }
 /* edge: a resting border of chip.edge, solid or dashed; selected, the chip.selected look instead of the tone's solid */
 :host([edge=solid]) .chip { border-color: var(--ui-chip-edge); }
@@ -47,7 +48,6 @@
 button.main { cursor: pointer; }
 button.main:hover:not(:disabled) { box-shadow: inset 0 0 0 var(--ui-border-width-thin) currentColor; }
 .chip:has(.remove) .main { padding-inline-end: var(--ui-space-gap-sm); }
-.text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .glyph { flex: none; }
 .remove {
     display: inline-flex;

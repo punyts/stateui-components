@@ -12,15 +12,17 @@
     },
     "placement": {
         "_tab": { "type": "string", "kind": "content", "default": "" },
-        "icon": { "type": "icon", "default": "" },
-        "badge": { "type": ["string", "number"], "default": "" },
-        "disabled": { "type": "boolean", "default": false }
+        "icon": { "type": "icon", "default": "", "description": "The icon shown before the child's tab label" },
+        "badge": { "type": ["string", "number"], "default": "", "description": "A short count or text shown after the child's tab label, such as a number of unread items" },
+        "disabled": { "type": "boolean", "default": false, "description": "Whether the child's tab is greyed out and cannot be chosen by a press, a key or the select command" }
     },
     "properties": {
-        "active": { "type": "string", "default": "" },
-        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true },
-        "appearance": { "type": "string", "values": ["line", "pill"], "default": "line", "reflect": true },
-        "strip": { "type": "string", "values": ["visible", "hidden"], "default": "visible", "reflect": true },
-        "shown": { "type": "string", "default": "", "runtime": true }
+        "active": { "type": "string", "default": "", "description": "The key of the child whose tab is chosen; the first enabled child is shown while it is empty or names no child" },
+        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Where the tabs sit: horizontal in a row above the panels, vertical in a column beside them" },
+        "appearance": { "type": "string", "values": ["line", "pill"], "default": "line", "reflect": true, "description": "How the tabs look: line underlines the chosen tab over a rule, pill gives each tab a rounded shape and fills the chosen one" },
+        "strip": { "type": "string", "values": ["visible", "hidden"], "default": "visible", "reflect": true, "description": "Whether the row of tabs is shown; hidden keeps only the chosen panel, for tabs switched by other controls" },
+        "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "scroll", "reflect": true, "description": "What happens when the tabs do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each tab label may take before it ends in an ellipsis; 0 lets it wrap freely" },
+        "shown": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the key of the tab shown" }
     }
 }

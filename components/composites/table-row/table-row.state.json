@@ -18,8 +18,9 @@
                 "editable": { "type": "boolean", "default": false },
                 "options": { "type": "map", "items": "string" }
             },
-            "default": {}
+            "default": {},
+            "description": "The row's cells by column key, each with its value or node, alignment, pin and number format; the table builds them from its columns"
         },
-        "group": { "type": "object" }
+        "group": { "type": "object", "description": "The group this row heads when the table groups its records, with its text, grouped column and collapsed flag; unset for a record row" }
     }
 }

@@ -8,18 +8,18 @@
     "commandNeeds": { "expand": "value", "collapse": "value" },
     "shared": { "density": {} },
     "properties": {
-        "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id" },
-        "parentField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "parentId" },
-        "childrenField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "" },
-        "hasChildrenField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "hasChildren" },
-        "labelField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "label" },
-        "expanded": { "type": "array", "default": [] },
-        "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true },
-        "selected": { "type": ["string", "number", "array"] },
-        "rowHeight": { "type": "string", "values": ["sm", "md", "lg", "xl"], "default": "md" },
-        "indent": { "type": "string", "values": ["sm", "md", "lg"], "default": "md", "reflect": true },
-        "records": { "type": ["array", "object"] },
-        "row": { "type": "node", "row": true, "default": { "component": "text", "truncate": 1, "<-_text": "$row.label" } },
+        "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for parents, expanding and selection" },
+        "parentField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "parentId", "description": "The record field that holds the key of the record's parent; a record without one is a root" },
+        "childrenField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field that holds the list of its children's keys; when set it is used instead of parentField" },
+        "hasChildrenField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "hasChildren", "description": "The record field that is true when a record has children not loaded yet, which shows it as openable and raises expand when it opens" },
+        "labelField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "label", "description": "The record field shown as each row's text while row is the default, and used for typing a letter to jump to a record" },
+        "expanded": { "type": "array", "default": [], "description": "The keys of the records whose children are shown" },
+        "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true, "description": "Whether records can be picked: none, single (one at a time) or multi (several)" },
+        "selected": { "type": ["string", "number", "array"], "description": "The key, or list of keys, of the selected records" },
+        "rowHeight": { "type": "string", "values": ["sm", "md", "lg", "xl"], "default": "md", "description": "The fixed height of every row, from the size tokens" },
+        "indent": { "type": "string", "values": ["sm", "md", "lg"], "default": "md", "reflect": true, "description": "How far each level of the tree is indented: sm, md or lg inset space" },
+        "records": { "type": ["array", "object"], "description": "The records of the tree, an array or a map keyed by record key, usually linked to a dataset" },
+        "row": { "type": "node", "row": true, "default": { "component": "text", "truncate": 1, "<-_text": "$row.label" }, "description": "The node drawn for each record, whose links to $row read that record's fields; by default the text of labelField" },
         "body": {
             "type": "object",
             "default": {
@@ -34,7 +34,8 @@
                 "loadingRows": 0,
                 "loadingFirst": 0
             },
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: the record list node that draws the rows"
         }
     }
 }

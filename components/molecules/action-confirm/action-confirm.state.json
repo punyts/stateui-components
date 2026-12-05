@@ -49,7 +49,8 @@
                     "type": "string",
                     "kind": "content"
                 }
-            }
+            },
+            "description": "The facts of the proposed action by key, each a label and a value, listed under the title"
         },
         "status": {
             "type": "string",
@@ -59,11 +60,13 @@
                 "rejected"
             ],
             "default": "pending",
-            "reflect": true
+            "reflect": true,
+            "description": "The decision: pending shows the approve and reject buttons, approved or rejected shows the outcome; the buttons set it"
         },
         "disabled": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Greys out the approve and reject buttons and ignores presses"
         },
         "_approve": {
             "type": "string",

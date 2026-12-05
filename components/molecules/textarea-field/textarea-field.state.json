@@ -30,7 +30,8 @@
     "properties": {
         "value": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "description": "The text typed in the field"
         },
         "rows": {
             "type": "integer",
@@ -40,37 +41,46 @@
                     "min": 1,
                     "max": 50
                 }
-            }
+            },
+            "description": "How many lines tall the box is, from 1 to 50; with autoGrow the least it shows"
         },
         "autoGrow": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Makes the box grow taller with its text instead of scrolling"
         },
         "sendOnEnter": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Makes Enter raise send with the text while Shift+Enter adds a line, as a chat box does"
         },
         "disabled": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Greys the field out and ignores input"
         },
         "readonly": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Shows the value without letting it be changed"
         },
         "titlePosition": {
             "type": "string",
             "values": ["top", "left", "inner", "hidden"],
             "default": "top",
-            "reflect": true
+            "reflect": true,
+            "description": "Where the field's title sits: top above the control, left beside it, inner inside the box, hidden kept only for screen readers"
         },
         "width": {
-            "type": ["string", "integer"],
-            "default": "fill"
+            "type": "string",
+            "default": "fill",
+            "validators": { "pattern": "^(auto|fill|(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%))$" },
+            "description": "How wide the field is: fill as wide as its place, auto as wide as its content, or a length such as 20ch"
         },
         "required": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Marks the field as needing a value and fails the required rule when it is empty"
         },
         "minLength": {
             "type": "integer",
@@ -79,7 +89,8 @@
                 "range": {
                     "min": 0
                 }
-            }
+            },
+            "description": "The fewest characters the text may hold, failing the minLength rule when shorter; 0 for no limit"
         },
         "maxLength": {
             "type": "integer",
@@ -88,39 +99,46 @@
                 "range": {
                     "min": 0
                 }
-            }
+            },
+            "description": "The most characters the text may hold, failing the maxLength rule when longer; 0 for no limit"
         },
         "pattern": {
             "type": "string",
             "default": "",
             "validators": {
                 "regex": 120
-            }
+            },
+            "description": "A regular expression the whole text must match, or a name such as email, url or integer; failing it is the pattern rule"
         },
         "error": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the name of the rule the value fails, empty when it is valid"
         },
         "touched": {
             "type": "boolean",
             "default": false,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: true once the user has left the control, after which each change validates"
         },
         "dirty": {
             "type": "boolean",
             "default": false,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: true while the value differs from the one the field started with"
         },
         "locked": {
             "type": "boolean",
             "default": false,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: true while a form disables the field, on top of its own disabled"
         },
         "message": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the text of _errors for the failing rule, empty when there is none"
         },
         "_label": {
             "type": "string",

@@ -9,7 +9,7 @@
     "commands": ["validate", "focusFirstError", "submit", "reset", "commit"],
     "tokens": {
         "gap": "{space.gap.md}",
-        "width": { "max": "calc({size.control.md} * 16)" },
+        "width": { "md": "calc({size.control.md} * 16)" },
         "summary": {
             "padding": "{space.inset.md}",
             "radius": "{radius.md}",
@@ -17,12 +17,12 @@
         }
     },
     "properties": {
-        "width": { "type": "string", "values": ["readable", "full"], "default": "full", "reflect": true },
-        "validateOn": { "type": "string", "values": ["blur", "change", "submit"], "default": "blur" },
-        "disabled": { "type": "boolean", "default": false },
-        "actions": { "type": "node" },
-        "status": { "type": "string", "values": ["pristine", "dirty", "invalid", "submitting", "submitted"], "default": "pristine", "reflect": true, "runtime": true },
-        "errorCount": { "type": "integer", "default": 0, "runtime": true },
+        "width": { "type": "string", "values": ["md", "fill"], "default": "fill", "reflect": true, "description": "How wide the form is: fill as wide as its place, md at most the width.md token wide, a comfortable reading width" },
+        "validateOn": { "type": "string", "values": ["blur", "change", "submit"], "default": "blur", "description": "When the fields are checked: blur when a field loses focus, change on each change, submit only when the form is submitted" },
+        "disabled": { "type": "boolean", "default": false, "description": "Disables every field inside the form" },
+        "actions": { "type": "node", "description": "The node shown under the fields, usually the submit and reset buttons" },
+        "status": { "type": "string", "values": ["pristine", "dirty", "invalid", "submitting", "submitted"], "default": "pristine", "reflect": true, "runtime": true, "description": "Set by the component: pristine, dirty once a field changes, invalid after a failed check, submitting while it waits, then submitted" },
+        "errorCount": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component: how many fields have an error" },
         "_errorSummary": { "type": "string", "kind": "content", "default": "Please correct the highlighted fields" }
     }
 }

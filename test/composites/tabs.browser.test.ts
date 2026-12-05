@@ -216,6 +216,22 @@ describe('tabs in Chromium', () => {
         expect(strip.scrollLeft).toBeGreaterThan(0);
     });
 
+    it('should wrap the strip onto further lines with overflow wrap', () => {
+        // Arrange
+        const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
+        const mounted = mountComponent('tabs', { children: many, overflow: 'wrap' });
+        (mounted.element as HTMLElement).style.display = 'block';
+        (mounted.element as HTMLElement).style.width = '160px';
+
+        // Act
+        const strip = part(mounted.element, '[role=tablist]') as HTMLElement;
+        const tops = all(mounted.element, '[role=tab]').map((tab) => Math.round(tab.getBoundingClientRect().top));
+
+        // Assert
+        expect(strip.scrollWidth).toBeLessThanOrEqual(strip.clientWidth);
+        expect(new Set(tops).size).toBeGreaterThan(1);
+    });
+
     it('should bring a clicked tab that the strip half hides fully into view', () => {
         // Arrange
         const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };

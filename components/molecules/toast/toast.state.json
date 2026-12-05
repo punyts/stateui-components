@@ -6,13 +6,13 @@
     "events": ["close"],
     "shared": { "tone": { "default": "neutral" } },
     "properties": {
-        "icon": { "type": "icon", "default": "" },
-        "dismissible": { "type": "boolean", "default": true },
+        "icon": { "type": "icon", "default": "", "description": "The icon shown before the title; the tone's own icon when empty" },
+        "dismissible": { "type": "boolean", "default": true, "description": "Shows a close button, whose press raises close" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_text": { "type": "string", "kind": "content", "default": "Message" },
         "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },
-        "action": { "type": "node" },
-        "glyph": { "type": "icon", "default": "", "runtime": true },
-        "closeGlyph": { "type": "icon", "default": "x", "runtime": true }
+        "action": { "type": "node", "description": "A node shown beside the text, such as a button that undoes what the message reports" },
+        "glyph": { "type": "icon", "default": "", "runtime": true, "description": "Set by the component while the app runs: the icon drawn, icon or else the tone's own" },
+        "closeGlyph": { "type": "icon", "default": "x", "runtime": true, "description": "Set by the component while the app runs: the icon of the close button" }
     }
 }

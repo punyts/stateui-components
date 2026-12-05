@@ -5,11 +5,11 @@
     "purposes": ["light a 3D scene", "add a spotlight or sun to a 3D scene", "cast shadows in a 3D scene"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
-        "kind": { "type": "string", "values": ["ambient", "directional", "point", "spot"], "default": "directional" },
-        "color": { "type": "string", "validators": { "color": true } },
-        "intensity": { "type": "number", "validators": { "range": { "min": 0, "max": 100 } }, "default": 1 },
-        "position": { "type": "array", "validators": { "vector": 3 }, "default": [5, 10, 5] },
-        "target": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 0] },
-        "shadows": { "type": "boolean", "default": false }
+        "kind": { "type": "string", "values": ["ambient", "directional", "point", "spot"], "default": "directional", "description": "The kind of light: ambient lights everything evenly, directional shines one way like the sun, point shines out from a place, spot shines a cone at a target" },
+        "color": { "type": "string", "validators": { "color": true }, "description": "The colour of the light" },
+        "intensity": { "type": "number", "validators": { "range": { "min": 0, "max": 100 } }, "default": 1, "description": "How bright the light is; 1 is normal" },
+        "position": { "type": "array", "validators": { "vector": 3 }, "default": [5, 10, 5], "description": "Where the light stands, as [x, y, z] in scene units; ambient light ignores it" },
+        "target": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 0], "description": "The point a directional or spot light shines at, as [x, y, z] in scene units" },
+        "shadows": { "type": "boolean", "default": false, "description": "Makes the light cast shadows from meshes that have castShadow onto meshes that have receiveShadow" }
     }
 }

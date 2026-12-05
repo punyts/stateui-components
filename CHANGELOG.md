@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased
+- **One behaviour vocabulary** (docs/design/component-behaviour-vocabulary.md). Breaking, all with today's look as the
+  default:
+  - Strips take `overflow`: `tabs` `wrap | scroll` (default scroll); `segmented`, `breadcrumb`, `chipList`,
+    `pagination` and `actionBar` `wrap | scroll` (default wrap); `toolbar` `shrink | wrap | scroll` (default shrink),
+    replacing `toolbar.wrap`. A scrolling strip keeps each item at its width and scrolls sideways with no scrollbar.
+  - Boxes take `overflow`: `panel` `visible | scroll` replaces `panel.scroll`; `list` `scroll | visible` replaces
+    `list.fit`.
+  - Labels take `truncate` as `text` does (0 wraps, 1 to 20 lines then an ellipsis): `button`, `toggleButton`,
+    `badge`, `chip`, `tabs` and `segmented` (default 1), `menuItem`, `card` (title) and `stat` (label) (default 0).
+    The rules are one shared sheet, `src/shared/css/truncate.css`.
+  - Widths: `button` and `toggleButton` take `width: auto | fill` in place of `fill`; `modal.width` `full` is
+    `fill`; `form.width` `readable` is `md` (token `width.md`); a field's `width` is `auto`, `fill` or a length
+    with a unit (`20ch`, `12rem`), no longer a bare number of characters.
+  - `breadcrumb`'s runtime list of collapsed crumbs is `hiddenCrumbs`.
+  Every property that is not content has a `description`. Tests: `test/catalog.test.ts` ("should describe every
+  property…"), `src/shared/field/field.test.ts`, `test/composites/tabs.browser.test.ts` ("should wrap the strip…"),
+  `test/atoms/button.browser.test.ts` ("should keep a long title on one line…"), and the renamed cases in the list,
+  form, text field and select field suites. The bundle gate's baseline rises to 363,431 bytes.
 - **The presets are gone.** Breaking: `presets/` (clean, moody, playful, professional) and the build's
   `presetsDir` are removed; themes to start from are the theme org's (docs/design/shared-themes.md).
 - **The tabs test types its host.** Fix: `test/composites/tabs.browser.test.ts` set `style` on an `Element`, which

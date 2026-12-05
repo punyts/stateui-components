@@ -23,28 +23,32 @@
             "validators": {
                 "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
             },
-            "default": "id"
+            "default": "id",
+            "description": "The record field that identifies each card"
         },
         "columnField": {
             "type": "string",
             "validators": {
                 "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
             },
-            "default": "column"
+            "default": "column",
+            "description": "The record field whose value puts the card in the column with that key; moving a card writes it"
         },
         "orderField": {
             "type": "string",
             "validators": {
                 "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$"
             },
-            "default": ""
+            "default": "",
+            "description": "The numeric record field that orders cards inside a column and is written when a card is reordered; empty keeps record order"
         },
         "labelField": {
             "type": "string",
             "validators": {
                 "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
             },
-            "default": "title"
+            "default": "title",
+            "description": "The record field shown as the title of the default card when no card node is given"
         },
         "columns": {
             "type": "map",
@@ -64,7 +68,8 @@
                     },
                     "default": 0
                 }
-            }
+            },
+            "description": "The columns in order, keyed by the columnField value they hold, each with a title and an optional card limit"
         },
         "cardHeight": {
             "type": "string",
@@ -74,25 +79,30 @@
                 "lg"
             ],
             "default": "md",
-            "reflect": true
+            "reflect": true,
+            "description": "The fixed height of each card slot: sm, md or lg"
         },
         "movable": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Whether cards can be picked up and moved by pointer or keyboard"
         },
         "bare": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Draws the columns as their cards alone, with no headers, fill or padding"
         },
         "records": {
             "type": [
                 "array",
                 "object"
-            ]
+            ],
+            "description": "The records shown as cards, an array or a keyed map"
         },
         "card": {
             "type": "node",
-            "row": true
+            "row": true,
+            "description": "The node drawn for each record, with $row linking to its fields; without one a card shows the labelField"
         },
         "_limitExceeded": {
             "type": "string",
@@ -113,17 +123,20 @@
         "announcement": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: the screen reader message about the last card picked up, moved or dropped"
         },
         "cols": {
             "type": "object",
             "default": {},
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: each column's title, card count, limit and drawing state"
         },
         "orders": {
             "type": "object",
             "default": {},
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: the card keys of each column in their order"
         }
     }
 }

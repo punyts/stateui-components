@@ -7,14 +7,14 @@
     "commands": ["open", "close"],
     "shared": { "tone": { "default": "info" }, "variant": { "default": "soft" } },
     "properties": {
-        "icon": { "type": "icon", "default": "" },
-        "dismissible": { "type": "boolean", "default": false },
-        "open": { "type": "boolean", "default": true, "reflect": true },
+        "icon": { "type": "icon", "default": "", "description": "The icon at the start of the message; empty uses the default icon of the tone" },
+        "dismissible": { "type": "boolean", "default": false, "description": "Shows a close button that hides the alert and raises close" },
+        "open": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the alert shows; the close button and the close command set it to false, the open command to true" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_text": { "type": "string", "kind": "content", "default": "Message" },
         "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },
-        "actions": { "type": "node" },
-        "glyph": { "type": "icon", "default": "", "runtime": true },
-        "closeGlyph": { "type": "icon", "default": "x", "runtime": true }
+        "actions": { "type": "node", "description": "A node of buttons or links shown under the text" },
+        "glyph": { "type": "icon", "default": "", "runtime": true, "description": "Set by the component while the app runs: the icon shown, icon or else the default of the tone" },
+        "closeGlyph": { "type": "icon", "default": "x", "runtime": true, "description": "Set by the component while the app runs: the icon of the close button" }
     }
 }

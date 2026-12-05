@@ -119,10 +119,13 @@ interface CommandHost {
 /** The ids the field views give the help text and the error text; `describedBy` returns them */
 export const FIELD_IDS = { help: 'help', error: 'error' } as const;
 
-/** The field's width as a CSS length. A count that is not a positive integer, and any other word, mean `fill` */
+/** A length the `width` property may name besides `auto` and `fill`: a number with a ch, rem, px or % unit */
+const FIELD_LENGTH = /^(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%)$/;
+
+/** The field's width as a CSS length: `auto` fits the content, a length is itself, and `fill` or anything else fills the place */
 export function fieldWidth(width: unknown): string {
     if (width === 'auto') return 'fit-content';
-    if (typeof width === 'number' && Number.isInteger(width) && width > 0) return `${width}ch`;
+    if (typeof width === 'string' && FIELD_LENGTH.test(width)) return width;
     return '100%';
 }
 

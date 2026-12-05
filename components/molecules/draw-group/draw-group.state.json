@@ -6,6 +6,6 @@
     "includes": ["paint", "transform", "interaction", "motion"],
     "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup", "drawRepeat"],
     "properties": {
-        "clip": { "type": "node", "childComponents": ["rect", "circle", "ellipse", "polygon", "path"] }
+        "clip": { "type": "node", "childComponents": ["rect", "circle", "ellipse", "polygon", "path"], "description": "A shape the group is clipped to: only the parts of its shapes inside it are drawn" }
     }
 }

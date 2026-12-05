@@ -386,4 +386,21 @@ describe('button in Chromium', () => {
         // Assert
         expect(native(mounted.element).textContent?.trim()).toBe('Save');
     });
+
+    it('should keep a long title on one line by default and let it wrap with truncate 0', () => {
+        // Arrange
+        const title = 'A very long button title that cannot fit in the room it has';
+        const one = mountComponent('button', { _title: title });
+        const wrapping = mountComponent('button', { _title: title, truncate: 0 });
+        for (const mounted of [one, wrapping]) mounted.host.style.inlineSize = '120px';
+
+        // Act
+        const label = (mounted: MountedComponent): HTMLElement => mounted.element.shadowRoot?.querySelector('.label') as HTMLElement;
+        const lineHeight = parseFloat(getComputedStyle(label(one)).lineHeight);
+
+        // Assert
+        expect(getComputedStyle(label(one)).textOverflow).toBe('ellipsis');
+        expect(label(one).getBoundingClientRect().height).toBeLessThan(lineHeight * 1.5);
+        expect(label(wrapping).getBoundingClientRect().height).toBeGreaterThan(lineHeight * 1.5);
+    });
 });

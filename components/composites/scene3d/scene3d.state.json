@@ -12,8 +12,8 @@
     },
     "childComponents": ["camera", "light", "mesh", "model", "group3d", "repeat3d", "label3d"],
     "properties": {
-        "background": { "type": "string", "validators": { "color": true } },
-        "environment": { "type": "string", "values": ["none", "studio", "daylight", "neutral"], "default": "studio" },
+        "background": { "type": "string", "validators": { "color": true }, "description": "The colour behind the scene, a colour or a token; unset uses the scene3d.background token" },
+        "environment": { "type": "string", "values": ["none", "studio", "daylight", "neutral"], "default": "studio", "description": "The preset lighting: studio a soft key, fill and rim light, daylight a sky and sun, neutral even light, none only the scene's own lights" },
         "fog": {
             "type": "object",
             "validators": {
@@ -22,15 +22,17 @@
                     "near": { "type": "number", "validators": { "range": { "min": 0 } } },
                     "far": { "type": "number", "validators": { "range": { "min": 0 } } }
                 }
-            }
+            },
+            "description": "Fog that fades distant shapes into a colour, from the near distance to the far one"
         },
-        "controls": { "type": "string", "values": ["none", "orbit", "pan"], "default": "none" },
+        "controls": { "type": "string", "values": ["none", "orbit", "pan"], "default": "none", "description": "How the user moves the camera with a drag, the wheel or keys: orbit turns around its target, pan slides it, none fixes it" },
         "keys": {
             "type": "array",
             "default": [],
             "validators": {
                 "eachOf": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Enter", "Escape", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
-            }
+            },
+            "description": "The keys the scene takes while focused, each raising the key event instead of scrolling the page, for games"
         },
         "play": {
             "type": "object",
@@ -39,10 +41,11 @@
                     "running": { "type": "boolean" },
                     "gravity": { "type": "array", "validators": { "vector": 3 } }
                 }
-            }
+            },
+            "description": "The game loop: while running is true bodies move by their velocity, held control keys and the gravity vector"
         },
-        "exportRequest": { "type": "any" },
-        "exported": { "type": "object", "default": {} },
+        "exportRequest": { "type": "any", "description": "Any value that, while set and different from the last export's request, saves the scene as a GLB file" },
+        "exported": { "type": "object", "default": {}, "description": "Set by the scene after an export: the request it answered and a reference to the saved GLB file" },
         "_title": { "type": "string", "kind": "content", "default": "3D scene" },
         "_description": { "type": "string", "kind": "content", "default": "" },
         "_fallback": { "type": "string", "kind": "content", "default": "This 3D scene cannot be shown in this browser." }

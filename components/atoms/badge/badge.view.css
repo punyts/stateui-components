@@ -1,8 +1,11 @@
-:host { display: inline-flex; vertical-align: middle; }
+@include "truncate.css";
+
+:host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
 .badge {
     display: inline-flex;
     align-items: center;
     gap: var(--ui-space-gap-sm);
+    max-inline-size: 100%;
     padding: var(--ui-badge-padding-block) var(--ui-badge-padding-inline);
     border: var(--ui-border-width-thin) solid transparent;
     border-radius: var(--ui-radius-full);
@@ -12,7 +15,6 @@
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-text-label-weight);
     line-height: var(--ui-text-label-leading);
-    white-space: nowrap;
 }
 /* edge: a border of badge.edge, solid or dashed, beside the tone's fill and words */
 :host([edge=solid]) .badge { border-color: var(--ui-badge-edge); }

@@ -13,13 +13,13 @@
         "scrollbar": "{color.text.muted}"
     },
     "properties": {
-        "app": { "type": "string", "default": "" },
-        "appScreen": { "type": "string", "default": "" },
-        "width": { "type": "number", "default": 800, "validators": { "range": { "min": 1, "max": 10000 } } },
-        "height": { "type": "number", "default": 600, "validators": { "range": { "min": 1, "max": 10000 } } },
-        "fill": { "type": "boolean", "default": false, "reflect": true },
-        "live": { "type": "boolean", "default": false, "reflect": true },
-        "active": { "type": "boolean", "default": true },
+        "app": { "type": "string", "default": "", "description": "The name of the app shown inside the node; empty shows the label" },
+        "appScreen": { "type": "string", "default": "", "description": "The screen of the app inside to show; changing it moves that app there, empty keeps its own first screen" },
+        "width": { "type": "number", "default": 800, "validators": { "range": { "min": 1, "max": 10000 } }, "description": "The width in pixels the app inside is laid out at, unless fill is on" },
+        "height": { "type": "number", "default": 600, "validators": { "range": { "min": 1, "max": 10000 } }, "description": "The height in pixels the app inside is laid out at, unless fill is on" },
+        "fill": { "type": "boolean", "default": false, "reflect": true, "description": "Gives the app inside the size of its node instead of width by height" },
+        "live": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the app inside take input; off shows an inert preview that raises press and menu instead" },
+        "active": { "type": "boolean", "default": true, "description": "Whether the app inside is mounted at all; off unmounts it and shows the label" },
         "_label": { "type": "string", "kind": "content", "default": "App" }
     }
 }

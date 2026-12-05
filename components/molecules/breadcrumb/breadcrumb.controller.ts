@@ -19,15 +19,15 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
  * Lays the trail out in the runtime property `crumbs`: an `item` is a button that raises `select` with its key, the
  * `current` item is plain text with `aria-current="page"`, and a trail with more items than `maxVisible` has one `more`
  * crumb that holds the collapsed middle items as a `menu` (E5.11). The menu is a node written under the runtime branch
- * `$.runtime.nodes.<path>.overflow.menu` (the holder `overflow` is aliased at `overflow`, as `toastRegion` does for its items), never into `$.app`: the locale step would replace a node
+ * `$.runtime.nodes.<path>.hiddenCrumbs.menu` (the holder `hiddenCrumbs` is aliased at `hiddenCrumbs`, as `toastRegion` does for its items), never into `$.app`: the locale step would replace a node
  * written whole there. Its items are `menuItem`s keyed like the trail, so a choice in it raises the menu's `select` with the
  * item's key, which this component raises again as its own `select`. The current item is never collapsed
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const runtime = runtimePath(basePath);
-    const holderPath = `${runtime}.overflow`;
+    const holderPath = `${runtime}.hiddenCrumbs`;
     const menuPath = `${holderPath}.menu`;
-    const aliasPath = `${basePath}.overflow`;
+    const aliasPath = `${basePath}.hiddenCrumbs`;
     const crumbsPath = `${basePath}.crumbs`;
     let disposed = false;
     let menuWritten = false;
@@ -110,12 +110,12 @@ export default function controller({ element, store, basePath }: ControllerConte
     const watched = [`${basePath}.items`, `${basePath}.items.$all`, `${basePath}.current`, `${basePath}.maxVisible`, `${basePath}._more`, '$.locale'];
     store.on(watched, schedule);
     draw();
-    //the controller runs while the node renders, and removing the default of `overflow` there would render the node again
+    //the controller runs while the node renders, and removing the default of `hiddenCrumbs` there would render the node again
     queueMicrotask(() => {
         if (disposed) return;
         if (store.get<unknown>(aliasPath) !== undefined) store.delete(aliasPath);
         store.link(aliasPath, holderPath, { allowMissing: true });
-        //a binding on `overflow` is not told about the link, so the crumbs are drawn again, now ready to render the menu
+        //a binding on `hiddenCrumbs` is not told about the link, so the crumbs are drawn again, now ready to render the menu
         aliased = true;
         draw();
     });

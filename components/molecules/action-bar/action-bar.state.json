@@ -14,7 +14,8 @@
         "danger": "{color.danger.base}"
     },
     "properties": {
-        "selected": { "type": ["string", "number", "array"] },
+        "selected": { "type": ["string", "number", "array"], "description": "The selected records to act on, usually linked to the selected of a table or list; the bar shows while it holds any" },
+        "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "wrap", "reflect": true, "description": "What happens when the count and the actions do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
         "actions": {
             "type": "map",
             "default": {},
@@ -23,12 +24,13 @@
                 "icon": { "type": "icon", "default": "" },
                 "tone": { "type": "string", "values": ["neutral", "danger"], "default": "neutral" },
                 "disabled": { "type": "boolean", "default": false }
-            }
+            },
+            "description": "The bulk action buttons by key, each with a label, icon, tone and disabled; a press raises action with the key"
         },
         "_label": { "type": "string", "kind": "content", "default": "Bulk actions" },
         "_count": { "type": "string", "kind": "content", "default": "{count} selected" },
         "_clear": { "type": "string", "kind": "content", "default": "Clear selection" },
-        "count": { "type": "integer", "default": 0, "runtime": true },
-        "countText": { "type": "string", "default": "", "runtime": true }
+        "count": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component while the app runs: how many records selected holds" },
+        "countText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: _count with {count} filled in, shown at the start of the bar" }
     }
 }

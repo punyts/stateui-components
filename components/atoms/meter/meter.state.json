@@ -14,18 +14,18 @@
     },
     "properties": {
         "_label": { "type": "string", "kind": "content", "default": "Meter" },
-        "value": { "type": "number", "default": 0 },
-        "min": { "type": "number", "default": 0 },
-        "max": { "type": "number", "default": 100 },
-        "low": { "type": "number" },
-        "high": { "type": "number" },
-        "optimum": { "type": "number" },
-        "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number" },
-        "currency": { "type": "string", "validators": { "pattern": "^[A-Z]{3}$" } },
-        "fractionDigits": { "type": "integer", "validators": { "range": { "min": 0, "max": 10 } } },
-        "showValue": { "type": "boolean", "default": true },
-        "level": { "type": "string", "values": ["good", "warning", "danger"], "default": "good", "reflect": true, "runtime": true },
-        "share": { "type": "number", "default": 0, "runtime": true },
-        "valueText": { "type": "string", "default": "", "runtime": true }
+        "value": { "type": "number", "default": 0, "description": "The measured value shown by the fill" },
+        "min": { "type": "number", "default": 0, "description": "The lowest value of the scale" },
+        "max": { "type": "number", "default": 100, "description": "The highest value of the scale" },
+        "low": { "type": "number", "description": "Where the low range ends; values below it are in the low range" },
+        "high": { "type": "number", "description": "Where the high range starts; values above it are in the high range" },
+        "optimum": { "type": "number", "description": "The best value: its range is good, the next range a warning and the far one danger; unset is the middle of the scale" },
+        "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number", "description": "How the value is written: number, percent from a 0 to 1 value, currency, or duration from seconds" },
+        "currency": { "type": "string", "validators": { "pattern": "^[A-Z]{3}$" }, "description": "The ISO 4217 code, such as EUR, used when format is currency" },
+        "fractionDigits": { "type": "integer", "validators": { "range": { "min": 0, "max": 10 } }, "description": "The digits after the decimal separator; unset uses the locale's own" },
+        "showValue": { "type": "boolean", "default": true, "description": "Shows the written value beside the label" },
+        "level": { "type": "string", "values": ["good", "warning", "danger"], "default": "good", "reflect": true, "runtime": true, "description": "Set by the component: good, warning or danger, from where the value lies against low, high and optimum; colours the fill" },
+        "share": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: where the value lies from min to max, from 0 to 1" },
+        "valueText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the value written in format and the app's language" }
     }
 }

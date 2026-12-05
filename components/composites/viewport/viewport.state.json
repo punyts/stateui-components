@@ -14,16 +14,16 @@
         "height": "calc({size.control.md} * 10)"
     },
     "properties": {
-        "content": { "type": "node" },
-        "x": { "type": "number", "default": 0 },
-        "y": { "type": "number", "default": 0 },
-        "zoom": { "type": "number", "default": 1, "validators": { "range": { "min": 0.01, "max": 100 } } },
-        "minZoom": { "type": "number", "default": 0.1, "validators": { "range": { "min": 0.01, "max": 100 } } },
-        "maxZoom": { "type": "number", "default": 4, "validators": { "range": { "min": 0.01, "max": 100 } } },
-        "inset": { "type": "object", "default": {} },
-        "grid": { "type": "boolean", "default": false, "reflect": true },
-        "pannable": { "type": "boolean", "default": true },
-        "hand": { "type": "boolean", "default": false },
+        "content": { "type": "node", "description": "The node that is panned and zoomed" },
+        "x": { "type": "number", "default": 0, "description": "Where the content's origin stands across the viewport, in pixels; dragging changes it and writing it moves the view" },
+        "y": { "type": "number", "default": 0, "description": "Where the content's origin stands down the viewport, in pixels; dragging changes it and writing it moves the view" },
+        "zoom": { "type": "number", "default": 1, "validators": { "range": { "min": 0.01, "max": 100 } }, "description": "The scale the content is drawn at, kept between minZoom and maxZoom" },
+        "minZoom": { "type": "number", "default": 0.1, "validators": { "range": { "min": 0.01, "max": 100 } }, "description": "The smallest zoom the viewport allows" },
+        "maxZoom": { "type": "number", "default": 4, "validators": { "range": { "min": 0.01, "max": 100 } }, "description": "The largest zoom the viewport allows" },
+        "inset": { "type": "object", "default": {}, "description": "The part of the viewport something covers, as { top, right, bottom, left } in pixels; fit, center and zoom commands work in the area left free" },
+        "grid": { "type": "boolean", "default": false, "reflect": true, "description": "Whether a dot grid that pans and zooms with the content is drawn behind it" },
+        "pannable": { "type": "boolean", "default": true, "description": "Whether dragging, pinching and the wheel move the view; the keys and commands still do when it is off" },
+        "hand": { "type": "boolean", "default": false, "description": "Whether every press pans, as with a hand tool or a held Space, so the content gets no presses or clicks" },
         "_label": { "type": "string", "kind": "content", "default": "Canvas" }
     }
 }

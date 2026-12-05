@@ -5,6 +5,6 @@
     "purposes": ["draw a line through several points", "draw a route or a zigzag", "draw a hand-made line graph"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
-        "points": { "type": "array", "validators": { "points": true } }
+        "points": { "type": "array", "validators": { "points": true }, "description": "The points the line passes through in order, as [[x, y], ...]; it is not closed" }
     }
 }

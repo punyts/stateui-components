@@ -38,11 +38,13 @@
     "properties": {
         "value": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "description": "The text of the message being written; cleared when it is sent"
         },
         "attachments": {
             "type": "array",
-            "default": []
+            "default": [],
+            "description": "The file records of the uploaded attachments, never the bytes; each file is uploaded here and cleared on send"
         },
         "suggestions": {
             "type": "map",
@@ -56,25 +58,30 @@
                     "type": "string",
                     "kind": "content"
                 }
-            }
+            },
+            "description": "Suggested prompts by key, each a label and the prompt it sends, shown as chips while the text is empty"
         },
         "streaming": {
             "type": "boolean",
             "default": false,
-            "reflect": true
+            "reflect": true,
+            "description": "True while a reply streams: the send button gives way to a stop button that raises stop, and Enter does not send"
         },
         "disabled": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Greys the composer out and ignores input"
         },
         "attach": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Shows the attach button and takes files from a drop or a paste"
         },
-        "sendIcon": { "type": "icon", "default": "arrow-up" },
+        "sendIcon": { "type": "icon", "default": "arrow-up", "description": "The icon of the send button" },
         "accept": {
             "type": "array",
-            "default": []
+            "default": [],
+            "description": "The media types of files that may be attached, within the allowed list; empty takes every allowed type"
         },
         "maxFiles": {
             "type": "integer",
@@ -84,7 +91,8 @@
                     "min": 1,
                     "max": 20
                 }
-            }
+            },
+            "description": "The most files one message may carry"
         },
         "maxSize": {
             "type": "integer",
@@ -94,38 +102,45 @@
                     "min": 1,
                     "max": 104857600
                 }
-            }
+            },
+            "description": "The largest file that may be attached, in bytes, at most 100 MB"
         },
         "rows": {
             "type": "object",
             "default": {},
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the attachments listed above the text, done or uploading with progress"
         },
         "canSend": {
             "type": "boolean",
             "default": false,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: true when there is text or an attachment and no upload is under way"
         },
         "uploading": {
             "type": "boolean",
             "default": false,
             "runtime": true,
-            "exposed": true
+            "exposed": true,
+            "description": "Set by the component while the app runs: true while a file is being uploaded"
         },
         "types": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the accept attribute of the file picker, built from accept"
         },
         "error": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the code of the last failed file check or upload, empty when none"
         },
         "message": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the text of _errors for error, shown under the composer"
         },
         "_label": {
             "type": "string",

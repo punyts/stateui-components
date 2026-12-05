@@ -35,7 +35,8 @@
                     "type": "string",
                     "kind": "content"
                 }
-            }
+            },
+            "description": "The sources, a keyed map numbered from 1 in key order, each with a _title, a url and an _excerpt"
         },
         "_label": {
             "type": "string",
@@ -45,7 +46,8 @@
         "rows": {
             "type": "object",
             "default": {},
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the numbered rows the view draws, with their links and hosts"
         }
     }
 }

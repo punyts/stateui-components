@@ -12,14 +12,14 @@
         "gap": "{space.gap.md}"
     },
     "properties": {
-        "open": { "type": "boolean", "default": false },
-        "side": { "type": "string", "values": ["end", "start", "bottom"], "default": "end", "reflect": true },
-        "dismissible": { "type": "boolean", "default": true },
+        "open": { "type": "boolean", "default": false, "description": "Whether the drawer is open" },
+        "side": { "type": "string", "values": ["end", "start", "bottom"], "default": "end", "reflect": true, "description": "The edge the drawer slides in from: end, start or bottom" },
+        "dismissible": { "type": "boolean", "default": true, "description": "Whether a close button, Escape and a press on the backdrop close the drawer" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },
-        "header": { "type": "node" },
-        "body": { "type": "node" },
-        "footer": { "type": "node" },
-        "closeGlyph": { "type": "icon", "default": "x", "runtime": true }
+        "header": { "type": "node", "description": "A node shown in the header in place of the title" },
+        "body": { "type": "node", "description": "The node shown as the drawer's content" },
+        "footer": { "type": "node", "description": "A node shown at the bottom of the drawer, such as its actions" },
+        "closeGlyph": { "type": "icon", "default": "x", "runtime": true, "description": "Set by the component: the icon the close button draws" }
     }
 }

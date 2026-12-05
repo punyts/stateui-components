@@ -10,7 +10,7 @@
     },
     "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup", "drawRepeat"],
     "properties": {
-        "renderer": { "type": "string", "values": ["svg", "canvas"], "default": "svg", "reflect": true },
+        "renderer": { "type": "string", "values": ["svg", "canvas"], "default": "svg", "reflect": true, "description": "How the shapes are drawn: svg as vector elements, canvas as pixels on a canvas, faster for many shapes" },
         "viewBox": {
             "type": "object",
             "validators": {
@@ -20,10 +20,11 @@
                     "width": { "type": "number", "required": true, "validators": { "range": { "min": 0 } } },
                     "height": { "type": "number", "required": true, "validators": { "range": { "min": 0 } } }
                 }
-            }
+            },
+            "description": "The part of drawing space shown, as { x, y, width, height } in drawing units; without one the drawing shows the bounds of its shapes"
         },
-        "fit": { "type": "string", "values": ["contain", "cover", "stretch"], "default": "contain" },
-        "passThrough": { "type": "boolean", "default": false, "reflect": true },
+        "fit": { "type": "string", "values": ["contain", "cover", "stretch"], "default": "contain", "description": "How the viewBox fills the drawing's box: contain shows it whole and centred, cover fills the box and crops, stretch fills it unevenly" },
+        "passThrough": { "type": "boolean", "default": false, "reflect": true, "description": "Lets a press anywhere on the drawing reach what lies under it, for a decoration laid over other parts" },
         "paints": {
             "type": "map",
             "default": {},
@@ -39,7 +40,8 @@
                 },
                 "angle": { "type": "number" },
                 "center": { "type": "array", "validators": { "vector": 2 } }
-            }
+            },
+            "description": "Named linear or radial gradients, each with colour stops, that a shape's fill or stroke uses by name"
         },
         "_title": { "type": "string", "kind": "content", "default": "Drawing" },
         "_description": { "type": "string", "kind": "content", "default": "" }

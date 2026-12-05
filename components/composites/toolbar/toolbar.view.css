@@ -24,8 +24,20 @@
     align-items: flex-start;
 }
 
-:host([wrap]) .row {
+/* overflow: shrink (the default) narrows the controls to share one line, wrap moves those that do not fit to further
+   lines, scroll keeps them at their width on one line that scrolls sideways */
+:host([overflow=wrap]) .row {
     flex-wrap: wrap;
+}
+
+:host([overflow=scroll]) .row {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+:host([overflow=scroll]) .row > sui-node > * {
+    flex: none;
 }
 
 :host([align=center]) .row {
@@ -43,11 +55,11 @@
 /* A phone has no room for a toolbar on one line: when the layout it sits in is below the sm breakpoint it wraps, and
    no item is wider than the bar. The host is no container itself, so a toolbar in a row keeps its content width */
 @container (width < 480px) {
-    .row {
+    :host(:not([overflow=scroll])) .row {
         flex-wrap: wrap;
     }
 
-    .row > sui-node > * {
+    :host(:not([overflow=scroll])) .row > sui-node > * {
         max-inline-size: 100%;
     }
 

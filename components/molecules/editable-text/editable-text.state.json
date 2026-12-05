@@ -11,13 +11,13 @@
         "radius": "{radius.sm}"
     },
     "properties": {
-        "value": { "type": "string", "default": "" },
-        "level": { "type": "string", "values": ["body", "title", "heading"], "default": "body", "reflect": true },
-        "required": { "type": "boolean", "default": false },
-        "maxLength": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } } },
-        "disabled": { "type": "boolean", "default": false },
-        "editing": { "type": "boolean", "default": false, "runtime": true, "reflect": true },
-        "draft": { "type": "string", "default": "", "runtime": true },
+        "value": { "type": "string", "default": "", "description": "The text shown; a press turns it into an input, and Enter or leaving it writes the trimmed text here" },
+        "level": { "type": "string", "values": ["body", "title", "heading"], "default": "body", "reflect": true, "description": "The type style of the text: body, title or heading" },
+        "required": { "type": "boolean", "default": false, "description": "Drops an edit that leaves the text empty, keeping the last value" },
+        "maxLength": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "The most characters the input takes; 0 for no limit" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys the text out and stops it turning into an input" },
+        "editing": { "type": "boolean", "default": false, "runtime": true, "reflect": true, "description": "Set by the component while the app runs: true while the input is shown in place of the text" },
+        "draft": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the text in the input while editing, written to value on commit" },
         "_label": { "type": "string", "kind": "content", "default": "Text" },
         "_placeholder": { "type": "string", "kind": "content", "default": "" },
         "_hint": { "type": "string", "kind": "content", "default": "Press to edit" }

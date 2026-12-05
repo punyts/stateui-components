@@ -15,15 +15,15 @@
         "scrollbar": "{color.text.muted}"
     },
     "properties": {
-        "address": { "type": "string", "default": "" },
-        "appScreen": { "type": "string", "default": "" },
-        "reads": { "type": "array", "default": ["data", "route"], "validators": { "eachOf": ["data", "route", "app", "screens", "theme"] } },
-        "state": { "type": "object", "default": {}, "runtime": true, "exposed": true },
-        "width": { "type": "number", "default": 800, "validators": { "range": { "min": 1, "max": 10000 } } },
-        "height": { "type": "number", "default": 600, "validators": { "range": { "min": 1, "max": 10000 } } },
-        "fill": { "type": "boolean", "default": false, "reflect": true },
-        "live": { "type": "boolean", "default": false, "reflect": true },
-        "active": { "type": "boolean", "default": true },
+        "address": { "type": "string", "default": "", "description": "The statenet address of the app to frame, owner/key/name: an app or a person's instance of one" },
+        "appScreen": { "type": "string", "default": "", "description": "The screen of the framed app to show; empty shows its home screen, and a change moves the framed app there" },
+        "reads": { "type": "array", "default": ["data", "route"], "validators": { "eachOf": ["data", "route", "app", "screens", "theme"] }, "description": "The branches of the framed app's state to copy live into state: data, route, app, screens and theme" },
+        "state": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: a read-only live copy of the framed app's state branches that reads names" },
+        "width": { "type": "number", "default": 800, "validators": { "range": { "min": 1, "max": 10000 } }, "description": "The width in pixels the framed app is drawn at when fill is off" },
+        "height": { "type": "number", "default": 600, "validators": { "range": { "min": 1, "max": 10000 } }, "description": "The height in pixels the framed app is drawn at when fill is off" },
+        "fill": { "type": "boolean", "default": false, "reflect": true, "description": "Draws the framed app at the size the frame's place gives it instead of at width by height" },
+        "live": { "type": "boolean", "default": false, "reflect": true, "description": "Whether the framed app runs and takes its own input; off shows an inert preview that raises press and menu" },
+        "active": { "type": "boolean", "default": true, "description": "Whether the frame mounts the app at all; off shows the label instead" },
         "_label": { "type": "string", "kind": "content", "default": "App" }
     }
 }

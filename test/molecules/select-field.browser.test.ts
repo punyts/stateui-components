@@ -66,7 +66,7 @@ describe('selectField in Chromium', () => {
 
     it('should end a label wider than the field in an ellipsis', () => {
         // Act
-        const select = control(mountComponent('selectField', { _label: 'Model', titlePosition: 'hidden', width: 8, options: { haiku: { _label: 'Haiku 5.5 · fastest, lowest cost' } }, value: 'haiku' }).element);
+        const select = control(mountComponent('selectField', { _label: 'Model', titlePosition: 'hidden', width: '8ch', options: { haiku: { _label: 'Haiku 5.5 · fastest, lowest cost' } }, value: 'haiku' }).element);
 
         // Assert
         expect(getComputedStyle(select).textOverflow).toBe('ellipsis');

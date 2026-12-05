@@ -1,3 +1,5 @@
+@include "truncate.css";
+
 :host {
     display: block;
 }

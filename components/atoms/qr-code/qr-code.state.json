@@ -12,11 +12,11 @@
         "radius": "{radius.sm}"
     },
     "properties": {
-        "value": { "type": "string", "default": "" },
-        "level": { "type": "string", "values": ["low", "medium", "quartile", "high"], "default": "medium" },
+        "value": { "type": "string", "default": "", "description": "The text or URL encoded in the code; empty draws nothing" },
+        "level": { "type": "string", "values": ["low", "medium", "quartile", "high"], "default": "medium", "description": "How much damage the code survives: low recovers about 7%, medium 15%, quartile 25%, high 30%, at the cost of a denser code" },
         "_label": { "type": "string", "kind": "content", "default": "QR code" },
-        "path": { "type": "string", "default": "", "runtime": true },
-        "extent": { "type": "integer", "default": 0, "runtime": true },
-        "overflow": { "type": "boolean", "default": false, "runtime": true, "reflect": true }
+        "path": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the SVG path of the dark modules" },
+        "extent": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component: the side of the code in modules, quiet zone included" },
+        "overflow": { "type": "boolean", "default": false, "runtime": true, "reflect": true, "description": "Set by the component: true when the value is too long for any QR code, so nothing is drawn" }
     }
 }

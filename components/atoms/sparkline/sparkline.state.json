@@ -13,14 +13,14 @@
     "properties": {
         "_label": { "type": "string", "kind": "content", "default": "Trend" },
         "_summary": { "type": "string", "kind": "content", "default": "{count} values from {first} to {last}, lowest {min}, highest {max}" },
-        "values": { "type": "array", "default": [] },
-        "type": { "type": "string", "values": ["line", "area", "bar"], "default": "line", "reflect": true },
-        "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number" },
-        "currency": { "type": "string", "validators": { "pattern": "^[A-Z]{3}$" } },
-        "fractionDigits": { "type": "integer", "validators": { "range": { "min": 0, "max": 10 } } },
-        "line": { "type": "string", "default": "", "runtime": true },
-        "area": { "type": "string", "default": "", "runtime": true },
-        "bars": { "type": "object", "default": {}, "runtime": true },
-        "summaryText": { "type": "string", "default": "", "runtime": true }
+        "values": { "type": "array", "default": [], "description": "The numbers to draw, in order; anything else is left out" },
+        "type": { "type": "string", "values": ["line", "area", "bar"], "default": "line", "reflect": true, "description": "How the values are drawn: line, area filled under the line, or bar with one bar per value" },
+        "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number", "description": "How values are written in the summary for assistive technology: number, percent from 0 to 1, currency, or duration from seconds" },
+        "currency": { "type": "string", "validators": { "pattern": "^[A-Z]{3}$" }, "description": "The ISO 4217 code, such as EUR, used when format is currency" },
+        "fractionDigits": { "type": "integer", "validators": { "range": { "min": 0, "max": 10 } }, "description": "The digits after the decimal separator; unset uses the locale's own" },
+        "line": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the SVG path of the line" },
+        "area": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the SVG path of the area under the line" },
+        "bars": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the box of each bar" },
+        "summaryText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the summary filled with the values, read after the label by assistive technology" }
     }
 }

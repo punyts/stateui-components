@@ -14,9 +14,9 @@
     "commandNeeds": { "show": "value" },
     "commandValues": { "show": "messages" },
     "properties": {
-        "position": { "type": "string", "values": ["bottomEnd", "bottomCenter", "topEnd", "topCenter"], "default": "bottomEnd", "reflect": true },
-        "max": { "type": "integer", "validators": { "range": { "min": 1, "max": 10 } }, "default": 3 },
-        "duration": { "type": "integer", "validators": { "range": { "min": 0 } } },
+        "position": { "type": "string", "values": ["bottomEnd", "bottomCenter", "topEnd", "topCenter"], "default": "bottomEnd", "reflect": true, "description": "Where on the screen the toasts stack: at the bottom or top, at the end side or centered" },
+        "max": { "type": "integer", "validators": { "range": { "min": 1, "max": 10 } }, "default": 3, "description": "The most toasts on screen at once; later ones wait in a queue until one leaves" },
+        "duration": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "How long a toast stays, in milliseconds; 0 keeps it until closed, and when unset danger toasts stay and others leave after 5 seconds" },
         "messages": {
             "type": "map",
             "items": {
@@ -25,13 +25,14 @@
                 "_text": { "type": "string", "kind": "content", "default": "" },
                 "action": { "type": "node" }
             },
-            "default": {}
+            "default": {},
+            "description": "The toasts the show command can raise, by key, each with a tone, a title, a text and an optional action node"
         },
         "_label": { "type": "string", "kind": "content", "default": "Notifications" },
         "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },
         "_unsavedText": { "type": "string", "kind": "content", "default": "Not saved: the server is catching up with earlier changes. Try again in a moment." },
         "_rejectedText": { "type": "string", "kind": "content", "default": "This change was not accepted." },
         "_requestedText": { "type": "string", "kind": "content", "default": "Sent for approval." },
-        "items": { "type": "object", "default": {}, "runtime": true }
+        "items": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the toast nodes on screen, by id" }
     }
 }

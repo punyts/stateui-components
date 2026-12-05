@@ -13,12 +13,13 @@
         "selected": { "fill": "{color.surface.sunken}", "color": "{color.text.base}", "mark": "{border.width.thick}" }
     },
     "properties": {
-        "icon": { "type": "icon", "default": "" },
-        "disabled": { "type": "boolean", "default": false },
-        "selected": { "type": "boolean", "default": false, "reflect": true },
-        "shortcut": { "type": "string", "default": "" },
-        "screen": { "type": "string", "default": "" },
-        "params": { "type": "object", "default": {} },
+        "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
+        "icon": { "type": "icon", "default": "", "description": "The icon before the label; empty for none" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys the item out and ignores presses" },
+        "selected": { "type": "boolean", "default": false, "reflect": true, "description": "Marks the item as the current one, such as the screen the user is on" },
+        "shortcut": { "type": "string", "default": "", "description": "The keyboard shortcut shown at the end of the item as a hint, such as Ctrl+S; it does not bind the key" },
+        "screen": { "type": "string", "default": "", "description": "The name of the screen a press navigates to; empty raises only press" },
+        "params": { "type": "object", "default": {}, "description": "The parameters passed to the screen named by screen when the item navigates" },
         "_label": { "type": "string", "kind": "content", "default": "Menu item" },
         "_description": { "type": "string", "kind": "content", "default": "" }
     }

@@ -5,6 +5,6 @@
     "purposes": ["draw a straight line between two points", "connect two shapes with a line", "draw an axis or guide line"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
-        "points": { "type": "array", "validators": { "points": true, "length": { "min": 2, "max": 2 } } }
+        "points": { "type": "array", "validators": { "points": true, "length": { "min": 2, "max": 2 } }, "description": "The two ends of the line, as [[x1, y1], [x2, y2]]" }
     }
 }

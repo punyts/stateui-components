@@ -14,7 +14,7 @@
         "active": { "fill": "{color.accent.base}", "on": "{color.accent.on}" }
     },
     "properties": {
-        "open": { "type": "boolean", "default": false },
+        "open": { "type": "boolean", "default": false, "description": "Whether the palette is open" },
         "commands": {
             "type": "map",
             "default": {},
@@ -24,12 +24,13 @@
                 "group": { "type": "string", "default": "" },
                 "shortcut": { "type": "string", "default": "" },
                 "keywords": { "type": "array", "default": [] }
-            }
+            },
+            "description": "The commands listed, keyed by the value run raises, each with a label, icon, group, shortcut and search keywords"
         },
-        "query": { "type": "string", "default": "", "runtime": true },
-        "results": { "type": "object", "default": {}, "runtime": true },
-        "activeId": { "type": "string", "default": "", "runtime": true },
-        "found": { "type": "integer", "default": 0, "runtime": true },
+        "query": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the text typed in the search field" },
+        "results": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the commands matching the query, in their groups" },
+        "activeId": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the id of the option the arrow keys have made active" },
+        "found": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component: the number of commands matching the query" },
         "_title": { "type": "string", "kind": "content", "default": "Command palette" },
         "_search": { "type": "string", "kind": "content", "default": "Search commands" },
         "_placeholder": { "type": "string", "kind": "content", "default": "Type a command" },

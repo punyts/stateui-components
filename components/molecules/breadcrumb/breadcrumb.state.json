@@ -13,12 +13,14 @@
             "items": {
                 "_label": { "type": "string", "kind": "content", "default": "" }
             },
-            "default": {}
+            "default": {},
+            "description": "The levels of the trail by key, top level first, each with a label; a press on one raises select with its key"
         },
-        "current": { "type": "string", "default": "" },
-        "maxVisible": { "type": "integer", "default": 4, "validators": { "range": { "min": 2 } } },
-        "crumbs": { "type": "object", "default": {}, "runtime": true },
-        "overflow": { "type": "object", "default": {}, "runtime": true },
+        "current": { "type": "string", "default": "", "description": "The key of the level the user is on, shown as plain text; empty or an unknown key means the last item" },
+        "maxVisible": { "type": "integer", "default": 4, "validators": { "range": { "min": 2 } }, "description": "The most crumbs shown before the middle levels collapse into a menu; the current level is never collapsed" },
+        "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "wrap", "reflect": true, "description": "What happens when the crumbs do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
+        "crumbs": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component while the app runs: the crumbs drawn, links, the current level and the menu of hidden levels" },
+        "hiddenCrumbs": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the menu node that holds the levels collapsed out of the middle of the trail" },
         "_label": { "type": "string", "kind": "content", "default": "Breadcrumb" },
         "_more": { "type": "string", "kind": "content", "default": "Show hidden levels" }
     }

@@ -5,10 +5,10 @@
     "purposes": ["draw a rectangle or box", "draw a bar or block in a diagram", "draw a seat or table on a floor plan"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
-        "x": { "type": "number", "default": 0 },
-        "y": { "type": "number", "default": 0 },
-        "width": { "type": "number", "validators": { "range": { "min": 0 } } },
-        "height": { "type": "number", "validators": { "range": { "min": 0 } } },
-        "radius": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 0 }
+        "x": { "type": "number", "default": 0, "description": "The x coordinate of the top-left corner" },
+        "y": { "type": "number", "default": 0, "description": "The y coordinate of the top-left corner" },
+        "width": { "type": "number", "validators": { "range": { "min": 0 } }, "description": "The width, in drawing units" },
+        "height": { "type": "number", "validators": { "range": { "min": 0 } }, "description": "The height, in drawing units" },
+        "radius": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 0, "description": "The radius of the rounded corners; 0 keeps them square" }
     }
 }

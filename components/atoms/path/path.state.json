@@ -5,6 +5,6 @@
     "purposes": ["draw a curve or free outline", "draw an arc, wedge or custom symbol", "draw a shape from svg path data"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
-        "d": { "type": "string", "validators": { "pathData": true } }
+        "d": { "type": "string", "validators": { "pathData": true }, "description": "The path data in SVG path syntax, such as M 0 0 L 10 10 Z" }
     }
 }

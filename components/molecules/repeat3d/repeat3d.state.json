@@ -5,11 +5,12 @@
     "purposes": ["draw one 3D mesh per record", "draw a 3D scatter of points from data", "draw many boxes from a dataset in 3D", "draw a game piece of several parts per record"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
-        "records": { "type": ["array", "object"] },
+        "records": { "type": ["array", "object"], "description": "The records drawn, a list or a keyed map; the row is drawn once per record, up to 20,000" },
         "row": {
             "type": "node",
             "row": true,
-            "childComponents": ["mesh", "group3d"]
+            "childComponents": ["mesh", "group3d"],
+            "description": "The mesh or group3d drawn once per record, its $row links reading that record's fields"
         }
     }
 }

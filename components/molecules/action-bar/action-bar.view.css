@@ -80,3 +80,21 @@
 .glyph {
     display: inline-flex;
 }
+
+/* overflow: scroll keeps the count and the actions on one line that scrolls sideways instead of wrapping */
+:host([overflow=scroll]) .bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+:host([overflow=scroll]) .actions {
+    flex: none;
+    flex-wrap: nowrap;
+}
+
+:host([overflow=scroll]) .bar > *,
+:host([overflow=scroll]) .actions > * {
+    flex: none;
+}

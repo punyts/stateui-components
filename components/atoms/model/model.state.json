@@ -5,8 +5,8 @@
     "purposes": ["show an uploaded GLB model", "display a product model in 3D", "play an animation clip of a 3D model"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
-        "src": { "type": "object", "validators": { "stream": { "types": ["model/gltf-binary"] } } },
-        "animation": { "type": "string" },
-        "playing": { "type": "boolean", "default": false }
+        "src": { "type": "object", "validators": { "stream": { "types": ["model/gltf-binary"] } }, "description": "The stored GLB file to show, by its stream record" },
+        "animation": { "type": "string", "description": "The name of the file's animation clip to play; empty plays its first clip" },
+        "playing": { "type": "boolean", "default": false, "description": "Plays the animation clip on a loop; false pauses it where it is" }
     }
 }

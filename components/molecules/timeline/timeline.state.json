@@ -27,10 +27,11 @@
                 "text": { "type": "string", "default": "" },
                 "icon": { "type": "icon", "default": "" },
                 "tone": { "type": "string", "values": ["", "neutral", "accent", "danger", "warning", "success", "info"], "default": "" }
-            }
+            },
+            "description": "The events in the order shown, a list or a keyed map, each with a title, a time shown as given, a text, an icon and a tone"
         },
-        "appearance": { "type": "string", "values": ["comfortable", "compact"], "default": "comfortable", "reflect": true },
-        "rows": { "type": "object", "default": {}, "runtime": true },
+        "appearance": { "type": "string", "values": ["comfortable", "compact"], "default": "comfortable", "reflect": true, "description": "How much room each event takes: comfortable or compact" },
+        "rows": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component while the app runs: the events the view draws, in order" },
         "_label": { "type": "string", "kind": "content", "default": "Timeline" },
         "_empty": { "type": "string", "kind": "content", "default": "Nothing has happened yet" }
     }

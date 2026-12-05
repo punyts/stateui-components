@@ -7,9 +7,9 @@
     "shared": { "tone": { "default": "accent" } },
     "properties": {
         "_text": { "type": "string", "kind": "content", "default": "Link text" },
-        "href": { "type": "url", "default": "#", "validators": { "pattern": "^(?!data:|https:)" } },
-        "screen": { "type": "string", "default": "" },
-        "params": { "type": "object", "default": {} },
-        "plain": { "type": "boolean", "default": false, "reflect": true }
+        "href": { "type": "url", "default": "#", "validators": { "pattern": "^(?!data:|https:)" }, "description": "The address carried in the press event; the browser never follows it, the app decides what to do with on" },
+        "screen": { "type": "string", "default": "", "description": "A screen of the app to show when the link is pressed; empty leaves navigation to on" },
+        "params": { "type": "object", "default": {}, "description": "The parameters passed to the screen named by screen" },
+        "plain": { "type": "boolean", "default": false, "reflect": true, "description": "Hides the underline until the link is hovered, for links in menus or breadcrumbs" }
     }
 }

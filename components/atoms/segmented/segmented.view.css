@@ -1,3 +1,5 @@
+@include "truncate.css";
+
 :host {
     display: inline-block;
     max-inline-size: 100%;
@@ -24,6 +26,7 @@
 
 .cell {
     display: flex;
+    min-inline-size: 0;
     anchor-scope: --t;
 }
 
@@ -39,8 +42,8 @@
     padding-block: 0;
     padding-inline: var(--ui-segmented-padding-inline);
     color: var(--ui-color-text-muted);
+    min-inline-size: 0;
     font: inherit;
-    white-space: nowrap;
     background: transparent;
     border: 0;
     border-radius: calc(var(--ui-segmented-radius) - var(--ui-border-width-thin) * 2);
@@ -122,4 +125,16 @@
     .tip:popover-open {
         opacity: 0;
     }
+}
+
+/* overflow: scroll keeps the items on one line that scrolls sideways instead of wrapping */
+:host([overflow=scroll]) .group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+:host([overflow=scroll]) .cell {
+    flex: none;
 }

@@ -164,6 +164,30 @@ describe('the component catalog holds the first library', () => {
             expect(entry.example.component, entry.name).toBe(entry.name);
         }
     });
+
+    it('should describe every property and placement field that is not content in one sentence of at most 200 characters', () => {
+        // Arrange
+        const undescribed: string[] = [];
+        const malformed: string[] = [];
+        for (const entry of catalog.components) {
+            if (entry.tier === 'composed') continue;
+            const shape = entry.shape as unknown as Record<string, Record<string, PropertyShape> | undefined>;
+            for (const group of ['properties', 'placement'] as const) {
+                for (const [name, property] of Object.entries(shape[group] ?? {})) {
+                    if (property.kind === 'content') continue;
+                    const description = property.description;
+
+                    // Act
+                    if (description === undefined) undescribed.push(`${entry.name}.${group}.${name}`);
+                    else if (description.length > 200 || description.endsWith('.') || description.includes('\n')) malformed.push(`${entry.name}.${name}`);
+                }
+            }
+        }
+
+        // Assert
+        expect(undescribed).toEqual([]);
+        expect(malformed).toEqual([]);
+    });
 });
 
 describe('the component catalog holds the whole Epic 5 set', () => {

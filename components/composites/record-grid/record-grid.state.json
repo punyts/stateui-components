@@ -12,19 +12,19 @@
         "gap": "{space.gap.md}"
     },
     "properties": {
-        "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id" },
-        "overscan": { "type": "integer", "validators": { "range": { "min": 0, "max": 20 } }, "default": 2 },
-        "columns": { "type": "integer", "validators": { "range": { "min": 0, "max": 24 } }, "default": 0 },
-        "follow": { "type": "boolean", "default": false },
-        "records": { "type": ["array", "object"] },
-        "order": { "type": "array" },
-        "where": { "type": "map", "items": "scalar", "default": {} },
-        "row": { "type": "node", "row": true },
-        "count": { "type": "integer", "default": 0, "runtime": true },
-        "atEnd": { "type": "boolean", "default": true, "runtime": true },
-        "colCount": { "type": "integer", "default": 1, "runtime": true },
-        "rowCount": { "type": "integer", "default": 0, "runtime": true },
-        "contentHeight": { "type": "number", "default": 0, "runtime": true },
-        "slots": { "type": "object", "default": {}, "runtime": true }
+        "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for focus and scrolling to a record" },
+        "overscan": { "type": "integer", "validators": { "range": { "min": 0, "max": 20 } }, "default": 2, "description": "How many rows of items are drawn beyond each edge of the view so scrolling shows no gaps" },
+        "columns": { "type": "integer", "validators": { "range": { "min": 0, "max": 24 } }, "default": 0, "description": "How many items each row holds; 0 fits as many as the itemmin token allows in the width" },
+        "follow": { "type": "boolean", "default": false, "description": "Whether the grid stays scrolled to the end while records are added, as a chat or log does, until the user scrolls up" },
+        "records": { "type": ["array", "object"], "description": "The records the items show, an array or a map keyed by record key, usually linked to a dataset" },
+        "order": { "type": "array", "description": "The record keys in the order to show them; unset shows the records in their own order" },
+        "where": { "type": "map", "items": "scalar", "default": {}, "description": "Fixed field values by field name: only records whose fields equal them are shown" },
+        "row": { "type": "node", "row": true, "description": "The node drawn for each record, whose links to $row read that record's fields" },
+        "count": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component: the number of items the grid shows" },
+        "atEnd": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: whether the view is scrolled to the end of the content" },
+        "colCount": { "type": "integer", "default": 1, "runtime": true, "description": "Set by the component: the number of columns in use" },
+        "rowCount": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component: the number of rows the items fill" },
+        "contentHeight": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the height of all rows together in pixels, measured or estimated" },
+        "slots": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the reused item slots drawn for the items in view, each pointed at one record" }
     }
 }

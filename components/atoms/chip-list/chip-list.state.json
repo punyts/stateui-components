@@ -35,16 +35,20 @@
                     "type": "icon",
                     "default": ""
                 }
-            }
+            },
+            "description": "The chips, keyed by an id that remove reports; each holds its text and an optional icon"
         },
+        "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "wrap", "reflect": true, "description": "What happens when the chips do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
         "removable": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Gives each chip a × button that raises remove with its key"
         },
         "disabled": {
             "type": "boolean",
             "default": false,
-            "reflect": true
+            "reflect": true,
+            "description": "Greys the chips out and ignores presses on their × buttons"
         },
         "_label": {
             "type": "string",

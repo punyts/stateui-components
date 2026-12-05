@@ -11,11 +11,11 @@
         "gap": "{space.gap.md}"
     },
     "properties": {
-        "open": { "type": "boolean", "default": false, "reflect": true },
-        "icon": { "type": "icon", "default": "" },
-        "disabled": { "type": "boolean", "default": false, "reflect": true },
+        "open": { "type": "boolean", "default": false, "reflect": true, "description": "Whether the body shows; the header button and the open, close and toggle commands set it, and each change raises toggle" },
+        "icon": { "type": "icon", "default": "", "description": "The icon before the title; empty shows a chevron that turns as the section opens" },
+        "disabled": { "type": "boolean", "default": false, "reflect": true, "description": "Greys out the header button so the user cannot open or close the section; commands still work" },
         "_title": { "type": "string", "kind": "content", "default": "Details" },
         "_summary": { "type": "string", "kind": "content", "default": "" },
-        "actions": { "type": "node" }
+        "actions": { "type": "node", "description": "A node of buttons shown at the end of the header" }
     }
 }

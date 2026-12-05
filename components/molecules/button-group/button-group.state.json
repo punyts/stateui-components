@@ -20,11 +20,12 @@
                 "_label": { "type": "string", "kind": "content" },
                 "icon": { "type": "icon", "default": "" },
                 "disabled": { "type": "boolean", "default": false }
-            }
+            },
+            "description": "The joined buttons by key, in order, each with a label, icon and disabled; a press raises action with the key"
         },
-        "split": { "type": "boolean", "default": false, "reflect": true },
-        "disabled": { "type": "boolean", "default": false },
-        "open": { "type": "boolean", "default": false, "runtime": true, "reflect": true },
+        "split": { "type": "boolean", "default": false, "reflect": true, "description": "Shows only the first action as a button, with a chevron that opens a menu of the others" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys out every button of the group and ignores presses" },
+        "open": { "type": "boolean", "default": false, "runtime": true, "reflect": true, "description": "Set by the component while the app runs: true while the menu of a split group is open" },
         "_label": { "type": "string", "kind": "content", "default": "Actions" },
         "_more": { "type": "string", "kind": "content", "default": "More actions" }
     }

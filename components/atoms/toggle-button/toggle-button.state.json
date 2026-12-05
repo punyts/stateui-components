@@ -14,11 +14,12 @@
         "gap": "{space.gap.sm}"
     },
     "properties": {
-        "pressed": { "type": "boolean", "default": false, "reflect": true },
-        "icon": { "type": "icon", "default": "" },
-        "iconPosition": { "type": "string", "values": ["start", "end", "only"], "default": "start", "reflect": true },
-        "disabled": { "type": "boolean", "default": false },
-        "fill": { "type": "boolean", "default": false, "reflect": true },
+        "pressed": { "type": "boolean", "default": false, "reflect": true, "description": "Whether the button is on; a press flips it and raises change" },
+        "icon": { "type": "icon", "default": "", "description": "An icon shown with the label; empty shows none" },
+        "iconPosition": { "type": "string", "values": ["start", "end", "only"], "default": "start", "reflect": true, "description": "Where the icon sits: start before the label, end after it, only shows the icon alone with the text as its name and tip" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys the button out and ignores presses" },
+        "width": { "type": "string", "values": ["auto", "fill"], "default": "auto", "reflect": true, "description": "How wide the button is: auto as wide as its label, fill as wide as its place" },
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "_text": { "type": "string", "kind": "content", "default": "Toggle" }
     }
 }

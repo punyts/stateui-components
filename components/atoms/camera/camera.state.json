@@ -5,10 +5,10 @@
     "purposes": ["set the viewpoint of a 3D scene", "aim a camera at a 3D model", "switch between views of a 3D scene"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
-        "kind": { "type": "string", "values": ["perspective", "orthographic"], "default": "perspective" },
-        "position": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 5] },
-        "target": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 0] },
-        "fov": { "type": "number", "validators": { "range": { "min": 1, "max": 179 } }, "default": 50 },
-        "active": { "type": "boolean", "default": false }
+        "kind": { "type": "string", "values": ["perspective", "orthographic"], "default": "perspective", "description": "How the scene is projected: perspective shrinks what is far away, orthographic keeps sizes the same at any distance" },
+        "position": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 5], "description": "Where the camera stands, as [x, y, z] in scene units" },
+        "target": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 0], "description": "The point the camera looks at, as [x, y, z] in scene units" },
+        "fov": { "type": "number", "validators": { "range": { "min": 1, "max": 179 } }, "default": 50, "description": "The vertical field of view in degrees; an orthographic camera shows what a perspective one of this angle shows at its target" },
+        "active": { "type": "boolean", "default": false, "description": "Makes this the camera the scene is seen through; with none active, the first camera in the scene is used" }
     }
 }

@@ -151,9 +151,9 @@ describe('textField in Chromium', () => {
         expect(rect(part(mounted.element, '.field')).width).toBeLessThan(filled);
     });
 
-    it('should be 20ch wide for width 20', () => {
+    it('should be 20ch wide for width 20ch', () => {
         // Arrange
-        const mounted = mountComponent('textField', { width: 20 });
+        const mounted = mountComponent('textField', { width: '20ch' });
         const field = part<HTMLElement>(mounted.element, '.field');
         const reference = field.appendChild(document.createElement('span'));
         reference.style.cssText = 'position:absolute;inline-size:20ch;block-size:1px';

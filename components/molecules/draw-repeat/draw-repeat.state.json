@@ -5,11 +5,12 @@
     "purposes": ["draw one shape per record", "draw a scatter plot from data", "draw seats or markers from a dataset"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
-        "records": { "type": ["array", "object"] },
+        "records": { "type": ["array", "object"], "description": "The records to draw the shape for, usually linked to a dataset; one copy of row is drawn per record" },
         "row": {
             "type": "node",
             "row": true,
-            "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup"]
+            "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup"],
+            "description": "The shape drawn once per record, whose $row links read the fields of that record"
         }
     }
 }

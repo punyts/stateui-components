@@ -8,17 +8,18 @@
     "tokens": { "tracking": "calc({text.caption.size} * 0.05)" },
     "properties": {
         "_text": { "type": ["string", "map"], "items": "string", "kind": "content", "default": "Sample text", "validators": { "pluralForms": true } },
-        "values": { "type": "object", "default": {} },
-        "filled": { "type": "string", "default": "", "runtime": true },
-        "align": { "type": "string", "values": ["start", "center", "end"], "default": "start", "reflect": true },
-        "caps": { "type": "boolean", "default": false, "reflect": true },
-        "muted": { "type": "boolean", "default": false, "reflect": true },
-        "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } } },
+        "values": { "type": "object", "default": {}, "description": "The values for placeholders in the text, such as { used: 3 }; count also picks the plural form" },
+        "filled": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the text with its placeholders filled or its plural form chosen; empty when it has neither" },
+        "align": { "type": "string", "values": ["start", "center", "end"], "default": "start", "reflect": true, "description": "How the text lines up across its place: start, center or end" },
+        "caps": { "type": "boolean", "default": false, "reflect": true, "description": "Writes the text in spaced capitals, for a small heading over a group" },
+        "muted": { "type": "boolean", "default": false, "reflect": true, "description": "Uses the quieter text colour, for a hint or a small heading" },
+        "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the text may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "element": {
             "type": "string",
             "values": ["span", "p", "h1", "h2", "h3", "h4", "h5", "h6"],
             "default": "span",
-            "reflect": true
+            "reflect": true,
+            "description": "The HTML element the text is written as: span inline, p a paragraph, h1 to h6 a heading of that level"
         }
     }
 }

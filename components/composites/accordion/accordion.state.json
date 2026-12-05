@@ -14,8 +14,8 @@
         "padding": "{space.inset.sm}"
     },
     "properties": {
-        "multiple": { "type": "boolean", "default": false, "reflect": true },
-        "open": { "type": ["string", "array"], "default": "" },
-        "bordered": { "type": "boolean", "default": false, "reflect": true }
+        "multiple": { "type": "boolean", "default": false, "reflect": true, "description": "Whether several sections may be open at once; without it opening one section closes the open one" },
+        "open": { "type": ["string", "array"], "default": "", "description": "The key of the open disclosure child, or with multiple a list of keys; kept in step with each child's own open" },
+        "bordered": { "type": "boolean", "default": false, "reflect": true, "description": "Draws one border around the accordion with a divider between sections instead of separate spaced sections" }
     }
 }

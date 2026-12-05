@@ -60,3 +60,15 @@
     font-weight: 600;
     color: var(--ui-color-text-base);
 }
+
+/* overflow: scroll keeps the items on one line that scrolls sideways instead of wrapping */
+:host([overflow=scroll]) .list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+:host([overflow=scroll]) .list > * {
+    flex: none;
+}

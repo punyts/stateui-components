@@ -10,15 +10,15 @@
         "height": "calc({size.control.md} * 10)"
     },
     "properties": {
-        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true },
-        "split": { "type": "number", "default": 40, "validators": { "range": { "min": 0, "max": 100 } } },
-        "min": { "type": "number", "default": 20, "validators": { "range": { "min": 0, "max": 100 } } },
-        "max": { "type": "number", "default": 80, "validators": { "range": { "min": 0, "max": 100 } } },
-        "collapsible": { "type": "boolean", "default": false },
-        "collapsed": { "type": "boolean", "default": false, "reflect": true, "runtime": true },
-        "shown": { "type": "number", "default": 40, "runtime": true },
-        "start": { "type": "node" },
-        "end": { "type": "node" },
+        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "How the panes are laid out: horizontal puts them side by side, vertical puts one above the other" },
+        "split": { "type": "number", "default": 40, "validators": { "range": { "min": 0, "max": 100 } }, "description": "The start pane's share of the space in percent, kept between min and max; a drag or an arrow key writes it" },
+        "min": { "type": "number", "default": 20, "validators": { "range": { "min": 0, "max": 100 } }, "description": "The smallest share in percent the start pane can be dragged to" },
+        "max": { "type": "number", "default": 80, "validators": { "range": { "min": 0, "max": 100 } }, "description": "The largest share in percent the start pane can be dragged to" },
+        "collapsible": { "type": "boolean", "default": false, "description": "Whether Enter on the divider folds the start pane away and brings it back" },
+        "collapsed": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: whether the start pane is folded away on a collapsible split pane" },
+        "shown": { "type": "number", "default": 40, "runtime": true, "description": "Set by the component: the start pane's share in percent as drawn, 0 while collapsed" },
+        "start": { "type": "node", "description": "The node in the first pane, at the left or the top" },
+        "end": { "type": "node", "description": "The node in the second pane, at the right or the bottom" },
         "_label": { "type": "string", "kind": "content", "default": "Resize panes" }
     }
 }

@@ -9,11 +9,12 @@
     },
     "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" } },
     "properties": {
-        "icon": { "type": "icon", "default": "" },
-        "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true },
-        "dot": { "type": "boolean", "default": false, "reflect": true },
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
+        "icon": { "type": "icon", "default": "", "description": "An icon shown before the label; empty shows none" },
+        "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true, "description": "A border around the pill: none has no border, solid or dashed draws one in the badge edge colour" },
+        "dot": { "type": "boolean", "default": false, "reflect": true, "description": "Shows a small coloured dot instead of the pill, with the text as its accessible name" },
         "_text": { "type": "string", "kind": "content", "default": "Badge" },
-        "count": { "type": "number" },
-        "max": { "type": "integer", "default": 99, "validators": { "range": { "min": 1 } } }
+        "count": { "type": "number", "description": "A number shown in place of the text, capped at max; unset shows the text" },
+        "max": { "type": "integer", "default": 99, "validators": { "range": { "min": 1 } }, "description": "The highest count shown as it is; a larger count shows as this number with a plus, such as 99+" }
     }
 }

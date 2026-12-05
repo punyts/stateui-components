@@ -19,13 +19,15 @@
             "validators": {
                 "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
             },
-            "default": "id"
+            "default": "id",
+            "description": "The record field that identifies each message, used to keep messages in place"
         },
         "records": {
             "type": [
                 "array",
                 "object"
-            ]
+            ],
+            "description": "The messages shown, oldest first, a list or a keyed map, usually linked to a dataset"
         },
         "row": {
             "type": "node",
@@ -68,17 +70,20 @@
                         }
                     }
                 }
-            }
+            },
+            "description": "The node drawn for each message, its links reading the message through $row"
         },
         "pinned": {
             "type": "boolean",
             "default": true,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: true while the view is at the newest message and follows new ones"
         },
         "unread": {
             "type": "boolean",
             "default": false,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: true when a message came while the user had scrolled up, so the new messages button shows"
         },
         "_newMessages": {
             "type": "string",
@@ -98,7 +103,8 @@
                 "contentHeight": 0,
                 "slots": {}
             },
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: the record grid node that draws the messages"
         }
     }
 }

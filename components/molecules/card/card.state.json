@@ -13,15 +13,16 @@
         "gap": "{space.gap.md}"
     },
     "properties": {
-        "interactive": { "type": "boolean", "default": false, "reflect": true },
-        "selected": { "type": "boolean", "default": false, "reflect": true },
-        "draggable": { "type": "boolean", "default": false, "reflect": true },
-        "loading": { "type": "boolean", "default": false, "reflect": true },
-        "padding": { "type": "string", "values": ["md", "none", "sm", "lg"], "default": "md", "reflect": true },
+        "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the title may take before it ends in an ellipsis; 0 lets it wrap freely" },
+        "interactive": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the whole card a button that raises press on a click, Enter or Space, except clicks in its own controls" },
+        "selected": { "type": "boolean", "default": false, "reflect": true, "description": "Marks the card as chosen with the selected fill and border; an interactive card reports it as pressed" },
+        "draggable": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the card a drag source by the pointer: a press that moves raises dragStart, dragMove and dragEnd" },
+        "loading": { "type": "boolean", "default": false, "reflect": true, "description": "Shows skeleton placeholders in place of the title and body and marks the card busy" },
+        "padding": { "type": "string", "values": ["md", "none", "sm", "lg"], "default": "md", "reflect": true, "description": "The space inside the card around its content: none, sm, md or lg, read from the card padding token" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_subtitle": { "type": "string", "kind": "content", "default": "" },
-        "media": { "type": "node" },
-        "actions": { "type": "node" },
-        "footer": { "type": "node" }
+        "media": { "type": "node", "description": "A node shown at the top of the card, such as an image" },
+        "actions": { "type": "node", "description": "A node of buttons shown beside the title" },
+        "footer": { "type": "node", "description": "A node shown at the bottom of the card, under the body" }
     }
 }

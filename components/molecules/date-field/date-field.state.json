@@ -32,66 +32,81 @@
             "type": "string",
             "values": ["day", "month", "year"],
             "default": "day",
-            "reflect": true
+            "reflect": true,
+            "description": "What the field asks for and writes: day an ISO date (YYYY-MM-DD), month a month (YYYY-MM), year a year"
         },
         "value": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "description": "The chosen date in the form of the precision, empty for none"
         },
         "disabled": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Greys the field out and ignores input"
         },
         "readonly": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Shows the value without letting it be changed"
         },
         "titlePosition": {
             "type": "string",
             "values": ["top", "left", "inner", "hidden"],
             "default": "top",
-            "reflect": true
+            "reflect": true,
+            "description": "Where the field's title sits: top above the control, left beside it, inner inside the box, hidden kept only for screen readers"
         },
         "width": {
-            "type": ["string", "integer"],
-            "default": "fill"
+            "type": "string",
+            "default": "fill",
+            "validators": { "pattern": "^(auto|fill|(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%))$" },
+            "description": "How wide the field is: fill as wide as its place, auto as wide as its content, or a length such as 20ch"
         },
         "required": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Marks the field as needing a value and fails the required rule when it is empty"
         },
         "min": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "description": "The earliest date that may be chosen, in the form of the precision; empty for none"
         },
         "max": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "description": "The latest date that may be chosen, in the form of the precision; empty for none"
         },
         "error": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the name of the rule the value fails, empty when it is valid"
         },
         "touched": {
             "type": "boolean",
             "default": false,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: true once the user has left the control, after which each change validates"
         },
         "dirty": {
             "type": "boolean",
             "default": false,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: true while the value differs from the one the field started with"
         },
         "locked": {
             "type": "boolean",
             "default": false,
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: true while a form disables the field, on top of its own disabled"
         },
         "message": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the text of _errors for the rule named by error, shown under the field"
         },
         "_label": {
             "type": "string",

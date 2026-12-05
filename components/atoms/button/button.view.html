@@ -2,7 +2,7 @@
     <span class="busy" aria-hidden="true" if="{{ $.busy }}"></span>
     <span class="content">
         <span class="glyph" icon-paths="icon" aria-hidden="true" if="{{ $.icon !== '' }}"></span>
-        <span class="label" if="{{ $.iconPosition !== 'only' }}">{{ $._title }}</span>
+        <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}" if="{{ $.iconPosition !== 'only' }}">{{ $._title }}</span>
     </span>
 </button>
 <div class="tip" tip="iconOnly" aria-hidden="true">{{ $._title }}</div>

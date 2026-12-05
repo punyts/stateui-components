@@ -56,3 +56,15 @@
 .remove:hover:not(:disabled) { box-shadow: inset 0 0 0 var(--ui-border-width-thin) currentColor; }
 :host([disabled]) .chip { background: var(--ui-color-surface-sunken); border-color: var(--ui-color-border-base); color: var(--ui-color-text-disabled); }
 :host([disabled]) .remove { cursor: not-allowed; }
+
+/* overflow: scroll keeps the items on one line that scrolls sideways instead of wrapping */
+:host([overflow=scroll]) .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+:host([overflow=scroll]) .chips > * {
+    flex: none;
+}

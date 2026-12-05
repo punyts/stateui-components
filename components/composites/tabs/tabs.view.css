@@ -1,3 +1,5 @@
+@include "truncate.css";
+
 :host {
     display: block;
 }
@@ -24,15 +26,26 @@
     gap: var(--ui-tabs-gap);
 }
 
-/* A strip wider than its host (a phone) scrolls sideways; the tabs keep their width and their label on one line */
+/* overflow: scroll (the default) keeps a strip wider than its host (a phone) on one line that scrolls sideways, each
+   tab at its own width; wrap moves the tabs that do not fit to further lines */
 :host(:not([orientation=vertical])) .tablist {
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
 }
 
 :host(:not([orientation=vertical])) .tab {
     flex: none;
-    white-space: nowrap;
+    max-inline-size: 100%;
+}
+
+:host([overflow=wrap]:not([orientation=vertical])) .tablist {
+    flex-wrap: wrap;
+    overflow-x: visible;
+}
+
+.label {
+    min-inline-size: 0;
 }
 
 :host([orientation=vertical]) .tablist {

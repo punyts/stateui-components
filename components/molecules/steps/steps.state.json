@@ -47,12 +47,14 @@
                     "type": "string",
                     "kind": "content"
                 }
-            }
+            },
+            "description": "The steps taken, a keyed map in order, each with a _label, a status of pending, running, done or error and a _detail"
         },
         "open": {
             "type": "boolean",
             "default": false,
-            "reflect": true
+            "reflect": true,
+            "description": "Shows the list of steps; while false the steps are folded to a line of progress"
         },
         "_title": {
             "type": "string",
@@ -72,19 +74,22 @@
         "progressText": {
             "type": "string",
             "default": "",
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component while the app runs: the line of progress, _progress with the done and total counts"
         },
         "busy": {
             "type": "boolean",
             "default": false,
             "runtime": true,
-            "exposed": true
+            "exposed": true,
+            "description": "Set by the component while the app runs: true while a step is running"
         },
         "failed": {
             "type": "boolean",
             "default": false,
             "runtime": true,
-            "exposed": true
+            "exposed": true,
+            "description": "Set by the component while the app runs: true when a step ended in error"
         }
     }
 }

@@ -9,26 +9,27 @@
         "height": "calc({size.control.md} * 6)"
     },
     "properties": {
-        "type": { "type": "string", "values": ["bar", "line", "area", "donut", "scatter", "radar", "heatmap"], "default": "bar", "reflect": true },
-        "x": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "x" },
-        "xFormat": { "type": "string", "values": ["text", "number", "date", "dateTime"], "default": "text" },
-        "sortBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "" },
-        "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc" },
-        "min": { "type": "number" },
-        "max": { "type": "number" },
-        "xMin": { "type": "number" },
-        "xMax": { "type": "number" },
+        "type": { "type": "string", "values": ["bar", "line", "area", "donut", "scatter", "radar", "heatmap"], "default": "bar", "reflect": true, "description": "The kind of chart: bar, line, area, donut (the first series as slices), scatter, radar or heatmap" },
+        "x": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "x", "description": "The record field that gives each record's category or x value" },
+        "xFormat": { "type": "string", "values": ["text", "number", "date", "dateTime"], "default": "text", "description": "How the x values are shown on the axis: as text, numbers, dates or date-times" },
+        "sortBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field the records are sorted by before drawing; empty keeps their order" },
+        "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc", "description": "The direction of the sort by sortBy: asc or desc" },
+        "min": { "type": "number", "description": "Fixes the low end of the value axis instead of taking it from the data" },
+        "max": { "type": "number", "description": "Fixes the high end of the value axis instead of taking it from the data" },
+        "xMin": { "type": "number", "description": "Fixes the low end of a scatter chart's x axis instead of taking it from the data" },
+        "xMax": { "type": "number", "description": "Fixes the high end of a scatter chart's x axis instead of taking it from the data" },
         "series": {
             "type": "map",
             "default": {},
             "items": {
                 "field": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "" },
                 "_label": { "type": "string", "kind": "content", "default": "" }
-            }
+            },
+            "description": "The series drawn, in order, each naming the record field it plots and its label"
         },
-        "stacked": { "type": "boolean", "default": false },
-        "renderer": { "type": "string", "values": ["svg", "canvas"], "default": "svg" },
-        "interactive": { "type": "boolean", "default": false, "reflect": true },
+        "stacked": { "type": "boolean", "default": false, "description": "Stacks the series on each other in a bar or area chart instead of drawing them side by side" },
+        "renderer": { "type": "string", "values": ["svg", "canvas"], "default": "svg", "description": "How the chart draws: svg, or canvas for series of thousands of points" },
+        "interactive": { "type": "boolean", "default": false, "reflect": true, "description": "Whether clicking a mark, or Enter or Space on it, raises press with the record key and series" },
         "transition": {
             "type": "object",
             "validators": {
@@ -36,19 +37,21 @@
                     "duration": { "type": ["number", "string"], "values": ["fast", "base", "slow"], "validators": { "range": { "min": 0, "max": 60000 } } },
                     "easing": { "type": "string", "values": ["standard", "enter", "exit"] }
                 }
-            }
+            },
+            "description": "Animates the marks to new values when the records change, with a duration and easing"
         },
-        "legend": { "type": "string", "values": ["bottom", "end", "none"], "default": "bottom", "reflect": true },
-        "hiddenSeries": { "type": "array", "default": [] },
-        "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number" },
+        "legend": { "type": "string", "values": ["bottom", "end", "none"], "default": "bottom", "reflect": true, "description": "Where the legend of series sits: below the chart, at its end side, or none" },
+        "hiddenSeries": { "type": "array", "default": [], "description": "The keys of the series (a donut: slice labels) hidden from the chart; pressing a legend entry writes it" },
+        "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number", "description": "How the values are shown: number, percent, currency or duration" },
         "currency": {
             "type": "string",
             "validators": { "pattern": "^[A-Z]{3}$" },
-            "requiredWhen": { "property": "format", "equals": "currency" }
+            "requiredWhen": { "property": "format", "equals": "currency" },
+            "description": "The ISO 4217 currency code for values when format is currency, such as EUR"
         },
-        "fractionDigits": { "type": "integer", "validators": { "range": { "min": 0, "max": 10 } } },
-        "records": { "type": ["array", "object"] },
-        "legendItems": { "type": "object", "default": {}, "runtime": true },
+        "fractionDigits": { "type": "integer", "validators": { "range": { "min": 0, "max": 10 } }, "description": "The number of digits shown after the decimal point in values" },
+        "records": { "type": ["array", "object"], "description": "The records the chart draws, an array or a keyed map" },
+        "legendItems": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the entries of the legend with their colours and hidden state" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_description": { "type": "string", "kind": "content", "default": "" },
         "_legend": { "type": "string", "kind": "content", "default": "Legend" },

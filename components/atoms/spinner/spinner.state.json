@@ -6,7 +6,7 @@
     "shared": { "tone": {}, "size": { "default": "md" } },
     "properties": {
         "_label": { "type": "string", "kind": "content", "default": "Loading" },
-        "look": { "type": "string", "values": ["ring", "dots"], "default": "ring", "reflect": true },
-        "active": { "type": "boolean", "default": true, "reflect": true }
+        "look": { "type": "string", "values": ["ring", "dots"], "default": "ring", "reflect": true, "description": "How the spinner looks: ring is a turning circle, dots three animated dots" },
+        "active": { "type": "boolean", "default": true, "reflect": true, "description": "Shows the spinner; false hides it" }
     }
 }

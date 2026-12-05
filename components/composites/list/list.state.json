@@ -7,22 +7,22 @@
     "commands": ["clearSelection", "selectAll"],
     "shared": { "density": {} },
     "properties": {
-        "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id" },
-        "rowHeight": { "type": "string", "values": ["sm", "md", "lg", "xl"], "default": "md" },
-        "divided": { "type": "boolean", "default": false, "reflect": true },
-        "fit": { "type": "boolean", "default": false, "reflect": true },
-        "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true },
-        "where": { "type": "map", "items": "scalar", "default": {} },
-        "sortBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "" },
-        "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc" },
-        "items": { "type": ["array", "object"] },
-        "selected": { "type": ["string", "number", "array"] },
-        "total": { "type": "integer", "validators": { "range": { "min": 0 } } },
-        "window": { "type": "object" },
-        "row": { "type": "node", "row": true },
-        "empty": { "type": "node" },
+        "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for selection and keeping rows in place" },
+        "rowHeight": { "type": "string", "values": ["sm", "md", "lg", "xl"], "default": "md", "description": "The fixed height of each row: md the theme's row height, sm and lg the control heights, xl fits two lines" },
+        "divided": { "type": "boolean", "default": false, "reflect": true, "description": "Draws a line between rows" },
+        "overflow": { "type": "string", "values": ["scroll", "visible"], "default": "scroll", "reflect": true, "description": "What happens when the rows are taller than the list's place: scroll scrolls them inside the list, visible lets the list grow to hold every row with no scrollbar gutter" },
+        "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true, "description": "Whether rows can be picked: none, single (one at a time) or multi (each press toggles)" },
+        "where": { "type": "map", "items": "scalar", "default": {}, "description": "Field values a record must hold to be shown, as a map of field name to value; a paged list leaves filtering to its source" },
+        "sortBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "", "description": "The record field the rows are sorted by; empty keeps the data's order" },
+        "sortDir": { "type": "string", "values": ["asc", "desc"], "default": "asc", "description": "The sort direction: asc or desc" },
+        "items": { "type": ["array", "object"], "description": "The records shown, a list or a keyed map, usually linked to a dataset" },
+        "selected": { "type": ["string", "number", "array"], "description": "The key, or list of keys, of the selected records" },
+        "total": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "The number of records in a paged source; when set, the list asks for pages through window and raises sort instead of sorting" },
+        "window": { "type": "object", "description": "The rows in view as { first, count }, written by the list as it scrolls so a query rule can load them; writing it does not scroll" },
+        "row": { "type": "node", "row": true, "description": "The node drawn for each record, its links reading the record through $row" },
+        "empty": { "type": "node", "description": "The node shown when there are no records, in place of the empty text" },
         "_empty": { "type": "string", "kind": "content", "default": "No items" },
-        "current": { "type": "object", "default": {}, "runtime": true, "exposed": true },
+        "current": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: a link to the selected record, or an empty record with none selected" },
         "body": {
             "type": "object",
             "default": {
@@ -36,7 +36,8 @@
                 "loadingRows": 0,
                 "loadingFirst": 0
             },
-            "runtime": true
+            "runtime": true,
+            "description": "Set by the component: the record list node that draws the rows"
         }
     }
 }

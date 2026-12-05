@@ -12,14 +12,14 @@
         "gap": "{space.gap.md}"
     },
     "properties": {
-        "open": { "type": "boolean", "default": false },
-        "width": { "type": "string", "values": ["md", "sm", "lg", "full"], "default": "md", "reflect": true },
-        "dismissible": { "type": "boolean", "default": true },
+        "open": { "type": "boolean", "default": false, "description": "Whether the dialog is shown" },
+        "width": { "type": "string", "values": ["sm", "md", "lg", "fill"], "default": "md", "reflect": true, "description": "How wide the dialog is: sm, md and lg read the width tokens of the same names, fill takes the whole window" },
+        "dismissible": { "type": "boolean", "default": true, "description": "Shows the close button and lets Escape and a press on the backdrop close the dialog" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },
-        "header": { "type": "node" },
-        "body": { "type": "node" },
-        "footer": { "type": "node" },
-        "closeGlyph": { "type": "icon", "default": "x", "runtime": true }
+        "header": { "type": "node", "description": "A node shown at the top in place of the title" },
+        "body": { "type": "node", "description": "The node shown as the dialog's content" },
+        "footer": { "type": "node", "description": "The node shown at the bottom, usually the dialog's buttons" },
+        "closeGlyph": { "type": "icon", "default": "x", "runtime": true, "description": "Set by the component: the icon of the close button" }
     }
 }

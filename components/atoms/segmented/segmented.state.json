@@ -17,12 +17,15 @@
             "items": {
                 "_label": { "type": "string", "kind": "content" },
                 "icon": { "type": "icon", "default": "" }
-            }
+            },
+            "description": "The segments, keyed by the value each stands for, each with a label and an optional icon"
         },
-        "multiple": { "type": "boolean", "default": false },
-        "disabled": { "type": "boolean", "default": false },
-        "iconOnly": { "type": "boolean", "default": false, "reflect": true },
-        "value": { "type": "any", "default": "" },
+        "multiple": { "type": "boolean", "default": false, "description": "Lets several segments be on at once; value is then a list of keys" },
+        "disabled": { "type": "boolean", "default": false, "description": "Greys the segments out and ignores presses" },
+        "iconOnly": { "type": "boolean", "default": false, "reflect": true, "description": "Shows only each segment's icon, with its label as its name and tip" },
+        "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "wrap", "reflect": true, "description": "What happens when the segments do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each segment label may take before it ends in an ellipsis; 0 lets it wrap freely" },
+        "value": { "type": "any", "default": "", "description": "The chosen key, or with multiple the list of chosen keys in option order; empty chooses none" },
         "_label": { "type": "string", "kind": "content", "default": "Options" }
     }
 }

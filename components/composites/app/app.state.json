@@ -6,7 +6,7 @@
     "layout": true,
     "properties": {
         "_title": { "type": "string", "kind": "content", "default": "" },
-        "seeThrough": { "type": "boolean", "default": false, "reflect": true },
-        "toasts": { "type": "node", "default": { "component": "toastRegion" } }
+        "seeThrough": { "type": "boolean", "default": false, "reflect": true, "description": "Draws no surface behind the screens, so what lies under the app shows between them" },
+        "toasts": { "type": "node", "default": { "component": "toastRegion" }, "description": "The toast region node the app shows its notifications in, a toastRegion by default" }
     }
 }
