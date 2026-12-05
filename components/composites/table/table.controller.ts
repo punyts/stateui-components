@@ -40,7 +40,7 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 /** A width that does not depend on the table's: pixels, rem or ch */
-const FIXED = /^(0|[1-9][0-9]*)(.[0-9]+)?(px|rem|ch)$/;
+const FIXED = /^(0|[1-9][0-9]*)(\.[0-9]+)?(px|rem|ch)$/;
 const PINS = new Set(['start', 'end']);
 /** The narrowest a column is resized to, in CSS pixels */
 const MIN_WIDTH = 48;
@@ -51,10 +51,10 @@ const RESIZE_STEP = 16;
 const PIN_WIDTH = 'var(--ui-table-pin-width)';
 const COLUMN_MIN = 'var(--ui-table-column-min)';
 
-/** A column's `minWidth` in pixels, or `''` for none */
+/** A column's `minWidth` (px, rem or ch), or `''` for none */
 const minWidthOf = (column: Entry): string => {
-    const value = column['minWidth'];
-    return typeof value === 'number' && Number.isInteger(value) && value > 0 ? `${value}px` : '';
+    const value = text(column['minWidth']);
+    return FIXED.test(value) ? value : '';
 };
 
 /**

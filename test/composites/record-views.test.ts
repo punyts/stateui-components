@@ -65,7 +65,7 @@ describe('table columns at a narrow width', () => {
         const { element, members } = mount(table, 'ui-table', {
             component: 'table',
             items: ROOMS,
-            columns: { name: { _title: 'Name', field: 'name', minWidth: 120 }, floor: { _title: 'Floor', field: 'floor', hideBelow: 'sm' } }
+            columns: { name: { _title: 'Name', field: 'name', minWidth: '7.5rem' }, floor: { _title: 'Floor', field: 'floor', hideBelow: 'sm' } }
         });
         const host = element as HTMLElement;
         const wide = host.style.getPropertyValue('--table-columns');
@@ -74,9 +74,9 @@ describe('table columns at a narrow width', () => {
         resize(host, 375);
 
         // Assert
-        expect(wide).toBe('minmax(120px, 1fr) minmax(0, 1fr)');
-        expect(host.style.getPropertyValue('--table-columns')).toBe('minmax(120px, 1fr)');
-        expect(host.style.getPropertyValue('--table-min')).toBe('calc(120px)');
+        expect(wide).toBe('minmax(7.5rem, 1fr) minmax(0, 1fr)');
+        expect(host.style.getPropertyValue('--table-columns')).toBe('minmax(7.5rem, 1fr)');
+        expect(host.style.getPropertyValue('--table-min')).toBe('calc(7.5rem)');
         expect(host.style.getPropertyValue('--table-hide-1')).toBe('none');
         members.dispose?.();
     });

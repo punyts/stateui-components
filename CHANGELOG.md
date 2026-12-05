@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **A table column's minWidth is a length.** `minWidth` takes `px`, `rem` or `ch` (`"8rem"`), like `width`; the track
+  becomes `minmax(<minWidth>, …)`. Breaking: a bare number of pixels no longer validates. Test:
+  `test/composites/record-views.test.ts`.
 - **Fix: toolbar, tabs and nav mount without children, and a table's rowHeight reaches its rows.** The more menu's
   repeat had no `if` guard, so an example with no children reported an invalid iterator; the table body's own
   `rowHeight: "md"` blocked the link to the table's `rowHeight`. The button, toolbar and table browser tests were
