@@ -1,3 +1,5 @@
+@include "more.css";
+
 /* flush: see panel */
 :host {
     display: block;
@@ -40,6 +42,19 @@
     flex: none;
 }
 
+/* collapse keeps one line at its controls' width; the controller moves the buttons that do not fit into the more menu */
+:host([overflow=collapse]) .row {
+    overflow-x: clip;
+}
+
+:host([overflow=collapse]) .row > sui-node > * {
+    flex: none;
+}
+
+.row > sui-node[data-collapsed] > * {
+    display: none;
+}
+
 :host([align=center]) .row {
     justify-content: center;
 }
@@ -55,11 +70,11 @@
 /* A phone has no room for a toolbar on one line: when the layout it sits in is below the sm breakpoint it wraps, and
    no item is wider than the bar. The host is no container itself, so a toolbar in a row keeps its content width */
 @container (width < 480px) {
-    :host(:not([overflow=scroll])) .row {
+    :host(:not([overflow=scroll], [overflow=collapse])) .row {
         flex-wrap: wrap;
     }
 
-    :host(:not([overflow=scroll])) .row > sui-node > * {
+    :host(:not([overflow=scroll], [overflow=collapse])) .row > sui-node > * {
         max-inline-size: 100%;
     }
 

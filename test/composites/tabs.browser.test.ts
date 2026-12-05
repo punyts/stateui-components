@@ -22,6 +22,8 @@ const changes = (element: Element): string[] => {
     element.addEventListener('change', (event) => seen.push((event as CustomEvent<string>).detail));
     return seen;
 };
+/** Two animation frames: the collapse controller measures in the next one */
+const frames = (): Promise<void> => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
 const three = {
     one: text('First body', { _tab: 'One' }),
     two: text('Second body', { _tab: 'Two', badge: 3 }),
@@ -230,6 +232,31 @@ describe('tabs in Chromium', () => {
         // Assert
         expect(strip.scrollWidth).toBeLessThanOrEqual(strip.clientWidth);
         expect(new Set(tops).size).toBeGreaterThan(1);
+    });
+
+    it('should move the tabs that do not fit into a more menu with overflow collapse, keeping the shown tab', async () => {
+        // Arrange
+        const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
+        const mounted = mountComponent('tabs', { children: many, overflow: 'collapse', active: 'five' });
+        (mounted.element as HTMLElement).style.display = 'block';
+        (mounted.element as HTMLElement).style.width = '220px';
+        await frames();
+
+        // Act
+        const shown = all(mounted.element, '[role=tab]').filter((tab) => !tab.hidden).map((tab) => tab.dataset.key);
+        const more = part(mounted.element, '.more') as HTMLElement;
+        more.click();
+        const entries = all(mounted.element, '.more-item').filter((entry) => !entry.hidden);
+        const first = entries[0] as HTMLElement;
+        const key = first.dataset.key;
+        first.click();
+
+        // Assert
+        expect(shown).toContain('five');
+        expect(shown.length).toBeLessThan(5);
+        expect(more.hidden).toBe(false);
+        expect(entries.length + shown.length).toBe(5);
+        expect(selectedKeys(mounted.element)).toEqual([key]);
     });
 
     it('should bring a clicked tab that the strip half hides fully into view', () => {

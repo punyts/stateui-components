@@ -1,3 +1,5 @@
+@include "more.css";
+
 /* flush: see panel */
 :host {
     display: block;
@@ -53,6 +55,22 @@
 
 :host([orientation=horizontal][overflow=scroll]) .items > * {
     flex: none;
+}
+
+/* overflow: collapse keeps a horizontal nav on one row and moves the items that do not fit into the more menu
+   (collapse.ts); a compact nav shows every item in its panel */
+:host([orientation=horizontal][overflow=collapse]:not([compact])) .items {
+    flex-wrap: nowrap;
+    min-inline-size: 0;
+    overflow-x: clip;
+}
+
+:host([orientation=horizontal][overflow=collapse]:not([compact])) .items > * {
+    flex: none;
+}
+
+.items > sui-node[data-collapsed] > * {
+    display: none;
 }
 
 :host([collapsed]) .nav {

@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Strips collapse into a more menu.** `tabs`, `nav` and `toolbar` take `overflow: collapse`: the strip keeps one
+  line and the items that do not fit move into a menu behind a `dots` button, from the first that does not fit on.
+  The shown tab and the active nav item stay on the line, a menu entry presses the item it stands for, and in a
+  toolbar only buttons, toggle buttons, links and menu items move. The controller measures in a frame after a resize
+  and writes the runtime `collapsedKeys`; the menu's state is `moreOpen` and its name `_more`. Shared code:
+  `src/shared/collapse/collapse.ts`, `src/shared/css/more.css`. Tests: `src/shared/collapse/collapse.test.ts`,
+  `test/composites/tabs.browser.test.ts` and `test/composites/panel-toolbar.browser.test.ts` ("should move … into a more
+  menu with overflow collapse …").
+- **Modal and form widths come from the theme.** `modal`'s `sm`, `md` and `lg` and `form`'s `md` resolve to the
+  tokens `size.width.sm`, `md` and `lg` (22, 32 and 48 rem), so a theme sets them once. A form's `md` is 32rem,
+  where it was 36rem. Covered by `test/catalog.test.ts`.
 - **One behaviour vocabulary** (docs/design/component-behaviour-vocabulary.md). Breaking, all with today's look as the
   default:
   - Strips take `overflow`: `tabs` `wrap | scroll` (default scroll); `segmented`, `breadcrumb`, `chipList`,

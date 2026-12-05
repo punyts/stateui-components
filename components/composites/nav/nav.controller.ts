@@ -1,5 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { BREAKPOINTS } from '@punyts/stateui-app/core';
+import { createCollapse } from '../shared/collapse/collapse.js';
 
 /**
  * Owns which item is current. `active` is an item key; the controller writes `selected` on the `menuItem` child whose
@@ -17,7 +18,10 @@ import { BREAKPOINTS } from '@punyts/stateui-app/core';
  * on the nav, so collapsing cannot flip it back. A compact nav is a menu button (`aria-expanded`, `aria-controls`) and
  * shows its items as a panel only while `open`. The button toggles `open`; a press on the scrim, Escape (focus goes back
  * to the button) and a press of an item close it, and a nav that stops being compact closes. `open` is plain state, so
- * an agent can write it
+ * an agent can write it.
+ *
+ * With `overflow: collapse` a horizontal nav that is not compact moves the items that do not fit into a more menu
+ * (`createCollapse`); the active item always stays on the line, and a menu entry presses the item it stands for
  */
 const ROUTE_PATH = '$.route';
 const ROUTE_WATCHED = [ROUTE_PATH, `${ROUTE_PATH}.$all`];
@@ -32,7 +36,8 @@ function layoutContainer(element: Element): Element {
     return element.ownerDocument.documentElement;
 }
 
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
     const activePath = `${basePath}.active`;
     const compactPath = `${basePath}.compact`;
     const openPath = `${basePath}.open`;
@@ -103,7 +108,24 @@ export default function controller({ element, store, basePath }: ControllerConte
         });
     });
     observer.observe(container);
+    const collapse = createCollapse({
+        context,
+        active: () =>
+            store.get<unknown>(`${basePath}.overflow`) === 'collapse' && store.get<unknown>(`${basePath}.orientation`) === 'horizontal' && !isCompact(),
+        strip: () => element.shadowRoot?.querySelector<HTMLElement>('.items') ?? null,
+        items: () => {
+            const prefix = `${childrenPath}.`;
+            return Array.from(element.shadowRoot?.querySelectorAll<HTMLElement>('.items > sui-node') ?? []).map((node) => ({
+                key: (node.getAttribute('state') ?? '').slice(prefix.length),
+                // sui-node is display: contents, so the item that takes room on the line is its child
+                element: (node.firstElementChild as HTMLElement | null) ?? node
+            }));
+        },
+        keep: () => store.get<string>(activePath),
+        watched: [activePath, compactPath, childrenPath, `${childrenPath}.$all`, `${basePath}.overflow`, `${basePath}.orientation`]
+    });
     return {
+        ...collapse.handlers,
         onToggle: () => store.set(openPath, !isOpen()),
         onClose: close,
         onKeyDown: (event: KeyboardEvent) => {
@@ -120,6 +142,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             element.dispatchEvent(new CustomEvent('select', { detail: key, bubbles: true, composed: true }));
         },
         dispose: () => {
+            collapse.dispose();
             observer.disconnect();
             if (frame !== 0) cancelAnimationFrame(frame);
             store.off(belowPath, evaluate);

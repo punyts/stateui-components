@@ -1,9 +1,12 @@
 <div class="tabs">
     <div class="tablist" role="tablist" aria-orientation="{{ $.orientation }}" if="{{ $.children }}" hidden="{{ $.strip === 'hidden' }}" onkeydown="{{ onKeydown }}">
-        <button class="tab" type="button" role="tab" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" data-key="{{ $k }}" id="tab-{{ $k }}" aria-controls="panel-{{ $k }}" aria-selected="{{ $k === $.shown ? 'true' : 'false' }}" tabindex="{{ $k === $.shown ? 0 : -1 }}" disabled="{{ $v.placement.disabled === true }}" onclick="{{ onTab }}">
+        <button class="tab" type="button" role="tab" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" data-key="{{ $k }}" id="tab-{{ $k }}" aria-controls="panel-{{ $k }}" aria-selected="{{ $k === $.shown ? 'true' : 'false' }}" tabindex="{{ $k === $.shown ? 0 : -1 }}" disabled="{{ $v.placement.disabled === true }}" hidden="{{ $k isin $.collapsedKeys }}" onclick="{{ onTab }}">
             <ui-icon class="glyph" size="sm" name="{{ $v.placement.icon }}" if="{{ $v.placement.icon }}"></ui-icon>
             <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}">{{ $v.placement._tab || $k }}</span>
             <span class="badge" if="{{ ($v.placement.badge !== undefined) &amp;&amp; ($v.placement.badge !== '') }}">{{ $v.placement.badge }}</span>
+        </button>
+        <button class="more" type="button" hidden="{{ $.collapsedKeys.length === 0 }}" aria-label="{{ $._more }}" aria-haspopup="menu" aria-expanded="{{ $.moreOpen ? 'true' : 'false' }}" aria-controls="more-menu" onclick="{{ onMoreToggle }}" onkeydown="{{ onMoreKeyDown }}">
+            <ui-icon size="sm" name="dots"></ui-icon>
         </button>
     </div>
     <div class="panels">
@@ -11,4 +14,10 @@
             <sui-node state="{{ $v }}"></sui-node>
         </div>
     </div>
+</div>
+<div class="more-menu" id="more-menu" popover="manual" role="menu" aria-label="{{ $._more }}" onkeydown="{{ onMoreMenuKeyDown }}">
+    <button class="more-item" type="button" role="menuitem" tabindex="-1" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" hidden="{{ !($k isin $.collapsedKeys) }}" data-key="{{ $k }}" aria-current="{{ $k === $.shown ? 'true' : null }}" disabled="{{ $v.placement.disabled === true }}" onclick="{{ onMoreItem }}">
+        <ui-icon size="sm" name="{{ $v.placement.icon }}" if="{{ $v.placement.icon }}"></ui-icon>
+        <span>{{ $v.placement._tab || $k }}</span>
+    </button>
 </div>

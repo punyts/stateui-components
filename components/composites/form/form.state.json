@@ -9,7 +9,7 @@
     "commands": ["validate", "focusFirstError", "submit", "reset", "commit"],
     "tokens": {
         "gap": "{space.gap.md}",
-        "width": { "md": "calc({size.control.md} * 16)" },
+        "width": { "md": "{size.width.md}" },
         "summary": {
             "padding": "{space.inset.md}",
             "radius": "{radius.md}",

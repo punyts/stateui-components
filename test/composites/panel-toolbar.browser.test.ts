@@ -406,6 +406,31 @@ describe('toolbar in Chromium', () => {
         return { host: box(part(mounted.element, '.row') as HTMLElement), first: items[0] as DOMRect, last: items[1] as DOMRect };
     };
 
+    it('should move the buttons that do not fit into a more menu with overflow collapse and keep other controls', async () => {
+        // Arrange
+        const children = {
+            search: { component: 'textField', _title: 'Search' },
+            a: { component: 'button', _title: 'Alpha' },
+            b: { component: 'button', _title: 'Bravo' },
+            c: { component: 'button', _title: 'Charlie' },
+            d: { component: 'button', _title: 'Delta' }
+        };
+        const mounted = mountComponent('toolbar', { overflow: 'collapse', children });
+        (mounted.element as HTMLElement).style.width = '360px';
+        await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+
+        // Act
+        const row = part(mounted.element, '.row') as HTMLElement;
+        const moved = all(mounted.element, '.row > sui-node[data-collapsed]').map((node) => (node.getAttribute('state') ?? '').split('.').pop());
+        const entries = all(mounted.element, '.more-item').filter((entry) => !entry.hidden).map((entry) => entry.dataset.key);
+
+        // Assert
+        expect(moved.length).toBeGreaterThan(0);
+        expect(moved).not.toContain('search');
+        expect(entries).toEqual(moved);
+        expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
+    });
+
     it('should render the children as a row in key order', () => {
         // Arrange
         const mounted = mountComponent('toolbar', { children: { b: text('Second'), a: text('First') } });

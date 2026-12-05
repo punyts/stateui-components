@@ -1,4 +1,5 @@
 @include "truncate.css";
+@include "more.css";
 
 :host {
     display: block;
@@ -42,6 +43,15 @@
 :host([overflow=wrap]:not([orientation=vertical])) .tablist {
     flex-wrap: wrap;
     overflow-x: visible;
+}
+
+/* collapse keeps the strip on one line and moves the tabs that do not fit into the more menu (collapse.ts) */
+:host([overflow=collapse]:not([orientation=vertical])) .tablist {
+    overflow-x: clip;
+}
+
+.tab[hidden] {
+    display: none;
 }
 
 .label {

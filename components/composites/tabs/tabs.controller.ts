@@ -1,4 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
+import { createCollapse } from '../shared/collapse/collapse.js';
 
 interface CommandHost {
     commands?: Record<string, (value?: unknown) => void>;
@@ -7,9 +8,12 @@ interface CommandHost {
 /**
  * Owns the shown tab. `active` is the author's choice and the first key stands in while it is empty or names no child;
  * the runtime `shown` holds the result, which the view reads. Every change of `shown` after mount, whoever wrote
- * `active`, raises `change` with the new key. Panels are hidden by the view, never removed, so their state survives
+ * `active`, raises `change` with the new key. Panels are hidden by the view, never removed, so their state survives.
+ * With `overflow: collapse` a horizontal strip moves the tabs that do not fit into a more menu (`createCollapse`); the
+ * shown tab always stays on the strip
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
     const host = element as Element & CommandHost;
     const activePath = `${basePath}.active`;
     const childrenPath = `${basePath}.children`;
@@ -60,7 +64,17 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     const watched = [activePath, childrenPath, `${childrenPath}.$all`];
     store.on(watched, sync);
+    const collapse = createCollapse({
+        context,
+        active: () => store.get<unknown>(`${basePath}.overflow`) === 'collapse' && store.get<unknown>(`${basePath}.orientation`) !== 'vertical',
+        strip: () => element.shadowRoot?.querySelector<HTMLElement>('.tablist') ?? null,
+        items: () =>
+            Array.from(element.shadowRoot?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []).map((tab) => ({ key: tab.dataset.key ?? '', element: tab })),
+        keep: () => store.get<string>(shownPath),
+        watched: [shownPath, childrenPath, `${childrenPath}.$all`, `${basePath}.overflow`, `${basePath}.orientation`, `${basePath}.strip`]
+    });
     return {
+        ...collapse.handlers,
         onTab: (event: Event) => {
             const tab = event.currentTarget as HTMLElement | null;
             const key = tab?.dataset.key;
@@ -78,6 +92,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         dispose: () => {
             store.off(watched, sync);
+            collapse.dispose();
             delete host.commands;
         }
     };

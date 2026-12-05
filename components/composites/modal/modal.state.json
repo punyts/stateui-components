@@ -9,7 +9,8 @@
     "tokens": {
         "radius": "{radius.lg}",
         "padding": "{space.inset.lg}",
-        "gap": "{space.gap.md}"
+        "gap": "{space.gap.md}",
+        "width": { "sm": "{size.width.sm}", "md": "{size.width.md}", "lg": "{size.width.lg}" }
     },
     "properties": {
         "open": { "type": "boolean", "default": false, "description": "Whether the dialog is shown" },

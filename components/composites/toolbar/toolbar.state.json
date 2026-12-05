@@ -10,6 +10,9 @@
     },
     "properties": {
         "align": { "type": "string", "values": ["start", "center", "end", "between"], "default": "start", "reflect": true, "description": "Where the controls sit along the bar: start, center, end, or between to spread them with the space between them" },
-        "overflow": { "type": "string", "values": ["shrink", "wrap", "scroll"], "default": "shrink", "reflect": true, "description": "What happens when the controls do not fit on one line: shrink narrows them to share it (wrapping on a phone), wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" }
+        "overflow": { "type": "string", "values": ["shrink", "wrap", "scroll", "collapse"], "default": "shrink", "reflect": true, "description": "When the controls do not fit on one line: shrink narrows them (wrapping on a phone), wrap moves them to more lines, scroll scrolls the line sideways, collapse moves buttons into a more menu" },
+        "collapsedKeys": { "type": "array", "default": [], "runtime": true, "description": "Set by the component while the app runs: the keys of the controls that overflow collapse moved into the more menu" },
+        "moreOpen": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component while the app runs: true while the more menu of overflow collapse is open" },
+        "_more": { "type": "string", "kind": "content", "default": "More" }
     }
 }

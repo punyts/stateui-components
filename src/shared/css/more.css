@@ -1,0 +1,92 @@
+/* overflow: collapse. The more button (.more) closes the line of a strip; its menu (.more-menu, a top-layer popover)
+   lists the items that do not fit (.more-item). A component includes it with @include "more.css"; and hides its own
+   collapsed items. The controller is src/shared/collapse/collapse.ts */
+.more {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--ui-size-control-md);
+    min-block-size: var(--ui-size-control-md);
+    margin: 0;
+    padding: 0;
+    anchor-name: --more;
+    color: var(--ui-color-text-muted);
+    font: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    cursor: pointer;
+}
+
+.more[hidden] {
+    display: none;
+}
+
+.more:hover,
+.more[aria-expanded="true"] {
+    color: var(--ui-color-text-base);
+    background: var(--ui-color-surface-sunken);
+}
+
+.more:focus-visible {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: var(--ui-border-width-thin);
+}
+
+.more-menu {
+    box-sizing: border-box;
+    margin: 0;
+    margin-block: var(--ui-space-gap-sm);
+    border: 0;
+    inset: auto;
+    inline-size: max-content;
+    max-inline-size: min(var(--ui-size-width-sm), calc(100vw - 2 * var(--ui-space-inset-md)));
+    padding: var(--ui-space-inset-sm);
+    position-anchor: --more;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline;
+    color: var(--ui-color-text-base);
+    background: var(--ui-color-surface-raised);
+    border-radius: var(--ui-radius-md);
+    box-shadow: var(--ui-elevation-overlay-shadow);
+    font-family: var(--ui-text-body-family);
+    font-size: var(--ui-text-body-size);
+    line-height: var(--ui-text-body-leading);
+}
+
+.more-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+}
+
+.more-item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+    min-block-size: var(--ui-size-control-md);
+    margin: 0;
+    padding-inline: var(--ui-space-inset-sm);
+    font: inherit;
+    text-align: start;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    cursor: pointer;
+}
+
+.more-item[hidden] {
+    display: none;
+}
+
+.more-item[aria-current="true"] {
+    font-weight: var(--ui-text-label-weight);
+}
+
+.more-item:hover,
+.more-item:focus-visible {
+    background: var(--ui-color-surface-sunken);
+}

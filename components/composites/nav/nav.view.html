@@ -9,10 +9,19 @@
             <sui-node state=".header"></sui-node>
         </div>
         <div class="items" onpress="{{ onPress }}">
-            <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}"></sui-node>
+            <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}" data-collapsed="{{ $k isin $.collapsedKeys ? '' : null }}"></sui-node>
+            <button class="more" type="button" hidden="{{ $.collapsedKeys.length === 0 }}" aria-label="{{ $._more }}" aria-haspopup="menu" aria-expanded="{{ $.moreOpen ? 'true' : 'false' }}" aria-controls="more-menu" onclick="{{ onMoreToggle }}" onkeydown="{{ onMoreKeyDown }}">
+                <ui-icon size="sm" name="dots"></ui-icon>
+            </button>
         </div>
         <div class="footer" if="{{ $.footer }}">
             <sui-node state=".footer"></sui-node>
         </div>
     </nav>
+</div>
+<div class="more-menu" id="more-menu" popover="manual" role="menu" aria-label="{{ $._more }}" onkeydown="{{ onMoreMenuKeyDown }}">
+    <button class="more-item" type="button" role="menuitem" tabindex="-1" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" hidden="{{ !($k isin $.collapsedKeys) }}" data-key="{{ $k }}" aria-current="{{ $k === $.active ? 'true' : null }}" disabled="{{ $v.disabled === true }}" onclick="{{ onMoreItem }}">
+        <ui-icon size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>
+        <span>{{ $v._label || $k }}</span>
+    </button>
 </div>
