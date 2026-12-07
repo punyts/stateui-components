@@ -4,6 +4,7 @@
     "package": "graphics",
     "purposes": ["show a 3D product model", "build a 3D scene from state", "let people orbit a 3D model", "light and display a GLB model", "move a 3D game piece with the keyboard", "export a 3D scene as a GLB file"],
     "events": ["key", "exported"],
+    "commands": ["undo", "redo"],
     "tokenGroup": "scene3d",
     "tokens": {
         "background": "{color.surface.base}",

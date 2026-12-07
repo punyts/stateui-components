@@ -616,7 +616,7 @@ describe.skipIf(script === '')('scene3d press and hover with the real 3D rendere
         expect(box.getAttribute('aria-keyshortcuts')).toBe('Control+Z Control+Shift+Z');
     });
 
-    it('should run a linked editRequest once on the pick, record it done, undo it, and report one that does not fit the mode (mesh editor, V4)', async () => {
+    it('should run a linked editRequest once on the pick, record it done, undo it with the scene command, and report one that does not fit the mode (mesh editor, V4)', async () => {
         // Arrange
         remove = answerWith(chunk);
         const errors = vi.spyOn(report, 'error');
@@ -631,7 +631,7 @@ describe.skipIf(script === '')('scene3d press and hover with the real 3D rendere
         mounted.store.set('$.data.ui.request', { op: 'extrude', amount: 0.5, n: 1 });
         await frame();
         const extruded = faces();
-        mounted.store.set('$.data.ui.request', { op: 'undo', n: 2 });
+        (mounted.element as Element & { commands: Record<string, () => void> }).commands['undo']?.();
         await frame();
         const undone = faces();
         mounted.store.set('$.data.ui.request', { op: 'merge', n: 3 });
@@ -645,6 +645,7 @@ describe.skipIf(script === '')('scene3d press and hover with the real 3D rendere
         expect(mounted.store.get('$.app.children.shape.edit.done')).toEqual({ op: 'merge', n: 3 });
         expect(mounted.store.get('$.app.children.shape.edit.picked')).toEqual([0]);
         expect(set.mock.calls.filter(([path]) => String(path).endsWith('.geometry'))).toHaveLength(2);
+        expect(mounted.element.getAttribute('data-render')).toBe('ready');
         expect(errors.mock.calls.filter(([, context]) => (context as { code?: string } | undefined)?.code === 'SUI-RUN-3D')).toHaveLength(1);
     });
 });

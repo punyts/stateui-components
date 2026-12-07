@@ -141,8 +141,10 @@ const THEME_PATHS = ['$.theme.active', '$.theme.active.$all'];
  * whose mesh changed since is skipped). While a mesh is in edit mode the scene box is focusable. A mesh's `editRequest`
  * (`{ op, amount?, n? }`), while set and different from `edit.done`, runs one operation on the pick
  * (`runEditRequests`, the operations of `src/shared/model/`): `geometry` and `edit.picked` are written once and the
- * request is recorded in `edit.done`, so a reload does not run it again. `undo` and `redo` are the keys' history. A
- * request that does not fit the mode or the pick writes only `edit.done` and is reported once as `SUI-RUN-3D`
+ * request is recorded in `edit.done`, so a reload does not run it again. A request that does not fit the mode or the
+ * pick writes only `edit.done` and is reported once as `SUI-RUN-3D`. The commands `undo` and `redo` step the history
+ * as the keys do. They are commands, not requests: a request is shared state that any open page may run, against that
+ * page's history, so another person's or an agent's undo would take back this person's edit
  *
  * Keys (docs/design/stateui-game-input.md): while `keys` lists key names (`SCENE_KEYS`), the scene box is focusable
  * (`tabindex="0"`, unless it had one) and names them in `aria-keyshortcuts`. A listed key pressed while focus is in the
@@ -259,6 +261,13 @@ export default function controller({ element, store, basePath }: ControllerConte
         box.removeAttribute('aria-keyshortcuts');
     };
 
+    /** Undoes or redoes the latest edit made in this page whose mesh has not changed since, for the keys and the commands */
+    const stepHistory = (step: 'undo' | 'redo'): void => {
+        const done = step === 'undo' ? history.undo(read) : history.redo(read);
+        if (done !== undefined) store.set(done.path, done.value);
+    };
+    (element as HTMLElement & { commands?: Record<string, () => void> }).commands = { undo: () => stepHistory('undo'), redo: () => stepHistory('redo') };
+
     /**
      * Takes a listed key on its way down to the scene and raises `key` for the dispatcher; a key a body's `control`
      * names is held for the game loop as well
@@ -269,8 +278,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (step !== undefined && history.has(step)) {
             event.preventDefault();
             event.stopPropagation();
-            const done = step === 'undo' ? history.undo(read) : history.redo(read);
-            if (done !== undefined) store.set(done.path, done.value);
+            stepHistory(step);
             return;
         }
         const origin = event.composedPath()[0];

@@ -1,4 +1,5 @@
-import { MAX_EDIT_FACES, MAX_EDIT_VERTICES, MAX_FACE_SIDES } from '@punyts/stateui-app/core';
+import { MAX_EDIT_FACES, MAX_EDIT_VERTICES, MAX_FACE_SIDES, MIRROR_AXES, mirror as mirrorGeometry } from '@punyts/stateui-app/core';
+import type { MirrorAxis } from '@punyts/stateui-app/core';
 import type { JsonValue } from '@punyts/stateui-app/core';
 
 /**
@@ -15,8 +16,11 @@ export interface Poly {
     readonly faces: readonly (readonly number[])[];
 }
 
-/** The operations `editRequest.op` names; `undo` and `redo` are the scene's history, not run here */
-export const MESH_OPERATIONS = ['extrude', 'inset', 'delete', 'merge', 'fill', 'flip', 'subdivide', 'undo', 'redo'] as const;
+/**
+ * The operations `editRequest.op` names. Undo and redo are not among them: they are the scene's `undo` and `redo` commands
+ * and keys, which act on the history of the page they run in, while a request is shared state any page may run
+ */
+export const MESH_OPERATIONS = ['extrude', 'inset', 'delete', 'merge', 'fill', 'flip', 'subdivide', 'mirror'] as const;
 export type MeshOperation = (typeof MESH_OPERATIONS)[number];
 
 /** The edit modes of `edit.mode` */
@@ -35,10 +39,11 @@ export type OperationResult =
     | { readonly ok: true; readonly geometry: Poly; readonly picked: JsonValue[] }
     | { readonly ok: false; readonly reason: string };
 
-/** An operation's request: its name and optional amount */
+/** An operation's request: its name, optional amount and, for a mirror, the axis (x by default) */
 export interface OperationRequest {
-    readonly op: Exclude<MeshOperation, 'undo' | 'redo'>;
+    readonly op: MeshOperation;
     readonly amount?: number;
+    readonly axis?: MirrorAxis;
 }
 
 const round = (value: number): number => {
@@ -143,7 +148,8 @@ const MODES_OF: Readonly<Record<OperationRequest['op'], readonly EditMode[]>> = 
     merge: ['vertex'],
     fill: ['vertex'],
     flip: ['face'],
-    subdivide: EDIT_MODES
+    subdivide: EDIT_MODES,
+    mirror: EDIT_MODES
 };
 
 /**
@@ -167,6 +173,8 @@ export function runOperation(poly: Poly, mode: EditMode, picked: unknown, reques
             return flip(poly, pickedIndices(picked, poly.faces.length), picked);
         case 'subdivide':
             return subdivide(poly);
+        case 'mirror':
+            return mirror(poly, request.axis ?? 'x');
     }
 }
 
@@ -354,6 +362,17 @@ export function subdivide(poly: Poly): OperationResult {
         });
     });
     return made({ vertices: [...moved, ...facePoints, ...edgePoints], faces: quads }, []);
+}
+
+/**
+ * The whole mesh and its mirror image across the plane at right angles to `axis` through the mesh's origin, joined where
+ * vertices lie on the plane (stateui-app's `mirror`, which the logic function `mirror` also runs): model one half, then
+ * make it whole. The pick is cleared, since the indices of the image are new
+ */
+export function mirror(poly: Poly, axis: MirrorAxis): OperationResult {
+    if (!MIRROR_AXES.includes(axis)) return { ok: false, reason: 'mirror takes axis x, y or z' };
+    const whole = mirrorGeometry({ vertices: poly.vertices.map((v) => [...v]), faces: poly.faces.map((face) => [...face]) }, axis);
+    return made({ vertices: whole.vertices, faces: whole.faces }, []);
 }
 
 /** A pick as written back: a copy of the list */

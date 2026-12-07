@@ -55,8 +55,9 @@
             "type": "object",
             "validators": {
                 "fields": {
-                    "op": { "type": "string", "required": true, "values": ["extrude", "inset", "delete", "merge", "fill", "flip", "subdivide", "undo", "redo"] },
+                    "op": { "type": "string", "required": true, "values": ["extrude", "inset", "delete", "merge", "fill", "flip", "subdivide", "mirror"] },
                     "amount": { "type": "number" },
+                    "axis": { "type": "string", "values": ["x", "y", "z"] },
                     "n": { "type": "number" }
                 }
             },

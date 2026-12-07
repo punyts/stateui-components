@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **Undo is a scene3d command, no longer an editRequest.** Breaking. `scene3d` declares the commands `undo` and
+  `redo` (`on` press `{ command: "undo", target: "#scene" }`), which step the page's history as Ctrl+Z does; a mesh's
+  `editRequest` refuses `op` `undo` and `redo` as an unknown operation. Fix: every open page runs an `editRequest`,
+  so an undo sent through it made each page step back its own last edit, taking back another person's work. Tests:
+  `src/shared/scene3d/editRequest.test.ts`, `test/graphics3d.test.ts`, `test/composites/scene3d-events.browser.test.ts`.
+- **A mesh's editRequest mirrors.** `op` `mirror` (any mode) adds the whole mesh's mirror image across the plane at
+  right angles to `axis` (`x`, `y` or `z`, x by default), joined where vertices lie on the plane, and clears the pick.
+  It runs stateui-app's `mirror`. Tests: `src/shared/model/operations.test.ts`, `src/shared/scene3d/editRequest.test.ts`.
 - **A table column's minWidth is a length.** `minWidth` takes `px`, `rem` or `ch` (`"8rem"`), like `width`; the track
   becomes `minmax(<minWidth>, …)`. Breaking: a bare number of pixels no longer validates. Test:
   `test/composites/record-views.test.ts`.

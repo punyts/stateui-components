@@ -36,7 +36,7 @@ function scene(properties: Record<string, JsonValue>) {
         history,
         refused: (_path: string, reason: string) => refused.push(reason)
     };
-    return { values, writes, refused, run: () => runEditRequests([node()], host), set: (name: string, value: JsonValue) => values.set(`${PATH}.${name}`, value) };
+    return { values, writes, refused, history, read, run: () => runEditRequests([node()], host), set: (name: string, value: JsonValue) => values.set(`${PATH}.${name}`, value) };
 }
 
 describe('a mesh\'s editRequest', () => {
@@ -55,7 +55,7 @@ describe('a mesh\'s editRequest', () => {
         expect(s.values.get(`${PATH}.edit.done`)).toEqual({ op: 'extrude', amount: 0.5, n: 1 });
     });
 
-    it('should run the same operation again when its counter changes, and undo it through the history', () => {
+    it('should run the same operation again when its counter changes, recording each in the page history', () => {
         // Arrange
         const s = scene({ geometry: box(), 'edit.mode': 'face', 'edit.picked': [3], editRequest: { op: 'extrude', n: 1 } });
         s.run();
@@ -64,12 +64,41 @@ describe('a mesh\'s editRequest', () => {
         s.set('editRequest', { op: 'extrude', n: 2 });
         s.run();
         const twice = (s.values.get(`${PATH}.geometry`) as { faces: unknown[] }).faces.length;
-        s.set('editRequest', { op: 'undo', n: 3 });
-        s.run();
+        const step = s.history.undo(s.read);
 
         // Assert
         expect(twice).toBe(14);
-        expect((s.values.get(`${PATH}.geometry`) as { faces: unknown[] }).faces).toHaveLength(10);
+        expect((step?.value as { faces: unknown[] }).faces).toHaveLength(10);
+    });
+
+    it('should refuse an undo or redo request and leave the page history alone, since any open page may run a request', () => {
+        // Arrange: this page made an edit; another person or an agent asks for an undo through the shared request
+        const s = scene({ geometry: box(), 'edit.mode': 'face', 'edit.picked': [3], editRequest: { op: 'extrude', n: 1 } });
+        s.run();
+        const extruded = s.values.get(`${PATH}.geometry`);
+
+        // Act
+        s.set('editRequest', { op: 'undo', n: 2 });
+        s.run();
+
+        // Assert
+        expect(s.values.get(`${PATH}.geometry`)).toEqual(extruded);
+        expect(s.history.has('undo')).toBe(true);
+        expect(s.refused).toEqual(['editRequest names no operation (extrude, inset, delete, merge, fill, flip, subdivide, mirror)']);
+        expect(s.values.get(`${PATH}.edit.done`)).toEqual({ op: 'undo', n: 2 });
+    });
+
+    it('should mirror the whole mesh across the request\'s axis and clear the pick', () => {
+        // Arrange
+        const s = scene({ geometry: box(), 'edit.mode': 'face', 'edit.picked': [3], editRequest: { op: 'mirror', axis: 'y', n: 1 } });
+
+        // Act
+        s.run();
+
+        // Assert: no vertex of a box centred on the origin lies on the plane, so every one is copied
+        const geometry = s.values.get(`${PATH}.geometry`) as { vertices: number[][]; faces: unknown[] };
+        expect([geometry.vertices.length, geometry.faces.length]).toEqual([16, 12]);
+        expect(s.values.get(`${PATH}.edit.picked`)).toEqual([]);
     });
 
     it('should refuse an operation the mode does not take, writing only the request done', () => {

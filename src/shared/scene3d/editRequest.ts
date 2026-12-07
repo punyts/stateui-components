@@ -1,4 +1,6 @@
 import type { JsonValue } from '@punyts/stateui-app/core';
+import { MIRROR_AXES } from '@punyts/stateui-app/core';
+import type { MirrorAxis } from '@punyts/stateui-app/core';
 import { EDIT_MODES, MESH_OPERATIONS, readPoly, runOperation } from '../model/operations.js';
 import type { EditMode, MeshOperation, OperationRequest } from '../model/operations.js';
 import { requestToken } from './glbExport.js';
@@ -12,7 +14,7 @@ import type { Scene3dTree } from './tree.js';
  * again; a counter `n` makes the same operation a new request
  */
 
-/** What running the requests needs from the scene: the store and the scene's undo history */
+/** What running the requests needs from the scene: the store and the history of the page, which records each edit made */
 export interface EditRequestHost {
     read(path: string): JsonValue | undefined;
     write(path: string, value: JsonValue): void;
@@ -54,13 +56,6 @@ function run(mesh: Scene3dTree, request: JsonValue, edit: Record<string, JsonVal
         done();
         return;
     }
-    if (op === 'undo' || op === 'redo') {
-        // As the keys: the scene's history, over every mesh of the scene
-        const step = op === 'undo' ? host.history.undo(host.read) : host.history.redo(host.read);
-        if (step !== undefined) host.write(step.path, step.value);
-        done();
-        return;
-    }
     const geometryPath = `${mesh.path}.geometry`;
     const geometry = mesh.properties['geometry'];
     const poly = readPoly(geometry);
@@ -70,7 +65,12 @@ function run(mesh: Scene3dTree, request: JsonValue, edit: Record<string, JsonVal
         return;
     }
     const amount = isObject(request) ? request['amount'] : undefined;
-    const result = runOperation(poly, mode, edit['picked'], { op: op as OperationRequest['op'], ...(typeof amount === 'number' && { amount }) });
+    const axis = isObject(request) ? request['axis'] : undefined;
+    const result = runOperation(poly, mode, edit['picked'], {
+        op: op as OperationRequest['op'],
+        ...(typeof amount === 'number' && { amount }),
+        ...(MIRROR_AXES.includes(axis as MirrorAxis) && { axis: axis as MirrorAxis })
+    });
     if (!result.ok) {
         host.refused(mesh.path, result.reason);
         done();

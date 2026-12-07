@@ -164,6 +164,24 @@ describe('the mesh operations', () => {
         expect(result.ok && result.picked).toEqual([]);
     });
 
+    it('should mirror a half box across x into a closed box, sharing the vertices on the plane', () => {
+        // Arrange: a box from x 0 to 1, its face at x 0 on the plane
+        const half: Poly = { vertices: boxPoly().vertices.map(([x, y, z]) => [x + 0.5, y, z]), faces: boxPoly().faces };
+
+        // Act
+        const result = runOperation(half, 'face', [1], { op: 'mirror', axis: 'x' });
+        const vertex = runOperation(half, 'vertex', [], { op: 'mirror' });
+
+        // Assert
+        const made = geometryOf(result);
+        expect(made.vertices).toHaveLength(12);
+        expect(made.faces).toHaveLength(10);
+        expect(isClosed(made)).toBe(true);
+        expect(volume(made)).toBeCloseTo(2, 4);
+        expect(result.ok && result.picked).toEqual([]);
+        expect(geometryOf(vertex).faces).toHaveLength(10);
+    });
+
     it('should keep the rim of an open mesh on its edges when it subdivides', () => {
         // Arrange: one square, open all round
         const square: Poly = { vertices: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], faces: [[0, 3, 2, 1]] };
