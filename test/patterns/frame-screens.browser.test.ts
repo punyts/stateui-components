@@ -56,8 +56,8 @@ interface Mounted {
     store: NonNullable<ReturnType<typeof mountApp>['store']>;
 }
 
-/** Copies the frame pattern with its default params as the root of the screen `home`, with a stub in its content, and mounts it in a host of the given width */
-async function mountFrame(name: string, width: number): Promise<Mounted> {
+/** Copies the frame pattern with its default params as the root of the screen `home`, with a stub in the given slot, and mounts it in a host of the given width */
+async function mountFrame(name: string, width: number, slot = 'content'): Promise<Mounted> {
     if (!registered) {
         registerAll();
         registered = true;
@@ -65,7 +65,7 @@ async function mountFrame(name: string, width: number): Promise<Mounted> {
     const applied = applyPattern(pattern(name));
     expect(applied.errors).toEqual([]);
     const root = applied.tree as unknown as Record<string, unknown>;
-    const content = (pattern(name).slots['content']?.path ?? '').split('.').reduce<Record<string, unknown>>((node, key) => node[key] as Record<string, unknown>, root);
+    const content = (pattern(name).slots[slot]?.path ?? '').split('.').reduce<Record<string, unknown>>((node, key) => node[key] as Record<string, unknown>, root);
     content['stub'] = { component: 'text', _text: STUB };
     const document = {
         locale: 'en',
@@ -136,5 +136,80 @@ describe('frame screen patterns', () => {
         expect(getComputedStyle(navOf(wide.host)).display).not.toBe('none');
         expect(getComputedStyle(navOf(phone.host)).display).toBe('none');
         expect(deep(phone.host, 'button').some((button) => button.classList.contains('toggle'))).toBe(true);
+    });
+});
+
+/** Each layout shell with the slot the stub goes in */
+const SHELLS = [
+    ['bottom-tabs', 'content'],
+    ['canvas-workspace', 'inspector'],
+    ['chat-first', 'conversation'],
+    ['control-room', 'status'],
+    ['feed', 'content'],
+    ['home-tiles', 'tiles'],
+    ['lanes', 'lanes'],
+    ['magazine', 'lead'],
+    ['split-hero', 'content'],
+    ['step-by-step', 'content'],
+    ['three-pane', 'reader']
+] as const;
+
+/** The first element with this tag whose visible text holds the text */
+function holding(host: HTMLElement, tag: string, text: string): HTMLElement {
+    const found = deep(host, tag).filter((element) => visibleText(element).includes(text));
+    return found[found.length - 1] as HTMLElement;
+}
+
+describe('layout shell patterns', () => {
+    it.each(SHELLS)('should show the stub and the title of %s', async (name, slot) => {
+        // Arrange and Act
+        const { host } = await mountFrame(name, 1100, slot);
+
+        // Assert
+        expect(visibleText(host)).toContain(STUB);
+        expect(visibleText(host)).toContain(pattern(name).params['title']?.default as string);
+    });
+
+    it.each([1100, 375])('should put the tabs of bottom-tabs under the content at %i pixels', async (width) => {
+        // Arrange and Act
+        const { host } = await mountFrame('bottom-tabs', width);
+
+        // Assert
+        const stub = holding(host, 'ui-text', STUB).getBoundingClientRect();
+        const tabs = (deep(host, 'ui-nav')[0] as HTMLElement).getBoundingClientRect();
+        expect(tabs.top).toBeGreaterThanOrEqual(stub.bottom);
+        expect(tabs.width).toBeGreaterThan(width / 2);
+    });
+
+    it('should put the tabs of bottom-tabs at the bottom of a short screen, pinned there', async () => {
+        // Arrange and Act
+        const { host } = await mountFrame('bottom-tabs', 375);
+
+        // Assert
+        const tabs = deep(host, 'ui-nav')[0] as HTMLElement;
+        expect(Math.abs(tabs.getBoundingClientRect().bottom - host.getBoundingClientRect().bottom)).toBeLessThan(2);
+        expect(getComputedStyle(tabs).position).toBe('sticky');
+    });
+
+    it('should keep the column of feed narrow and centred on a wide screen', async () => {
+        // Arrange and Act
+        const { host } = await mountFrame('feed', 1400);
+
+        // Assert
+        const header = (deep(host, 'ui-toolbar')[0] as HTMLElement).getBoundingClientRect();
+        const box = host.getBoundingClientRect();
+        expect(header.width).toBeLessThanOrEqual(42 * 16 + 1);
+        expect(Math.abs(header.left - box.left - (box.right - header.right))).toBeLessThan(24);
+    });
+
+    it('should put the inspector of canvas-workspace beside the canvas, and under it at phone width', async () => {
+        // Arrange and Act
+        const wide = (await mountFrame('canvas-workspace', 1100, 'inspector')).host;
+        const phone = (await mountFrame('canvas-workspace', 375, 'inspector')).host;
+
+        // Assert
+        const from = (host: HTMLElement): number => holding(host, 'ui-text', STUB).getBoundingClientRect().left - host.getBoundingClientRect().left;
+        expect(from(wide)).toBeGreaterThan(1100 / 2);
+        expect(from(phone)).toBeLessThan(375 / 2);
     });
 });

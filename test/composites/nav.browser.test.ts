@@ -420,3 +420,34 @@ describe('nav in Chromium', () => {
         expect(itemButton(mounted.element, 'home').querySelector('.label')?.textContent).toBe('Start');
     });
 });
+
+describe('nav pin in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it.each([
+        ['bottom', 'bottom'],
+        ['top', 'top']
+    ])('should keep a nav with pin %s sticky at the %s edge on the surface colour', async (pin) => {
+        // Arrange and Act
+        const mounted = mountComponent('nav', { orientation: 'horizontal', pin, children: { home: item('Home') } });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const nav = findDeep(mounted.host, 'ui-nav') as Element;
+
+        // Assert
+        const style = getComputedStyle(nav);
+        expect(style.position).toBe('sticky');
+        expect(pin === 'bottom' ? style.bottom : style.top).toBe('0px');
+        expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    });
+
+    it('should leave a nav with no pin in the flow', async () => {
+        // Arrange and Act
+        const mounted = mountComponent('nav', { children: { home: item('Home') } });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        // Assert
+        expect(getComputedStyle(findDeep(mounted.host, 'ui-nav') as Element).position).toBe('static');
+    });
+});

@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Eleven layout shells besides the side menu.** The screen patterns `bottom-tabs`, `feed`, `home-tiles`,
+  `three-pane`, `canvas-workspace`, `chat-first`, `lanes`, `magazine`, `control-room`, `split-hero` and
+  `step-by-step` frame a screen by what the app is for and where it is used (a phone app, a reading app, an editor,
+  an assistant), each with a `title` param and slots, and each stacking on a phone. Tests: `test/patterns.test.ts`,
+  `test/patterns/frame-screens.browser.test.ts`.
+- **nav pins to the top or bottom edge.** `pin` (`none`, `top`, `bottom`) keeps the nav sticky at that edge of the
+  scrolling page on the surface colour, so a bar of tabs stays in view on a phone. Test:
+  `test/composites/nav.browser.test.ts`.
+- **A screen fills the app's height.** With no layout of the app's own, the root of the screen that shows grows to
+  the app's height, so a footer or a bar of tabs at the end of a short screen sits at the bottom. Test:
+  `test/patterns/frame-screens.browser.test.ts`.
 - **Undo is a scene3d command, no longer an editRequest.** Breaking. `scene3d` declares the commands `undo` and
   `redo` (`on` press `{ command: "undo", target: "#scene" }`), which step the page's history as Ctrl+Z does; a mesh's
   `editRequest` refuses `op` `undo` and `redo` as an unknown operation. Fix: every open page runs an `editRequest`,

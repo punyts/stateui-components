@@ -30,6 +30,10 @@
     min-inline-size: 0;
 }
 
+.screens:not([layout]) > sui-node > * {
+    flex-grow: 1;
+}
+
 .toasts {
     display: contents;
 }

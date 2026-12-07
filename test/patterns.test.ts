@@ -19,6 +19,21 @@ const COMMERCE = [
 ] as const;
 
 /** The dashboard, master and detail, and settings screens (S2.4), and booking (S2.12) */
+/** The layout shells: each with its slots and its string params, none of them a side menu */
+const SHELLS = [
+    ['bottom-tabs', ['content', 'headerActions', 'menu'], ['title']],
+    ['canvas-workspace', ['canvas', 'floating', 'headerActions', 'inspector', 'tools'], ['title']],
+    ['chat-first', ['context', 'conversation', 'headerActions'], ['title']],
+    ['control-room', ['headerActions', 'panels', 'status'], ['title']],
+    ['feed', ['content', 'headerActions', 'menu'], ['title']],
+    ['home-tiles', ['headerActions', 'tiles'], ['intro', 'title']],
+    ['lanes', ['headerActions', 'lanes'], ['title']],
+    ['magazine', ['headerActions', 'lead', 'menu', 'side', 'stories'], ['title']],
+    ['split-hero', ['actions', 'content', 'media'], ['intro', 'title']],
+    ['step-by-step', ['actions', 'content'], ['title']],
+    ['three-pane', ['headerActions', 'list', 'menu', 'reader'], ['title']]
+] as const;
+
 const FIRST_SCREENS = [
     ['dashboard', ['chart', 'figures'], { title: 'string', records: 'path', x: 'string', value: 'string' }],
     ['master-detail', ['detail', 'row'], { title: 'string', items: 'path' }],
@@ -35,7 +50,7 @@ describe('catalog patterns', () => {
         expect(keys).toEqual([...keys].sort());
     });
 
-    it('should list the eleven screen patterns', () => {
+    it('should list the twenty-two screen patterns', () => {
         // Arrange and Act
         const screens = catalog.patterns.filter((entry) => entry.kind === 'screen').map((entry) => entry.name);
 
@@ -43,7 +58,15 @@ describe('catalog patterns', () => {
         expect(screens).toEqual([
             'bag-and-checkout',
             'booking',
+            'bottom-tabs',
+            'canvas-workspace',
+            'chat-first',
+            'control-room',
             'dashboard',
+            'feed',
+            'home-tiles',
+            'lanes',
+            'magazine',
             'marketing',
             'master-detail',
             'product-detail',
@@ -51,6 +74,9 @@ describe('catalog patterns', () => {
             'settings',
             'side-navigation',
             'sign-in-form',
+            'split-hero',
+            'step-by-step',
+            'three-pane',
             'top-navigation'
         ]);
     });
@@ -114,5 +140,35 @@ describe('catalog patterns', () => {
 
         // Assert
         expect(entry.components).toEqual(expect.arrayContaining(['dateRangeField', 'calendar', 'form', 'numberField', 'stat', 'stepper', 'recordGrid', 'image', 'textField']));
+    });
+
+    it.each(SHELLS)('should hold the layout shell %s with its slots and string params', (name, slots, params) => {
+        // Arrange and Act
+        const entry = pattern(name);
+
+        // Assert
+        expect(entry.kind).toBe('screen');
+        expect(Object.keys(entry.slots).sort()).toEqual([...slots]);
+        expect(Object.keys(entry.params).sort()).toEqual([...params]);
+        for (const param of Object.values(entry.params)) expect(param.default).toEqual(expect.any(String));
+        expect(entry.components).not.toContain('app');
+        expect(entry.purposes.length).toBeGreaterThanOrEqual(3);
+        expect(entry.purposes.length).toBeLessThanOrEqual(8);
+    });
+
+    it('should keep the tabs of bottom-tabs as a horizontal nav that never folds', () => {
+        // Arrange and Act
+        const tabs = (pattern('bottom-tabs').tree as unknown as { children: Record<string, Record<string, unknown>> }).children['tabs'];
+
+        // Assert
+        expect(tabs).toMatchObject({ component: 'nav', orientation: 'horizontal', collapseBelow: 'none' });
+    });
+
+    it('should open a screen from each tile of home-tiles', () => {
+        // Arrange and Act
+        const tiles = (pattern('home-tiles').tree as unknown as { children: { tiles: { children: Record<string, Record<string, unknown>> } } }).children.tiles.children;
+
+        // Assert
+        expect(Object.values(tiles).every((tile) => tile['component'] === 'card' && JSON.stringify(tile['on']).includes('navigate'))).toBe(true);
     });
 });

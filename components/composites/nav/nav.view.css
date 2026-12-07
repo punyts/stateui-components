@@ -33,6 +33,14 @@
     flex: none;
 }
 
+:host([pin=top]),
+:host([pin=bottom]) {
+    position: sticky;
+    inset-block: 0;
+    z-index: 2;
+    background: var(--ui-color-surface-base);
+}
+
 :host([orientation=horizontal]) .nav {
     flex-direction: row;
     align-items: center;
