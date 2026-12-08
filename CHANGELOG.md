@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **group3d takes `bone`.** `bone` `{ mesh, name }` (both required, a closed field list) names a sibling mesh and a bone of its `skin`; the renderer places the group where the bone is posed, so its children follow the head or a paw. It is in `NODE3D_PROPERTIES`, so it can be linked. Test: `test/graphics3d.test.ts` ("should take a group3d bone naming a mesh and a bone").
 - **mesh takes `material.fur`; repeat3d copies may differ in look.** `fur` `{ length, density, curl, shells, color,
   tipColor }` is a closed field list (`length` 0 to 10, `density` 1 to 1,000, `curl` 0 to 1, `shells` 8 to 32).
   `mixedProperties` no longer reports copies that differ in `geometry`, `material`, `castShadow` or `receiveShadow`,

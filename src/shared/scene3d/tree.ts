@@ -241,7 +241,7 @@ export const NODE3D_PROPERTIES: Readonly<Record<Node3dKind, readonly string[]>> 
         light: ['kind', 'color', 'intensity', 'target', 'shadows'],
         mesh: ['geometry', 'material', 'castShadow', 'receiveShadow', 'edit', 'editRequest', 'skin', 'pose', 'springs'],
         model: ['src', 'animation', 'playing'],
-        group3d: [],
+        group3d: ['bone'],
         repeat3d: ['records'],
         label3d: ['_text', 'color', 'fontSize']
     };

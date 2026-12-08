@@ -276,6 +276,27 @@ describe('a 3D scene document', () => {
         ]);
     });
 
+    it('should take a group3d bone naming a mesh and a bone, and refuse one without both or with a field it does not know', () => {
+        // Arrange
+        const box = { kind: 'box' };
+
+        // Act
+        const found = codesAt(
+            sceneDocument({
+                dog: { component: 'mesh', geometry: box },
+                face: { component: 'group3d', bone: { mesh: 'dog', name: 'neck' } },
+                nameless: { component: 'group3d', bone: { mesh: 'dog' } },
+                odd: { component: 'group3d', bone: { mesh: 'dog', name: 'neck', weight: 1 } }
+            })
+        );
+
+        // Assert
+        expect(found).toEqual([
+            ['SUI-STATE-INVALID', '$.app.children.nameless.bone'],
+            ['SUI-STATE-INVALID', '$.app.children.odd.bone']
+        ]);
+    });
+
     it('should take an edit mode and a pick on a mesh, and refuse a mode it does not know (mesh editor, V2)', () => {
         // Arrange
         const geometry = { kind: 'custom', vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces: [[0, 1, 2]] };

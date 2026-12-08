@@ -2,7 +2,19 @@
     "summary": "A group of 3D nodes that move, turn and scale together",
     "category": "graphics",
     "package": "graphics",
-    "purposes": ["group 3D objects to move them together", "build an assembly of 3D parts", "turn several 3D objects as one"],
+    "purposes": ["group 3D objects to move them together", "build an assembly of 3D parts", "turn several 3D objects as one", "attach 3D objects to a bone of a character"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
+    "properties": {
+        "bone": {
+            "type": "object",
+            "validators": {
+                "fields": {
+                    "mesh": { "type": "string", "required": true },
+                    "name": { "type": "string", "required": true }
+                }
+            },
+            "description": "Follows a bone of a sibling mesh (mesh: its key, name: the bone): position, rotation and scale are in the mesh at rest, and the children move with the bone's pose"
+        }
+    },
     "childComponents": ["camera", "light", "mesh", "model", "group3d", "repeat3d", "label3d"]
 }
