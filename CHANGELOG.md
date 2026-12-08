@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **crudTable stacks into cards on a phone.** The composed crudTable's table sets `stackBelow` `sm`, so below 480 px of
+  layout its rows are cards of label and value lines. Test: `test/seeds.test.ts` (the composed parts load).
 - **mesh fur droop and bones.** `material.fur` takes `droop` (0 to 1: how far a strand hangs at its tip) and `bones`
   (bone name to the part of the length the skin that bone moves grows), so a skinned animal can keep a short face under
   a long coat. Test: `test/graphics3d.test.ts` (the fur fields; a droop over 1 refused).

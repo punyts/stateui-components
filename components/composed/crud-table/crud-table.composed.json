@@ -20,6 +20,7 @@
     "children": {
         "table": {
             "component": "table",
+            "stackBelow": "sm",
             "selectable": "single",
             "columns": {
                 "name": { "_title": "Name", "field": "name", "sortable": true },
