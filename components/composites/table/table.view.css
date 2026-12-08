@@ -163,6 +163,29 @@
     --sui-list-gutter: auto;
 }
 
+/* Stacked (below stackBelow) each row is a card: one line per shown column, the column title before the value, no header
+   and no sideways scroll. The controller writes the shown column count as --table-card-lines, so every card has the
+   same height and the body stays virtual */
+:host([stacked]) {
+    --table-row-tracks: minmax(0, 1fr);
+    --table-row-line: calc(var(--ui-size-control-sm) * var(--ui-density-factor));
+    --table-row-pad: var(--ui-space-inset-sm);
+    --table-pin-position: static;
+}
+
+:host([stacked]) .header {
+    display: none;
+}
+
+:host([stacked]) .body {
+    --sui-rows-min: 0px;
+    --sui-list-overflow-x: hidden;
+}
+
+:host([stacked]) .body > sui-node > * {
+    --sui-row-h: calc(var(--table-card-lines, 1) * var(--table-row-line) + 2 * var(--table-row-pad));
+}
+
 .empty {
     position: absolute;
     inset: 0;

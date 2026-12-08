@@ -103,4 +103,34 @@ describe('stackBelow in Chromium', () => {
         expect(narrow.inner.getAttribute('form-title-position')).toBe('top');
         expect(wide.inner.getAttribute('form-title-position')).toBe('left');
     });
+    it('should draw a table as cards below sm, one titled line per column, and as rows above it', async () => {
+        // Arrange
+        const node = {
+            component: 'table',
+            stackBelow: 'sm',
+            items: [{ id: 'a', name: 'Ada', total: 12 }, { id: 'b', name: 'Bo', total: 7 }],
+            columns: { name: { _title: 'Name', field: 'name' }, total: { _title: 'Total', field: 'total', align: 'end' } }
+        };
+
+        // Act
+        const narrow = await mountIn(390, node, 'ui-table');
+        const wide = await mountIn(600, node, 'ui-table');
+        await frames(2);
+
+        // Assert
+        expect(narrow.inner.hasAttribute('stacked')).toBe(true);
+        expect(getComputedStyle(part(narrow.inner, '.header')).display).toBe('none');
+        const row = findDeep(narrow.inner.shadowRoot as ShadowRoot, 'ui-table-row') as Element;
+        const line = part(row, '.row');
+        expect(getComputedStyle(line).gridTemplateColumns.split(' ')).toHaveLength(1);
+        const label = getComputedStyle(part(row, '.cell'), '::before');
+        expect(label.content).toBe('"Name"');
+        expect(label.display).toBe('block');
+        expect(line.getBoundingClientRect().height).toBeGreaterThan(2 * part(row, '.cell').getBoundingClientRect().height - 1);
+        expect(wide.inner.hasAttribute('stacked')).toBe(false);
+        expect(getComputedStyle(part(wide.inner, '.header')).display).not.toBe('none');
+        const wideRow = findDeep(wide.inner.shadowRoot as ShadowRoot, 'ui-table-row') as Element;
+        expect(getComputedStyle(part(wideRow, '.row')).gridTemplateColumns.split(' ')).toHaveLength(2);
+        expect(part(wideRow, '.cell').hasAttribute('data-label')).toBe(false);
+    });
 });

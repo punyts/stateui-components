@@ -10,6 +10,7 @@ import { fieldMessage } from '../shared/field/field.js';
 import { arrangeView, fillGroupText, GROUP_FIELD, hiddenColumns, optionLabels, passesWhere, readFilters, readViewColumns, readWhere, recordLookup } from '../shared/records/tableView.js';
 import type { GroupRow } from '../shared/records/tableView.js';
 import { groupId, isGroupKey } from '../shared/records/placeholder.js';
+import { createStack } from '../shared/stack/stack.js';
 
 type Entry = Record<string, unknown>;
 
@@ -123,14 +124,16 @@ function layoutOf(columns: unknown, widths: Readonly<Record<string, string>> = {
 /**
  * The row template the body's slot pool copies per slot: a `tableRow` whose `cells` hold one entry per column in key
  * order. A `field` column links the cell's `value` to `$row.<field>` and carries its `format`, `currency` and `fractionDigits`; a `cell`
- * column carries a copy of its node, whose `$row` links and `on` targets the pool resolves like any row template
+ * column carries a copy of its node, whose `$row` links and `on` targets the pool resolves like any row template. While
+ * the table is `stacked` each cell also carries its column title as `label`, which the row draws before the value
  */
-function rowTemplate(columns: unknown): Entry {
+function rowTemplate(columns: unknown, stacked: boolean): Entry {
     const cells: Entry = {};
     for (const [key, column] of Object.entries(isEntry(columns) ? columns : {})) {
         if (!isEntry(column)) continue;
         const align = text(column['align']);
         const cell: Entry = { align: ALIGNS.has(align) ? align : 'start' };
+        if (stacked) cell['label'] = text(column['_title']);
         const truncate = column['truncate'];
         if (typeof truncate === 'number' && Number.isInteger(truncate) && truncate >= 0 && truncate !== 1) cell['truncate'] = truncate;
         const pin = pinOf(column);
@@ -212,8 +215,14 @@ function rowTemplate(columns: unknown): Entry {
  * `groupToggle` with `{ group, collapsed }`. Group rows are keys of the body's `order` that name records in the runtime
  * `groups` map (`src/shared/records/tableView.ts`); they are never selected or edited. With `total` set nothing is
  * filtered or grouped in the browser
+ *
+ * Below `stackBelow` (the width of the layout the table sits in, `createStack`) the runtime `stacked` is set and the CSS
+ * draws each row as a card: one line per shown column with its title before the value, no header and no sideways scroll.
+ * `--table-card-lines` on the host is the number of shown columns, so every card has the same height and the body stays
+ * virtual
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
     const host = element as HTMLElement & CommandHost;
     const bodyPath = `${basePath}.body`;
     const columnsPath = `${basePath}.columns`;
@@ -295,6 +304,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         hideNames = hides;
         host.style.setProperty('--table-columns', layout.tracks);
         host.style.setProperty('--table-min', layout.min);
+        const shown = Object.values(isEntry(columns) ? columns : {}).filter(isEntry).length - hidden.size;
+        host.style.setProperty('--table-card-lines', String(Math.max(1, shown)));
         for (const name of pinNames) if (!(name in layout.pins)) host.style.removeProperty(name);
         for (const [name, value] of Object.entries(layout.pins)) host.style.setProperty(name, value);
         pinNames = Object.keys(layout.pins);
@@ -306,7 +317,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (disposed) return;
         const columns = read(columnsPath);
         drawLayout();
-        const template = rowTemplate(columns);
+        const template = rowTemplate(columns, read(`${basePath}.stacked`) === true);
         const json = JSON.stringify(template);
         if (json === templateJson) return;
         templateJson = json;
@@ -466,6 +477,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const onTotal = (): void => sort.refresh();
 
     host.setAttribute('role', 'table');
+    const stack = createStack(context, syncColumns);
     syncColumns();
     syncFilterRow();
     const columnPaths = [columnsPath, `${columnsPath}.$all`];
@@ -838,6 +850,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off(sortPaths, onSort);
             store.off([totalPath], onTotal);
             sort.dispose();
+            stack.dispose();
             scroller?.removeEventListener('scroll', onBodyScroll);
             if (aliased) store.unlink(currentAlias);
             selection.dispose();
@@ -846,6 +859,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             host.removeAttribute('aria-rowcount');
             host.style.removeProperty('--table-columns');
             host.style.removeProperty('--table-min');
+            host.style.removeProperty('--table-card-lines');
             host.removeAttribute('data-pin-end');
             for (const name of [...pinNames, ...hideNames]) host.style.removeProperty(name);
             resize?.disconnect();

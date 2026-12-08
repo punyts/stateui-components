@@ -4,6 +4,12 @@
 - **mesh look.** A mesh takes `look` (`{ bone, most }`: a bone of its skin, and how far it turns each way, 0 to 180
   degrees) to turn that bone toward the camera; the renderer does the turning. Test: `test/graphics3d.test.ts` ("should
   take a mesh look").
+- **A table becomes cards on a narrow layout.** table takes `stackBelow` (`none` default, `sm`, `md`, `lg`, `xl`)
+  and the runtime `stacked`. While stacked the header is hidden and each row is a card: one line per shown column,
+  the column title (tableRow's cell `label`, set only while stacked and drawn as generated content, so a cell's text
+  stays its value) before the value, no pinned cells and no sideways scroll. The controller writes the shown column
+  count as `--table-card-lines`, so every card has one height and the body stays virtual. Sorting and the filter row
+  are not shown while stacked. Test: `test/stack.browser.test.ts` ("should draw a table as cards").
 - **stackBelow: components that stack on a narrow layout.** buttonGroup, segmented, actionBar, stepper,
   descriptionList, splitPane and form take `stackBelow` (`none`, `sm`, `md`, `lg`, `xl`; the breakpoints at which
   layouts stack and nav collapses) and the runtime `stacked`, set while the layout they sit in is narrower. A stacked
