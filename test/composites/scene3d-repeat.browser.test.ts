@@ -101,15 +101,15 @@ describe('scene3d repeat3d wiring (G3.6), with a fake chunk', () => {
         expect(repeatOf(fake.updates)?.children[1]?.properties.position).toEqual([0, 2, 0]);
     });
 
-    it('should report a row geometry that differs between records once, naming it, and a missing record set not at all', async () => {
+    it('should report a row transition that differs between records once, naming it, and a missing record set not at all', async () => {
         // Arrange
         const fake = fakeChunk();
         remove = fake.remove;
         const spy = vi.spyOn(report, 'error');
-        const row = { component: 'mesh', '<-geometry': '$row.shape', '<-position': '$row.at' };
+        const row = { component: 'mesh', geometry: { kind: 'box' }, '<-transition': '$row.ease', '<-position': '$row.at' };
 
         // Act
-        const mixed = mountComponent('scene3d', crates(row), { data: { crates: [{ shape: { kind: 'box' } }, { shape: { kind: 'sphere' } }] } });
+        const mixed = mountComponent('scene3d', crates(row), { data: { crates: [{ ease: { duration: 100 } }, { ease: { duration: 200 } }] } });
         await settle();
         mixed.store.set('$.data.crates.0.at', [1, 0, 0]);
         await settle();
@@ -119,7 +119,7 @@ describe('scene3d repeat3d wiring (G3.6), with a fake chunk', () => {
         // Assert
         const draws = calls(spy, 'SUI-RUN-DRAW');
         expect(draws).toHaveLength(1);
-        expect(draws[0]?.[0]).toContain('"geometry"');
+        expect(draws[0]?.[0]).toContain('"transition"');
         expect(draws[0]?.[1]).toEqual({ code: 'SUI-RUN-DRAW', path: REPEAT });
         expect(spy.mock.calls.filter((call) => (call[1] as { path?: string }).path?.startsWith('$.app.children.crates') && call !== draws[0])).toEqual([]);
         expect(repeatOf(fake.updates)?.children).toEqual([]);

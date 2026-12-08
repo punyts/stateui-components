@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **mesh takes `material.fur`; repeat3d copies may differ in look.** `fur` `{ length, density, curl, shells, color,
+  tipColor }` is a closed field list (`length` 0 to 10, `density` 1 to 1,000, `curl` 0 to 1, `shells` 8 to 32).
+  `mixedProperties` no longer reports copies that differ in `geometry`, `material`, `castShadow` or `receiveShadow`,
+  which the renderer now draws by look; it reports `transition`, `animate` and `draggable`
+  (docs/design/stateui-3d-fur-and-speed.md). Tests: `test/graphics3d.test.ts`, `src/shared/scene3d/repeat.test.ts`,
+  `test/composites/scene3d-repeat.browser.test.ts`.
 - **Meshes take uvs, a bump map, a skeleton, springs and a sculpt brush; scenes record video and export motion**
   (docs/design/stateui-mesh-editor.md, V7). `mesh` gains `geometry.uvs`, `material.bumpMap` and `bumpScale`,
   `edit.mode` `sculpt` with `edit.brush` (`raise`, `lower`, `smooth`, `pinch`; `radius`, `amount`), and `skin`,

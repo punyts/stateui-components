@@ -113,7 +113,8 @@ describe('scene3d and the 3D nodes in the catalog', () => {
         expect(shape('light').properties.intensity?.validators).toEqual({ range: { min: 0, max: 100 } });
         expect(shape('light').properties.kind?.values).toEqual(['ambient', 'directional', 'point', 'spot']);
         expect(shape('mesh').properties.geometry?.validators.fields?.kind?.values).toEqual(['box', 'sphere', 'cylinder', 'cone', 'plane', 'torus', 'capsule', 'custom']);
-        expect(Object.keys(shape('mesh').properties.material?.validators.fields ?? {})).toEqual(['color', 'metalness', 'roughness', 'opacity', 'emissive', 'map', 'bumpMap', 'bumpScale']);
+        expect(Object.keys(shape('mesh').properties.material?.validators.fields ?? {})).toEqual(['color', 'metalness', 'roughness', 'opacity', 'emissive', 'map', 'bumpMap', 'bumpScale', 'fur']);
+        expect(Object.keys(shape('mesh').properties.material?.validators.fields?.fur?.validators?.fields ?? {})).toEqual(['length', 'density', 'curl', 'shells', 'color', 'tipColor']);
         expect(shape('mesh').properties.material?.validators.fields?.map?.validators?.stream).toEqual({ types: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] });
         expect(shape('model').properties.src?.validators).toEqual({ stream: { types: ['model/gltf-binary'] } });
         expect(Object.keys(shape('model').properties)).toEqual(expect.arrayContaining(['src', 'animation', 'playing']));
@@ -209,6 +210,23 @@ describe('a 3D scene document', () => {
             ['SUI-STATE-INVALID', '$.app.children.shiny.material'],
             ['SUI-STATE-INVALID', '$.app.children.ghost.material']
         ]);
+    });
+
+    it('should take fur within its bounds and refuse shells outside 8..32, a negative length, a curl over 1 and a field it does not know', () => {
+        // Act
+        const found = codesAt(
+            sceneDocument({
+                dog: { component: 'mesh', material: { color: '#a0522d', fur: { length: 0.08, density: 120, curl: 0.4, shells: 24, color: '#a0522d', tipColor: '#f5deb3' } } },
+                few: { component: 'mesh', material: { fur: { shells: 4 } } },
+                many: { component: 'mesh', material: { fur: { shells: 33 } } },
+                bald: { component: 'mesh', material: { fur: { length: -0.1 } } },
+                curly: { component: 'mesh', material: { fur: { curl: 1.5 } } },
+                odd: { component: 'mesh', material: { fur: { wiggle: 1 } } }
+            })
+        );
+
+        // Assert
+        expect(found).toEqual(['few', 'many', 'bald', 'curly', 'odd'].map((key) => ['SUI-STATE-INVALID', `$.app.children.${key}.material`]));
     });
 
     it('should refuse an unknown geometry, a material colour that is not one, a fog field it does not know and a 2D animate name', () => {

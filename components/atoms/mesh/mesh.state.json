@@ -38,10 +38,23 @@
                     "emissive": { "type": "string", "validators": { "color": true } },
                     "map": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } },
                     "bumpMap": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } },
-                    "bumpScale": { "type": "number", "validators": { "range": { "min": 0, "max": 10 } } }
+                    "bumpScale": { "type": "number", "validators": { "range": { "min": 0, "max": 10 } } },
+                    "fur": {
+                        "type": "object",
+                        "validators": {
+                            "fields": {
+                                "length": { "type": "number", "validators": { "range": { "min": 0, "max": 10 } } },
+                                "density": { "type": "number", "validators": { "range": { "min": 1, "max": 1000 } } },
+                                "curl": { "type": "number", "validators": { "range": { "min": 0, "max": 1 } } },
+                                "shells": { "type": "number", "validators": { "range": { "min": 8, "max": 32 } } },
+                                "color": { "type": "string", "validators": { "color": true } },
+                                "tipColor": { "type": "string", "validators": { "color": true } }
+                            }
+                        }
+                    }
                 }
             },
-            "description": "How the surface looks: colour, metalness, roughness, opacity, emissive colour, an image map, and a bump map (a grey picture read as height, bumpScale deep)"
+            "description": "How the surface looks: colour, metalness, roughness, opacity, emissive colour, an image map, a bump map (grey picture read as height) and fur (length, density, curl, 8 to 32 shells, colours)"
         },
         "edit": {
             "type": "object",

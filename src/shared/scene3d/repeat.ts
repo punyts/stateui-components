@@ -1,5 +1,5 @@
 import { buildError } from '@punyts/stateui-app/core';
-import type { BuildError, JsonObject, JsonValue } from '@punyts/stateui-app/core';
+import type { BuildError, JsonValue } from '@punyts/stateui-app/core';
 import { createRowBinder, targetOf } from '../drawing/rows.js';
 import type { RowBinding } from '../drawing/rows.js';
 import type { ShapeTree } from '../drawing/tree.js';
@@ -22,16 +22,18 @@ export const REPEAT3D_MAX_PARTS = 16;
 /**
  * The properties of a node of a `repeat3d`'s row that each copy has its own value of: its place, turn and size, whether it
  * shows, whether it is pressed and its name (G3.8), its game `velocity` and `body` (which the renderer does not draw),
- * and `material.color` (the instance colour). Every other property
- * (`geometry`, the rest of `material`, `castShadow`, `receiveShadow`, `transition`, `animate`) is shared by all
- * instances: the renderer takes the first copy's, and a row whose copies differ in one is `SUI-RUN-DRAW`
+ * and `material.color` (the instance colour). Copies that differ in `geometry`, the rest of `material`, `castShadow` or
+ * `receiveShadow` (`LOOK_PROPERTIES`) are drawn in looks of their own (`RepeatRows` of the renderer). Every other
+ * property (`transition`, `animate`) is shared by all instances: the renderer takes the first copy's, and a row whose
+ * copies differ in one is `SUI-RUN-DRAW`
  */
 export const INSTANCE_PROPERTIES = ['position', 'rotation', 'scale', 'visible', 'hidden', 'interactive', '_label', 'gizmo', 'velocity', 'body'] as const;
 
+/** The properties the renderer draws copies apart by: copies that differ in one are drawn in looks of their own */
+export const LOOK_PROPERTIES = ['geometry', 'material', 'castShadow', 'receiveShadow'] as const;
+
 /** The property a node's `draggable` or `gizmo` changes (docs/design/stateui-3d-gizmo.md) */
 const CHANGES: Readonly<Record<string, string>> = { draggable: 'position', move: 'position', rotate: 'rotation', scale: 'scale' };
-
-const isObject = (value: unknown): value is JsonObject => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** True when two JSON values are equal, objects compared key by key whatever their order */
 function sameValue(a: JsonValue | undefined, b: JsonValue | undefined): boolean {
@@ -45,13 +47,6 @@ function sameValue(a: JsonValue | undefined, b: JsonValue | undefined): boolean 
     if (keys.length !== Object.keys(b).length) return false;
     return keys.every((key) => Object.hasOwn(b, key) && sameValue(a[key], b[key]));
 }
-
-/** A property of a copy as it is shared: `material` without its `color` */
-const sharedValue = (name: string, value: JsonValue | undefined): JsonValue | undefined => {
-    if (name !== 'material' || !isObject(value)) return value;
-    const { color: _color, ...rest } = value;
-    return rest;
-};
 
 /** The node at a place below a copy (`.children.a.children.b`; `''` the copy), or undefined */
 function nodeAt(copy: Scene3dTree, place: string): Scene3dTree | undefined {
@@ -73,17 +68,16 @@ function placesOf(copy: Scene3dTree): string[] {
 }
 
 /**
- * The names of the shared properties (all but `INSTANCE_PROPERTIES` and `material.color`) whose values differ between
- * the copies of a repeat, in the order first found: `geometry`, `castShadow`, `material.opacity` and the like (a
- * `material` field is named with its field). A node inside a `group3d` row names its place first:
- * `children.head.geometry` (docs/design/stateui-3d-group-rows.md). Empty when every copy can be drawn as instances of
- * the same meshes. Pure
+ * The names of the shared properties (all but `INSTANCE_PROPERTIES` and `LOOK_PROPERTIES`) whose values differ between
+ * the copies of a repeat, in the order first found: `transition`, `animate`. A node inside a `group3d` row names its
+ * place first: `children.head.transition` (docs/design/stateui-3d-group-rows.md). Empty when every copy can be drawn
+ * as instances of the meshes of its look. Pure
  */
 export function mixedProperties(copies: readonly Scene3dTree[]): string[] {
     const first = copies[0];
     if (first === undefined) return [];
     const mixed = new Set<string>();
-    const instanceOwn = INSTANCE_PROPERTIES as readonly string[];
+    const instanceOwn: readonly string[] = [...INSTANCE_PROPERTIES, ...LOOK_PROPERTIES];
     const places = placesOf(first);
     for (const copy of copies.slice(1)) {
         for (const place of places) {
@@ -93,18 +87,7 @@ export function mixedProperties(copies: readonly Scene3dTree[]): string[] {
             const named = (name: string): string => (place === '' ? name : `${place.slice(1)}.${name}`);
             for (const name of new Set([...Object.keys(one.properties), ...Object.keys(other.properties)])) {
                 if (instanceOwn.includes(name)) continue;
-                const a = sharedValue(name, one.properties[name]);
-                const b = sharedValue(name, other.properties[name]);
-                if (sameValue(a, b)) continue;
-                if (name === 'material' && (isObject(a) || isObject(b))) {
-                    const left = isObject(a) ? a : {};
-                    const right = isObject(b) ? b : {};
-                    for (const field of new Set([...Object.keys(left), ...Object.keys(right)])) {
-                        if (!sameValue(left[field], right[field])) mixed.add(named(`material.${field}`));
-                    }
-                } else {
-                    mixed.add(named(name));
-                }
+                if (!sameValue(one.properties[name], other.properties[name])) mixed.add(named(name));
             }
         }
     }
@@ -282,7 +265,7 @@ export interface Repeat3dFeederOptions extends ExpandRepeats3dOptions {
  * after they fell under it), a template node that is neither a `mesh` nor a `group3d` (`SUI-RUN-3D`, not drawn), a mesh
  * past `REPEAT3D_MAX_PARTS` (`SUI-RUN-3D`, not drawn), a template link the
  * document check refuses, and a shared property the copies differ in (`SUI-RUN-DRAW` naming the property: it is
- * known only once the rows are resolved, so it is not a validator error; the first copy's value is drawn)
+ * known only once the rows are resolved, so it is not a validator error; the first copy's value is used)
  */
 export class Repeat3dFeeder {
     private watched: string[] = [];
@@ -322,7 +305,7 @@ export class Repeat3dFeeder {
                 this.once(`${path}\u0000stuck`, buildError('SUI-RUN-DRAW', { path, reason, statePath: path }), path);
             }
             for (const property of mixed) {
-                const reason = `the row's "${property}" differs between records, but every instance of a repeat3d shares it, so the first record's is drawn for all`;
+                const reason = `the row's "${property}" differs between records, but every instance of a repeat3d shares it, so the first record's is used for all`;
                 this.once(`${path}\u0000mixed\u0000${property}`, buildError('SUI-RUN-DRAW', { path, reason, statePath: path }), path);
             }
             if (binding.cut === undefined) continue;

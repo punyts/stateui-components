@@ -113,26 +113,26 @@ describe('expandRepeats3d (G3.6 of the graphics epic 3)', () => {
         expect(repeats[0]?.binding.unknown).toEqual([{ path: `${REPEAT}.row`, component: 'light' }]);
     });
 
-    it('should name the shared row properties the copies differ in', () => {
+    it('should name the shared row properties the copies differ in, not the material the renderer draws in looks', () => {
         // Arrange
         const store = sceneStore(
             [
-                { at: [0, 0, 0], paint: { color: '#ff0000', opacity: 1 } },
-                { at: [1, 0, 0], paint: { color: '#00ff00', opacity: 0.5 } }
+                { at: [0, 0, 0], paint: { color: '#ff0000', opacity: 1 }, ease: { duration: 100 } },
+                { at: [1, 0, 0], paint: { color: '#00ff00', opacity: 0.5 }, ease: { duration: 200 } }
             ],
-            { component: 'mesh', geometry: { kind: 'box' }, '<-position': '$row.at', '<-material': '$row.paint' }
+            { component: 'mesh', geometry: { kind: 'box' }, '<-position': '$row.at', '<-material': '$row.paint', '<-transition': '$row.ease' }
         );
 
         // Act
         const { repeats } = expand(store);
 
-        // Assert: the position and the colour are each instance's own
-        expect(repeats[0]?.mixed).toEqual(['material.opacity']);
+        // Assert: the position and the colour are each instance's own, the opacity a look
+        expect(repeats[0]?.mixed).toEqual(['transition']);
     });
 });
 
 describe('mixedProperties (G3.6)', () => {
-    it('should allow each instance its own place, turn, size, visibility, label and colour, and nothing else', () => {
+    it('should allow each instance its own place, turn, size, visibility, label and colour, and its look, and nothing else', () => {
         // Arrange
         const own = Object.fromEntries(INSTANCE_PROPERTIES.map((name) => [name, name]));
         const a = copyOf('a', { geometry: { kind: 'box' }, material: { color: '#f00', roughness: 0.5 }, castShadow: true });
@@ -142,7 +142,7 @@ describe('mixedProperties (G3.6)', () => {
         // Assert
         expect(mixedProperties([])).toEqual([]);
         expect(mixedProperties([a, b])).toEqual([]);
-        expect(mixedProperties([a, b, c])).toEqual(['geometry', 'material.roughness', 'castShadow', 'transition']);
+        expect(mixedProperties([a, b, c])).toEqual(['transition']);
     });
 });
 
@@ -183,12 +183,12 @@ describe('Repeat3dFeeder (G3.6)', () => {
         // Arrange
         const store = sceneStore(
             [
-                { at: [0, 0, 0], g: { kind: 'box' } },
-                { at: [1, 0, 0], g: { kind: 'sphere' } },
-                { at: [2, 0, 0], g: { kind: 'box' } },
-                { at: [3, 0, 0], g: { kind: 'box' } }
+                { at: [0, 0, 0], t: { duration: 100 } },
+                { at: [1, 0, 0], t: { duration: 200 } },
+                { at: [2, 0, 0], t: { duration: 100 } },
+                { at: [3, 0, 0], t: { duration: 100 } }
             ],
-            { component: 'mesh', '<-position': '$row.at', '<-geometry': '$row.g' }
+            { component: 'mesh', '<-position': '$row.at', '<-transition': '$row.t' }
         );
         const { reports, draw } = feeder(store);
 
@@ -261,19 +261,20 @@ describe('a group3d row (docs/design/stateui-3d-group-rows.md)', () => {
 
     it('should name a shared property a part differs in with the part', () => {
         // Arrange
+        const eased = { ...piece, children: { ...piece.children, head: { ...piece.children.head, '<-transition': '$row.ease' } } };
         const store = sceneStore(
             [
-                { at: [0, 0, 0], head: { kind: 'sphere' } },
-                { at: [1, 0, 0], head: { kind: 'cone' } }
+                { at: [0, 0, 0], head: { kind: 'sphere' }, ease: { duration: 100 } },
+                { at: [1, 0, 0], head: { kind: 'cone' }, ease: { duration: 200 } }
             ],
-            piece
+            eased
         );
 
         // Act
         const { repeats } = expand(store);
 
-        // Assert
-        expect(repeats[0]?.mixed).toEqual(['children.head.geometry']);
+        // Assert: the head's geometry is a look, its transition shared
+        expect(repeats[0]?.mixed).toEqual(['children.head.transition']);
     });
 
     it('should report a node in the row that is neither a mesh nor a group3d, and the meshes past 16, once each', () => {
