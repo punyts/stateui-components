@@ -451,3 +451,53 @@ describe('nav pin in Chromium', () => {
         expect(getComputedStyle(findDeep(mounted.host, 'ui-nav') as Element).position).toBe('static');
     });
 });
+
+describe('nav justify in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    /** The box of each item's menuItem, by key, and the box of its bar */
+    async function layout(justify: string): Promise<{ bar: DOMRect; items: DOMRect[]; buttons: HTMLButtonElement[] }> {
+        const keys = ['today', 'habits', 'progress'];
+        const children = Object.fromEntries(keys.map((key) => [key, item(key)]));
+        const mounted = mountComponent('nav', { orientation: 'horizontal', overflow: 'scroll', justify, children });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const nav = findDeep(mounted.host, 'ui-nav') as Element;
+        const buttons = keys.map((key) => itemButton(nav, key));
+        return { bar: box(part(nav, '.items') as HTMLElement), items: buttons.map((button) => box(button)), buttons };
+    }
+
+    it('should give each item of a fill nav an equal share of the bar, its icon and label centred', async () => {
+        // Arrange and Act
+        const { bar, items, buttons } = await layout('fill');
+
+        // Assert
+        const widths = items.map((rect) => rect.width);
+        expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
+        expect((items[2] as DOMRect).right).toBeGreaterThan(bar.right - 2);
+        const button = buttons[0] as HTMLButtonElement;
+        const glyph = box(button.querySelector('.glyph') as Element);
+        const label = box(button.querySelector('.text') as Element);
+        const first = items[0] as DOMRect;
+        expect(Math.abs(glyph.left - first.left - (first.right - label.right))).toBeLessThan(2);
+    });
+
+    it('should put the items of an end nav at the end of the bar', async () => {
+        // Arrange and Act
+        const { bar, items } = await layout('end');
+
+        // Assert
+        expect((items[2] as DOMRect).right).toBeGreaterThan(bar.right - 2);
+        expect((items[0] as DOMRect).left).toBeGreaterThan(bar.left + 50);
+    });
+
+    it('should put the first and last items of a between nav at the two ends of the bar', async () => {
+        // Arrange and Act
+        const { bar, items } = await layout('between');
+
+        // Assert
+        expect((items[0] as DOMRect).left).toBeLessThan(bar.left + 2);
+        expect((items[2] as DOMRect).right).toBeGreaterThan(bar.right - 2);
+    });
+});

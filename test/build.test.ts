@@ -2,7 +2,7 @@ import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildComponents } from '../scripts/buildComponents.mjs';
+import { buildComponents, compactCss } from '../scripts/buildComponents.mjs';
 import { COMPONENT_GROUPS } from '../src/index.js';
 
 const fixtures = resolve(import.meta.dirname, 'fixtures/components');
@@ -99,5 +99,18 @@ describe('buildComponents', () => {
     it('should name the four grouping folders', () => {
         // Assert
         expect(COMPONENT_GROUPS).toEqual(['atoms', 'molecules', 'composites', 'composed']);
+    });
+});
+
+describe('compactCss', () => {
+    it('should drop the comments, blank lines and indentation and keep every rule', () => {
+        // Arrange
+        const css = '/* the host */\n:host {\n    display: block;\n}\n\n\n/* two\n   lines */\n.items > * {\n    flex: 1 1 0;\n}\n';
+
+        // Act
+        const compact = compactCss(css);
+
+        // Assert
+        expect(compact).toBe(':host {\ndisplay: block;\n}\n.items > * {\nflex: 1 1 0;\n}');
     });
 });

@@ -52,6 +52,18 @@
     flex-wrap: wrap;
 }
 
+:host([justify=center]) .items {
+    justify-content: center;
+}
+
+:host([justify=end]) .items {
+    justify-content: flex-end;
+}
+
+:host([justify=between]) .items {
+    justify-content: space-between;
+}
+
 /* overflow: scroll keeps a horizontal nav on one row that scrolls sideways on a narrow screen instead of wrapping */
 :host([orientation=horizontal][overflow=scroll]) .items {
     flex-wrap: nowrap;
@@ -75,6 +87,11 @@
 
 :host([orientation=horizontal][overflow=collapse]:not([compact])) .items > * {
     flex: none;
+}
+
+:host([orientation=horizontal][justify=fill]) .items > sui-node > * {
+    flex: 1 1 0;
+    --item-text-flex: none;
 }
 
 .items > sui-node[data-collapsed] > * {

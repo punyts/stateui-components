@@ -6,6 +6,18 @@ import { buildLibrary } from '@punyts/stateui-app/build';
 import { RUNTIME_PACKAGES } from '@punyts/stateui-app/core';
 import { buildCoreIcons, coreIconsModule, coreIconsTypes } from './core-icons.ts';
 
+/**
+ * Drops the comments, blank lines and indentation of a component's CSS: the runtime bundle carries every core
+ * component's CSS as text, so these count against its size gate. No component CSS holds a comment marker inside a
+ * string
+ *
+ * @param {string} css
+ * @returns {string}
+ */
+export function compactCss(css) {
+    return css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]+/gm, '').replace(/\n{2,}/g, '\n').trim();
+}
+
 /** The shared CSS partials a component's `view.css` pulls in with `@include "<name>.css";` */
 const SHARED_CSS_DIR = resolve(import.meta.dirname, '../src/shared/css');
 
@@ -117,7 +129,7 @@ export declare function register(window: { readonly customElements: CustomElemen
 export async function buildComponents(sourceDir, outDir) {
     const patternsDir = resolve(sourceDir, '../patterns');
     const result = await buildLibrary(resolve(sourceDir), resolve(outDir), {
-        cssTransforms: [],
+        cssTransforms: [compactCss],
         cssChecks: [],
         sharedCssDir: SHARED_CSS_DIR,
         sharedShapeDir: SHARED_SHAPE_DIR,

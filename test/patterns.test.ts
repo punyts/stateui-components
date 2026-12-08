@@ -156,12 +156,12 @@ describe('catalog patterns', () => {
         expect(entry.purposes.length).toBeLessThanOrEqual(8);
     });
 
-    it('should keep the tabs of bottom-tabs as a horizontal nav that never folds', () => {
+    it('should keep the tabs of bottom-tabs as a horizontal nav pinned to the bottom that fills the bar and never folds', () => {
         // Arrange and Act
         const tabs = (pattern('bottom-tabs').tree as unknown as { children: Record<string, Record<string, unknown>> }).children['tabs'];
 
         // Assert
-        expect(tabs).toMatchObject({ component: 'nav', orientation: 'horizontal', collapseBelow: 'none' });
+        expect(tabs).toMatchObject({ component: 'nav', orientation: 'horizontal', pin: 'bottom', justify: 'fill', collapseBelow: 'none' });
     });
 
     it('should open a screen from each tile of home-tiles', () => {

@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **nav spreads its items along the bar.** `justify` (`start`, `center`, `end`, `between`, `fill`) places the items
+  of a horizontal nav as a row layout's `justify` does; `fill` gives each an equal share of the width with its icon
+  and label centred. The `bottom-tabs` pattern fills its bar. Tests: `test/composites/nav.browser.test.ts`,
+  `test/patterns.test.ts`.
+- **Component CSS ships without comments or indentation.** The build compacts each component's CSS
+  (`compactCss` in `scripts/buildComponents.mjs`), which took the core runtime package from 246.6 KB to 236.3 KB
+  gzipped, under its gate of 252500 bytes with room to spare. Test: `test/build.test.ts`.
 - **Eleven layout shells besides the side menu.** The screen patterns `bottom-tabs`, `feed`, `home-tiles`,
   `three-pane`, `canvas-workspace`, `chat-first`, `lanes`, `magazine`, `control-room`, `split-hero` and
   `step-by-step` frame a screen by what the app is for and where it is used (a phone app, a reading app, an editor,

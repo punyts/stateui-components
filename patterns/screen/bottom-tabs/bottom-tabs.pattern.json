@@ -44,6 +44,7 @@
                 "component": "nav",
                 "orientation": "horizontal",
                 "pin": "bottom",
+                "justify": "fill",
                 "overflow": "scroll",
                 "collapseBelow": "none",
                 "placement": {
