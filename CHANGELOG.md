@@ -8,6 +8,10 @@
 - **Component CSS ships without comments or indentation.** The build compacts each component's CSS
   (`compactCss` in `scripts/buildComponents.mjs`), which took the core runtime package from 246.6 KB to 236.3 KB
   gzipped, under its gate of 252500 bytes with room to spare. Test: `test/build.test.ts`.
+- **scene3d draws a picture behind the scene.** `backgroundImage` is the stream record of a stored png, jpeg, gif or
+  webp, drawn in place of `background`, filling the scene and cut to its shape (a sky, a backdrop); a file that
+  cannot be read draws the colour and reports `SUI-RUN-FILE` at `<scene>.backgroundImage`. Test:
+  `test/composites/scene3d-texture.browser.test.ts` ("should draw backgroundImage behind the scene").
 - **Eleven layout shells besides the side menu.** The screen patterns `bottom-tabs`, `feed`, `home-tiles`,
   `three-pane`, `canvas-workspace`, `chat-first`, `lanes`, `magazine`, `control-room`, `split-hero` and
   `step-by-step` frame a screen by what the app is for and where it is used (a phone app, a reading app, an editor,

@@ -14,6 +14,7 @@
     "childComponents": ["camera", "light", "mesh", "model", "group3d", "repeat3d", "label3d"],
     "properties": {
         "background": { "type": "string", "validators": { "color": true }, "description": "The colour behind the scene, a colour or a token; unset uses the scene3d.background token" },
+        "backgroundImage": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } }, "description": "A stored PNG, JPEG, GIF or WebP picture drawn behind the scene in place of the background colour, filling it and cut to its shape (a sky, a backdrop), by its stream record" },
         "environment": { "type": "string", "values": ["none", "studio", "daylight", "neutral"], "default": "studio", "description": "The preset lighting: studio a soft key, fill and rim light, daylight a sky and sun, neutral even light, none only the scene's own lights" },
         "fog": {
             "type": "object",

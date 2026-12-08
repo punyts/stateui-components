@@ -14,7 +14,7 @@ import { SceneExport } from '../shared/scene3d/glbExport.js';
 import { SceneLoop } from '../shared/play/loop.js';
 import type { PlayContact, Vec3 } from '../shared/play/play.js';
 import type { Load3dFailure, Scene3dChunk } from '../shared/scene3d/load.js';
-import { isScene3dError, readScene3dTree, recordPathOf } from '../shared/scene3d/tree.js';
+import { asChunkFile, isScene3dError, readScene3dTree, recordPathOf } from '../shared/scene3d/tree.js';
 import type { ColorResolver, Scene3d, Scene3dIssue, Scene3dSettings, Scene3dStatus } from '../shared/scene3d/tree.js';
 import type { CameraMove, MeshGeometry, MeshPick, NodeMove } from '../shared/scene3d/tree.js';
 import type { Scene3dEvent, Scene3dTree } from '../shared/scene3d/tree.js';
@@ -23,7 +23,7 @@ import type { Scene3dEvent, Scene3dTree } from '../shared/scene3d/tree.js';
 const hasInteractive = (nodes: readonly Scene3dTree[]): boolean => nodes.some((node) => node.properties.interactive === true || hasInteractive(node.children));
 
 /** The scene's own properties; a change at or below one of them, or below `children`, redraws the scene */
-const SCENE_PROPERTIES = ['children', 'background', 'environment', 'fog', 'controls', 'play'] as const;
+const SCENE_PROPERTIES = ['children', 'background', 'backgroundImage', 'environment', 'fog', 'controls', 'play'] as const;
 
 /** The token the scene's background is when `background` is unset */
 const BACKGROUND_TOKEN = '{scene3d.background}';
@@ -312,9 +312,11 @@ export default function controller({ element, store, basePath }: ControllerConte
     const onIssue = ({ kind, path, reason, node }: Scene3dIssue): void => {
         if (disposed) return;
         const code = kind === 'file' ? 'SUI-RUN-FILE' : 'SUI-RUN-3D';
-        report(CATEGORY, 'The scene %s cannot draw %s: %s, %s %s', [basePath, path, code, kind, reason.split(/[\s:]/)[0] ?? reason]);
-        const error = buildError(code, { component: node ?? 'model', path, reason, statePath: path });
-        report.error(error.message, { code, path });
+        // The scene's backgroundImage issue names the property, not a path
+        const statePath = node === 'scene3d' ? `${basePath}.${path}` : path;
+        report(CATEGORY, 'The scene %s cannot draw %s: %s, %s %s', [basePath, statePath, code, kind, reason.split(/[\s:]/)[0] ?? reason]);
+        const error = buildError(code, { component: node ?? 'model', path: statePath, reason, statePath });
+        report.error(error.message, { code, path: statePath });
     };
 
     /** Reads a model's or a map's file through the host, as `drawImage` reads its picture */
@@ -331,8 +333,11 @@ export default function controller({ element, store, basePath }: ControllerConte
     const settings = (): Scene3dSettings => {
         const background = read(`${basePath}.background`);
         const fog = read(`${basePath}.fog`);
+        const image = read(`${basePath}.backgroundImage`);
         return {
             background: background === undefined || background === null || background === '' ? BACKGROUND_TOKEN : background,
+            // A file id the scene reads by its record's path, as a mesh's map
+            backgroundImage: image === undefined ? undefined : asChunkFile(image, store.resolve(`${basePath}.backgroundImage`)),
             ambient: AMBIENT_TOKEN,
             environment: read(`${basePath}.environment`) ?? 'studio',
             // A copy: the store may change the object it holds in place on a later write

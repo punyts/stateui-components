@@ -176,6 +176,26 @@ describe.skipIf(script === '')('scene3d mesh material.map from a picture file wi
         expect(read.reads).toEqual([IDS.gone, IDS.text]);
     });
 
+    it('should draw backgroundImage behind the scene through ui-stream-read, and report SUI-RUN-FILE at its path when it is missing', async () => {
+        // Arrange
+        remove = answerWith(chunk);
+        const spy = vi.spyOn(report, 'error').mockImplementation(() => undefined);
+        const read = fakeRead({ [IDS.plan]: await quadrants() });
+        const sky = (id: string): Record<string, unknown> => ({ background: '#000000', environment: 'none', backgroundImage: reference(id), children: { eye: { component: 'camera', position: [0, 0, 3], target: [0, 0, 0] } } });
+
+        // Act
+        const drawn = await ready(mountComponent('scene3d', sky(IDS.plan), { hooks: { readStream: read.readFile } }));
+        mountComponent.unmountAll();
+        const missing = await ready(mountComponent('scene3d', sky(IDS.gone), { hooks: { readStream: read.readFile } }));
+
+        // Assert: the picture the right way up, then the colour and the issue at the property's path
+        expectColor(drawn.topLeft, [255, 0, 0]);
+        expectColor(drawn.bottomRight, [255, 255, 255]);
+        expectColor(missing.topLeft, [0, 0, 0]);
+        expect(read.reads).toEqual([IDS.plan, IDS.gone]);
+        expect(spy.mock.calls.map((call) => call[1])).toEqual([{ code: 'SUI-RUN-FILE', path: '$.app.backgroundImage' }]);
+    });
+
     it('should draw a custom square in its colour, read no map for it and report SUI-RUN-3D no_uvs at the mesh path (mesh editor, V1)', async () => {
         // Arrange: the 2 by 2 plane made as a custom geometry of one face
         remove = answerWith(chunk);

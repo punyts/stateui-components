@@ -39,6 +39,8 @@ export interface Scene3dTree {
 /** The scene's own properties the renderer takes (`Scene3dSettings` of `@punyts/stateui-3d`) */
 export interface Scene3dSettings {
     readonly background?: JsonValue;
+    /** A picture behind the scene, as a chunk file (`asChunkFile`) */
+    readonly backgroundImage?: JsonValue;
     readonly ambient?: JsonValue;
     readonly environment?: JsonValue;
     readonly fog?: JsonValue;
@@ -206,7 +208,7 @@ export interface ReadScene3dTreeOptions {
  * `id`, so the id is the resolved state path of the record and its source, `<path>#<source>`, which changes when the
  * record does. `recordPathOf` gives the path back. A value that is not a stream record is left as it is
  */
-function asChunkFile(value: JsonValue | undefined, path: string): JsonValue | undefined {
+export function asChunkFile(value: JsonValue | undefined, path: string): JsonValue | undefined {
     if (!isStreamRecord(value)) return value;
     return { id: `${path}#${value.source}`, type: value.type, size: value.size, ...(value.name === undefined ? {} : { name: value.name }) };
 }

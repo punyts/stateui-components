@@ -74,7 +74,7 @@ describe('scene3d and the 3D nodes in the catalog', () => {
         expect(entry.size).toBe('composite');
         expect(entry.category).toBe('graphics');
         expect(entry.purposes?.length).toBeGreaterThanOrEqual(3);
-        expect(entry.own).toEqual(['background', 'environment', 'fog', 'controls', 'keys', 'play', 'exportRequest', 'exported', '_title', '_description', '_fallback']);
+        expect(entry.own).toEqual(['background', 'backgroundImage', 'environment', 'fog', 'controls', 'keys', 'play', 'exportRequest', 'exported', '_title', '_description', '_fallback']);
         expect(entry.shape.properties.environment?.values).toEqual(['none', 'studio', 'daylight', 'neutral']);
         expect(entry.shape.properties.controls?.values).toEqual(['none', 'orbit', 'pan']);
         expect(entry.shape.properties.controls?.default).toBe('none');
