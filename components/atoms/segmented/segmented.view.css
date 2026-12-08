@@ -138,3 +138,14 @@
 :host([overflow=scroll]) .cell {
     flex: none;
 }
+
+/* orientation: vertical stacks the segments in a column, each as wide as the widest */
+:host([orientation=vertical]) .group {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow-x: visible;
+}
+
+:host([orientation=vertical]) .segment {
+    justify-content: flex-start;
+}

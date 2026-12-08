@@ -41,7 +41,7 @@
         "rows": { "type": "integer", "default": 4, "validators": { "range": { "min": 1, "max": 50 } }, "description": "How many lines tall the editor is at least, from 1 to 50; longer text makes it grow" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },
-        "titlePosition": { "type": "string", "values": ["top", "left", "hidden"], "default": "top", "reflect": true, "description": "Where the field's title sits: top above the control, left beside it, hidden kept only for screen readers" },
+        "titlePosition": { "type": "string", "values": ["auto", "top", "left", "hidden"], "default": "auto", "reflect": true, "description": "Where the field's title sits: auto follows the form around it (top for inner) and is top outside one; top above the control, left beside it, hidden for screen readers only" },
         "width": { "type": "string", "default": "fill", "validators": { "pattern": "^(auto|fill|(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%))$" }, "description": "How wide the field is: fill as wide as its place, auto as wide as its content, or a length such as 20ch" },
         "required": { "type": "boolean", "default": false, "description": "Marks the field as needing a value and fails the required rule when it is empty" },
         "minLength": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "The fewest characters the text may hold, failing the minLength rule when shorter; 0 for no limit" },

@@ -180,3 +180,24 @@
     flex-wrap: nowrap;
     overflow-x: visible;
 }
+
+/* appearance: how the current item (the menuItem child marked selected) stands out. fill is menuItem's own look; the
+   others reset its shade and mark through its tokens, which the items inherit, and draw on the item's host */
+:host([appearance=line]) .items,
+:host([appearance=pill]) .items {
+    --ui-menuitem-selected-fill: transparent;
+    --ui-menuitem-selected-mark: 0px;
+}
+
+:host([appearance=line]) .items > sui-node > [selected] {
+    box-shadow: inset var(--ui-border-width-thick) 0 0 var(--ui-color-text-base);
+}
+
+:host([appearance=line][orientation=horizontal]:not([compact])) .items > sui-node > [selected] {
+    box-shadow: inset 0 calc(-1 * var(--ui-border-width-thick)) 0 var(--ui-color-text-base);
+}
+
+:host([appearance=pill]) .items > sui-node > [selected] {
+    background: var(--ui-color-surface-sunken);
+    border-radius: var(--ui-radius-full);
+}

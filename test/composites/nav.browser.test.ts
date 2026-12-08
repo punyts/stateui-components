@@ -501,3 +501,28 @@ describe('nav justify in Chromium', () => {
         expect((items[2] as DOMRect).right).toBeGreaterThan(bar.right - 2);
     });
 });
+
+describe('nav appearance in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    const selected = (nav: Element): HTMLElement => (root(nav).querySelector('sui-node[state$=".children.home"]') as Element).firstElementChild as HTMLElement;
+
+    it('should underline the current item of a horizontal nav with appearance line, and round it with pill', async () => {
+        // Arrange
+        const mounted = mountComponent('nav', { orientation: 'horizontal', appearance: 'line', active: 'home', children: { home: item('Home'), orders: item('Orders') } });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const button = itemButton(mounted.element, 'home');
+        const line = { host: getComputedStyle(selected(mounted.element)).boxShadow, fill: getComputedStyle(button).backgroundColor };
+
+        // Act
+        mounted.store.set('$.app.appearance', 'pill');
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        // Assert
+        expect(line.host).toContain('inset');
+        expect(line.fill).toBe('rgba(0, 0, 0, 0)');
+        expect(getComputedStyle(selected(mounted.element)).borderTopLeftRadius).not.toBe('0px');
+    });
+});

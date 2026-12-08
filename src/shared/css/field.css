@@ -1,6 +1,7 @@
 /* The layout of a field: label, control box (with an optional icon), help and error text. A field includes it with
    `@include "field.css";` and gives its view the classes `field`, `label`, `box`, `icon`, `messages`, `help` and
-   `alert` (the polite live region that holds the error). `title-position` and `width` come from the field's node */
+   `alert` (the polite live region that holds the error). `title-position` and `width` come from the field's node; a field at `auto` takes `form-title-position`, which its form
+   writes on it, and sits at top without one */
 :host {
     display: block;
 }
@@ -86,7 +87,8 @@
     color: var(--ui-field-error-color);
 }
 
-:host([title-position="left"]) .field {
+:host([title-position="left"]) .field,
+:host([title-position="auto"][form-title-position="left"]) .field {
     grid-template-columns: var(--ui-field-label-width) minmax(0, 1fr);
     grid-template-areas:
         "label box"
@@ -94,20 +96,23 @@
     column-gap: var(--ui-field-label-gap);
 }
 
-:host([title-position="left"]) .label {
+:host([title-position="left"]) .label,
+:host([title-position="auto"][form-title-position="left"]) .label {
     margin-block-end: 0;
     display: flex;
     align-items: center;
     min-block-size: var(--control-height, var(--ui-size-control-md));
 }
 
-:host([title-position="inner"]) .field {
+:host([title-position="inner"]) .field,
+:host([title-position="auto"][form-title-position="inner"]) .field {
     grid-template-areas:
         "box"
         "messages";
 }
 
-:host([title-position="inner"]) .label {
+:host([title-position="inner"]) .label,
+:host([title-position="auto"][form-title-position="inner"]) .label {
     grid-area: box;
     z-index: 1;
     align-self: start;
@@ -120,21 +125,25 @@
     pointer-events: none;
 }
 
-:host([title-position="inner"]) .field:has(.icon) .label {
+:host([title-position="inner"]) .field:has(.icon) .label,
+:host([title-position="auto"][form-title-position="inner"]) .field:has(.icon) .label {
     margin-inline-start: calc(var(--ui-control-padding-inline) * 2 + var(--ui-size-icon-md));
 }
 
-:host([title-position="inner"]) .control {
+:host([title-position="inner"]) .control,
+:host([title-position="auto"][form-title-position="inner"]) .control {
     padding-block-start: calc(var(--ui-text-caption-size) + var(--ui-field-label-gap));
 }
 
-:host([title-position="hidden"]) .field {
+:host([title-position="hidden"]) .field,
+:host([title-position="auto"][form-title-position="hidden"]) .field {
     grid-template-areas:
         "box"
         "messages";
 }
 
-:host([title-position="hidden"]) .label {
+:host([title-position="hidden"]) .label,
+:host([title-position="auto"][form-title-position="hidden"]) .label {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;

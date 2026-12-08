@@ -138,3 +138,21 @@ describe('chip in Chromium', () => {
         expect(removeButton(mounted.element)?.getAttribute('aria-label')).toBe('Retirer Puce');
     });
 });
+
+describe('chip iconPosition in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should put the icon after the text with iconPosition end', () => {
+        // Arrange
+        const mounted = mountComponent('chip', { _text: 'Design', icon: 'star', iconPosition: 'end' });
+
+        // Act
+        const glyph = part<HTMLElement>(mounted.element, '.glyph') as HTMLElement;
+        const text = part<HTMLElement>(mounted.element, '.text') as HTMLElement;
+
+        // Assert
+        expect(glyph.getBoundingClientRect().left).toBeGreaterThanOrEqual(text.getBoundingClientRect().right - 1);
+    });
+});

@@ -13,6 +13,7 @@
         "menu": { "padding": "{space.inset.sm}", "minwidth": "calc({size.control.md} * 5)", "radius": "{radius.md}" }
     },
     "properties": {
+        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Whether the buttons run in a row (horizontal) or are stacked in a column (vertical)" },
         "actions": {
             "type": "map",
             "default": {},

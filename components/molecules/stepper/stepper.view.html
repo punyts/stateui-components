@@ -6,7 +6,7 @@
                 <span class="number" if="{{ !$v.done }}">{{ $v.number }}</span>
             </span>
             <span class="text">
-                <span class="label">{{ $v.label }}</span>
+                <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}">{{ $v.label }}</span>
                 <span class="description" if="{{ $v.description !== '' }}">{{ $v.description }}</span>
                 <span class="hidden" if="{{ $v.done }}">{{ $._completed }}</span>
             </span>

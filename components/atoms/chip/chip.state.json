@@ -13,6 +13,7 @@
     },
     "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" } },
     "properties": {
+        "iconPosition": { "type": "string", "values": ["start", "end"], "default": "start", "reflect": true, "description": "Where the icon sits: start before the text, end after it" },
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "icon": { "type": "icon", "default": "", "description": "An icon shown before the text; empty shows none" },
         "removable": { "type": "boolean", "default": false, "description": "Shows a × button that raises remove when pressed; the app drops the chip from its data" },

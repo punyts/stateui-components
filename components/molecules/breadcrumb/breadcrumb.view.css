@@ -1,3 +1,4 @@
+@include "truncate.css";
 @include "strip.css";
 
 :host {
@@ -72,4 +73,14 @@
 
 :host([overflow=scroll]) .list > * {
     flex: none;
+}
+
+/* truncate: a crumb is at most as wide as the line, so its label can end in an ellipsis */
+.crumb {
+    max-inline-size: 100%;
+}
+
+.link,
+.page {
+    max-inline-size: 100%;
 }

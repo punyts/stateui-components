@@ -275,3 +275,22 @@ describe.each([
         expect(part(mounted.element, 'label').textContent).toBe('Terms');
     });
 });
+
+describe.each(['checkField', 'switchField'])('%s labelSide in Chromium', (name) => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should put the label before the control with labelSide start', () => {
+        // Arrange
+        const mounted = mountComponent(name, { _label: 'Terms', labelSide: 'start' });
+
+        // Act
+        const label = (mounted.element.shadowRoot as ShadowRoot).querySelector('.label') as HTMLElement;
+        const box = (mounted.element.shadowRoot as ShadowRoot).querySelector('.box') as HTMLElement;
+
+        // Assert
+        expect(mounted.element.getAttribute('label-side')).toBe('start');
+        expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(box.getBoundingClientRect().left + 1);
+    });
+});

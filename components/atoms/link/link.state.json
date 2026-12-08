@@ -6,6 +6,7 @@
     "events": ["press"],
     "shared": { "tone": { "default": "accent" } },
     "properties": {
+        "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the link text may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "_text": { "type": "string", "kind": "content", "default": "Link text" },
         "href": { "type": "url", "default": "#", "validators": { "pattern": "^(?!data:|https:)" }, "description": "The address carried in the press event; the browser never follows it, the app decides what to do with on" },
         "screen": { "type": "string", "default": "", "description": "A screen of the app to show when the link is pressed; empty leaves navigation to on" },

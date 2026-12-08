@@ -33,6 +33,7 @@ export default function controller(context: ControllerContext) {
     const count = (): number => pinLength(read('length'));
     const value = (): string => text(read('value')).slice(0, count());
     const field = createField(context, 'value', {
+        titlePositions: ['top', 'left', 'hidden'],
         entryRule: () => {
             const typed = value();
             return typed !== '' && typed.length < count() ? 'incomplete' : '';

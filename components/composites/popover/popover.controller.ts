@@ -37,7 +37,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     const isOpen = (): boolean => store.get<unknown>(openPath) === true;
     const placementOf = (): AnyPlacement => {
         const anchor = store.get<unknown>(anchorPath);
-        return isAlignedPlacement(anchor) ? anchor : DEFAULT_ANCHOR;
+        // start and end open beside the trigger, centred on it; the aligned placements open below or above it
+        return isAlignedPlacement(anchor) || anchor === 'start' || anchor === 'end' ? anchor : DEFAULT_ANCHOR;
     };
     const part = (selector: string): HTMLElement | null => element.shadowRoot?.querySelector<HTMLElement>(selector) ?? null;
     const triggerControl = (): HTMLElement | null => {

@@ -447,3 +447,26 @@ describe('tabs in Chromium', () => {
         expect(selectedKeys(mounted.element)).toEqual(['four']);
     });
 });
+
+describe('tabs justify and iconPosition in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should share the bar among the tabs with justify fill and put icons above labels with iconPosition top', async () => {
+        // Arrange
+        const mounted = mountComponent('tabs', { justify: 'fill', iconPosition: 'top', children: three });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        // Act
+        const tabs = all(mounted.element, '[role=tab]');
+        const list = part(mounted.element, '.tablist') as HTMLElement;
+        const third = tabs[2] as HTMLElement;
+        const icon = third.querySelector('ui-icon') as HTMLElement;
+        const label = third.querySelector('.label') as HTMLElement;
+
+        // Assert
+        expect(Math.round(tabs.reduce((sum, tab) => sum + tab.getBoundingClientRect().width, 0))).toBeGreaterThanOrEqual(Math.round(list.clientWidth * 0.9));
+        expect(icon.getBoundingClientRect().bottom).toBeLessThanOrEqual(label.getBoundingClientRect().top + 1);
+    });
+});

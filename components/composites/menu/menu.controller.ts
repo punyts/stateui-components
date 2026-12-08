@@ -36,7 +36,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     const isOpen = (): boolean => store.get<unknown>(openPath) === true;
     const placementOf = (): AnyPlacement => {
         const anchor = store.get<unknown>(anchorPath);
-        return isAlignedPlacement(anchor) ? anchor : DEFAULT_ANCHOR;
+        // start and end open beside the trigger, centred on it; the aligned placements open below or above it
+        return isAlignedPlacement(anchor) || anchor === 'start' || anchor === 'end' ? anchor : DEFAULT_ANCHOR;
     };
     const atPointer = (): boolean => store.get<unknown>(anchorPath) === 'pointer';
     /** Whether the menu opened at a point, so it is anchored there rather than to the trigger */

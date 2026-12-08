@@ -14,6 +14,7 @@
         "selected": { "fill": "{color.accent.base}", "on": "{color.accent.on}" }
     },
     "properties": {
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each step's label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "steps": {
             "type": "map",
             "default": {},
@@ -26,6 +27,7 @@
         "active": { "type": "string", "default": "", "description": "The key of the current step; a press on a step writes it, and the first step is current while it is empty" },
         "completed": { "type": "array", "default": [], "description": "The keys of the steps that are done, shown with a check; the complete command adds one" },
         "linear": { "type": "boolean", "default": true, "description": "Blocks the steps after the first one that is not completed, so they are taken in order" },
+        "markers": { "type": "string", "values": ["numbers", "dots"], "default": "numbers", "reflect": true, "description": "What marks each step: numbers shows its number in a circle (a check once done), dots a small dot, larger for the current step" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "How the steps are laid out: horizontal in a row, vertical one under another" },
         "overflow": { "type": "string", "values": ["shrink", "scroll", "wrap"], "default": "shrink", "reflect": true, "description": "When horizontal steps do not fit: shrink narrows them and shows only the current label on a phone, scroll scrolls the line sideways, wrap moves them to more lines" },
         "items": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component while the app runs: the steps the view draws, each with its number and state" },

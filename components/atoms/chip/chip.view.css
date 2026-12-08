@@ -69,3 +69,6 @@ button.main:hover:not(:disabled) { box-shadow: inset 0 0 0 var(--ui-border-width
 :host([disabled]) .chip { background: var(--ui-color-surface-sunken); border-color: var(--ui-color-border-base); color: var(--ui-color-text-disabled); }
 :host([disabled]) .main,
 :host([disabled]) .remove { cursor: not-allowed; }
+
+/* iconPosition end: the icon follows the text */
+:host([icon-position=end]) .glyph { order: 1; }

@@ -118,6 +118,54 @@
     white-space: nowrap;
 }
 
+/* orientation: vertical stacks the buttons; they share their block borders, and the ends round instead of the sides */
+:host([orientation=vertical]) .group {
+    flex-direction: column;
+}
+
+:host([orientation=vertical]) .action,
+:host([orientation=vertical]) .more {
+    justify-content: flex-start;
+    margin-inline-start: 0;
+    margin-block-start: calc(var(--ui-border-width-thin) * -1);
+}
+
+:host([orientation=vertical]) .group > :first-child {
+    margin-block-start: 0;
+    border-radius: var(--corner-radius, var(--ui-buttongroup-radius)) var(--corner-radius, var(--ui-buttongroup-radius)) 0 0;
+}
+
+:host([orientation=vertical]) .group > :last-child {
+    border-radius: 0 0 var(--corner-radius, var(--ui-buttongroup-radius)) var(--corner-radius, var(--ui-buttongroup-radius));
+}
+
+:host([orientation=vertical]) .group > :only-child {
+    border-radius: var(--corner-radius, var(--ui-buttongroup-radius));
+}
+
+:host([orientation=vertical][variant=solid]) .action,
+:host([orientation=vertical][variant=solid]) .more {
+    border-inline-color: var(--tone);
+}
+
+:host([orientation=vertical][variant=solid]) .group > :first-child {
+    border-block-start-color: var(--tone);
+}
+
+:host([orientation=vertical][variant=solid]) .group > :last-child {
+    border-block-end-color: var(--tone);
+}
+
+:host([orientation=vertical][variant=soft]) .action,
+:host([orientation=vertical][variant=soft]) .more {
+    border-inline-start-color: transparent;
+    border-block-start-color: var(--tone);
+}
+
+:host([orientation=vertical][variant=soft]) .group > :first-child {
+    border-block-start-color: transparent;
+}
+
 .menu {
     box-sizing: border-box;
     margin: 0;

@@ -40,7 +40,8 @@ function copyValue(value: unknown): unknown {
  * stays `submitting` until every such promise has resolved (asking again after each round, since a field may start new
  * work), and validates and collects the values only then, so a failed save makes the field invalid and a finished one
  * submits its new value. A second `submit` while one waits does nothing; a `reset` or dispose drops the waiting submit.
- * With no work under way a submit runs at once, as before
+ * With no work under way a submit runs at once, as before.
+ * Each field gets the form's `titlePosition` (`setFormTitlePosition`), which a field at `auto` follows
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const host = element as Element & CommandHost;
@@ -61,6 +62,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         return MODES.find((candidate) => candidate === value) ?? 'blur';
     };
     const disabled = (): boolean => store.get<unknown>(path('disabled')) === true;
+    const titlePosition = (): string => {
+        const value = store.get<unknown>(path('titlePosition'));
+        return typeof value === 'string' ? value : 'top';
+    };
     const sync = (): void => {
         let count = 0;
         let dirty = false;
@@ -189,6 +194,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         fields.set(field.element, field);
         field.setManaged(mode());
         field.setDisabled(disabled());
+        field.setFormTitlePosition(titlePosition());
         field.onStatus(() => {
             if (!busy) sync();
         });
@@ -218,11 +224,15 @@ export default function controller({ element, store, basePath }: ControllerConte
     const onDisabled = (): void => {
         for (const field of fields.values()) field.setDisabled(disabled());
     };
+    const onTitlePosition = (): void => {
+        for (const field of fields.values()) field.setFormTitlePosition(titlePosition());
+    };
     element.addEventListener(FIELD_CONNECT_EVENT, onConnect);
     element.addEventListener('change', onChange);
     element.addEventListener('focusout', onBlur);
     store.on([path('validateOn')], onMode);
     store.on([path('disabled')], onDisabled);
+    store.on([path('titlePosition')], onTitlePosition);
     host.commands = { validate: () => void validate(), focusFirstError, submit, reset, commit };
     return {
         dispose: () => {
@@ -232,6 +242,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             element.removeEventListener('focusout', onBlur);
             store.off([path('validateOn')], onMode);
             store.off([path('disabled')], onDisabled);
+            store.off([path('titlePosition')], onTitlePosition);
             delete host.commands;
             fields.clear();
         }

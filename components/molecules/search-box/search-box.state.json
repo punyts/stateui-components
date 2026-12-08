@@ -15,6 +15,7 @@
     "commands": ["focus", "clear"],
     "properties": {
         "value": { "type": "string", "default": "", "description": "The words typed in the box" },
+        "width": { "type": "string", "default": "fill", "validators": { "pattern": "^(auto|fill|(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%))$" }, "description": "How wide the box is: fill as wide as its place (up to the control.width.max token), auto as wide as its content asks, or a length in ch, rem, px or %" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the box out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the words without letting them be changed, and hides the clear button" },
         "_placeholder": { "type": "string", "kind": "content", "default": "Search" },

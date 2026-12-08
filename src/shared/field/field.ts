@@ -5,6 +5,9 @@ import type { FieldSettings } from './rules.js';
 /** The event a field raises on its host when it connects; a form listens for it. Bubbles and is composed */
 export const FIELD_CONNECT_EVENT = 'ui-field-connect';
 
+/** The title positions a form gives its fields (its `titlePosition`) */
+export const FORM_TITLE_POSITIONS: readonly string[] = ['top', 'left', 'inner', 'hidden'];
+
 /** Who runs the field's validation: the field itself (`none`) or a form that validates on `blur`, `change` or `submit` */
 export type FieldManaged = 'none' | 'blur' | 'change' | 'submit';
 
@@ -32,6 +35,11 @@ export interface FieldConnect {
     setDisabled(flag: boolean): void;
     /** Moves focus to the control */
     focus(): void;
+    /**
+     * Gives the field its form's `titlePosition`, which a field at `auto` follows: written as the host attribute
+     * `form-title-position` that the shared `field.css` reads
+     */
+    setFormTitlePosition(position: string): void;
     /** Registers a function that runs once when the field is removed; a form drops the field there */
     onRelease(callback: () => void): void;
     /** Registers a function that runs whenever the field's `error` or `dirty` is written, whatever wrote it (a `clear`, a `reset`, a validation) */
@@ -94,6 +102,11 @@ export interface FieldOptions {
      * `max`, ...) are not run. A field whose value is not a string, number or list (a date range) judges it all itself
      */
     readonly exclusive?: boolean;
+    /**
+     * The title positions the field takes from its form (`setFormTitlePosition`); the form's other positions put its title at
+     * top. All of `FORM_TITLE_POSITIONS` when absent
+     */
+    readonly titlePositions?: readonly string[];
     /** Makes the value the `clear` command writes, a new one each time; without it `clear` writes `false`, an empty list or an empty string by the kind of the first value */
     readonly empty?: () => unknown;
     /** Runs first in every reset (the `reset` command and a form's reset of the field), before the baseline is restored; a field that holds work under way (a file transfer) stops it here */
@@ -297,6 +310,10 @@ export function createField({ element, store, basePath }: ControllerContext, val
         },
         setDisabled: (flag) => {
             store.set(`${basePath}.locked`, flag);
+        },
+        setFormTitlePosition: (position) => {
+            const allowed = options.titlePositions ?? FORM_TITLE_POSITIONS;
+            element.setAttribute('form-title-position', allowed.includes(position) ? position : 'top');
         },
         focus,
         onRelease: (callback) => {

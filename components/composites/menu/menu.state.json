@@ -15,7 +15,7 @@
     },
     "properties": {
         "open": { "type": "boolean", "default": false, "reflect": true, "description": "Whether the menu's items are shown" },
-        "anchor": { "type": "string", "values": ["bottomStart", "bottomEnd", "topStart", "topEnd", "pointer"], "default": "bottomStart", "reflect": true, "description": "Where the menu opens against its trigger; pointer makes it a context menu that opens at the pointer on a right press or long touch" },
+        "anchor": { "type": "string", "values": ["bottomStart", "bottomEnd", "topStart", "topEnd", "start", "end", "pointer"], "default": "bottomStart", "reflect": true, "description": "Where the menu opens: below or above its trigger, lined up with its start or end edge; start or end beside it; pointer at the pointer on a right press or long touch, as a context menu" },
         "_label": { "type": "string", "kind": "content", "default": "Menu" },
         "trigger": { "type": "node", "description": "The node that opens the menu when pressed, or the region a context menu belongs to" }
     }

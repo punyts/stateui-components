@@ -245,3 +245,27 @@ describe('stepper in Chromium', () => {
         expect(part(mounted.element, '.hidden')?.textContent).toBe('Abgeschlossen');
     });
 });
+
+describe('stepper markers in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should draw dots without numbers, the current one larger', async () => {
+        // Arrange
+        const mounted = mountComponent('stepper', { markers: 'dots', steps: { one: { _label: 'One' }, two: { _label: 'Two' } }, active: 'two', completed: ['one'] });
+        await flush();
+
+        // Act
+        const [done, current] = all(mounted.element, '.marker');
+        const inner = (marker: HTMLElement | undefined): number => {
+            const style = getComputedStyle(marker as HTMLElement);
+            return (marker as HTMLElement).clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        };
+
+        // Assert
+        expect(getComputedStyle((done as HTMLElement).firstElementChild as HTMLElement).display).toBe('none');
+        expect(getComputedStyle((current as HTMLElement).firstElementChild as HTMLElement).display).toBe('none');
+        expect(inner(current)).toBeGreaterThan(inner(done));
+    });
+});

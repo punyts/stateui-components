@@ -9,6 +9,14 @@
     column-gap: var(--ui-field-label-gap);
 }
 
+/* labelSide start: the label comes first and the switch sits at the far end of the line */
+:host([label-side=start]) .field {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "label box"
+        "messages .";
+}
+
 .box {
     line-height: 0;
 }

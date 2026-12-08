@@ -12,6 +12,7 @@
         "padding": { "inline": "{space.inset.md}" }
     },
     "properties": {
+        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Whether the segments run in a row (horizontal) or a column (vertical); a vertical group neither wraps nor scrolls" },
         "options": {
             "type": "map",
             "default": {},

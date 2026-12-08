@@ -78,3 +78,24 @@ describe('actionBar in Chromium', () => {
         expect(part(mounted.element, '.bar')).toBeNull();
     });
 });
+
+describe('actionBar orientation in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should stack the count and the actions with orientation vertical', async () => {
+        // Arrange
+        const mounted = mountComponent('actionBar', { orientation: 'vertical', actions: ACTIONS, selected: ['a'] });
+        await flush();
+
+        // Act
+        const [exported, removed] = all<HTMLElement>(mounted.element, '.action');
+        const count = part<HTMLElement>(mounted.element, '.count') as HTMLElement;
+
+        // Assert
+        expect(part(mounted.element, '.bar')?.getAttribute('aria-orientation')).toBe('vertical');
+        expect((exported as HTMLElement).getBoundingClientRect().top).toBeGreaterThanOrEqual(count.getBoundingClientRect().bottom);
+        expect((removed as HTMLElement).getBoundingClientRect().top).toBeGreaterThanOrEqual((exported as HTMLElement).getBoundingClientRect().bottom);
+    });
+});

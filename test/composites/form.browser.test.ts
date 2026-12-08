@@ -232,3 +232,32 @@ describe('form in Chromium', () => {
         expect(summaryOf(mounted)?.textContent?.trim()).toBe('Bitte korrigieren Sie die markierten Felder');
     });
 });
+
+describe('form titlePosition in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    const labelBeside = (field: Element | undefined): boolean => {
+        const label = field?.shadowRoot?.querySelector('.label') as HTMLElement;
+        const box = field?.shadowRoot?.querySelector('.box') as HTMLElement;
+        return label.getBoundingClientRect().right <= box.getBoundingClientRect().left + 1;
+    };
+
+    it('should place the titles of fields left at auto where the form says, and follow a change of it', async () => {
+        // Arrange
+        const mounted = mountForm({ name: field({ _label: 'Name' }), own: field({ _label: 'Own', titlePosition: 'top' }) }, { titlePosition: 'left' });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const [name, own] = fieldsOf(mounted);
+        const before = { name: labelBeside(name), own: labelBeside(own) };
+
+        // Act
+        mounted.store.set('$.app.titlePosition', 'top');
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        // Assert
+        expect(before).toEqual({ name: true, own: false });
+        expect(name?.getAttribute('form-title-position')).toBe('top');
+        expect(labelBeside(name)).toBe(false);
+    });
+});

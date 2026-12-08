@@ -1,3 +1,4 @@
+@include "truncate.css";
 @include "strip.css";
 
 :host { display: block; max-inline-size: 100%; }
@@ -39,7 +40,7 @@
     padding-inline: var(--ui-space-inset-md);
 }
 .chip:has(.remove) .main { padding-inline-end: var(--ui-space-gap-sm); }
-.text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.text { min-inline-size: 0; }
 .glyph { flex: none; }
 .remove {
     display: inline-flex;

@@ -19,7 +19,7 @@
         "max": { "type": "integer", "default": 5, "validators": { "range": { "min": 1, "max": 10 } }, "description": "How many stars there are, from 1 to 10" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out, ignores input and takes the stars out of the tab order" },
         "readonly": { "type": "boolean", "default": false, "reflect": true, "description": "Shows the value without letting it be changed" },
-        "titlePosition": { "type": "string", "values": ["top", "left", "hidden"], "default": "top", "reflect": true, "description": "Where the field's title sits: top above the control, left beside it, hidden kept only for screen readers" },
+        "titlePosition": { "type": "string", "values": ["auto", "top", "left", "hidden"], "default": "auto", "reflect": true, "description": "Where the field's title sits: auto follows the form around it (top for inner) and is top outside one; top above the control, left beside it, hidden for screen readers only" },
         "width": { "type": "string", "default": "auto", "validators": { "pattern": "^(auto|fill|(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%))$" }, "description": "How wide the field is: fill as wide as its place, auto as wide as its content, or a length such as 20ch" },
         "required": { "type": "boolean", "default": false, "description": "Marks the field as needing a value and fails the required rule at 0, which is not a rating" },
         "error": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the name of the rule the value fails, empty when it is valid" },

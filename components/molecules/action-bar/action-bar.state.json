@@ -15,6 +15,8 @@
         "danger": "{color.danger.base}"
     },
     "properties": {
+        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Whether the count, the actions and the clear button run in a row (horizontal) or a column (vertical), as in a side panel; a vertical bar neither wraps nor scrolls" },
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each action's label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "selected": { "type": ["string", "number", "array"], "description": "The selected records to act on, usually linked to the selected of a table or list; the bar shows while it holds any" },
         "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "wrap", "reflect": true, "description": "What happens when the count and the actions do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
         "actions": {

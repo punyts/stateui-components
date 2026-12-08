@@ -22,7 +22,7 @@
         "crop": { "type": "string", "values": ["", "1:1", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16"], "default": "", "description": "An aspect ratio such as 1:1 that opens a crop step for each picture before it is uploaded; empty skips it" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },
-        "titlePosition": { "type": "string", "values": ["top", "left", "inner", "hidden"], "default": "top", "reflect": true, "description": "Where the field's title sits: top above the control, left beside it, inner inside the box, hidden kept only for screen readers" },
+        "titlePosition": { "type": "string", "values": ["auto", "top", "left", "inner", "hidden"], "default": "auto", "reflect": true, "description": "Where the field's title sits: auto takes the titlePosition of the form around it, top outside one; top above the control, left beside it, inner inside the box, hidden kept only for screen readers" },
         "width": { "type": "string", "default": "fill", "validators": { "pattern": "^(auto|fill|(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%))$" }, "description": "How wide the field is: fill as wide as its place, auto as wide as its content, or a length such as 20ch" },
         "required": { "type": "boolean", "default": false, "description": "Marks the field as needing a value and fails the required rule when it is empty" },
         "error": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the name of the failed rule or the upload error code, empty while it is valid" },

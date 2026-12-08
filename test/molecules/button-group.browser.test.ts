@@ -115,3 +115,24 @@ describe('buttonGroup in Chromium', () => {
         expect(part(mounted.element, '.more').getAttribute('aria-label')).toBe('Weitere Aktionen');
     });
 });
+
+describe('buttonGroup orientation in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should stack its actions with orientation vertical, rounding the ends', async () => {
+        // Arrange
+        const mounted = mountComponent('buttonGroup', { orientation: 'vertical', actions: { day: { _label: 'Day' }, week: { _label: 'Week' } } });
+        await flush();
+
+        // Act
+        const [day, week] = all(mounted.element, '.action');
+
+        // Assert
+        expect(Math.round((week as HTMLElement).getBoundingClientRect().top)).toBe(Math.round((day as HTMLElement).getBoundingClientRect().bottom - 1));
+        expect(getComputedStyle(day as HTMLElement).borderEndStartRadius).toBe('0px');
+        expect(getComputedStyle(day as HTMLElement).borderStartStartRadius).not.toBe('0px');
+        expect(getComputedStyle(week as HTMLElement).borderEndEndRadius).not.toBe('0px');
+    });
+});

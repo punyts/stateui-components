@@ -283,3 +283,23 @@ describe('menu in Chromium', () => {
         expect(part(mounted.element, '.popup')?.getAttribute('aria-label')).toBe('Menü');
     });
 });
+
+describe('menu anchor sides in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should open beside the trigger with anchor end', async () => {
+        // Arrange
+        const mounted = mountMenu({ anchor: 'end' });
+        await Promise.resolve();
+
+        // Act
+        triggerButton(mounted.element).click();
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        // Assert
+        expect(isOpen(mounted.element)).toBe(true);
+        expect(box(part(mounted.element, '.popup') as HTMLElement).left).toBeGreaterThanOrEqual(box(triggerButton(mounted.element)).right - 1);
+    });
+});

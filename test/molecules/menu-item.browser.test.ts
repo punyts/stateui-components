@@ -105,3 +105,21 @@ describe('menuItem in Chromium', () => {
         expect(mounted.element.shadowRoot?.querySelector('.label')?.textContent).toBe('Menüeintrag');
     });
 });
+
+describe('menuItem iconPosition in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should put the icon after the label with iconPosition end', () => {
+        // Arrange
+        const mounted = mountComponent('menuItem', { _label: 'Save', icon: 'check', iconPosition: 'end' });
+
+        // Act
+        const glyph = native(mounted.element).querySelector('.glyph') as HTMLElement;
+        const label = native(mounted.element).querySelector('.label') as HTMLElement;
+
+        // Assert
+        expect(glyph.getBoundingClientRect().left).toBeGreaterThanOrEqual(label.getBoundingClientRect().right - 1);
+    });
+});

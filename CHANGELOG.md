@@ -1,6 +1,35 @@
 # Changelog
 
 ## Unreleased
+- **A form places the titles of its fields.** `form.titlePosition` (`top`, `left`, `inner`, `hidden`) applies to every
+  field whose own `titlePosition` is `auto`, the new default; outside a form `auto` is `top`. The form hands each field
+  the position through `FieldConnect.setFormTitlePosition`, which sets the host attribute `form-title-position`
+  (`top` when the field lacks the position: pinField, rating and richTextField have no `inner`), and again when
+  `titlePosition` is written. Breaking: a field left at the default no longer means `top` inside a form that sets
+  another position. Tests: `test/composites/form.browser.test.ts` ("titlePosition"),
+  `test/molecules/text-field-contract.browser.test.ts`.
+- **checkField and switchField take `labelSide`.** `end` (default) puts the label after the box, `start` before it,
+  as in a settings list. Test: `test/molecules/check-switch-field.browser.test.ts` ("labelSide").
+- **searchBox takes `width`.** As a text field's: `fill` (default), `auto` or a length with a unit. Test:
+  `test/molecules/search-box.browser.test.ts` ("width").
+- **tabs take `justify` and `iconPosition`; chip and menuItem take `iconPosition`.** A horizontal tab bar puts its
+  tabs at the `start` (default), `center` or shares the bar among them (`fill`); `iconPosition` `top` puts a tab's icon
+  above its label. chip and menuItem put their icon at the `start` (default) or `end`. Tests:
+  `test/composites/tabs.browser.test.ts` ("justify and iconPosition"), `test/atoms/chip.browser.test.ts`,
+  `test/molecules/menu-item.browser.test.ts` ("iconPosition").
+- **breadcrumb, stepper, chipList, actionBar and link take `truncate`.** The most lines a label may take before it
+  ends in an ellipsis, 0 to wrap freely: 1 by default, 0 for link. A crumb no longer grows past the bar. Test:
+  `test/molecules/breadcrumb.browser.test.ts` ("truncate").
+- **popover and menu open beside their trigger.** `anchor` gains `start` and `end`, the side of the trigger the
+  overlay opens at. Test: `test/composites/menu.browser.test.ts` ("anchor sides").
+- **nav takes `appearance`; stepper takes `markers`.** nav marks the current item with `fill` (default, menuItem's
+  shade and side mark), `line` (an underline in a horizontal nav, a side line in a vertical one, no shade) or `pill`
+  (a rounded shade). stepper marks its steps with `numbers` (default) or `dots`, the current dot larger. Tests:
+  `test/composites/nav.browser.test.ts` ("appearance"), `test/molecules/stepper.browser.test.ts` ("markers").
+- **segmented, buttonGroup and actionBar stack vertically.** `orientation` `vertical` lays the segments, buttons or
+  the count, actions and clear button in a column; segmented and actionBar set `aria-orientation`, and a vertical
+  group neither wraps nor scrolls. Tests: `test/atoms/segmented.browser.test.ts`,
+  `test/molecules/button-group.browser.test.ts`, `test/molecules/action-bar.browser.test.ts` ("orientation").
 - **A strip that scrolls has arrow buttons, fades its hidden edges and takes the mouse wheel.** With `overflow: scroll` the strips of tabs, nav, toolbar, chipList, segmented, actionBar, breadcrumb, pagination and stepper mark the sides past which items are hidden (`createStrip` in `src/shared/strip/strip.ts`, measured on scroll, resize and each change of the view). Each such side fades and shows an arrow that scrolls the strip by most of its width (shared `strip.css`, anchored to the strip), and a mouse wheel turned over the strip scrolls it sideways until it reaches the end, then the page. A new property `scrollButtons` (shape partial `strip.json`) picks the arrows: `auto` (the default) shows one on a side with hidden items, `always` shows both while the strip scrolls and greys out the one at an end, `hidden` shows none and keeps the fade. Before, the strip hid its scrollbar, so a mouse could not reach the hidden tabs. Tests: `src/shared/strip/strip.test.ts`, `test/composites/tabs.browser.test.ts` ("should fade the edges past which tabs are hidden and scroll the strip with a mouse wheel", "should show the forward arrow at the start, scroll by it and then show the back arrow", "should show both arrows with scrollButtons always and none with hidden", "should leave a mouse wheel to the page and draw no fade when the tabs fit").
 - **group3d takes `bone`.** `bone` `{ mesh, name }` (both required, a closed field list) names a sibling mesh and a bone of its `skin`; the renderer places the group where the bone is posed, so its children follow the head or a paw. It is in `NODE3D_PROPERTIES`, so it can be linked. Test: `test/graphics3d.test.ts` ("should take a group3d bone naming a mesh and a bone").
 - **mesh takes `material.fur`; repeat3d copies may differ in look.** `fur` `{ length, density, curl, shells, color,

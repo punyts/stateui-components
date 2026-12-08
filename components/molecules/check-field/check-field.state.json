@@ -17,6 +17,7 @@
     "properties": {
         "checked": { "type": "boolean", "default": false, "description": "Whether the box is ticked; this is the value of the field" },
         "appearance": { "type": "string", "values": ["plain", "card"], "default": "plain", "reflect": true, "description": "How the field looks: plain a box beside its label, card a bordered choice card that toggles on a press anywhere on it" },
+        "labelSide": { "type": "string", "values": ["end", "start"], "default": "end", "reflect": true, "description": "Which side of the box the label sits on: end after it, start before it with the box at the far end of the line, as in a settings list" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },
         "required": { "type": "boolean", "default": false, "description": "Marks the field as needing a value and fails the required rule while the box is unticked" },

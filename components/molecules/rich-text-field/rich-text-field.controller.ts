@@ -245,7 +245,7 @@ export default function controller(context: ControllerContext) {
         if (typeof max === 'number' && max > 0 && length > max) return 'maxLength';
         return '';
     };
-    const field = createField(context, 'value', { entryRule, exclusive: true, empty: () => ({ blocks: {} }), deep: true });
+    const field = createField(context, 'value', { titlePositions: ['top', 'left', 'hidden'], entryRule, exclusive: true, empty: () => ({ blocks: {} }), deep: true });
 
     const history = createHistory();
     const phantom = newBlockKey();

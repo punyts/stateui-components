@@ -195,3 +195,29 @@ describe('breadcrumb in Chromium', () => {
         expect(trail(mounted.element)).toEqual(['Startseite', '…', '2026', 'Oktober', 'Bestellung 42']);
     });
 });
+
+describe('breadcrumb truncate in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should end a long crumb in an ellipsis on one line by default and wrap it with truncate 0', async () => {
+        // Arrange
+        const long = { home: { _label: 'Home' }, page: { _label: 'A very long page title that cannot fit in the narrow space the crumb has here' } };
+        const mounted = mountComponent('breadcrumb', { items: long });
+        (mounted.element as HTMLElement).style.display = 'block';
+        (mounted.element as HTMLElement).style.width = '200px';
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const page = mounted.element.shadowRoot?.querySelector('.page') as HTMLElement;
+        const oneLine = page.getBoundingClientRect().height;
+        const ending = getComputedStyle(page).textOverflow;
+
+        // Act
+        mounted.store.set('$.app.truncate', 0);
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        // Assert
+        expect(ending).toBe('ellipsis');
+        expect(page.getBoundingClientRect().height).toBeGreaterThan(oneLine * 1.5);
+    });
+});

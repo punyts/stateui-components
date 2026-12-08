@@ -311,3 +311,23 @@ describe('segmented in Chromium', () => {
         expect(mounted.element.shadowRoot?.querySelector('.tip')?.textContent).toBe('Liste');
     });
 });
+
+describe('segmented orientation in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should stack the segments in a column with orientation vertical', async () => {
+        // Arrange
+        const mounted = mountComponent('segmented', { orientation: 'vertical', options: { list: { _label: 'List' }, grid: { _label: 'Grid' } } });
+        await flush();
+
+        // Act
+        const [list, grid] = segments(mounted.element);
+
+        // Assert
+        expect(group(mounted.element).getAttribute('aria-orientation')).toBe('vertical');
+        expect((grid as HTMLElement).getBoundingClientRect().top).toBeGreaterThanOrEqual((list as HTMLElement).getBoundingClientRect().bottom);
+        expect(Math.round((grid as HTMLElement).getBoundingClientRect().left)).toBe(Math.round((list as HTMLElement).getBoundingClientRect().left));
+    });
+});

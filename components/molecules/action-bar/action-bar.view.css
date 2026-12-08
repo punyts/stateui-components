@@ -1,3 +1,4 @@
+@include "truncate.css";
 @include "strip.css";
 
 :host {
@@ -98,4 +99,26 @@
 :host([overflow=scroll]) .bar > *,
 :host([overflow=scroll]) .actions > * {
     flex: none;
+}
+
+/* orientation: vertical stacks the count, the actions and the clear button, as in a side panel */
+:host([orientation=vertical]) .bar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    overflow-x: visible;
+}
+
+:host([orientation=vertical]) .actions {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+}
+
+:host([orientation=vertical]) .action {
+    justify-content: flex-start;
+}
+
+:host([orientation=vertical]) .clear {
+    align-self: flex-start;
 }

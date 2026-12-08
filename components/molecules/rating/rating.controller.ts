@@ -21,6 +21,7 @@ export default function controller(context: ControllerContext) {
     const stars = (): number => starsOf(read('max'));
     const rating = (): number => ratingOf(read('value'), stars());
     const field = createField(context, 'value', {
+        titlePositions: ['top', 'left', 'hidden'],
         entryRule: () => (read('required') === true && rating() === 0 ? 'required' : ''),
         empty: () => 0
     });

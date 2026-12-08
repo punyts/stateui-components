@@ -1,4 +1,4 @@
-<div class="search">
+<div class="search" style="--search-width: {{ widthOf($.width) }}">
     <ui-icon class="icon" name="search" size="{{ $.size }}"></ui-icon>
     <input class="control" type="search" aria-label="{{ $._label }}" placeholder="{{ $._placeholder }}" disabled="{{ $.disabled }}" readonly="{{ $.readonly }}" value="{{ $.value }}" bind="value" oninput="{{ onInput }}" onchange="{{ onChange }}" onkeydown="{{ onKeydown }}" onsearch="{{ onSearch }}" />
     <button class="clear" type="button" aria-label="{{ $._clearLabel }}" if="{{ $.value !== '' &amp;&amp; !$.disabled &amp;&amp; !$.readonly }}" onclick="{{ onClear }}">

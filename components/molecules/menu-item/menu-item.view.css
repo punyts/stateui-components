@@ -86,3 +86,12 @@
 .item:disabled .shortcut {
     color: var(--ui-color-text-disabled);
 }
+
+/* iconPosition end: the icon follows the label, and the shortcut stays last */
+:host([icon-position=end]) .glyph {
+    order: 1;
+}
+
+:host([icon-position=end]) .shortcut {
+    order: 2;
+}

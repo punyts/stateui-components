@@ -1,3 +1,4 @@
+@include "truncate.css";
 @include "strip.css";
 
 :host {
@@ -53,10 +54,6 @@
 :host([overflow=scroll]:not([orientation=vertical])) .step,
 :host([overflow=wrap]:not([orientation=vertical])) .step {
     flex: none;
-}
-
-:host([overflow=scroll]:not([orientation=vertical])) .label {
-    white-space: nowrap;
 }
 
 :host([overflow=scroll]:not([orientation=vertical])) .connector,
@@ -145,6 +142,34 @@
 
 .button:disabled .marker {
     border-color: var(--ui-color-border-base);
+}
+
+/* markers: dots draws each marker as a dot in the middle of the marker's box, so the connectors line up as with numbers */
+:host([markers=dots]) .marker {
+    padding: calc(var(--ui-stepper-marker-size) / 3);
+    background-color: var(--ui-color-border-strong);
+    background-clip: content-box;
+    border-color: transparent;
+}
+
+:host([markers=dots]) .marker > * {
+    display: none;
+}
+
+:host([markers=dots]) .step[data-done] .marker {
+    background-color: var(--ui-stepper-selected-fill);
+    border-color: transparent;
+}
+
+:host([markers=dots]) .step[data-current] .marker {
+    padding: calc(var(--ui-stepper-marker-size) / 5);
+    background-color: var(--ui-stepper-selected-fill);
+    border-color: transparent;
+    box-shadow: none;
+}
+
+:host([markers=dots]) .button:disabled .marker {
+    background-color: var(--ui-color-border-base);
 }
 
 .text {

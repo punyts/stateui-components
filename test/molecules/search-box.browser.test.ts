@@ -156,3 +156,21 @@ describe('searchBox in Chromium', () => {
         expect(readonly.store.get('$.app.value')).toBe('kept');
     });
 });
+
+describe('searchBox width in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should take a narrower width than its container with a width of 12ch', async () => {
+        // Arrange
+        const mounted = mountComponent('searchBox', { width: '12ch' });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        // Act
+        const search = mounted.element.shadowRoot?.querySelector('.search') as HTMLElement;
+
+        // Assert
+        expect(search.getBoundingClientRect().width).toBeLessThan(mounted.host.getBoundingClientRect().width);
+    });
+});

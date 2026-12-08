@@ -1,4 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
+import { fieldWidth } from '../shared/field/field.js';
 
 interface CommandHost {
     commands?: Record<string, () => void>;
@@ -21,6 +22,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         clear
     };
     return {
+        widthOf: fieldWidth,
         // The native input and search events are not the component's: it raises its own `input` with each letter (to
         // filter as the person types), `change` when the box is left and `search` on Enter
         onInput: (event: Event) => {

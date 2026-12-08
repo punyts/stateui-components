@@ -20,6 +20,7 @@
         "width": { "type": "string", "values": ["md", "fill"], "default": "fill", "reflect": true, "description": "How wide the form is: fill as wide as its place, md at most the width.md token wide, a comfortable reading width" },
         "validateOn": { "type": "string", "values": ["blur", "change", "submit"], "default": "blur", "description": "When the fields are checked: blur when a field loses focus, change on each change, submit only when the form is submitted" },
         "disabled": { "type": "boolean", "default": false, "description": "Disables every field inside the form" },
+        "titlePosition": { "type": "string", "values": ["top", "left", "inner", "hidden"], "default": "top", "description": "Where the titles of fields left at titlePosition auto sit: top, left beside the control, inner inside the box, hidden for screen readers only; a field that lacks the position uses top" },
         "actions": { "type": "node", "description": "The node shown under the fields, usually the submit and reset buttons" },
         "status": { "type": "string", "values": ["pristine", "dirty", "invalid", "submitting", "submitted"], "default": "pristine", "reflect": true, "runtime": true, "description": "Set by the component: pristine, dirty once a field changes, invalid after a failed check, submitting while it waits, then submitted" },
         "errorCount": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component: how many fields have an error" },

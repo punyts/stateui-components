@@ -40,6 +40,22 @@
     max-inline-size: 100%;
 }
 
+/* justify: where a row of tabs sits on its line; a scrolling row that holds more than fits starts at its start (safe) */
+:host([justify=center]:not([orientation=vertical])) .tablist {
+    justify-content: safe center;
+}
+
+:host([justify=fill]:not([orientation=vertical])) .tab {
+    flex: 1 0 auto;
+    justify-content: center;
+}
+
+/* iconPosition top: the icon sits above the label */
+:host([icon-position=top]) .tab {
+    flex-direction: column;
+    gap: 0;
+}
+
 :host([overflow=wrap]:not([orientation=vertical])) .tablist {
     flex-wrap: wrap;
     overflow-x: visible;

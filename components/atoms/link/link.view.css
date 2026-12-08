@@ -1,3 +1,4 @@
+@include "truncate.css";
 :host { display: inline; }
 .link {
     color: var(--tone);
@@ -11,3 +12,5 @@
 /* plain: no underline until hovered, as a breadcrumb's words */
 :host([plain]) .link { text-decoration: none; }
 :host([plain]) .link:hover { text-decoration: underline; }
+/* truncate 1: an inline link cannot clip, so a link held to one line is an inline block at most as wide as the line */
+.link[data-truncate=line] { display: inline-block; max-inline-size: 100%; vertical-align: bottom; }

@@ -9,6 +9,7 @@
         "gap": "{space.gap.sm}"
     },
     "properties": {
+        "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each crumb may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "items": {
             "type": "map",
             "items": {
