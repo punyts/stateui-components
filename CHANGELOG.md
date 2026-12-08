@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **mesh fur droop and bones.** `material.fur` takes `droop` (0 to 1: how far a strand hangs at its tip) and `bones`
+  (bone name to the part of the length the skin that bone moves grows), so a skinned animal can keep a short face under
+  a long coat. Test: `test/graphics3d.test.ts` (the fur fields; a droop over 1 refused).
 - **mesh look.** A mesh takes `look` (`{ bone, most }`: a bone of its skin, and how far it turns each way, 0 to 180
   degrees) to turn that bone toward the camera; the renderer does the turning. Test: `test/graphics3d.test.ts` ("should
   take a mesh look").
