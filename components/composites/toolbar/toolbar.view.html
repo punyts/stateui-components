@@ -1,4 +1,4 @@
-<div class="row" role="toolbar">
+<div class="row scroll-strip" onwheel="{{ onStripWheel }}" role="toolbar">
     <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}" data-collapsed="{{ $k isin $.collapsedKeys ? '' : null }}"></sui-node>
     <button class="more" type="button" hidden="{{ $.collapsedKeys.length === 0 }}" aria-label="{{ $._more }}" aria-haspopup="menu" aria-expanded="{{ $.moreOpen ? 'true' : 'false' }}" aria-controls="more-menu" onclick="{{ onMoreToggle }}" onkeydown="{{ onMoreKeyDown }}">
         <ui-icon size="sm" name="dots"></ui-icon>

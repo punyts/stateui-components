@@ -1,5 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { createCollapse } from '../shared/collapse/collapse.js';
+import { stripWheel } from '../shared/strip/strip.js';
 
 interface CommandHost {
     commands?: Record<string, (value?: unknown) => void>;
@@ -74,6 +75,7 @@ export default function controller(context: ControllerContext) {
         watched: [shownPath, childrenPath, `${childrenPath}.$all`, `${basePath}.overflow`, `${basePath}.orientation`, `${basePath}.strip`]
     });
     return {
+        onStripWheel: stripWheel,
         ...collapse.handlers,
         onTab: (event: Event) => {
             const tab = event.currentTarget as HTMLElement | null;

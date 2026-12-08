@@ -1,3 +1,5 @@
+@include "strip.css";
+
 :host { display: block; max-inline-size: 100%; }
 .chips {
     display: flex;
@@ -62,7 +64,6 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
 }
 
 :host([overflow=scroll]) .chips > * {

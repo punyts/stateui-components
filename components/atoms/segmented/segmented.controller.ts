@@ -1,6 +1,7 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { watchRenderedOptions } from '../shared/field/options.js';
 import { registerTipMixins } from '../shared/popover/tipMixin.js';
+import { stripWheel } from '../shared/strip/strip.js';
 
 registerTipMixins();
 
@@ -72,6 +73,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         focus: () => (segments().find((segment) => segment.tabIndex === 0 && !segment.disabled) ?? segments().find((segment) => !segment.disabled))?.focus()
     };
     return {
+        onStripWheel: stripWheel,
         onPick: (event: Event) => {
             const key = (event.currentTarget as HTMLElement | null)?.dataset.key;
             if (key !== undefined) pick(key);

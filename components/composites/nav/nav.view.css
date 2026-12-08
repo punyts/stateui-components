@@ -1,4 +1,5 @@
 @include "more.css";
+@include "strip.css";
 
 /* flush: see panel */
 :host {
@@ -70,7 +71,6 @@
     min-inline-size: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
 }
 
 :host([orientation=horizontal][overflow=scroll]) .items > * {

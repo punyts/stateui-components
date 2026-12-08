@@ -1,3 +1,5 @@
+@include "strip.css";
+
 :host {
     display: block;
 }
@@ -98,7 +100,6 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
 }
 
 :host([overflow=scroll]) .pages {

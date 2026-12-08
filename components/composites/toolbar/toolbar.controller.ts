@@ -1,5 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { createCollapse } from '../shared/collapse/collapse.js';
+import { stripWheel } from '../shared/strip/strip.js';
 
 /** The components a menu entry can stand in for: pressing the entry presses them */
 const PRESSABLE = new Set(['button', 'toggleButton', 'link', 'menuItem']);
@@ -32,6 +33,7 @@ export default function controller(context: ControllerContext) {
         watched: [childrenPath, `${childrenPath}.$all`, `${basePath}.overflow`]
     });
     return {
+        onStripWheel: stripWheel,
         ...collapse.handlers,
         dispose: collapse.dispose
     };

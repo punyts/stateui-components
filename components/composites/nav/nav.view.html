@@ -8,7 +8,7 @@
         <div class="header" if="{{ $.header }}">
             <sui-node state=".header"></sui-node>
         </div>
-        <div class="items" onpress="{{ onPress }}">
+        <div class="items scroll-strip" onwheel="{{ onStripWheel }}" onpress="{{ onPress }}">
             <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}" data-collapsed="{{ $k isin $.collapsedKeys ? '' : null }}"></sui-node>
             <button class="more" type="button" hidden="{{ $.collapsedKeys.length === 0 }}" aria-label="{{ $._more }}" aria-haspopup="menu" aria-expanded="{{ $.moreOpen ? 'true' : 'false' }}" aria-controls="more-menu" onclick="{{ onMoreToggle }}" onkeydown="{{ onMoreKeyDown }}">
                 <ui-icon size="sm" name="dots"></ui-icon>

@@ -1,6 +1,7 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { BREAKPOINTS } from '@punyts/stateui-app/core';
 import { createCollapse } from '../shared/collapse/collapse.js';
+import { stripWheel } from '../shared/strip/strip.js';
 
 /**
  * Owns which item is current. `active` is an item key; the controller writes `selected` on the `menuItem` child whose
@@ -125,6 +126,7 @@ export default function controller(context: ControllerContext) {
         watched: [activePath, compactPath, childrenPath, `${childrenPath}.$all`, `${basePath}.overflow`, `${basePath}.orientation`]
     });
     return {
+        onStripWheel: stripWheel,
         ...collapse.handlers,
         onToggle: () => store.set(openPath, !isOpen()),
         onClose: close,

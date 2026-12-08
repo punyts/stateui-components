@@ -1,4 +1,4 @@
-<div class="chips" role="list" aria-label="{{ $._label !== '' ? $._label : null }}">
+<div class="chips scroll-strip" onwheel="{{ onStripWheel }}" role="list" aria-label="{{ $._label !== '' ? $._label : null }}">
     <span class="chip" role="listitem" repeat="{{ $k,$i,$v in $.items }}" key="{{ $k }}">
         <span class="main">
             <ui-icon class="glyph" size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>

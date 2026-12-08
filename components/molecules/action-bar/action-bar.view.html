@@ -1,4 +1,4 @@
-<div class="bar" role="toolbar" aria-label="{{ $._label }}" if="{{ $.count &gt; 0 }}">
+<div class="bar scroll-strip" onwheel="{{ onStripWheel }}" role="toolbar" aria-label="{{ $._label }}" if="{{ $.count &gt; 0 }}">
     <span class="count" role="status">{{ $.countText }}</span>
     <span class="actions">
         <button class="action" type="button" repeat="{{ $k,$i,$v in $.actions }}" key="{{ $k }}" data-key="{{ $k }}" data-tone="{{ $v.tone || 'neutral' }}" disabled="{{ $v.disabled }}" onclick="{{ onAction }}">

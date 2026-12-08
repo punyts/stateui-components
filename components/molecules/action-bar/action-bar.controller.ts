@@ -1,4 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
+import { stripWheel } from '../shared/strip/strip.js';
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -32,6 +33,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(watched, sync);
     sync();
     return {
+        onStripWheel: stripWheel,
         onAction: (event: Event) => {
             const key = (event.currentTarget as HTMLElement | null)?.dataset['key'];
             if (key !== undefined) raise('action', key);

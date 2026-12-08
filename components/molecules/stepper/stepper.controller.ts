@@ -1,5 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { keysOf, planSteps } from '../shared/steps/steps.js';
+import { stripWheel } from '../shared/strip/strip.js';
 
 type Entry = Record<string, unknown>;
 
@@ -84,6 +85,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         }
     };
     return {
+        onStripWheel: stripWheel,
         onPick: (event: Event) => {
             const key = (event.currentTarget as HTMLElement | null)?.dataset['key'];
             if (key === undefined) return;

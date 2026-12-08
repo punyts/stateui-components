@@ -1,0 +1,34 @@
+/* overflow: scroll. A strip (.scroll-strip) that holds more than fits on its line scrolls sideways with no scrollbar; its
+   edges fade where items lie past them, so the hidden ones show. The fade follows the strip's own scroll position (a
+   scroll-driven animation), so a strip that fits has none. A component includes it with @include "strip.css"; sets
+   overflow-x: auto on the strip under its own overflow rule, and passes the strip's wheel to stripWheel
+   (src/shared/strip/strip.ts), which turns a mouse wheel into a sideways scroll */
+.scroll-strip {
+    --strip-fade: var(--ui-size-control-md);
+    --strip-to: to right;
+    scrollbar-width: none;
+}
+
+.scroll-strip:dir(rtl) {
+    --strip-to: to left;
+}
+
+@supports (animation-timeline: scroll()) {
+    .scroll-strip {
+        animation: scroll-strip-fade linear both;
+        animation-timeline: scroll(self inline);
+    }
+}
+
+/* The mask reads only alpha, so black stands for any opaque colour */
+@keyframes scroll-strip-fade {
+    0% {
+        mask-image: linear-gradient(var(--strip-to), black calc(100% - var(--strip-fade)), transparent);
+    }
+    1%, 99% {
+        mask-image: linear-gradient(var(--strip-to), transparent, black var(--strip-fade), black calc(100% - var(--strip-fade)), transparent);
+    }
+    100% {
+        mask-image: linear-gradient(var(--strip-to), transparent, black var(--strip-fade));
+    }
+}

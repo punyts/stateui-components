@@ -1,5 +1,6 @@
 @include "truncate.css";
 @include "more.css";
+@include "strip.css";
 
 :host {
     display: block;
@@ -32,7 +33,6 @@
 :host(:not([orientation=vertical])) .tablist {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
 }
 
 :host(:not([orientation=vertical])) .tab {

@@ -1,6 +1,7 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { runtimePath } from '@punyts/stateui-app/core';
 import { currentKey, planCrumbs } from '../shared/nav/crumbs.js';
+import { stripWheel } from '../shared/strip/strip.js';
 
 type Entry = Record<string, unknown>;
 
@@ -124,6 +125,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         element.dispatchEvent(new CustomEvent('select', { detail: key, bubbles: true, composed: true }));
     };
     return {
+        onStripWheel: stripWheel,
         onPick: (event: Event) => {
             const key = (event.currentTarget as HTMLElement | null)?.dataset['key'];
             if (key !== undefined) raise(key);

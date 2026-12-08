@@ -1,3 +1,5 @@
+@include "strip.css";
+
 :host {
     display: block;
     container-type: inline-size;
@@ -42,7 +44,6 @@
 :host([overflow=scroll]:not([orientation=vertical])) .steps {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
 }
 
 :host([overflow=wrap]:not([orientation=vertical])) .steps {

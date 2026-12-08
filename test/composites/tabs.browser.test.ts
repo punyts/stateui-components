@@ -218,6 +218,44 @@ describe('tabs in Chromium', () => {
         expect(strip.scrollLeft).toBeGreaterThan(0);
     });
 
+    it('should fade the edges past which tabs are hidden and scroll the strip with a mouse wheel', async () => {
+        // Arrange
+        const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
+        const mounted = mountComponent('tabs', { children: many });
+        (mounted.element as HTMLElement).style.display = 'block';
+        (mounted.element as HTMLElement).style.width = '160px';
+        const strip = part(mounted.element, '[role=tablist]') as HTMLElement;
+        await frames();
+        const maskAtStart = getComputedStyle(strip).maskImage;
+
+        // Act
+        const turn = new WheelEvent('wheel', { deltaY: 60, bubbles: true, cancelable: true });
+        strip.dispatchEvent(turn);
+        await frames();
+
+        // Assert
+        expect(maskAtStart).toContain('linear-gradient');
+        expect(turn.defaultPrevented).toBe(true);
+        expect(strip.scrollLeft).toBeGreaterThan(0);
+    });
+
+    it('should leave a mouse wheel to the page and draw no fade when the tabs fit', async () => {
+        // Arrange
+        const mounted = mountComponent('tabs', { children: three });
+        (mounted.element as HTMLElement).style.display = 'block';
+        (mounted.element as HTMLElement).style.width = '600px';
+        const strip = part(mounted.element, '[role=tablist]') as HTMLElement;
+        await frames();
+
+        // Act
+        const turn = new WheelEvent('wheel', { deltaY: 60, bubbles: true, cancelable: true });
+        strip.dispatchEvent(turn);
+
+        // Assert
+        expect(getComputedStyle(strip).maskImage).toBe('none');
+        expect(turn.defaultPrevented).toBe(false);
+    });
+
     it('should wrap the strip onto further lines with overflow wrap', () => {
         // Arrange
         const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };

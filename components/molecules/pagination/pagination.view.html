@@ -1,4 +1,4 @@
-<nav class="nav" aria-label="{{ $._label }}">
+<nav class="nav scroll-strip" onwheel="{{ onStripWheel }}" aria-label="{{ $._label }}">
     <button class="step previous" type="button" disabled="{{ $.current &lt;= 1 }}" onclick="{{ onPrevious }}">
         <ui-icon name="chevron-left" size="sm"></ui-icon>
         <span class="text">{{ $._previous }}</span>
