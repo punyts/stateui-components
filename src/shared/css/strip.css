@@ -1,11 +1,14 @@
-/* overflow: scroll. A strip (.scroll-strip) that holds more than fits on its line scrolls sideways with no scrollbar; its
-   edges fade where items lie past them, so the hidden ones show. The fade follows the strip's own scroll position (a
-   scroll-driven animation), so a strip that fits has none. A component includes it with @include "strip.css"; sets
-   overflow-x: auto on the strip under its own overflow rule, and passes the strip's wheel to stripWheel
-   (src/shared/strip/strip.ts), which turns a mouse wheel into a sideways scroll */
+/* overflow: scroll. A strip (.scroll-strip) that holds more than fits on its line scrolls sideways with no scrollbar. The
+   controller (createStrip, src/shared/strip/strip.ts) marks a strip that scrolls (data-scrolls) and the sides with hidden
+   items (data-more-start, data-more-end); that edge fades, and an arrow button (.strip-step, the two siblings that follow
+   the strip, anchored to it) sits over it and scrolls the strip by most of its width. scrollButtons (the shape partial
+   strip.json) picks auto, always or hidden for the arrows. A component includes it with @include "strip.css"; and
+   "includes": ["strip"], sets overflow-x: auto on the strip under its own overflow rule, and binds the strip's wheel and
+   scroll and the arrows' clicks to createStrip's handlers */
 .scroll-strip {
-    --strip-fade: var(--ui-size-control-md);
+    --strip-step: var(--ui-size-control-md);
     --strip-to: to right;
+    anchor-name: --scroll-strip;
     scrollbar-width: none;
 }
 
@@ -13,22 +16,96 @@
     --strip-to: to left;
 }
 
-@supports (animation-timeline: scroll()) {
-    .scroll-strip {
-        animation: scroll-strip-fade linear both;
-        animation-timeline: scroll(self inline);
-    }
+/* The mask reads only alpha, so black stands for any opaque colour. A side with hidden items fades from its edge */
+.scroll-strip[data-more-end] {
+    mask-image: linear-gradient(var(--strip-to), black calc(100% - var(--strip-step)), transparent);
 }
 
-/* The mask reads only alpha, so black stands for any opaque colour */
-@keyframes scroll-strip-fade {
-    0% {
-        mask-image: linear-gradient(var(--strip-to), black calc(100% - var(--strip-fade)), transparent);
+.scroll-strip[data-more-start] {
+    mask-image: linear-gradient(var(--strip-to), transparent, black var(--strip-step));
+}
+
+.scroll-strip[data-more-start][data-more-end] {
+    mask-image: linear-gradient(var(--strip-to), transparent, black var(--strip-step), black calc(100% - var(--strip-step)), transparent);
+}
+
+.strip-step {
+    display: none;
+}
+
+@supports (anchor-name: --a) {
+    .strip-step {
+        position: absolute;
+        position-anchor: --scroll-strip;
+        top: anchor(top);
+        bottom: anchor(bottom);
+        box-sizing: border-box;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--strip-step);
+        color: var(--ui-color-text-muted);
+        cursor: pointer;
+        border-radius: var(--ui-radius-sm);
+        transition: color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard), background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
     }
-    1%, 99% {
-        mask-image: linear-gradient(var(--strip-to), transparent, black var(--strip-fade), black calc(100% - var(--strip-fade)), transparent);
+
+    .strip-step:hover {
+        color: var(--ui-color-text-base);
+        background: var(--ui-color-surface-sunken);
     }
-    100% {
-        mask-image: linear-gradient(var(--strip-to), transparent, black var(--strip-fade));
+
+    .strip-step[data-step=back] {
+        left: anchor(left);
+    }
+
+    .strip-step[data-step=forward] {
+        right: anchor(right);
+    }
+
+    .strip-step:dir(rtl)[data-step=back] {
+        right: anchor(right);
+        left: auto;
+    }
+
+    .strip-step:dir(rtl)[data-step=forward] {
+        right: auto;
+        left: anchor(left);
+    }
+
+    .strip-step:dir(rtl) ui-icon {
+        transform: scaleX(-1);
+    }
+
+    /* auto: with its arrow shown, a side is clear under the arrow and fades in over one more arrow's width */
+    :host([scroll-buttons=auto]) .scroll-strip[data-more-end] {
+        mask-image: linear-gradient(var(--strip-to), black calc(100% - 2 * var(--strip-step)), transparent calc(100% - var(--strip-step)));
+    }
+
+    :host([scroll-buttons=auto]) .scroll-strip[data-more-start] {
+        mask-image: linear-gradient(var(--strip-to), transparent var(--strip-step), black calc(2 * var(--strip-step)));
+    }
+
+    :host([scroll-buttons=auto]) .scroll-strip[data-more-start][data-more-end] {
+        mask-image: linear-gradient(var(--strip-to), transparent var(--strip-step), black calc(2 * var(--strip-step)), black calc(100% - 2 * var(--strip-step)), transparent calc(100% - var(--strip-step)));
+    }
+
+    :host(:not([scroll-buttons=hidden])) .scroll-strip[data-more-start] ~ .strip-step[data-step=back],
+    :host(:not([scroll-buttons=hidden])) .scroll-strip[data-more-end] ~ .strip-step[data-step=forward],
+    :host([scroll-buttons=always]) .scroll-strip[data-scrolls] ~ .strip-step {
+        display: flex;
+    }
+
+    /* always: the strip keeps room for both arrows at its ends, is clear under them, and the one at an end is greyed out */
+    :host([scroll-buttons=always]) .scroll-strip[data-scrolls] {
+        padding-inline: var(--strip-step);
+        scroll-padding-inline: var(--strip-step);
+        mask-image: linear-gradient(var(--strip-to), transparent var(--strip-step), black var(--strip-step), black calc(100% - var(--strip-step)), transparent calc(100% - var(--strip-step)));
+    }
+
+    :host([scroll-buttons=always]) .scroll-strip[data-scrolls]:not([data-more-start]) ~ .strip-step[data-step=back],
+    :host([scroll-buttons=always]) .scroll-strip[data-scrolls]:not([data-more-end]) ~ .strip-step[data-step=forward] {
+        color: var(--ui-color-text-disabled);
+        background: transparent;
+        cursor: default;
     }
 }

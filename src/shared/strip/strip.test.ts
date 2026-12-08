@@ -1,4 +1,4 @@
-import { stripWheelDistance } from './strip.js';
+import { stripSides, stripWheelDistance } from './strip.js';
 
 describe('stripWheelDistance', () => {
     it('should scroll a strip with hidden items by a downward wheel turn', () => {
@@ -61,5 +61,33 @@ describe('stripWheelDistance', () => {
         // Assert
         expect(sideways).toBe(0);
         expect(pinch).toBe(0);
+    });
+});
+
+describe('stripSides', () => {
+    it('should mark no side of a strip that fits', () => {
+        // Arrange
+        const room = 0;
+
+        // Act
+        const sides = stripSides(0, room);
+
+        // Assert
+        expect(sides).toEqual({ scrolls: false, start: false, end: false });
+    });
+
+    it('should mark the sides past which items are hidden', () => {
+        // Arrange
+        const room = 200;
+
+        // Act
+        const atStart = stripSides(0, room);
+        const between = stripSides(100, room);
+        const atEnd = stripSides(room, room);
+
+        // Assert
+        expect(atStart).toEqual({ scrolls: true, start: false, end: true });
+        expect(between).toEqual({ scrolls: true, start: true, end: true });
+        expect(atEnd).toEqual({ scrolls: true, start: true, end: false });
     });
 });

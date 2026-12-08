@@ -1,5 +1,5 @@
 <div class="tabs">
-    <div class="tablist scroll-strip" onwheel="{{ onStripWheel }}" role="tablist" aria-orientation="{{ $.orientation }}" if="{{ $.children }}" hidden="{{ $.strip === 'hidden' }}" onkeydown="{{ onKeydown }}">
+    <div class="tablist scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" role="tablist" aria-orientation="{{ $.orientation }}" if="{{ $.children }}" hidden="{{ $.strip === 'hidden' }}" onkeydown="{{ onKeydown }}">
         <button class="tab" type="button" role="tab" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" data-key="{{ $k }}" id="tab-{{ $k }}" aria-controls="panel-{{ $k }}" aria-selected="{{ $k === $.shown ? 'true' : 'false' }}" tabindex="{{ $k === $.shown ? 0 : -1 }}" disabled="{{ $v.placement.disabled === true }}" hidden="{{ $k isin $.collapsedKeys }}" onclick="{{ onTab }}">
             <ui-icon class="glyph" size="sm" name="{{ $v.placement.icon }}" if="{{ $v.placement.icon }}"></ui-icon>
             <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}">{{ $v.placement._tab || $k }}</span>
@@ -9,6 +9,8 @@
             <ui-icon size="sm" name="dots"></ui-icon>
         </button>
     </div>
+    <div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>
+    <div class="strip-step" data-step="forward" aria-hidden="true" onclick="{{ onStripForward }}"><ui-icon size="sm" name="chevron-right"></ui-icon></div>
     <div class="panels">
         <div class="panel" role="tabpanel" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" id="panel-{{ $k }}" aria-labelledby="tab-{{ $k }}" hidden="{{ $k !== $.shown }}">
             <sui-node state="{{ $v }}"></sui-node>

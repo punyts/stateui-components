@@ -1,4 +1,4 @@
-<ol class="steps scroll-strip" onwheel="{{ onStripWheel }}" aria-label="{{ $._label }}">
+<ol class="steps scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" aria-label="{{ $._label }}">
     <li class="step" repeat="{{ $k,$i,$v in $.items }}" key="{{ $k }}" data-done="{{ $v.done ? 'true' : null }}" data-current="{{ $v.current ? 'true' : null }}" aria-current="{{ $v.current ? 'step' : null }}">
         <button class="button" type="button" data-key="{{ $k }}" disabled="{{ $v.disabled }}" onclick="{{ onPick }}">
             <span class="marker" aria-hidden="true">
@@ -14,3 +14,5 @@
         <span class="connector" aria-hidden="true"></span>
     </li>
 </ol>
+<div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>
+<div class="strip-step" data-step="forward" aria-hidden="true" onclick="{{ onStripForward }}"><ui-icon size="sm" name="chevron-right"></ui-icon></div>

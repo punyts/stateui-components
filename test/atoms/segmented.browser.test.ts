@@ -236,7 +236,7 @@ describe('segmented in Chromium', () => {
         // Assert
         expect(segments(mounted.element).map((segment) => segment.getAttribute('aria-label'))).toEqual(['List', 'Grid', 'Map']);
         expect(mounted.element.shadowRoot?.querySelectorAll('.label')).toHaveLength(0);
-        expect(mounted.element.shadowRoot?.querySelectorAll('ui-icon')).toHaveLength(3);
+        expect(mounted.element.shadowRoot?.querySelectorAll('.group ui-icon')).toHaveLength(3);
         expect(tips.map((tip) => tip.textContent)).toEqual(['List', 'Grid', 'Map']);
         expect(tips[0]?.matches(':popover-open')).toBe(true);
         expect(tips[1]?.matches(':popover-open')).toBe(false);

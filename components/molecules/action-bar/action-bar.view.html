@@ -1,4 +1,4 @@
-<div class="bar scroll-strip" onwheel="{{ onStripWheel }}" role="toolbar" aria-label="{{ $._label }}" if="{{ $.count &gt; 0 }}">
+<div class="bar scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" role="toolbar" aria-label="{{ $._label }}" if="{{ $.count &gt; 0 }}">
     <span class="count" role="status">{{ $.countText }}</span>
     <span class="actions">
         <button class="action" type="button" repeat="{{ $k,$i,$v in $.actions }}" key="{{ $k }}" data-key="{{ $k }}" data-tone="{{ $v.tone || 'neutral' }}" disabled="{{ $v.disabled }}" onclick="{{ onAction }}">
@@ -10,3 +10,5 @@
         <ui-icon size="sm" name="x"></ui-icon>
     </button>
 </div>
+<div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>
+<div class="strip-step" data-step="forward" aria-hidden="true" onclick="{{ onStripForward }}"><ui-icon size="sm" name="chevron-right"></ui-icon></div>

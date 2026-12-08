@@ -1,6 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { pageCount, pageRange } from '../shared/nav/pageRange.js';
-import { stripWheel } from '../shared/strip/strip.js';
+import { createStrip } from '../shared/strip/strip.js';
 
 type Entry = Record<string, unknown>;
 
@@ -114,8 +114,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     store.on([sizeValuePath], onSize);
 
+    const strip = createStrip({ element });
     return {
-        onStripWheel: stripWheel,
+        ...strip.handlers,
         //the select raises its own `change` (the picked key); this component raises its own once the size is written
         onSizeEvent: (event: Event) => event.stopPropagation(),
         onPrevious: () => goTo(current() - 1),
@@ -125,6 +126,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (Number.isInteger(page)) goTo(page);
         },
         dispose: () => {
+            strip.dispose();
             store.off(watched, schedule);
             store.off([sizeValuePath], onSize);
         }

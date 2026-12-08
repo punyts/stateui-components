@@ -1,5 +1,5 @@
 <nav class="nav" aria-label="{{ $._label }}">
-    <ol class="list scroll-strip" onwheel="{{ onStripWheel }}">
+    <ol class="list scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}">
         <li class="crumb" repeat="{{ $k,$i,$v in $.crumbs }}" key="{{ $k }}" data-kind="{{ $v.kind }}" onselect="{{ onMenuSelect }}">
             <span class="separator" aria-hidden="true" if="{{ $i > 0 }}"><ui-icon name="chevron-right" size="sm"></ui-icon></span>
             <button class="link" type="button" if="{{ $v.kind === 'item' }}" data-key="{{ $v.key }}" onclick="{{ onPick }}">{{ $v.label }}</button>
@@ -9,4 +9,6 @@
             </span>
         </li>
     </ol>
+    <div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>
+    <div class="strip-step" data-step="forward" aria-hidden="true" onclick="{{ onStripForward }}"><ui-icon size="sm" name="chevron-right"></ui-icon></div>
 </nav>

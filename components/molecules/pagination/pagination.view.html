@@ -1,4 +1,4 @@
-<nav class="nav scroll-strip" onwheel="{{ onStripWheel }}" aria-label="{{ $._label }}">
+<nav class="nav scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" aria-label="{{ $._label }}">
     <button class="step previous" type="button" disabled="{{ $.current &lt;= 1 }}" onclick="{{ onPrevious }}">
         <ui-icon name="chevron-left" size="sm"></ui-icon>
         <span class="text">{{ $._previous }}</span>
@@ -16,3 +16,5 @@
     </button>
     <ui-select class="size" if="{{ $.pageSizes.length &gt; 0 }}" state=".sizes" onchange="{{ onSizeEvent }}"></ui-select>
 </nav>
+<div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>
+<div class="strip-step" data-step="forward" aria-hidden="true" onclick="{{ onStripForward }}"><ui-icon size="sm" name="chevron-right"></ui-icon></div>

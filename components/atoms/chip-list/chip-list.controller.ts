@@ -1,5 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { stripWheel } from '../shared/strip/strip.js';
+import { createStrip } from '../shared/strip/strip.js';
 
 /**
  * A row of chips, one per entry of `items` (`{ text, icon? }`), in the map's order. With `removable` each chip has a `×`
@@ -20,8 +20,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (button === element.shadowRoot?.activeElement) next?.focus();
         element.dispatchEvent(new CustomEvent('remove', { detail: key, bubbles: true, composed: true }));
     };
+    const strip = createStrip({ element });
     return {
-        onStripWheel: stripWheel,
+        ...strip.handlers,
+        dispose: strip.dispose,
         removeLabel: (template: unknown, text: unknown): string => (typeof template === 'string' ? template : '').replaceAll('{text}', typeof text === 'string' ? text : ''),
         onRemove: (event: Event) => remove(event.currentTarget as HTMLElement | null),
         onKeyDown: (event: KeyboardEvent) => {

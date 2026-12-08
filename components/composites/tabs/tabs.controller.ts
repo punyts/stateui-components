@@ -1,6 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { createCollapse } from '../shared/collapse/collapse.js';
-import { stripWheel } from '../shared/strip/strip.js';
+import { createStrip } from '../shared/strip/strip.js';
 
 interface CommandHost {
     commands?: Record<string, (value?: unknown) => void>;
@@ -74,8 +74,9 @@ export default function controller(context: ControllerContext) {
         keep: () => store.get<string>(shownPath),
         watched: [shownPath, childrenPath, `${childrenPath}.$all`, `${basePath}.overflow`, `${basePath}.orientation`, `${basePath}.strip`]
     });
+    const strip = createStrip(context);
     return {
-        onStripWheel: stripWheel,
+        ...strip.handlers,
         ...collapse.handlers,
         onTab: (event: Event) => {
             const tab = event.currentTarget as HTMLElement | null;
@@ -93,6 +94,7 @@ export default function controller(context: ControllerContext) {
             tab.focus();
         },
         dispose: () => {
+            strip.dispose();
             store.off(watched, sync);
             collapse.dispose();
             delete host.commands;

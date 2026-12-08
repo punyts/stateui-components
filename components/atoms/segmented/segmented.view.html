@@ -1,4 +1,4 @@
-<div class="group scroll-strip" onwheel="{{ onStripWheel }}" role="{{ $.multiple ? 'group' : 'radiogroup' }}" aria-label="{{ $._label }}" aria-disabled="{{ $.disabled ? 'true' : null }}" onkeydown="{{ onKeyDown }}">
+<div class="group scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" role="{{ $.multiple ? 'group' : 'radiogroup' }}" aria-label="{{ $._label }}" aria-disabled="{{ $.disabled ? 'true' : null }}" onkeydown="{{ onKeyDown }}">
     <span class="cell" repeat="{{ $k,$i,$v in $.options }}" key="{{ $k }}">
         <button class="segment" type="button" data-key="{{ $k }}" role="{{ $.multiple ? null : 'radio' }}" aria-label="{{ $.iconOnly ? ($v._label || $k) : null }}" disabled="{{ $.disabled }}" onclick="{{ onPick }}">
             <ui-icon class="glyph" size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>
@@ -7,3 +7,5 @@
         <div class="tip" tip="iconOnly" aria-hidden="true">{{ ($.iconOnly &amp;&amp; $v.icon) ? ($v._label || $k) : '' }}</div>
     </span>
 </div>
+<div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>
+<div class="strip-step" data-step="forward" aria-hidden="true" onclick="{{ onStripForward }}"><ui-icon size="sm" name="chevron-right"></ui-icon></div>

@@ -1,4 +1,4 @@
-<div class="chips scroll-strip" onwheel="{{ onStripWheel }}" role="list" aria-label="{{ $._label !== '' ? $._label : null }}">
+<div class="chips scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" role="list" aria-label="{{ $._label !== '' ? $._label : null }}">
     <span class="chip" role="listitem" repeat="{{ $k,$i,$v in $.items }}" key="{{ $k }}">
         <span class="main">
             <ui-icon class="glyph" size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>
@@ -9,3 +9,5 @@
         </button>
     </span>
 </div>
+<div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>
+<div class="strip-step" data-step="forward" aria-hidden="true" onclick="{{ onStripForward }}"><ui-icon size="sm" name="chevron-right"></ui-icon></div>

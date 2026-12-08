@@ -1,6 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { keysOf, planSteps } from '../shared/steps/steps.js';
-import { stripWheel } from '../shared/strip/strip.js';
+import { createStrip } from '../shared/strip/strip.js';
 
 type Entry = Record<string, unknown>;
 
@@ -84,8 +84,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.set(`${basePath}.completed`, [...completed, key]);
         }
     };
+    const strip = createStrip({ element });
     return {
-        onStripWheel: stripWheel,
+        ...strip.handlers,
         onPick: (event: Event) => {
             const key = (event.currentTarget as HTMLElement | null)?.dataset['key'];
             if (key === undefined) return;
@@ -95,6 +96,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             element.dispatchEvent(new CustomEvent('select', { detail: key, bubbles: true, composed: true }));
         },
         dispose: () => {
+            strip.dispose();
             store.off(watched, schedule);
             delete host.commands;
         }

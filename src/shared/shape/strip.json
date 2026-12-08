@@ -1,0 +1,11 @@
+{
+    "properties": {
+        "scrollButtons": {
+            "type": "string",
+            "values": ["auto", "always", "hidden"],
+            "default": "auto",
+            "reflect": true,
+            "description": "The arrow buttons at the ends of a strip with overflow scroll: auto shows one on a side with hidden items, always shows both while the strip scrolls and greys out the one at an end, hidden shows none"
+        }
+    }
+}

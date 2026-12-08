@@ -239,6 +239,49 @@ describe('tabs in Chromium', () => {
         expect(strip.scrollLeft).toBeGreaterThan(0);
     });
 
+    it('should show the forward arrow at the start, scroll by it and then show the back arrow', async () => {
+        // Arrange
+        const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
+        const mounted = mountComponent('tabs', { children: many });
+        (mounted.element as HTMLElement).style.display = 'block';
+        (mounted.element as HTMLElement).style.width = '160px';
+        const strip = part(mounted.element, '[role=tablist]') as HTMLElement;
+        const back = part(mounted.element, '.strip-step[data-step=back]') as HTMLElement;
+        const forward = part(mounted.element, '.strip-step[data-step=forward]') as HTMLElement;
+        await frames();
+        const atStart = [getComputedStyle(back).display, getComputedStyle(forward).display];
+
+        // Act
+        forward.click();
+        await new Promise((done) => setTimeout(done, 600));
+        await frames();
+
+        // Assert
+        expect(atStart).toEqual(['none', 'flex']);
+        expect(strip.scrollLeft).toBeGreaterThan(0);
+        expect(getComputedStyle(back).display).toBe('flex');
+        expect(Math.round(forward.getBoundingClientRect().right)).toBe(Math.round(strip.getBoundingClientRect().right));
+    });
+
+    it('should show both arrows with scrollButtons always and none with hidden', async () => {
+        // Arrange
+        const many = { ...three, four: text('Fourth body', { _tab: 'Fourth tab' }), five: text('Fifth body', { _tab: 'Fifth tab' }) };
+        const always = mountComponent('tabs', { children: many, scrollButtons: 'always' });
+        const hidden = mountComponent('tabs', { children: many, scrollButtons: 'hidden' });
+        for (const mounted of [always, hidden]) {
+            (mounted.element as HTMLElement).style.display = 'block';
+            (mounted.element as HTMLElement).style.width = '160px';
+        }
+
+        // Act
+        await frames();
+        const shown = (element: Element): string[] => all(element, '.strip-step').map((step) => getComputedStyle(step).display);
+
+        // Assert
+        expect(shown(always.element)).toEqual(['flex', 'flex']);
+        expect(shown(hidden.element)).toEqual(['none', 'none']);
+    });
+
     it('should leave a mouse wheel to the page and draw no fade when the tabs fit', async () => {
         // Arrange
         const mounted = mountComponent('tabs', { children: three });
