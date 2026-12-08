@@ -2,7 +2,7 @@
     "summary": "A 3D object with a material: a primitive (box, sphere, cylinder, cone, plane, torus, capsule) or custom faces",
     "category": "graphics",
     "package": "graphics",
-    "purposes": ["draw a box or sphere in 3D", "place a primitive 3D object", "draw a floor or plane in a 3D scene", "make a pressable 3D hotspot", "model a custom 3D shape from vertices and faces", "pose a character by its bones", "sculpt a 3D shape with a brush"],
+    "purposes": ["draw a box or sphere in 3D", "place a primitive 3D object", "draw a floor or plane in a 3D scene", "make a pressable 3D hotspot", "model a custom 3D shape from vertices and faces", "pose a character by its bones", "sculpt a 3D shape with a brush", "turn a character's head toward the viewer"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
         "geometry": {
@@ -92,6 +92,16 @@
         "skin": { "type": "object", "validators": { "skin": true }, "description": "The skeleton: bones by name, each with a head and a tail in the mesh's own space and an optional parent bone; each vertex follows its two nearest bones" },
         "pose": { "type": "object", "validators": { "pose": true }, "description": "How the skin's bones are turned: [rx, ry, rz] degrees for each bone name, about the bone's head; a keyframes animate can change it" },
         "springs": { "type": "object", "description": "Bones that lag behind their pose and swing into it, by name: { stiffness, damping } of each (120 and 12 by default)" },
+        "look": {
+            "type": "object",
+            "validators": {
+                "fields": {
+                    "bone": { "type": "string", "required": true },
+                    "most": { "type": "number", "validators": { "range": { "min": 0, "max": 180 } } }
+                }
+            },
+            "description": "Turns a bone of the skin toward the camera, on top of its pose: bone, its name; most, how far it turns each way from the mesh's front (+z), 60 degrees by default. A head that follows the viewer"
+        },
         "castShadow": { "type": "boolean", "default": false, "description": "Makes the mesh cast shadows from lights that have shadows" },
         "receiveShadow": { "type": "boolean", "default": false, "description": "Makes the mesh show the shadows cast onto it" }
     }
