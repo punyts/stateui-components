@@ -64,7 +64,7 @@ const validate = (document: Record<string, unknown>) => validateDocument(documen
 const codesAt = (document: Record<string, unknown>): string[][] => validate(document).errors.map((error) => [error.code, error.statePath ?? '']);
 
 describe('scene3d and the 3D nodes in the catalog', () => {
-    it('should hold scene3d as a root composite with its properties, its key and exported events, tokens and German title', () => {
+    it('should hold scene3d as a root composite with its properties, its key, exported and recorded events, tokens and German title', () => {
         // Arrange
         const entry = catalog.components.find((candidate) => candidate.name === 'scene3d') as RootCatalogEntry;
 
@@ -74,12 +74,12 @@ describe('scene3d and the 3D nodes in the catalog', () => {
         expect(entry.size).toBe('composite');
         expect(entry.category).toBe('graphics');
         expect(entry.purposes?.length).toBeGreaterThanOrEqual(3);
-        expect(entry.own).toEqual(['background', 'backgroundImage', 'environment', 'fog', 'controls', 'keys', 'play', 'exportRequest', 'exported', '_title', '_description', '_fallback']);
+        expect(entry.own).toEqual(['background', 'backgroundImage', 'environment', 'fog', 'controls', 'keys', 'play', 'exportRequest', 'exported', 'recordRequest', 'recorded', '_title', '_description', '_fallback']);
         expect(entry.shape.properties.environment?.values).toEqual(['none', 'studio', 'daylight', 'neutral']);
         expect(entry.shape.properties.controls?.values).toEqual(['none', 'orbit', 'pan']);
         expect(entry.shape.properties.controls?.default).toBe('none');
         expect(entry.shape.properties.keys?.default).toEqual([]);
-        expect(entry.shape.events).toEqual(['key', 'exported']);
+        expect(entry.shape.events).toEqual(['key', 'exported', 'recorded']);
         expect(entry.shape.properties.exported?.default).toEqual({});
         expect(Object.keys(entry.shape.properties.fog?.validators.fields ?? {})).toEqual(['color', 'near', 'far']);
         expect(entry.shape.childComponents).toEqual(Object.keys(NODES));
@@ -100,7 +100,7 @@ describe('scene3d and the 3D nodes in the catalog', () => {
         expect(entry.shape.properties.body?.validators.fields?.onContact?.values).toEqual(['stop', 'bounce', 'pass']);
         expect(Object.keys(entry.shape.properties)).toEqual(expect.arrayContaining(COMMON));
         expect(entry.shape.properties.position?.validators).toEqual({ vector: 3 });
-        expect(entry.shape.properties.animate?.validators.fields?.name?.values).toEqual(['spin', 'bob', 'pulse']);
+        expect(entry.shape.properties.animate?.validators.fields?.name?.values).toEqual(['spin', 'bob', 'pulse', 'keyframes', 'path']);
     });
 
     it('should give each node its own properties, with the vector, range, fields and stream validators', () => {
@@ -113,7 +113,7 @@ describe('scene3d and the 3D nodes in the catalog', () => {
         expect(shape('light').properties.intensity?.validators).toEqual({ range: { min: 0, max: 100 } });
         expect(shape('light').properties.kind?.values).toEqual(['ambient', 'directional', 'point', 'spot']);
         expect(shape('mesh').properties.geometry?.validators.fields?.kind?.values).toEqual(['box', 'sphere', 'cylinder', 'cone', 'plane', 'torus', 'capsule', 'custom']);
-        expect(Object.keys(shape('mesh').properties.material?.validators.fields ?? {})).toEqual(['color', 'metalness', 'roughness', 'opacity', 'emissive', 'map']);
+        expect(Object.keys(shape('mesh').properties.material?.validators.fields ?? {})).toEqual(['color', 'metalness', 'roughness', 'opacity', 'emissive', 'map', 'bumpMap', 'bumpScale']);
         expect(shape('mesh').properties.material?.validators.fields?.map?.validators?.stream).toEqual({ types: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] });
         expect(shape('model').properties.src?.validators).toEqual({ stream: { types: ['model/gltf-binary'] } });
         expect(Object.keys(shape('model').properties)).toEqual(expect.arrayContaining(['src', 'animation', 'playing']));

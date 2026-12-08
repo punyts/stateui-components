@@ -128,3 +128,20 @@ describe('a mesh\'s editRequest', () => {
         expect(idle.writes).toEqual([]);
     });
 });
+
+describe('a mesh\'s editRequest and its uvs (V7)', () => {
+    it('should keep the uvs through an operation that keeps the vertices, and drop them through one that adds some', () => {
+        // Arrange: one uv for each of the box's 8 corners
+        const uvs = Array.from({ length: 8 }, (_, index) => [index / 8, 0]);
+        const flipped = scene({ geometry: { ...(box() as Record<string, JsonValue>), uvs }, 'edit.mode': 'face', 'edit.picked': [3], editRequest: { op: 'flip', n: 1 } });
+        const extruded = scene({ geometry: { ...(box() as Record<string, JsonValue>), uvs }, 'edit.mode': 'face', 'edit.picked': [3], editRequest: { op: 'extrude', n: 1 } });
+
+        // Act
+        flipped.run();
+        extruded.run();
+
+        // Assert
+        expect((flipped.values.get(`${PATH}.geometry`) as { uvs?: unknown }).uvs).toEqual(uvs);
+        expect(extruded.values.get(`${PATH}.geometry`)).not.toHaveProperty('uvs');
+    });
+});

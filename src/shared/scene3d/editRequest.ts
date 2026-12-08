@@ -77,11 +77,17 @@ function run(mesh: Scene3dTree, request: JsonValue, edit: Record<string, JsonVal
         return;
     }
     const shading = isObject(geometry) ? geometry['shading'] : undefined;
+    // V7: the uvs the operation gives, or the mesh's own while its vertices stay the same in number (flip, fill); an
+    // operation that adds or takes away vertices drops them, as they no longer match one a vertex
+    const given = (result.geometry as { uvs?: readonly (readonly number[])[] }).uvs;
+    const own = isObject(geometry) && Array.isArray(geometry['uvs']) && poly.vertices.length === result.geometry.vertices.length ? geometry['uvs'] : undefined;
+    const uvs = given?.map((uv) => [...uv]) ?? own;
     const next: JsonValue = {
         kind: 'custom',
         vertices: result.geometry.vertices.map((vertex) => [...vertex]),
         faces: result.geometry.faces.map((face) => [...face]),
-        ...(typeof shading === 'string' && { shading })
+        ...(typeof shading === 'string' && { shading }),
+        ...(uvs !== undefined && { uvs: uvs as JsonValue })
     };
     host.history.record(geometryPath, host.read(geometryPath), next);
     host.write(geometryPath, next);

@@ -112,6 +112,8 @@ export interface Scene3dOptions {
     readonly onPick?: (pick: MeshPick) => void;
     /** Told a mesh's new `geometry` once when a gizmo that moved its pick is let go (docs/design/stateui-mesh-editor.md, V3) */
     readonly onGeometry?: (change: MeshGeometry) => void;
+    /** Told a stroke of the sculpt brush on a mesh in `sculpt` mode once when it ends (docs/design/stateui-mesh-editor.md, V7) */
+    readonly onSculpt?: (stroke: MeshStroke) => void;
     /** Reads the font family of a `label3d` (G3.6b); default the host's computed `font-family` (the page font) */
     readonly readFont?: () => string | undefined;
 }
@@ -121,6 +123,12 @@ export interface Scene3dOptions {
 export interface MeshPick {
     readonly path: string;
     readonly picked: readonly (number | readonly [number, number])[];
+}
+
+/** A stroke of the sculpt brush (`MeshStroke` of `@punyts/stateui-3d`): one point for each dab, in the mesh's own space */
+export interface MeshStroke {
+    readonly path: string;
+    readonly points: readonly (readonly [number, number, number])[];
 }
 
 /** A mesh's new `geometry` with its moved vertices (`MeshGeometry` of `@punyts/stateui-3d`) */
@@ -231,7 +239,7 @@ export const NODE3D_PROPERTIES: Readonly<Record<Node3dKind, readonly string[]>> 
     const own: Record<Node3dKind, readonly string[]> = {
         camera: ['kind', 'target', 'fov', 'active'],
         light: ['kind', 'color', 'intensity', 'target', 'shadows'],
-        mesh: ['geometry', 'material', 'castShadow', 'receiveShadow', 'edit', 'editRequest'],
+        mesh: ['geometry', 'material', 'castShadow', 'receiveShadow', 'edit', 'editRequest', 'skin', 'pose', 'springs'],
         model: ['src', 'animation', 'playing'],
         group3d: [],
         repeat3d: ['records'],
@@ -302,8 +310,13 @@ class TreeReader {
         const resolve = (statePath: string): string => this.options.resolve?.(statePath) ?? statePath;
         if (component === 'model' && properties.src !== undefined) properties.src = asChunkFile(properties.src, resolve(`${path}.src`)) as JsonValue;
         const material = properties.material;
-        if (component === 'mesh' && isObject(material) && material.map !== undefined) {
-            properties.material = { ...material, map: asChunkFile(material.map, resolve(`${path}.material.map`)) as JsonValue };
+        // A mesh's map and bump map (V7) are files of the store, read by their chunk file ids
+        if (component === 'mesh' && isObject(material) && (material.map !== undefined || material.bumpMap !== undefined)) {
+            properties.material = {
+                ...material,
+                ...(material.map !== undefined && { map: asChunkFile(material.map, resolve(`${path}.material.map`)) as JsonValue }),
+                ...(material.bumpMap !== undefined && { bumpMap: asChunkFile(material.bumpMap, resolve(`${path}.material.bumpMap`)) as JsonValue })
+            };
         }
         return {
             kind: component,

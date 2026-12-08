@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Meshes take uvs, a bump map, a skeleton, springs and a sculpt brush; scenes record video and export motion**
+  (docs/design/stateui-mesh-editor.md, V7). `mesh` gains `geometry.uvs`, `material.bumpMap` and `bumpScale`,
+  `edit.mode` `sculpt` with `edit.brush` (`raise`, `lower`, `smooth`, `pinch`; `radius`, `amount`), and `skin`,
+  `pose` and `springs`; `animate` gains `keyframes` and `path`. The controller applies a sculpt stroke with core's
+  `sculptDab` (`src/shared/scene3d/sculpt.ts`) as one undo step. `scene3d` gains `recordRequest` `{ seconds }`,
+  which records the canvas as a WebM (`SceneRecording`, `src/shared/scene3d/recording.ts`) into `recorded` and raises
+  `recorded`; `exportRequest` `{ animated: true }` exports the motion. An edit operation keeps a mesh's uvs while
+  its vertex count is unchanged. Tests: `src/shared/scene3d/sculpt.test.ts`, `src/shared/scene3d/editRequest.test.ts`
+  ("uvs"), `test/graphics3d.test.ts`.
 - **nav spreads its items along the bar.** `justify` (`start`, `center`, `end`, `between`, `fill`) places the items
   of a horizontal nav as a row layout's `justify` does; `fill` gives each an equal share of the width with its icon
   and label centred. The `bottom-tabs` pattern fills its bar. Tests: `test/composites/nav.browser.test.ts`,

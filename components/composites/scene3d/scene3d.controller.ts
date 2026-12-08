@@ -11,12 +11,14 @@ import { keyName, readSceneKeys, takenKey } from '../shared/scene3d/keys.js';
 import { MeshHistory, historyKey } from '../shared/scene3d/history.js';
 import { runEditRequests } from '../shared/scene3d/editRequest.js';
 import { SceneExport } from '../shared/scene3d/glbExport.js';
+import { SceneRecording } from '../shared/scene3d/recording.js';
 import { SceneLoop } from '../shared/play/loop.js';
 import type { PlayContact, Vec3 } from '../shared/play/play.js';
 import type { Load3dFailure, Scene3dChunk } from '../shared/scene3d/load.js';
 import { asChunkFile, isScene3dError, readScene3dTree, recordPathOf } from '../shared/scene3d/tree.js';
 import type { ColorResolver, Scene3d, Scene3dIssue, Scene3dSettings, Scene3dStatus } from '../shared/scene3d/tree.js';
-import type { CameraMove, MeshGeometry, MeshPick, NodeMove } from '../shared/scene3d/tree.js';
+import type { CameraMove, MeshGeometry, MeshPick, MeshStroke, NodeMove } from '../shared/scene3d/tree.js';
+import { sculptStroke } from '../shared/scene3d/sculpt.js';
 import type { Scene3dEvent, Scene3dTree } from '../shared/scene3d/tree.js';
 
 /** True when a node of the tree (a group's children and a repeat's copies included) has `interactive: true` (G3.8) */
@@ -184,6 +186,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** True when the controller gave the scene box its `tabindex` for `keys` */
     let ownTabIndex = false;
     const exportWatched = [`${basePath}.exportRequest`, `${basePath}.exportRequest.$all`];
+    const recordWatched = [`${basePath}.recordRequest`, `${basePath}.recordRequest.$all`];
 
     /** The game loop of `play` and the nodes' `body` (docs/design/stateui-game-loop.md) */
     const loop = new SceneLoop({
@@ -239,6 +242,21 @@ export default function controller({ element, store, basePath }: ControllerConte
         }
     });
     const syncExport = (): void => exporter.sync();
+
+    /** The video of `recordRequest` (docs/design/stateui-mesh-editor.md, V7): the scene's canvas recorded as WebM */
+    const recorder = new SceneRecording({
+        request: () => read(`${basePath}.recordRequest`),
+        recorded: () => read(`${basePath}.recorded`),
+        title: () => read(`${basePath}._title`),
+        canvas: () => (disposed || scene === undefined ? undefined : (element.shadowRoot?.querySelector<HTMLCanvasElement>('.surface canvas') ?? undefined)),
+        upload: (file, signal) => uploadStream(element, `${store.resolve(`${basePath}.recorded`)}.file`, file, { signal }),
+        write: (value) => store.set(`${basePath}.recorded`, value),
+        raise: (file) => {
+            report(CATEGORY, 'Recorded the scene %s as a video of %s bytes', [basePath, file.size]);
+            element.dispatchEvent(new CustomEvent('recorded', { detail: { file }, bubbles: true, composed: true }));
+        }
+    });
+    const syncRecording = (): void => recorder.sync();
 
     /** Makes the scene box focusable and names the keys while `keys` lists some; gives back a `tabindex` it set */
     const syncKeys = (): void => {
@@ -383,6 +401,20 @@ export default function controller({ element, store, basePath }: ControllerConte
         const path = `${change.path}.geometry`;
         history.record(path, read(path), change.geometry);
         store.set(path, change.geometry);
+    };
+
+    /**
+     * Applies a stroke of the sculpt brush to a mesh's geometry with its `edit.brush` and writes it once, kept to undo
+     * (docs/design/stateui-mesh-editor.md, V7); through a `<-geometry` link it reaches the link's target
+     */
+    const onSculpt = (stroke: MeshStroke): void => {
+        if (disposed) return;
+        const path = `${stroke.path}.geometry`;
+        const before = read(path);
+        const after = sculptStroke(before, read(`${stroke.path}.edit.brush`), stroke.points);
+        if (after === undefined) return;
+        history.record(path, before, after);
+        store.set(path, after);
     };
 
     /** Raises a node's `press`, `hover` or `dragEnd` on the element, for the dispatcher (`detail.shape` names the node, G3.8) */
@@ -538,7 +570,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             return resolved.kind === 'color' ? resolved.computed : undefined;
         };
         try {
-            scene = chunk.createScene3d(surface, { resolveColor: resolve, reducedMotion: readReducedMotion(), onStatus, readFile, onIssue, onCamera, keyTarget: box, onEvent, onMove, onPick, onGeometry });
+            scene = chunk.createScene3d(surface, { resolveColor: resolve, reducedMotion: readReducedMotion(), onStatus, readFile, onIssue, onCamera, keyTarget: box, onEvent, onMove, onPick, onGeometry, onSculpt });
         } catch (error) {
             report(CATEGORY, 'Could not make the scene %s: %s', [basePath, isScene3dError(error) ? error.code : 'script_error']);
             showFallback(isScene3dError(error) ? error.code : `script_error: ${error instanceof Error ? error.message : String(error)}`);
@@ -555,6 +587,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         request();
         store.on(exportWatched, syncExport);
         syncExport();
+        store.on(recordWatched, syncRecording);
+        syncRecording();
     };
 
     element.setAttribute('data-render', 'pending');
@@ -593,6 +627,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off(watched, request);
             store.off(THEME_PATHS, onTheme);
             store.off(exportWatched, syncExport);
+            store.off(recordWatched, syncRecording);
+            recorder.dispose();
             exporter.dispose();
             repeats.dispose();
             surfaceOf?.removeEventListener('webglcontextlost', onContextLost, true);

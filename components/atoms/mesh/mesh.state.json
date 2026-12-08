@@ -2,7 +2,7 @@
     "summary": "A 3D object with a material: a primitive (box, sphere, cylinder, cone, plane, torus, capsule) or custom faces",
     "category": "graphics",
     "package": "graphics",
-    "purposes": ["draw a box or sphere in 3D", "place a primitive 3D object", "draw a floor or plane in a 3D scene", "make a pressable 3D hotspot", "model a custom 3D shape from vertices and faces"],
+    "purposes": ["draw a box or sphere in 3D", "place a primitive 3D object", "draw a floor or plane in a 3D scene", "make a pressable 3D hotspot", "model a custom 3D shape from vertices and faces", "pose a character by its bones", "sculpt a 3D shape with a brush"],
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
         "geometry": {
@@ -20,11 +20,12 @@
                     "segments": { "type": "number", "validators": { "range": { "min": 3, "max": 128 } } },
                     "vertices": { "type": "array" },
                     "faces": { "type": "array" },
+                    "uvs": { "type": "array" },
                     "shading": { "type": "string", "values": ["flat", "smooth"] }
                 },
                 "polyMesh": true
             },
-            "description": "The shape: a built-in kind (box, sphere, cylinder and so on) with its sizes, or custom with its own vertices and faces"
+            "description": "The shape: a built-in kind (box, sphere, cylinder and so on) with its sizes, or custom with its own vertices, faces and uvs (one [u, v] per vertex, so a map can be drawn on it)"
         },
         "material": {
             "type": "object",
@@ -35,21 +36,33 @@
                     "roughness": { "type": "number", "validators": { "range": { "min": 0, "max": 1 } } },
                     "opacity": { "type": "number", "validators": { "range": { "min": 0, "max": 1 } } },
                     "emissive": { "type": "string", "validators": { "color": true } },
-                    "map": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } }
+                    "map": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } },
+                    "bumpMap": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } } },
+                    "bumpScale": { "type": "number", "validators": { "range": { "min": 0, "max": 10 } } }
                 }
             },
-            "description": "How the surface looks: colour, metalness, roughness, opacity, emissive colour and an image map"
+            "description": "How the surface looks: colour, metalness, roughness, opacity, emissive colour, an image map, and a bump map (a grey picture read as height, bumpScale deep)"
         },
         "edit": {
             "type": "object",
             "validators": {
                 "fields": {
-                    "mode": { "type": "string", "values": ["none", "vertex", "edge", "face"] },
+                    "mode": { "type": "string", "values": ["none", "vertex", "edge", "face", "sculpt"] },
                     "picked": { "type": "array" },
+                    "brush": {
+                        "type": "object",
+                        "validators": {
+                            "fields": {
+                                "kind": { "type": "string", "values": ["raise", "lower", "smooth", "pinch"] },
+                                "radius": { "type": "number", "validators": { "range": { "min": 0.001, "max": 100 } } },
+                                "amount": { "type": "number", "validators": { "range": { "min": 0, "max": 10 } } }
+                            }
+                        }
+                    },
                     "done": { "type": "object" }
                 }
             },
-            "description": "Edit mode of a custom mesh: mode picks vertices, edges or faces on a press, picked holds the pick, done the last request run"
+            "description": "Edit mode of a custom mesh: mode picks vertices, edges or faces, or sculpt shapes it with brush (raise, lower, smooth, pinch); picked holds the pick, done the last request run"
         },
         "editRequest": {
             "type": "object",
@@ -63,6 +76,9 @@
             },
             "description": "An operation to run once on the picked elements of a custom mesh, such as extrude or delete; change n to repeat the same one"
         },
+        "skin": { "type": "object", "validators": { "skin": true }, "description": "The skeleton: bones by name, each with a head and a tail in the mesh's own space and an optional parent bone; each vertex follows its two nearest bones" },
+        "pose": { "type": "object", "validators": { "pose": true }, "description": "How the skin's bones are turned: [rx, ry, rz] degrees for each bone name, about the bone's head; a keyframes animate can change it" },
+        "springs": { "type": "object", "description": "Bones that lag behind their pose and swing into it, by name: { stiffness, damping } of each (120 and 12 by default)" },
         "castShadow": { "type": "boolean", "default": false, "description": "Makes the mesh cast shadows from lights that have shadows" },
         "receiveShadow": { "type": "boolean", "default": false, "description": "Makes the mesh show the shadows cast onto it" }
     }

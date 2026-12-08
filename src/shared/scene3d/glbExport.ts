@@ -4,7 +4,8 @@ import type { StreamRecord, Uploaded } from '../field/files.js';
 
 // The scene3d's GLB export (docs/design/stateui-3d-glb-export.md): when `exportRequest` changes to a value that is set
 // and differs from `exported.request`, the drawn scene is written as a GLB, uploaded to `exported.file` through the
-// host's `upload` hook, and its stream record is recorded in `exported`
+// host's `upload` hook, and its stream record is recorded in `exported`. A request `{ animated: true }` exports the
+// nodes' `animate` and skinned meshes' poses as an animation (docs/design/stateui-mesh-editor.md, V7)
 
 /** The media type of an exported scene */
 export const GLB_FILE_TYPE = 'model/gltf-binary';
@@ -27,7 +28,7 @@ export function requestToken(request: unknown): string | undefined {
 /** The scene an export reads (`Scene3d` of `@punyts/stateui-3d`) */
 export interface ExportedScene {
     drawn(): Promise<void>;
-    exportGlb(): ArrayBuffer;
+    exportGlb(options?: { readonly animated?: boolean }): ArrayBuffer;
 }
 
 /** What an export needs from its scene3d */
@@ -95,7 +96,9 @@ export class SceneExport {
             }
             await scene.drawn();
             if (signal.aborted) return;
-            const bytes = scene.exportGlb();
+            // V7: a request `{ animated: true }` writes the nodes' animate as an animation
+            const animated = typeof request === 'object' && request !== null && !Array.isArray(request) && request.animated === true;
+            const bytes = scene.exportGlb({ animated });
             if (bytes.byteLength > MAX_FILE_SIZE) throw { code: 'too_large' };
             const name = exportFileName(this.host.title());
             const result = await this.host.upload(new File([bytes], name, { type: GLB_FILE_TYPE }), signal);

@@ -11,12 +11,17 @@
             }
         },
         "animate": {
-            "description": "A looping animation the node plays: spin, bob or pulse, with its duration",
+            "description": "An animation: spin, bob, pulse; keyframes (keys of at 0-1 with position, rotation, scale, target, pose); path along points, face to turn with it. A camera plays keyframes and path",
             "type": "object",
             "validators": {
                 "fields": {
-                    "name": { "type": "string", "required": true, "values": ["spin", "bob", "pulse"] },
+                    "name": { "type": "string", "required": true, "values": ["spin", "bob", "pulse", "keyframes", "path"] },
                     "duration": { "type": "number", "validators": { "range": { "min": 0, "max": 60000 } } },
+                    "keys": { "type": "array" },
+                    "path": { "type": "array" },
+                    "smooth": { "type": "boolean" },
+                    "closed": { "type": "boolean" },
+                    "face": { "type": "boolean" },
                     "loop": { "type": "boolean" },
                     "delay": { "type": "number", "validators": { "range": { "min": 0, "max": 60000 } } }
                 }
