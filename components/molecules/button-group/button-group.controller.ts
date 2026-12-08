@@ -1,6 +1,7 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { createPopover } from '../shared/popover/popover.js';
 import type { PopoverHandle } from '../shared/popover/popover.js';
+import { createStack } from '../shared/stack/stack.js';
 
 const ANCHOR = '--g';
 
@@ -12,7 +13,9 @@ const ANCHOR = '--g';
  * focus to the chevron. An outside press closes it and leaves the focus where the user pressed. The runtime `open` is
  * the menu's state
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
+    const stack = createStack(context);
     const openPath = `${basePath}.open`;
     const isOpen = (): boolean => store.get<unknown>(openPath) === true;
     const part = (selector: string): HTMLElement | null => element.shadowRoot?.querySelector<HTMLElement>(selector) ?? null;
@@ -101,6 +104,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             list[next]?.focus();
         },
         dispose: (): void => {
+            stack.dispose();
             store.off(watched, sync);
             popover?.dispose();
         }

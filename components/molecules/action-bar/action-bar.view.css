@@ -102,23 +102,23 @@
 }
 
 /* orientation: vertical stacks the count, the actions and the clear button, as in a side panel */
-:host([orientation=vertical]) .bar {
+:host(:is([orientation=vertical], [stacked])) .bar {
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
     overflow-x: visible;
 }
 
-:host([orientation=vertical]) .actions {
+:host(:is([orientation=vertical], [stacked])) .actions {
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
 }
 
-:host([orientation=vertical]) .action {
+:host(:is([orientation=vertical], [stacked])) .action {
     justify-content: flex-start;
 }
 
-:host([orientation=vertical]) .clear {
+:host(:is([orientation=vertical], [stacked])) .clear {
     align-self: flex-start;
 }

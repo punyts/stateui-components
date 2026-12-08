@@ -9,6 +9,10 @@ const terms = (element: Element): string[] =>
 const values = (element: Element): string[] =>
     Array.from(element.shadowRoot?.querySelectorAll('dd') ?? []).map((value) => value.textContent?.trim() ?? '');
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+/** Two frames: the stack of a resized layout lands in the frame after the resize is observed */
+const frames = async (): Promise<void> => {
+    for (let n = 0; n < 2; n++) await new Promise((resolve) => requestAnimationFrame(resolve));
+};
 const badgeText = (element: Element): string => {
     const badge = part(element, 'dd ui-badge');
     return badge?.shadowRoot?.textContent?.trim() ?? '';
@@ -139,18 +143,19 @@ describe('descriptionList in Chromium', () => {
         expect(terms(mounted.element)).toEqual(['Name (de)', 'Summe', 'Rate', 'Took']);
     });
 
-    it('should lay out the columns as a grid and as one column below the md breakpoint', async () => {
+    it('should lay out the columns as a grid and as one column below stackBelow, md by default', async () => {
         // Arrange
-        const mounted = mountComponent('descriptionList', { items, columns: 2, '<-record': '$.data.k1' }, { data: { k1: records.k1 } });
-        const host = mounted.element as HTMLElement;
-        const columns = (): number => getComputedStyle(part(host, 'dl') as HTMLElement).gridTemplateColumns.split(' ').length;
+        const mounted = mountComponent('panel', { layout: { type: 'column' }, children: { list: { component: 'descriptionList', items, columns: 2, '<-record': '$.data.k1' } } }, { data: { k1: records.k1 } });
+        const host = mounted.host;
+        const list = (mounted.element.shadowRoot as ShadowRoot).querySelector('ui-description-list') as Element;
+        const columns = (): number => getComputedStyle(part(list, 'dl') as HTMLElement).gridTemplateColumns.split(' ').length;
         host.style.width = '900px';
-        await flush();
+        await frames();
         const wide = columns();
 
         // Act
         host.style.width = '400px';
-        await flush();
+        await frames();
 
         // Assert
         expect(wide).toBe(2);

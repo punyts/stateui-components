@@ -1,6 +1,7 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { keysOf, planSteps } from '../shared/steps/steps.js';
 import { createStrip } from '../shared/strip/strip.js';
+import { createStack } from '../shared/stack/stack.js';
 
 type Entry = Record<string, unknown>;
 
@@ -30,7 +31,9 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
  * `complete` stands in for an `append` system command: the `on` commands are `set`, `toggle` and the like, so there is no
  * way to add one key to a list from an `on` entry
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
+    const stack = createStack(context);
     const host = element as Element & CommandHost;
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
     const itemsPath = `${basePath}.items`;
@@ -96,6 +99,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             element.dispatchEvent(new CustomEvent('select', { detail: key, bubbles: true, composed: true }));
         },
         dispose: () => {
+            stack.dispose();
             strip.dispose();
             store.off(watched, schedule);
             delete host.commands;

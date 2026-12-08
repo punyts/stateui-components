@@ -140,13 +140,13 @@
 }
 
 /* orientation: vertical stacks the segments in a column, each as wide as the widest */
-:host([orientation=vertical]) .group {
+:host(:is([orientation=vertical], [stacked])) .group {
     flex-direction: column;
     flex-wrap: nowrap;
     overflow-x: visible;
 }
 
-:host([orientation=vertical]) .segment {
+:host(:is([orientation=vertical], [stacked])) .segment {
     justify-content: flex-start;
 }
 

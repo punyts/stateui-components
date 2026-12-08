@@ -1,0 +1,106 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { mountComponent } from './harness/mountComponent.js';
+import type { NodeState } from './harness/createMountComponent.js';
+
+/** stackBelow: components that stack while the layout they sit in is narrower than a breakpoint */
+
+const frames = async (count: number): Promise<void> => {
+    for (let n = 0; n < count; n++) await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
+/** The first element with `tag` below `from`, crossing shadow roots */
+function findDeep(from: ParentNode, tag: string): Element | undefined {
+    for (const candidate of Array.from(from.querySelectorAll('*'))) {
+        if (candidate.localName === tag) return candidate;
+        const inner = candidate.shadowRoot ? findDeep(candidate.shadowRoot, tag) : undefined;
+        if (inner) return inner;
+    }
+    return undefined;
+}
+
+const part = (element: Element, selector: string): HTMLElement => element.shadowRoot?.querySelector(selector) as HTMLElement;
+
+/** A column panel `width` px wide holding `node`; the panel's layout is the width that decides */
+const mountIn = async (width: number, node: NodeState, tag: string) => {
+    const mounted = mountComponent('panel', { layout: { type: 'column' }, children: { one: node } });
+    mounted.host.style.inlineSize = `${width}px`;
+    await frames(3);
+    return { ...mounted, inner: findDeep(mounted.host, tag) as Element };
+};
+
+const actions = { day: { _label: 'Day' }, week: { _label: 'Week' }, month: { _label: 'Month' } };
+const ONE = '$.app.children.one';
+
+describe('stackBelow in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should stack a buttonGroup below its breakpoint and keep it in a row above it', async () => {
+        // Arrange and Act
+        const narrow = await mountIn(390, { component: 'buttonGroup', actions, stackBelow: 'sm' }, 'ui-button-group');
+        const wide = await mountIn(600, { component: 'buttonGroup', actions, stackBelow: 'sm' }, 'ui-button-group');
+
+        // Assert
+        expect(narrow.store.get(`${ONE}.stacked`)).toBe(true);
+        expect(narrow.inner.hasAttribute('stacked')).toBe(true);
+        expect(getComputedStyle(part(narrow.inner, '.group')).flexDirection).toBe('column');
+        expect(wide.store.get(`${ONE}.stacked`)).toBe(false);
+        expect(getComputedStyle(part(wide.inner, '.group')).flexDirection).not.toBe('column');
+    });
+
+    it('should never stack for none, the default of buttonGroup', async () => {
+        // Arrange and Act
+        const mounted = await mountIn(300, { component: 'buttonGroup', actions }, 'ui-button-group');
+
+        // Assert
+        expect(mounted.store.get(`${ONE}.stacked`)).toBe(false);
+    });
+
+    it('should say a stacked segmented is vertical', async () => {
+        // Arrange and Act
+        const mounted = await mountIn(390, { component: 'segmented', options: { list: { _label: 'List' }, grid: { _label: 'Grid' } }, stackBelow: 'md' }, 'ui-segmented');
+
+        // Assert
+        expect(part(mounted.inner, '.group').getAttribute('aria-orientation')).toBe('vertical');
+    });
+
+    it('should put a descriptionList in one column below md by default', async () => {
+        // Arrange
+        const items = { a: { _term: 'A', field: 'a' }, b: { _term: 'B', field: 'b' } };
+
+        // Act
+        const narrow = await mountIn(600, { component: 'descriptionList', columns: 2, items, record: { a: 1, b: 2 } }, 'ui-description-list');
+        const wide = await mountIn(1000, { component: 'descriptionList', columns: 2, items, record: { a: 1, b: 2 } }, 'ui-description-list');
+
+        // Assert
+        expect(getComputedStyle(part(narrow.inner, '.list')).gridTemplateColumns.split(' ')).toHaveLength(1);
+        expect(getComputedStyle(part(wide.inner, '.list')).gridTemplateColumns.split(' ')).toHaveLength(2);
+    });
+
+    it('should stand the panes of a splitPane one above the other below md and hide the divider', async () => {
+        // Arrange
+        const node = { component: 'splitPane', start: { component: 'text', _text: 'Start' }, end: { component: 'text', _text: 'End' } };
+
+        // Act
+        const narrow = await mountIn(600, node, 'ui-split-pane');
+        const wide = await mountIn(1000, node, 'ui-split-pane');
+
+        // Assert
+        expect(getComputedStyle(part(narrow.inner, '.divider')).display).toBe('none');
+        expect(getComputedStyle(part(wide.inner, '.divider')).display).not.toBe('none');
+    });
+
+    it('should hand a form\'s left titles on as top below sm, and left again above it', async () => {
+        // Arrange
+        const form = { component: 'form', titlePosition: 'left', children: { name: { component: 'textField', _label: 'Name' } } };
+
+        // Act
+        const narrow = await mountIn(390, form, 'ui-text-field');
+        const wide = await mountIn(600, form, 'ui-text-field');
+
+        // Assert
+        expect(narrow.inner.getAttribute('form-title-position')).toBe('top');
+        expect(wide.inner.getAttribute('form-title-position')).toBe('left');
+    });
+});

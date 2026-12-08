@@ -2,6 +2,7 @@ import type { ControllerContext } from '@punyts/stateui';
 import { applyLinks, disposeLinks, optionLabels, resolveRowLinks, runtimePath } from '@punyts/stateui-app/core';
 import type { Link, Node } from '@punyts/stateui-app/core';
 import { formatValue } from '../shared/format/format.js';
+import { createStack } from '../shared/stack/stack.js';
 
 type Entry = Record<string, unknown>;
 
@@ -31,7 +32,9 @@ function removeLinked(tree: Entry, nodePath: string, links: readonly Link[]): vo
  * at `record`, so the node follows the record, also when `record` is re-linked. `rows.<key>.node` is an alias of the
  * runtime `items.<key>` object that holds the node, which gives `<sui-node>` a store path below the component to draw from
  */
-export default function controller({ store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { store, basePath } = context;
+    const stack = createStack(context);
     const itemsPath = `${runtimePath(basePath)}.items`;
     const recordPath = `${basePath}.record`;
     const rowsPath = `${basePath}.rows`;
@@ -133,6 +136,7 @@ export default function controller({ store, basePath }: ControllerContext) {
     refresh();
     return {
         dispose: () => {
+            stack.dispose();
             store.off(watched, refresh);
             for (const key of Array.from(instances.keys())) release(key);
         }

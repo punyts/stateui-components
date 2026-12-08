@@ -14,9 +14,8 @@
 :host([columns="2"]) .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :host([columns="3"]) .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :host([columns="4"]) .list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@container (max-width: 767.98px) {
-    :host([columns]) .list { grid-template-columns: 1fr; }
-}
+/* stackBelow: below it (the runtime stacked) the items take one column */
+:host([stacked]) .list { grid-template-columns: 1fr; }
 .item {
     display: grid;
     grid-template-columns: var(--term-width) minmax(0, 1fr);

@@ -69,19 +69,17 @@
     outline-offset: -2px;
 }
 
-@container (max-width: 767.98px) {
-    .split,
-    :host([orientation=vertical]) .split {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: none;
-        block-size: auto;
-    }
+/* stackBelow: below it (the runtime stacked) the panes stand one above the other, with no divider */
+:host([stacked]) .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    block-size: auto;
+}
 
-    .divider {
-        display: none;
-    }
+:host([stacked]) .divider {
+    display: none;
+}
 
-    :host([collapsed]) .start {
-        display: none;
-    }
+:host([stacked][collapsed]) .start {
+    display: none;
 }

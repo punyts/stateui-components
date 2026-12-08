@@ -1,6 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { BREAKPOINTS } from '@punyts/stateui-app/core';
 import { createCollapse } from '../shared/collapse/collapse.js';
+import { BREAKPOINTS, layoutContainer } from '../shared/stack/stack.js';
 import { createStrip } from '../shared/strip/strip.js';
 
 /**
@@ -26,16 +26,6 @@ import { createStrip } from '../shared/strip/strip.js';
  */
 const ROUTE_PATH = '$.route';
 const ROUTE_WATCHED = [ROUTE_PATH, `${ROUTE_PATH}.$all`];
-
-/** The nearest element above `element` that hosts a layout, crossing shadow roots; the root element without one */
-function layoutContainer(element: Element): Element {
-    let current: Node | null = element.parentNode;
-    while (current !== null) {
-        if (current instanceof Element && current.hasAttribute('layout-host')) return current;
-        current = current instanceof ShadowRoot ? current.host : current.parentNode;
-    }
-    return element.ownerDocument.documentElement;
-}
 
 export default function controller(context: ControllerContext) {
     const { element, store, basePath } = context;

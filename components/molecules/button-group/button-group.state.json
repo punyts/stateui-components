@@ -13,6 +13,8 @@
         "menu": { "padding": "{space.inset.sm}", "minwidth": "calc({size.control.md} * 5)", "radius": "{radius.md}" }
     },
     "properties": {
+        "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none", "reflect": true, "description": "The layout width below which the component stacks the buttons as orientation vertical does; none never does" },
+        "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Whether the buttons run in a row (horizontal) or are stacked in a column (vertical)" },
         "actions": {
             "type": "map",

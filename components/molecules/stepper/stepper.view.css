@@ -19,7 +19,7 @@
     list-style: none;
 }
 
-:host([orientation=vertical]) .steps {
+:host(:is([orientation=vertical], [stacked])) .steps {
     flex-direction: column;
 }
 
@@ -35,29 +35,29 @@
     flex: none;
 }
 
-:host([orientation=vertical]) .step {
+:host(:is([orientation=vertical], [stacked])) .step {
     flex: none;
     flex-direction: column;
 }
 
 /* overflow: shrink (the default) narrows the steps and, on a phone, shows only the current label; scroll keeps each step
    at its width on one line that scrolls sideways with no scrollbar; wrap moves the steps that do not fit to further lines */
-:host([overflow=scroll]:not([orientation=vertical])) .steps {
+:host([overflow=scroll]:not([orientation=vertical], [stacked])) .steps {
     overflow-x: auto;
     overscroll-behavior-x: contain;
 }
 
-:host([overflow=wrap]:not([orientation=vertical])) .steps {
+:host([overflow=wrap]:not([orientation=vertical], [stacked])) .steps {
     flex-wrap: wrap;
 }
 
-:host([overflow=scroll]:not([orientation=vertical])) .step,
-:host([overflow=wrap]:not([orientation=vertical])) .step {
+:host([overflow=scroll]:not([orientation=vertical], [stacked])) .step,
+:host([overflow=wrap]:not([orientation=vertical], [stacked])) .step {
     flex: none;
 }
 
-:host([overflow=scroll]:not([orientation=vertical])) .connector,
-:host([overflow=wrap]:not([orientation=vertical])) .connector {
+:host([overflow=scroll]:not([orientation=vertical], [stacked])) .connector,
+:host([overflow=wrap]:not([orientation=vertical], [stacked])) .connector {
     flex: none;
     inline-size: calc(var(--ui-stepper-gap) * 2);
 }
@@ -78,7 +78,7 @@
     background: var(--tone, var(--ui-stepper-selected-fill));
 }
 
-:host([orientation=vertical]) .connector {
+:host(:is([orientation=vertical], [stacked])) .connector {
     flex: none;
     min-inline-size: 0;
     min-block-size: var(--ui-stepper-marker-size);
@@ -202,7 +202,7 @@
 /* A horizontal stepper below sm (480 px) shows only the current step's text, so four or five labels do not overlap;
    the others keep it for assistive technology */
 @container (width < 480px) {
-    :host(:not([orientation=vertical], [overflow=scroll], [overflow=wrap])) .step:not([data-current]) .text {
+    :host(:not([orientation=vertical], [stacked], [overflow=scroll], [overflow=wrap])) .step:not([data-current]) .text {
         position: absolute;
         inline-size: 1px;
         block-size: 1px;
@@ -213,11 +213,11 @@
         white-space: nowrap;
     }
 
-    :host(:not([orientation=vertical], [overflow=scroll], [overflow=wrap])) .step:not([data-current]) {
+    :host(:not([orientation=vertical], [stacked], [overflow=scroll], [overflow=wrap])) .step:not([data-current]) {
         flex: none;
     }
 
-    :host(:not([orientation=vertical], [overflow=scroll], [overflow=wrap])) .step[data-current] {
+    :host(:not([orientation=vertical], [stacked], [overflow=scroll], [overflow=wrap])) .step[data-current] {
         flex: 1 1 auto;
     }
 }

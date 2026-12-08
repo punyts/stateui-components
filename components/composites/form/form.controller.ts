@@ -4,6 +4,7 @@ import { buildError } from '@punyts/stateui-app';
 import { FIELD_CONNECT_EVENT } from '../shared/field/field.js';
 import type { FieldConnect, FieldManaged } from '../shared/field/field.js';
 import { inDocumentOrder } from '../shared/field/order.js';
+import { createStack } from '../shared/stack/stack.js';
 
 interface CommandHost {
     commands?: Record<string, () => void>;
@@ -41,9 +42,11 @@ function copyValue(value: unknown): unknown {
  * work), and validates and collects the values only then, so a failed save makes the field invalid and a finished one
  * submits its new value. A second `submit` while one waits does nothing; a `reset` or dispose drops the waiting submit.
  * With no work under way a submit runs at once, as before.
- * Each field gets the form's `titlePosition` (`setFormTitlePosition`), which a field at `auto` follows
+ * Each field gets the form's `titlePosition` (`setFormTitlePosition`), which a field at `auto` follows; while the
+ * form is `stacked` (its layout is narrower than `stackBelow`, `createStack`) a `left` position is handed on as `top`
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
     const host = element as Element & CommandHost;
     const fields = new Map<Element, FieldConnect>();
     const path = (name: string): string => `${basePath}.${name}`;
@@ -64,7 +67,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     const disabled = (): boolean => store.get<unknown>(path('disabled')) === true;
     const titlePosition = (): string => {
         const value = store.get<unknown>(path('titlePosition'));
-        return typeof value === 'string' ? value : 'top';
+        const position = typeof value === 'string' ? value : 'top';
+        return position === 'left' && store.get<unknown>(path('stacked')) === true ? 'top' : position;
     };
     const sync = (): void => {
         let count = 0;
@@ -227,6 +231,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const onTitlePosition = (): void => {
         for (const field of fields.values()) field.setFormTitlePosition(titlePosition());
     };
+    const stack = createStack(context, onTitlePosition);
     element.addEventListener(FIELD_CONNECT_EVENT, onConnect);
     element.addEventListener('change', onChange);
     element.addEventListener('focusout', onBlur);
@@ -237,6 +242,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     return {
         dispose: () => {
             dropWaiting();
+            stack.dispose();
             element.removeEventListener(FIELD_CONNECT_EVENT, onConnect);
             element.removeEventListener('change', onChange);
             element.removeEventListener('focusout', onBlur);

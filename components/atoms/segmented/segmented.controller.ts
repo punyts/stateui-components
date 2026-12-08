@@ -2,6 +2,7 @@ import type { ControllerContext } from '@punyts/stateui';
 import { watchRenderedOptions } from '../shared/field/options.js';
 import { registerTipMixins } from '../shared/popover/tipMixin.js';
 import { createStrip } from '../shared/strip/strip.js';
+import { createStack } from '../shared/stack/stack.js';
 
 registerTipMixins();
 
@@ -17,7 +18,9 @@ interface CommandHost {
  * raised for what the user does, not for a write to `value`. With `iconOnly` the view names each segment by its label and
  * shows it as a tip (the `tip` directive, `src/shared/popover/`)
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
+    const stack = createStack(context);
     const valuePath = `${basePath}.value`;
     const optionsPath = `${basePath}.options`;
     const multiple = (): boolean => store.get<unknown>(`${basePath}.multiple`) === true;
@@ -96,6 +99,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             target.focus();
         },
         dispose: () => {
+            stack.dispose();
             strip.dispose();
             store.off(watched, resync);
             stopWatching();

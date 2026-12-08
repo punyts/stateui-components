@@ -1,5 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { clampSplit, readBounds, splitForDrag, splitForKey } from '../shared/split/split.js';
+import { createStack } from '../shared/stack/stack.js';
 
 interface Drag {
     readonly pointer: number;
@@ -20,7 +21,9 @@ interface Drag {
  * nothing else re-renders; `split` is written once on pointer up, with one `resize`, and not at all when it did not
  * change. A cancelled drag puts the divider back
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
+    const stack = createStack(context);
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
     const splitPath = `${basePath}.split`;
     const collapsedPath = `${basePath}.collapsed`;
@@ -134,6 +137,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (finish(event)) show(isCollapsed() ? 0 : splitNow());
         },
         dispose: () => {
+            stack.dispose();
             disposed = true;
             observer?.disconnect();
             store.off(watched, refresh);

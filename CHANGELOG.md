@@ -1,6 +1,19 @@
 # Changelog
 
 ## Unreleased
+- **mesh look.** A mesh takes `look` (`{ bone, most }`: a bone of its skin, and how far it turns each way, 0 to 180
+  degrees) to turn that bone toward the camera; the renderer does the turning. Test: `test/graphics3d.test.ts` ("should
+  take a mesh look").
+- **stackBelow: components that stack on a narrow layout.** buttonGroup, segmented, actionBar, stepper,
+  descriptionList, splitPane and form take `stackBelow` (`none`, `sm`, `md`, `lg`, `xl`; the breakpoints at which
+  layouts stack and nav collapses) and the runtime `stacked`, set while the layout they sit in is narrower. A stacked
+  buttonGroup, segmented, actionBar or stepper lays out as `orientation` `vertical` does; a descriptionList takes one
+  column; a splitPane stands its panes one above the other; a form hands its fields `top` in place of a `left`
+  `titlePosition`. Defaults: `md` for descriptionList and splitPane (their fixed 768 px rule before), `sm` for form,
+  `none` for the rest. The measuring is `src/shared/stack/stack.ts` (`createStack`, `layoutContainer` and a copy of stateui-app's `BREAKPOINTS`, which nav
+  now uses too). Breaking: descriptionList and splitPane measure the layout they sit in, not their own width. Tests:
+  `test/stack.browser.test.ts`, `test/molecules/description-list.browser.test.ts`,
+  `test/composites/split-pane.browser.test.ts`, `src/shared/stack/stack.test.ts` (the copy equals `BREAKPOINTS`).
 - **Navigation takes size, tone and density.** tabs, nav, pagination and stepper take shared `tone`, `size` and
   `density`; breadcrumb takes `size` and `density`; menuItem takes `size` and `tone` and, inside a nav, follows the
   nav's. `size` scales the text, the control height and the stepper markers; `tone` colours the selected tab, item,

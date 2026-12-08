@@ -15,6 +15,8 @@
         "danger": "{color.danger.base}"
     },
     "properties": {
+        "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none", "reflect": true, "description": "The layout width below which the component stacks the count, actions and clear button as orientation vertical does; none never does" },
+        "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Whether the count, the actions and the clear button run in a row (horizontal) or a column (vertical), as in a side panel; a vertical bar neither wraps nor scrolls" },
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each action's label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "selected": { "type": ["string", "number", "array"], "description": "The selected records to act on, usually linked to the selected of a table or list; the bar shows while it holds any" },

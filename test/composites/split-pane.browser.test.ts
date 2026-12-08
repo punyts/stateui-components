@@ -32,6 +32,15 @@ const mount = async (node: Record<string, unknown> = {}, width = 1000): Promise<
     await flush();
     return mounted;
 };
+/** A splitPane in a column panel `width` px wide: below stackBelow (md) of that layout the panes stack */
+const mountInPanel = async (width: number): Promise<{ element: Element }> => {
+    const mounted = mountComponent('panel', { layout: { type: 'column' }, children: { split: { component: 'splitPane', start: text('Start'), end: text('End') } } });
+    mounted.host.style.inlineSize = `${width}px`;
+    await flush();
+    await flush();
+    const panel = mounted.element.shadowRoot as ShadowRoot;
+    return { element: panel.querySelector('ui-split-pane') as Element };
+};
 const startWidth = (element: Element): number => part(element, '.start').getBoundingClientRect().width;
 /** Drags the divider by a number of pixels along the split, with real mouse events */
 const dragBy = async (element: Element, pixels: number, vertical = false): Promise<void> => {
@@ -262,8 +271,8 @@ describe('splitPane in Chromium', () => {
 
     it('should lay the panes side by side from the md breakpoint and stack them below it with the divider hidden', async () => {
         // Arrange
-        const wide = await mount({}, 800);
-        const narrow = await mount({}, 600);
+        const wide = await mountInPanel(800);
+        const narrow = await mountInPanel(600);
         const rect = (element: Element, selector: string): DOMRect => part(element, selector).getBoundingClientRect();
 
         // Assert
@@ -272,7 +281,7 @@ describe('splitPane in Chromium', () => {
         expect(getComputedStyle(divider(wide.element)).display).not.toBe('none');
         expect(rect(narrow.element, '.end').top).toBeGreaterThanOrEqual(rect(narrow.element, '.start').bottom - 1);
         expect(Math.abs(rect(narrow.element, '.end').left - rect(narrow.element, '.start').left)).toBeLessThan(2);
-        expect(rect(narrow.element, '.start').width).toBeCloseTo(600, 0);
+        expect(rect(narrow.element, '.start').width).toBeCloseTo(rect(narrow.element, '.split').width, 0);
         expect(getComputedStyle(divider(narrow.element)).display).toBe('none');
     });
 

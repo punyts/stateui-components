@@ -1,5 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { createStrip } from '../shared/strip/strip.js';
+import { createStack } from '../shared/stack/stack.js';
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -16,7 +17,9 @@ function countOf(selected: unknown): number {
  * press on an action raises `action` with the action's key; the clear button raises `clear`, which an app points at the
  * table's `clearSelection` command
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
+    const stack = createStack(context);
     const selectedPath = `${basePath}.selected`;
     const countTextPath = `${basePath}._count`;
     const watched = [selectedPath, `${selectedPath}.$all`, countTextPath];
@@ -41,6 +44,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         onClear: () => raise('clear'),
         dispose: () => {
+            stack.dispose();
             store.off(watched, sync);
             strip.dispose();
         }

@@ -12,6 +12,8 @@
         "padding": { "inline": "{space.inset.md}" }
     },
     "properties": {
+        "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none", "reflect": true, "description": "The layout width below which the component stacks the segments as orientation vertical does; none never does" },
+        "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Whether the segments run in a row (horizontal) or a column (vertical); a vertical group neither wraps nor scrolls" },
         "options": {
             "type": "map",

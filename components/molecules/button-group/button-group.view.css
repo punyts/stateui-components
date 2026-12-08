@@ -119,50 +119,50 @@
 }
 
 /* orientation: vertical stacks the buttons; they share their block borders, and the ends round instead of the sides */
-:host([orientation=vertical]) .group {
+:host(:is([orientation=vertical], [stacked])) .group {
     flex-direction: column;
 }
 
-:host([orientation=vertical]) .action,
-:host([orientation=vertical]) .more {
+:host(:is([orientation=vertical], [stacked])) .action,
+:host(:is([orientation=vertical], [stacked])) .more {
     justify-content: flex-start;
     margin-inline-start: 0;
     margin-block-start: calc(var(--ui-border-width-thin) * -1);
 }
 
-:host([orientation=vertical]) .group > :first-child {
+:host(:is([orientation=vertical], [stacked])) .group > :first-child {
     margin-block-start: 0;
     border-radius: var(--corner-radius, var(--ui-buttongroup-radius)) var(--corner-radius, var(--ui-buttongroup-radius)) 0 0;
 }
 
-:host([orientation=vertical]) .group > :last-child {
+:host(:is([orientation=vertical], [stacked])) .group > :last-child {
     border-radius: 0 0 var(--corner-radius, var(--ui-buttongroup-radius)) var(--corner-radius, var(--ui-buttongroup-radius));
 }
 
-:host([orientation=vertical]) .group > :only-child {
+:host(:is([orientation=vertical], [stacked])) .group > :only-child {
     border-radius: var(--corner-radius, var(--ui-buttongroup-radius));
 }
 
-:host([orientation=vertical][variant=solid]) .action,
-:host([orientation=vertical][variant=solid]) .more {
+:host(:is([orientation=vertical], [stacked])[variant=solid]) .action,
+:host(:is([orientation=vertical], [stacked])[variant=solid]) .more {
     border-inline-color: var(--tone);
 }
 
-:host([orientation=vertical][variant=solid]) .group > :first-child {
+:host(:is([orientation=vertical], [stacked])[variant=solid]) .group > :first-child {
     border-block-start-color: var(--tone);
 }
 
-:host([orientation=vertical][variant=solid]) .group > :last-child {
+:host(:is([orientation=vertical], [stacked])[variant=solid]) .group > :last-child {
     border-block-end-color: var(--tone);
 }
 
-:host([orientation=vertical][variant=soft]) .action,
-:host([orientation=vertical][variant=soft]) .more {
+:host(:is([orientation=vertical], [stacked])[variant=soft]) .action,
+:host(:is([orientation=vertical], [stacked])[variant=soft]) .more {
     border-inline-start-color: transparent;
     border-block-start-color: var(--tone);
 }
 
-:host([orientation=vertical][variant=soft]) .group > :first-child {
+:host(:is([orientation=vertical], [stacked])[variant=soft]) .group > :first-child {
     border-block-start-color: transparent;
 }
 

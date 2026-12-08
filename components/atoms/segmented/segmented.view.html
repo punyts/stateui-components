@@ -1,4 +1,4 @@
-<div class="group scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" role="{{ $.multiple ? 'group' : 'radiogroup' }}" aria-label="{{ $._label }}" aria-orientation="{{ $.orientation }}" aria-disabled="{{ $.disabled ? 'true' : null }}" onkeydown="{{ onKeyDown }}">
+<div class="group scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" role="{{ $.multiple ? 'group' : 'radiogroup' }}" aria-label="{{ $._label }}" aria-orientation="{{ $.stacked ? 'vertical' : $.orientation }}" aria-disabled="{{ $.disabled ? 'true' : null }}" onkeydown="{{ onKeyDown }}">
     <span class="cell" repeat="{{ $k,$i,$v in $.options }}" key="{{ $k }}">
         <button class="segment" type="button" data-key="{{ $k }}" role="{{ $.multiple ? null : 'radio' }}" aria-label="{{ $.iconOnly ? ($v._label || $k) : null }}" disabled="{{ $.disabled }}" onclick="{{ onPick }}">
             <ui-icon class="glyph" size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>
