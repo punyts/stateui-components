@@ -5,7 +5,8 @@
     gap: var(--ui-space-gap-md);
     padding: var(--ui-space-inset-md);
     border: var(--ui-border-width-thin) solid var(--tone);
-    border-radius: var(--ui-radius-md);
+    border-radius: var(--corner-radius, var(--ui-radius-md));
+    box-shadow: var(--shadow, none);
     background: var(--tone-soft);
     color: var(--ui-color-text-base);
     font-family: var(--ui-text-body-family);
@@ -13,6 +14,9 @@
     line-height: var(--ui-text-body-leading);
 }
 .toast > .glyph { color: var(--tone); }
+:host([variant=solid]) .toast { background: var(--tone); color: var(--tone-on); }
+:host([variant=solid]) .toast > .glyph { color: var(--tone-on); }
+:host([variant=outline]) .toast { background: var(--ui-color-surface-base); }
 .glyph {
     display: inline-flex;
     flex: none;

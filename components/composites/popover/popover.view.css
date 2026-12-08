@@ -23,7 +23,7 @@
     position-try-fallbacks: flip-block, flip-inline;
     color: var(--ui-color-text-base);
     background: var(--surface);
-    border-radius: var(--ui-popover-radius);
+    border-radius: var(--corner-radius, var(--ui-popover-radius));
     box-shadow: var(--shadow);
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);

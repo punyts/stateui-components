@@ -7,7 +7,7 @@
         "edge": "{color.border.base}",
         "padding": { "block": "calc({space.inset.sm} * 0)", "inline": "{space.inset.sm}" }
     },
-    "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" } },
+    "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" }, "corners": { "default": "pill" } },
     "properties": {
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "icon": { "type": "icon", "default": "", "description": "An icon shown before the label; empty shows none" },

@@ -13,7 +13,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "size": { "default": "md" }, "density": {} },
+    "shared": { "size": { "default": "md" }, "density": {}, "tone": {} },
     "properties": {
         "value": { "type": ["number", "array", "string"], "default": "", "description": "The number chosen, or a [low, high] pair when range; until the user moves a thumb it sits at the start" },
         "min": { "type": "number", "default": 0, "description": "The number at the start of the track" },

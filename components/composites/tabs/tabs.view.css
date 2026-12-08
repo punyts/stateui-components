@@ -14,7 +14,7 @@
     gap: var(--ui-tabs-gap);
     color: var(--ui-color-text-base);
     font-family: var(--ui-text-body-family);
-    font-size: var(--ui-text-body-size);
+    font-size: calc(var(--ui-text-body-size) * var(--size-text-scale, 1));
     line-height: var(--ui-text-body-leading);
 }
 
@@ -92,7 +92,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ui-space-gap-sm);
-    min-block-size: var(--ui-size-control-md);
+    min-block-size: var(--control-height, var(--ui-size-control-md));
     margin: 0;
     padding-block: var(--ui-space-gap-sm);
     padding-inline: var(--ui-space-inset-md);
@@ -109,7 +109,7 @@
 }
 
 .tab[aria-selected=true] {
-    color: var(--ui-color-text-base);
+    color: var(--tone, var(--ui-color-text-base));
     font-weight: 600;
 }
 
@@ -123,7 +123,7 @@
 }
 
 :host([appearance=line]) .tab[aria-selected=true] {
-    border-block-end-color: var(--ui-color-text-base);
+    border-block-end-color: var(--tone, var(--ui-color-text-base));
 }
 
 :host([appearance=line][orientation=vertical]) .tab {
@@ -133,7 +133,7 @@
 }
 
 :host([appearance=line][orientation=vertical]) .tab[aria-selected=true] {
-    border-inline-end-color: var(--ui-color-text-base);
+    border-inline-end-color: var(--tone, var(--ui-color-text-base));
 }
 
 :host([appearance=pill]) .tab {
@@ -141,7 +141,7 @@
 }
 
 :host([appearance=pill]) .tab[aria-selected=true] {
-    background: var(--ui-color-surface-sunken);
+    background: var(--tone-soft, var(--ui-color-surface-sunken));
 }
 
 .badge {

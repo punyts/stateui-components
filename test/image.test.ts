@@ -73,9 +73,9 @@ describe('image shape', () => {
         expect(result).toEqual([]);
     });
 
-    it('should report SUI-STATE-INVALID for a value outside fit, ratio or radius', () => {
+    it('should report SUI-STATE-INVALID for a value outside fit, ratio or corners', () => {
         // Act
-        const result = codes({ component: 'image', _alt: 'x', fit: 'fill', ratio: '2:1', radius: 'xl' });
+        const result = codes({ component: 'image', _alt: 'x', fit: 'fill', ratio: '2:1', corners: 'xl' });
 
         // Assert
         expect(result).toEqual(['SUI-STATE-INVALID', 'SUI-STATE-INVALID', 'SUI-STATE-INVALID']);

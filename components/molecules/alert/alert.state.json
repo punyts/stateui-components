@@ -5,7 +5,7 @@
     "purposes": ["warn inside the page that a limit is exceeded", "show an inline warning or error message", "explain a problem above a form", "announce a notice the user can dismiss"],
     "events": ["close"],
     "commands": ["open", "close"],
-    "shared": { "tone": { "default": "info" }, "variant": { "default": "soft" } },
+    "shared": { "tone": { "default": "info" }, "variant": { "default": "soft" }, "corners": {}, "elevation": {} },
     "properties": {
         "icon": { "type": "icon", "default": "", "description": "The icon at the start of the message; empty uses the default icon of the tone" },
         "dismissible": { "type": "boolean", "default": false, "description": "Shows a close button that hides the alert and raises close" },

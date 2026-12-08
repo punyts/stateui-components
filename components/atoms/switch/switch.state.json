@@ -10,7 +10,7 @@
         "border": "{border.width.thin}",
         "padding": { "inline": "{space.inset.sm}" }, "width": { "max": "calc({size.control.md} * 1000)" }
     },
-    "shared": { "size": { "default": "md" } },
+    "shared": { "size": { "default": "md" }, "tone": {} },
     "events": ["change"],
     "commands": ["focus", "clear"],
     "properties": {

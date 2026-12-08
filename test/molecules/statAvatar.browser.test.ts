@@ -257,10 +257,10 @@ describe('avatar in Chromium', () => {
         expect(() => mountComponent('avatar', { src: 'http://example.com/a.png' })).toThrow(/src/);
     });
 
-    it('should reflect the shape and size the square avatar', () => {
+    it('should round a rounded avatar less than the default pill and size it', () => {
         // Arrange
         const round = mountComponent('avatar', { _name: 'A B' });
-        const square = mountComponent('avatar', { _name: 'A B', shape: 'square', size: 'lg' });
+        const square = mountComponent('avatar', { _name: 'A B', corners: 'rounded', size: 'lg' });
         const radius = (element: Element): string => getComputedStyle(part(element, '.avatar') as Element).borderTopLeftRadius;
         const width = (element: Element): number => (part(element, '.avatar') as Element).getBoundingClientRect().width;
 

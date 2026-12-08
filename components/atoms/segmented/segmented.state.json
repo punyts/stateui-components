@@ -4,7 +4,7 @@
     "includes": ["strip"],
     "package": "core",
     "purposes": ["switch between a few views", "choose one of a few exclusive options", "toggle text styles in a toolbar", "pick a mode with icon buttons"],
-    "shared": { "size": { "default": "md" } },
+    "shared": { "size": { "default": "md" }, "tone": {}, "corners": {} },
     "events": ["change"],
     "commands": ["focus"],
     "tokens": {

@@ -36,7 +36,7 @@
     inset-inline-start: calc(var(--sui-from) * 1%);
     inline-size: calc((var(--sui-to) - var(--sui-from)) * 1%);
     block-size: calc(var(--thumb) / 3);
-    background: var(--ui-field-selected-fill);
+    background: var(--tone, var(--ui-field-selected-fill));
     border-radius: var(--ui-radius-full);
     translate: 0 -50%;
     pointer-events: none;
@@ -82,8 +82,8 @@
     inline-size: var(--thumb);
     block-size: var(--thumb);
     margin-inline-start: calc(var(--thumb) / -2);
-    background: var(--ui-field-selected-on);
-    border: 2px solid var(--ui-field-selected-fill);
+    background: var(--tone-on, var(--ui-field-selected-on));
+    border: 2px solid var(--tone, var(--ui-field-selected-fill));
     border-radius: var(--ui-radius-full);
     translate: 0 -50%;
     cursor: grab;

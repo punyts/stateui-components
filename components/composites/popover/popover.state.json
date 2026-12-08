@@ -3,7 +3,7 @@
     "category": "overlays",
     "package": "standard",
     "purposes": ["open a small panel next to a button", "show quick filters anchored to a control", "edit a value in a floating box"],
-    "shared": { "elevation": { "default": "overlay" }, "density": {} },
+    "shared": { "elevation": { "default": "overlay" }, "density": {}, "corners": {} },
     "events": ["open", "close"],
     "commands": ["open", "close", "toggle"],
     "tokens": {

@@ -83,3 +83,10 @@
         margin-inline-start: auto;
     }
 }
+
+/* elevation: a toolbar given one stands on its surface with the elevation's shadow, as a bar; without one it is bare */
+:host([elevation]) .row {
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    border-radius: var(--corner-radius, var(--ui-radius-md));
+}

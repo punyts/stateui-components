@@ -3,7 +3,7 @@
     "category": "content",
     "package": "standard",
     "purposes": ["show who is assigned to a task", "show the members of a team", "show who is viewing a document", "show participants of a meeting or chat"],
-    "shared": { "size": { "default": "md" } },
+    "shared": { "size": { "default": "md" }, "corners": { "default": "pill" } },
     "properties": {
         "people": {
             "type": ["array", "map"],
@@ -15,7 +15,6 @@
             "description": "The people to show, a list or a map in key order, each with a name and a picture address in src"
         },
         "max": { "type": "integer", "default": 4, "validators": { "range": { "min": 1 } }, "description": "The most avatars shown, the +N avatar for the rest included" },
-        "shape": { "type": "string", "values": ["circle", "square"], "default": "circle", "reflect": true, "description": "The outline of each avatar: circle or square" },
         "shown": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component while the app runs: the people drawn, each with name, initials and picture" },
         "extra": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component while the app runs: how many people are left over and counted in the +N avatar" },
         "_label": { "type": "string", "kind": "content", "default": "People" },

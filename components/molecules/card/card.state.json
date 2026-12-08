@@ -3,7 +3,7 @@
     "category": "content",
     "package": "core",
     "purposes": ["show one item as a box with a picture", "present a product with its name and price", "group a title, body and actions on a surface", "make a clickable tile for a record"],
-    "shared": { "corners": {}, "elevation": { "default": "raised" }, "density": {} },
+    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "elevation": { "default": "raised" }, "density": {} },
     "layout": true,
     "events": ["press", "dragStart", "dragMove", "dragEnd"],
     "tokens": {

@@ -3,7 +3,7 @@
 .dialog {
     --pad: var(--ui-modal-padding);
     --gap: var(--ui-modal-gap);
-    --radius: var(--ui-modal-radius);
+    --radius: var(--corner-radius, var(--ui-modal-radius));
     /* overlay.css zeroes the margin; the user agent centres a modal dialog in the viewport with auto margins */
     margin: auto;
     inline-size: min(var(--ui-modal-width-md), calc(100% - 2 * var(--ui-modal-padding)));

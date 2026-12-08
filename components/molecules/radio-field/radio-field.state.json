@@ -13,7 +13,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "size": { "default": "md" }, "density": {} },
+    "shared": { "size": { "default": "md" }, "density": {}, "tone": {} },
     "properties": {
         "options": {
             "type": ["array", "map"],

@@ -1,6 +1,23 @@
 # Changelog
 
 ## Unreleased
+- **Navigation takes size, tone and density.** tabs, nav, pagination and stepper take shared `tone`, `size` and
+  `density`; breadcrumb takes `size` and `density`; menuItem takes `size` and `tone` and, inside a nav, follows the
+  nav's. `size` scales the text, the control height and the stepper markers; `tone` colours the selected tab, item,
+  page or step, which keeps the theme's colour until a tone is set. Test: `test/shared.browser.test.ts`.
+- **Selection controls take tone.** checkbox, switch, checkField, switchField, radioField, sliderField, rating and
+  segmented take shared `tone`, the fill of a checked box, a set switch, a chosen star or segment; without one they
+  keep the theme's selected fill. segmented also takes `corners`. Test: `test/shared.browser.test.ts`.
+- **image, avatar, avatarGroup, chip, badge, alert, toast, modal and popover take corners.** Shared `corners`
+  (`rounded`, `pill`, `square`); image defaults to `square`, avatar, chip and badge to `pill`. Breaking: image's
+  `radius` and the `shape` of avatar and avatarGroup are removed; image's token group gains `radius` for `rounded`.
+  Tests: `test/image.browser.test.ts`, `test/image.test.ts`, `test/molecules/statAvatar.browser.test.ts`,
+  `test/shared.browser.test.ts`.
+- **toast, alert, toolbar and card take elevation or variant.** toast takes `variant` (`soft` default, `solid`,
+  `outline`) and `elevation`; alert takes `elevation`; a toolbar with `elevation` stands on a surface with a shadow;
+  card takes `variant` (`outline` default, `soft`, `ghost`). Test: `test/shared.browser.test.ts`.
+- **timeline takes density.** Shared `density` replaces `appearance`: `compact` draws the smaller gaps and caption
+  text. Breaking: `appearance` is removed. Test: `test/molecules/timeline.browser.test.ts`.
 - **A form places the titles of its fields.** `form.titlePosition` (`top`, `left`, `inner`, `hidden`) applies to every
   field whose own `titlePosition` is `auto`, the new default; outside a form `auto` is `top`. The form hands each field
   the position through `FieldConnect.setFormTitlePosition`, which sets the host attribute `form-title-position`

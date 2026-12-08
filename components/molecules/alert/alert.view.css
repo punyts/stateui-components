@@ -6,7 +6,8 @@
     gap: var(--ui-space-gap-md);
     padding: var(--ui-space-inset-md);
     border: var(--ui-border-width-thin) solid transparent;
-    border-radius: var(--ui-radius-md);
+    border-radius: var(--corner-radius, var(--ui-radius-md));
+    box-shadow: var(--shadow, none);
     background: var(--tone-soft);
     color: var(--ui-color-text-base);
     font-family: var(--ui-text-body-family);

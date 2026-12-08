@@ -3,9 +3,8 @@
     "category": "content",
     "package": "standard",
     "purposes": ["show who a person is with a photo", "show initials when there is no picture", "mark the author of a message or comment", "show the signed-in user"],
-    "shared": { "size": { "default": "md" } },
+    "shared": { "size": { "default": "md" }, "corners": { "default": "pill" } },
     "properties": {
-        "shape": { "type": "string", "values": ["circle", "square"], "default": "circle", "reflect": true, "description": "The outline of the marker: circle or square" },
         "_name": { "type": "string", "kind": "content", "default": "Sample name" },
         "src": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" }, "description": "The address of the picture, https or an SVG data URL; empty or any other address shows the initials" },
         "vector": { "type": "object", "validators": { "vectorImage": true }, "description": "A vector image of 2D shapes, usually linked, drawn in place of the picture while it holds shapes" },

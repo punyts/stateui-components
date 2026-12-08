@@ -1,10 +1,11 @@
 {
     "summary": "A picture from raster or vector image state, an https URL or an SVG data URL, with a fit and ratio; can raise press",
     "category": "content",
+    "shared": { "corners": { "default": "square" } },
     "package": "core",
     "purposes": ["show a picture or photo", "display a product photo", "show a thumbnail with a fixed aspect ratio", "crop a picture to fit a frame", "make a logo or a picture a button"],
     "events": ["press"],
-    "tokens": { "fill": "{color.surface.sunken}" },
+    "tokens": { "radius": "{radius.md}", "fill": "{color.surface.sunken}" },
     "properties": {
         "src": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" }, "description": "The picture address: an https URL or an SVG data URL; shown when neither raster nor vector holds an image" },
         "raster": { "type": "object", "description": "A raster image in state, usually linked, drawn on a canvas in place of src while it holds one" },
@@ -13,7 +14,6 @@
         "decorative": { "type": "boolean", "default": false, "description": "Hides the image from assistive technology, for a picture that adds nothing to the words around it" },
         "fit": { "type": "string", "values": ["cover", "contain"], "default": "cover", "reflect": true, "description": "How the picture fills its frame: cover fills it and cuts the rest, contain shows it whole with space around" },
         "ratio": { "type": "string", "values": ["1:1", "4:3", "16:9", "auto"], "default": "16:9", "reflect": true, "description": "The frame's shape as width to height; auto takes the picture's own shape" },
-        "radius": { "type": "string", "values": ["none", "sm", "md", "lg", "full"], "default": "none", "reflect": true, "description": "How rounded the frame's corners are, from none to full" },
         "backdrop": { "type": "boolean", "default": true, "reflect": true, "description": "Fills the frame behind the picture; turn it off so a picture with clear parts, such as a logo, shows what is behind it" },
         "interactive": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the image a button named by its alt text that raises press on a click, Enter or Space" },
         "rastered": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: true while a raster image is shown on the canvas" },

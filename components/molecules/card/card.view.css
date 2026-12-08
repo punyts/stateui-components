@@ -24,6 +24,17 @@
     line-height: var(--ui-text-body-leading);
 }
 
+/* variant: outline is the bordered surface of the elevation; soft a sunken fill with no border; ghost neither */
+:host([variant=soft]) .surface {
+    background: var(--ui-color-surface-sunken);
+    border-color: transparent;
+}
+
+:host([variant=ghost]) .surface {
+    background: transparent;
+    border-color: transparent;
+}
+
 :host([padding=none]) .surface {
     --pad: 0px;
 }

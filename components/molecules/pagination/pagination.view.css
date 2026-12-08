@@ -10,7 +10,7 @@
     align-items: center;
     gap: var(--ui-pagination-gap);
     font-family: var(--ui-text-body-family);
-    font-size: var(--ui-text-body-size);
+    font-size: calc(var(--ui-text-body-size) * var(--size-text-scale, 1));
     line-height: var(--ui-text-body-leading);
     color: var(--ui-color-text-base);
 }
@@ -36,8 +36,8 @@
     align-items: center;
     justify-content: center;
     gap: var(--ui-pagination-gap);
-    min-inline-size: var(--ui-size-control-md);
-    min-block-size: var(--ui-size-control-md);
+    min-inline-size: var(--control-height, var(--ui-size-control-md));
+    min-block-size: var(--control-height, var(--ui-size-control-md));
     margin: 0;
     padding-block: 0;
     padding-inline: var(--ui-space-inset-sm);
@@ -64,9 +64,9 @@
 }
 
 .page[aria-current] {
-    color: var(--ui-pagination-selected-on);
-    background: var(--ui-pagination-selected-fill);
-    border-color: var(--ui-pagination-selected-fill);
+    color: var(--tone-on, var(--ui-pagination-selected-on));
+    background: var(--tone, var(--ui-pagination-selected-fill));
+    border-color: var(--tone, var(--ui-pagination-selected-fill));
     font-weight: 600;
     cursor: default;
 }
@@ -82,7 +82,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: var(--ui-size-control-md);
+    min-inline-size: var(--control-height, var(--ui-size-control-md));
     color: var(--ui-color-text-muted);
 }
 

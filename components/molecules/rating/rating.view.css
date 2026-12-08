@@ -31,8 +31,8 @@
 }
 
 .star[data-on] svg {
-    fill: var(--ui-field-selected-fill);
-    stroke: var(--ui-field-selected-fill);
+    fill: var(--tone, var(--ui-field-selected-fill));
+    stroke: var(--tone, var(--ui-field-selected-fill));
 }
 
 /* The preview is lighter than a chosen rating, so the pointer never looks like it has already set one */

@@ -4,7 +4,7 @@
     "package": "core",
     "purposes": ["confirm briefly that an action went through", "show a message that goes away by itself", "tell the user something was saved", "offer undo after an action"],
     "events": ["close"],
-    "shared": { "tone": { "default": "neutral" } },
+    "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft", "values": ["soft","solid","outline"] }, "corners": {}, "elevation": {} },
     "properties": {
         "icon": { "type": "icon", "default": "", "description": "The icon shown before the title; the tone's own icon when empty" },
         "dismissible": { "type": "boolean", "default": true, "description": "Shows a close button, whose press raises close" },

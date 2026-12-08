@@ -147,25 +147,25 @@ describe('image in Chromium', () => {
         expect(ratioOf(mounted.element)).toBe(expected);
     });
 
-    it('should change the computed border radius to the matching token for each radius', () => {
+    it('should be square by default and round its corners by corners rounded and pill', () => {
         // Arrange
         const mounted = mountComponent('image', { src: RED, _alt: 'x' });
-        const tokens: Record<string, string> = { none: '0px', sm: '4px', md: '6px', lg: '12px' };
+        const tokens: Record<string, string> = { square: '0px', rounded: '6px' };
 
         for (const [name, expected] of Object.entries(tokens)) {
             // Act
-            mounted.store.set('$.app.radius', name);
+            mounted.store.set('$.app.corners', name);
 
             // Assert
             expect(getComputedStyle(mounted.element).borderTopLeftRadius).toBe(expected);
         }
-        mounted.store.set('$.app.radius', 'full');
+        mounted.store.set('$.app.corners', 'pill');
         expect(Number.parseFloat(getComputedStyle(mounted.element).borderTopLeftRadius)).toBeGreaterThan(1000);
     });
 
     it('should follow a write to the radius token', () => {
         // Arrange
-        const mounted = mountComponent('image', { src: RED, _alt: 'x', radius: 'md' });
+        const mounted = mountComponent('image', { src: RED, _alt: 'x', corners: 'rounded' });
         const before = getComputedStyle(mounted.element).borderTopLeftRadius;
 
         // Act

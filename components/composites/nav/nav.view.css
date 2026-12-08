@@ -18,7 +18,7 @@
     --sui-flush: initial;
     color: var(--ui-color-text-base);
     font-family: var(--ui-text-body-family);
-    font-size: var(--ui-text-body-size);
+    font-size: calc(var(--ui-text-body-size) * var(--size-text-scale, 1));
     line-height: var(--ui-text-body-leading);
 }
 
@@ -116,7 +116,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ui-space-gap-sm);
-    min-block-size: var(--ui-size-control-md);
+    min-block-size: var(--control-height, var(--ui-size-control-md));
     margin: 0;
     padding: 0 var(--ui-space-inset-sm);
     color: inherit;
@@ -182,15 +182,15 @@
 }
 
 /* appearance: how the current item (the menuItem child marked selected) stands out. fill is menuItem's own look; the
-   others reset its shade and mark through its tokens, which the items inherit, and draw on the item's host */
+   others clear its shade and mark (--item-selected-fill, --item-selected-mark), which the items inherit, and draw on the item's host */
 :host([appearance=line]) .items,
 :host([appearance=pill]) .items {
-    --ui-menuitem-selected-fill: transparent;
-    --ui-menuitem-selected-mark: 0px;
+    --item-selected-fill: transparent;
+    --item-selected-mark: 0px;
 }
 
 :host([appearance=line]) .items > sui-node > [selected] {
-    box-shadow: inset var(--ui-border-width-thick) 0 0 var(--ui-color-text-base);
+    box-shadow: inset var(--ui-border-width-thick) 0 0 var(--tone, var(--ui-color-text-base));
 }
 
 :host([appearance=line][orientation=horizontal]:not([compact])) .items > sui-node > [selected] {
@@ -198,6 +198,6 @@
 }
 
 :host([appearance=pill]) .items > sui-node > [selected] {
-    background: var(--ui-color-surface-sunken);
+    background: var(--tone-soft, var(--ui-color-surface-sunken));
     border-radius: var(--ui-radius-full);
 }

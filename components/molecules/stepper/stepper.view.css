@@ -14,7 +14,7 @@
     padding: 0;
     color: var(--ui-color-text-base);
     font-family: var(--ui-text-body-family);
-    font-size: var(--ui-text-body-size);
+    font-size: calc(var(--ui-text-body-size) * var(--size-text-scale, 1));
     line-height: var(--ui-text-body-leading);
     list-style: none;
 }
@@ -75,7 +75,7 @@
 }
 
 .step[data-done] .connector {
-    background: var(--ui-stepper-selected-fill);
+    background: var(--tone, var(--ui-stepper-selected-fill));
 }
 
 :host([orientation=vertical]) .connector {
@@ -130,14 +130,14 @@
 }
 
 .step[data-current] .marker {
-    border-color: var(--ui-stepper-selected-fill);
-    box-shadow: 0 0 0 var(--ui-border-width-thin) var(--ui-stepper-selected-fill);
+    border-color: var(--tone, var(--ui-stepper-selected-fill));
+    box-shadow: 0 0 0 var(--ui-border-width-thin) var(--tone, var(--ui-stepper-selected-fill));
 }
 
 .step[data-done] .marker {
-    color: var(--ui-stepper-selected-on);
-    background: var(--ui-stepper-selected-fill);
-    border-color: var(--ui-stepper-selected-fill);
+    color: var(--tone-on, var(--ui-stepper-selected-on));
+    background: var(--tone, var(--ui-stepper-selected-fill));
+    border-color: var(--tone, var(--ui-stepper-selected-fill));
 }
 
 .button:disabled .marker {
@@ -157,13 +157,13 @@
 }
 
 :host([markers=dots]) .step[data-done] .marker {
-    background-color: var(--ui-stepper-selected-fill);
+    background-color: var(--tone, var(--ui-stepper-selected-fill));
     border-color: transparent;
 }
 
 :host([markers=dots]) .step[data-current] .marker {
     padding: calc(var(--ui-stepper-marker-size) / 5);
-    background-color: var(--ui-stepper-selected-fill);
+    background-color: var(--tone, var(--ui-stepper-selected-fill));
     border-color: transparent;
     box-shadow: none;
 }
@@ -220,4 +220,13 @@
     :host(:not([orientation=vertical], [overflow=scroll], [overflow=wrap])) .step[data-current] {
         flex: 1 1 auto;
     }
+}
+
+/* size: the markers follow the control height of the size, as the md token does */
+:host([size=sm]) {
+    --ui-stepper-marker-size: calc(var(--ui-size-control-sm) * 0.75);
+}
+
+:host([size=lg]) {
+    --ui-stepper-marker-size: calc(var(--ui-size-control-lg) * 0.75);
 }

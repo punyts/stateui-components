@@ -60,7 +60,7 @@
 }
 
 .toggle:checked {
-    background: var(--ui-field-selected-fill);
+    background: var(--tone, var(--ui-field-selected-fill));
 }
 
 .toggle:checked::after {

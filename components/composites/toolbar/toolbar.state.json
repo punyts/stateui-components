@@ -4,7 +4,7 @@
     "includes": ["strip"],
     "package": "core",
     "purposes": ["line up buttons and controls in a row", "hold the actions above a table", "align controls at the end of a dialog"],
-    "shared": { "density": {} },
+    "shared": { "density": {}, "elevation": {}, "corners": {} },
     "tokens": {
         "gap": "{space.gap.md}",
         "padding": "{space.inset.md}"

@@ -8,7 +8,7 @@
     max-inline-size: 100%;
     min-block-size: calc(var(--control-height, var(--ui-size-control-md)) * 0.75);
     border: var(--ui-border-width-thin) solid transparent;
-    border-radius: var(--ui-radius-full);
+    border-radius: var(--corner-radius, var(--ui-radius-md));
     background: var(--tone-soft);
     color: var(--tone);
     font-family: var(--ui-text-label-family);

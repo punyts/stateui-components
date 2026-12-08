@@ -7,7 +7,7 @@
 
 .nav {
     font-family: var(--ui-text-body-family);
-    font-size: var(--ui-text-body-size);
+    font-size: calc(var(--ui-text-body-size) * var(--size-text-scale, 1));
     line-height: var(--ui-text-body-leading);
     color: var(--ui-color-text-base);
 }

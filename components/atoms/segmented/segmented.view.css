@@ -18,7 +18,7 @@
     padding: calc(var(--ui-border-width-thin) * 2);
     background: var(--ui-color-surface-sunken);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-segmented-radius);
+    border-radius: var(--corner-radius, var(--ui-segmented-radius));
     font-family: var(--ui-text-label-family);
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-text-label-weight);
@@ -47,7 +47,7 @@
     font: inherit;
     background: transparent;
     border: 0;
-    border-radius: calc(var(--ui-segmented-radius) - var(--ui-border-width-thin) * 2);
+    border-radius: max(0px, calc(var(--corner-radius, var(--ui-segmented-radius)) - var(--ui-border-width-thin) * 2));
     cursor: pointer;
     anchor-name: --t;
     transition:
@@ -148,4 +148,11 @@
 
 :host([orientation=vertical]) .segment {
     justify-content: flex-start;
+}
+
+/* tone: the selected segment is filled in the tone; without one it is raised on the base surface */
+:host([tone]) .segment[aria-checked=true],
+:host([tone]) .segment[aria-pressed=true] {
+    color: var(--tone-on);
+    background: var(--tone);
 }

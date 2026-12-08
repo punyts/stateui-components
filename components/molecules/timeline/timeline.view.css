@@ -110,16 +110,16 @@
     color: var(--ui-color-text-muted);
 }
 
-/* Compact: smaller gaps, the text right under the title */
-:host([appearance=compact]) .event {
+/* density compact: smaller gaps, the text right under the title */
+:host([density=compact]) .event {
     padding-block-end: var(--ui-space-gap-sm);
 }
 
-:host([appearance=compact]) .event:last-child {
+:host([density=compact]) .event:last-child {
     padding-block-end: 0;
 }
 
-:host([appearance=compact]) .text {
+:host([density=compact]) .text {
     margin-block-start: 0;
     font-size: var(--ui-text-caption-size);
 }

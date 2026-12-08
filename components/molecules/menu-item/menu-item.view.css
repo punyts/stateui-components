@@ -11,12 +11,12 @@
     justify-content: center;
     gap: var(--item-gap, var(--ui-space-gap-md));
     inline-size: 100%;
-    min-block-size: var(--ui-menuitem-height);
+    min-block-size: var(--control-height, var(--ui-menuitem-height));
     margin: 0;
     padding-block: var(--ui-menuitem-padding-block);
     padding-inline: var(--ui-menuitem-padding-start) var(--ui-menuitem-padding-end);
     font-family: var(--ui-text-body-family);
-    font-size: var(--ui-menuitem-size);
+    font-size: calc(var(--ui-menuitem-size) * var(--size-text-scale, 1));
     font-weight: var(--ui-text-body-weight);
     line-height: var(--ui-text-body-leading);
     color: var(--ui-menuitem-color);
@@ -34,16 +34,16 @@
 
 :host([selected]) .item {
     font-weight: 600;
-    color: var(--ui-menuitem-selected-color);
-    background: var(--ui-menuitem-selected-fill);
-    box-shadow: inset var(--ui-menuitem-selected-mark) 0 0 var(--ui-menuitem-selected-color);
+    color: var(--tone, var(--ui-menuitem-selected-color));
+    background: var(--item-selected-fill, var(--tone-soft, var(--ui-menuitem-selected-fill)));
+    box-shadow: inset var(--item-selected-mark, var(--ui-menuitem-selected-mark)) 0 0 var(--tone, var(--ui-menuitem-selected-color));
 }
 
 .glyph {
     display: inline-flex;
     flex: none;
-    inline-size: var(--ui-size-icon-md);
-    block-size: var(--ui-size-icon-md);
+    inline-size: var(--icon-size, var(--ui-size-icon-md));
+    block-size: var(--icon-size, var(--ui-size-icon-md));
 }
 
 .glyph svg {

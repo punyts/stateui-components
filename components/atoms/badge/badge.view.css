@@ -8,7 +8,7 @@
     max-inline-size: 100%;
     padding: var(--ui-badge-padding-block) var(--ui-badge-padding-inline);
     border: var(--ui-border-width-thin) solid transparent;
-    border-radius: var(--ui-radius-full);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     background: var(--tone-soft);
     color: var(--tone);
     font-family: var(--ui-text-label-family);

@@ -40,7 +40,7 @@
 }
 
 .radio:checked {
-    border-color: var(--ui-field-selected-fill);
+    border-color: var(--tone, var(--ui-field-selected-fill));
 }
 
 .radio:checked::after {
@@ -48,7 +48,7 @@
     position: absolute;
     inset: 22%;
     border-radius: 50%;
-    background: var(--ui-field-selected-fill);
+    background: var(--tone, var(--ui-field-selected-fill));
 }
 
 .radio:focus-visible {
@@ -119,8 +119,8 @@
 }
 
 :host([appearance="card"]) .option:has(.radio:checked) {
-    border-color: var(--ui-field-selected-fill);
-    box-shadow: inset 0 0 0 var(--ui-control-border) var(--ui-field-selected-fill);
+    border-color: var(--tone, var(--ui-field-selected-fill));
+    box-shadow: inset 0 0 0 var(--ui-control-border) var(--tone, var(--ui-field-selected-fill));
 }
 
 :host([appearance="card"]) .text {

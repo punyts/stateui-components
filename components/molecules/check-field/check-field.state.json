@@ -13,7 +13,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "size": { "default": "md" }, "density": {} },
+    "shared": { "size": { "default": "md" }, "density": {}, "tone": {} },
     "properties": {
         "checked": { "type": "boolean", "default": false, "description": "Whether the box is ticked; this is the value of the field" },
         "appearance": { "type": "string", "values": ["plain", "card"], "default": "plain", "reflect": true, "description": "How the field looks: plain a box beside its label, card a bordered choice card that toggles on a press anywhere on it" },

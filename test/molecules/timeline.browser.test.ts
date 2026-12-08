@@ -72,14 +72,14 @@ describe('timeline in Chromium', () => {
         expect(part(mounted.element, '.empty')?.textContent).toBe('Nothing has happened yet');
     });
 
-    it('should reflect the compact appearance and tighten the gap between events', () => {
+    it('should reflect density compact and tighten the gap between events', () => {
         // Arrange
         const comfortable = mountComponent('timeline', { entries: history });
-        const compact = mountComponent('timeline', { entries: history, appearance: 'compact' });
+        const compact = mountComponent('timeline', { entries: history, density: 'compact' });
         const gap = (element: Element): number => parseFloat(getComputedStyle(all(element, '.event')[0] as Element).paddingBlockEnd);
 
         // Assert
-        expect(compact.element.getAttribute('appearance')).toBe('compact');
+        expect(compact.element.getAttribute('density')).toBe('compact');
         expect(gap(compact.element)).toBeLessThan(gap(comfortable.element));
     });
 
