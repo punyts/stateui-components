@@ -1,8 +1,9 @@
 import { report } from '@punyts/core';
-import { StreamError } from '@punyts/stateui-app';
-import type { ReadStream } from '@punyts/stateui-app';
+import { TransferError } from '@punyts/stateui-app';
+import type { OpenMediaWindow } from '@punyts/stateui-app';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
+import { fakeMediaWindows, recordOf } from '../harness/fakeStreams.js';
 
 const host = (element: Element): HTMLElement => element.shadowRoot?.querySelector('.scene') as HTMLElement;
 const fallback = (element: Element): HTMLElement => element.shadowRoot?.querySelector('.fallback') as HTMLElement;
@@ -155,47 +156,42 @@ describe('scene3d model files (G3.7b) in Chromium, with a fake chunk', () => {
     });
 
     /** Mounts a scene whose fake chunk keeps the options it was made with */
-    async function mountWithOptions(readFile?: ReadStream): Promise<{ options: Record<string, unknown> }> {
+    async function mountWithOptions(readFile?: OpenMediaWindow, data: Record<string, unknown> = {}): Promise<{ options: Record<string, unknown> }> {
         const made: { options: Record<string, unknown> } = { options: {} };
         const create = (_: Element, options: Record<string, unknown>) => {
             made.options = options;
             return fakeScene().create();
         };
         remove = fakeChunk(() => Promise.resolve({ version: '0.0.0', createScene3d: create }));
-        mountComponent('scene3d', {}, { hooks: readFile === undefined ? {} : { readStream: readFile } });
+        mountComponent('scene3d', {}, { hooks: readFile === undefined ? {} : { openMediaWindow: readFile }, data });
         await settle();
         return made;
     }
 
-    it('should give the scene a readFile that reads the stream of a record by the path in its id through ui-stream-read', async () => {
+    it('should give the scene a readFile that reads the bytes of a record by the path in its id, opening a window for its references', async () => {
         // Arrange
-        const reads: string[] = [];
         const bytes = new Uint8Array([103, 108, 84, 70]).buffer;
-        const source = `sha256:${'a'.repeat(64)}`;
-        const { options } = await mountWithOptions(async (path) => {
-            reads.push(path);
-            if (path !== '$.data.chair') throw new StreamError('not_found', 'no such file');
-            return { record: { type: 'model/gltf-binary', size: 4, source, name: 'chair.glb' }, data: bytes };
-        });
+        const windows = fakeMediaWindows({ chair: bytes });
+        const { options } = await mountWithOptions(windows.openMediaWindow, { chair: recordOf('chair', 'model/gltf-binary', 4, 'chair.glb') });
         const readFile = options.readFile as (id: string, signal: AbortSignal) => Promise<ArrayBuffer>;
 
         // Act
-        const data = await readFile(`$.data.chair#${source}`, new AbortController().signal);
-        const missing = await readFile(`$.data.gone#${source}`, new AbortController().signal).catch((error: unknown) => error);
+        const data = await readFile('$.data.chair#4.1.x', new AbortController().signal);
+        const missing = await readFile('$.data.gone#4.1.x', new AbortController().signal).catch((error: unknown) => error);
 
         // Assert
-        expect(reads).toEqual(['$.data.chair', '$.data.gone']);
+        expect(windows.paths).toEqual(['$.data.chair']);
         expect(new Uint8Array(data)).toEqual(new Uint8Array(bytes));
         expect((missing as { code?: string }).code).toBe('not_found');
     });
 
-    it('should read offline when the host has no readFile hook', async () => {
+    it('should read offline when the host opens no windows', async () => {
         // Arrange
-        const { options } = await mountWithOptions();
+        const { options } = await mountWithOptions(undefined, { chair: recordOf('chair', 'model/gltf-binary', 4, 'chair.glb') });
         const readFile = options.readFile as (id: string, signal: AbortSignal) => Promise<ArrayBuffer>;
 
         // Act
-        const error = await readFile('chair', new AbortController().signal).catch((caught: unknown) => caught);
+        const error = await readFile('$.data.chair#4.1.x', new AbortController().signal).catch((caught: unknown) => caught);
 
         // Assert
         expect(error).toEqual({ code: 'offline' });

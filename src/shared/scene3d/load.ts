@@ -30,7 +30,7 @@ export function isScene3dChunk(value: unknown): value is Scene3dChunk {
 
 /**
  * Asks for the 3D renderer chunk with the bubbling, composed `ui-load-3d` event raised on `target`, in the request
- * shape of `ui-stream-read` (`detail.respond(promise)`). The promise rejects with a `Load3dFailure`: `offline` when
+ * shape of `ui-media-upload` (`detail.respond(promise)`). The promise rejects with a `Load3dFailure`: `offline` when
  * nothing answers (a host without the hook), `failed` when the hook's promise rejects (a missing chunk, a script
  * error, the timeout), `invalid` when it resolves to something that is not the chunk's global
  */

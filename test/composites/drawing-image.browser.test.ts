@@ -1,14 +1,14 @@
 import { report } from '@punyts/core';
-import { StreamError } from '@punyts/stateui-app';
-import type { ReadStream } from '@punyts/stateui-app';
+import { TransferError } from '@punyts/stateui-app';
+import type { OpenMediaWindow } from '@punyts/stateui-app';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
-import { fakeReadStream, recordOf } from '../harness/fakeStreams.js';
+import { fakeMediaWindows, recordOf } from '../harness/fakeStreams.js';
 import type { MountedComponent, NodeState } from '../harness/createMountComponent.js';
 
 /*
  * drawImage (G1.9b of the graphics epic 1): a picture from a stored stream (`data:` URLs are refused), in both
- * renderers. A file is read through the host's `readStream` hook (a fake here); SVG shows it as a `data:` URL built from
+ * renderers. A file is read through the host's `openMediaWindow` hook (a fake here); SVG shows it as a `data:` URL built from
  * the bytes, canvas draws the decoded bitmap. The drawing stays pending until its pictures are decoded.
  */
 
@@ -44,10 +44,10 @@ async function png(width: number, height: number): Promise<ArrayBuffer> {
 
 const referenceOf = (id: string, type = 'image/png') => recordOf(id, type, 1, 'plan.png');
 
-/** A `readStream` hook over a map of stored files; an id it does not hold rejects with `not_found`. `gate` holds the answers back */
+/** A `openMediaWindow` hook over a map of stored files; an id it does not hold rejects with `not_found`. `gate` holds the answers back */
 function fakeRead(files: Map<string, ArrayBuffer>, gate: Promise<void> = Promise.resolve()) {
-    const { readStream, reads } = fakeReadStream(files, gate);
-    return { readFile: readStream, reads };
+    const { openMediaWindow, reads } = fakeMediaWindows(files, gate);
+    return { readFile: openMediaWindow, reads };
 }
 
 /** Waits until the drawing says it is drawn (`data-render="ready"`), at most 100 frames */
@@ -61,8 +61,8 @@ async function drawn(mounted: MountedComponent): Promise<void> {
 }
 
 /** Mounts a 200 by 100 drawing (a drawing unit is a CSS pixel) with these shapes, without waiting for it */
-function mountDrawing(renderer: 'svg' | 'canvas', children: NodeState, readFile?: ReadStream): MountedComponent {
-    const mounted = mountComponent('drawing', { renderer, viewBox: { x: 0, y: 0, width: 200, height: 100 }, children }, { hooks: readFile === undefined ? {} : { readStream: readFile } });
+function mountDrawing(renderer: 'svg' | 'canvas', children: NodeState, readFile?: OpenMediaWindow): MountedComponent {
+    const mounted = mountComponent('drawing', { renderer, viewBox: { x: 0, y: 0, width: 200, height: 100 }, children }, { hooks: readFile === undefined ? {} : { openMediaWindow: readFile } });
     mounted.host.style.width = '200px';
     (mounted.element as HTMLElement).style.setProperty('--ui-drawing-height', '100px');
     return mounted;
@@ -219,7 +219,7 @@ describe.each(['svg', 'canvas'] as const)('drawImage with the %s renderer in Chr
         const mounted = mountComponent(
             'drawing',
             { renderer, viewBox: { x: 0, y: 0, width: 200, height: 100 }, children: { plan: { component: 'drawImage', '<-src': '$.data.src', width: 20, height: 20 } } },
-            { hooks: { readStream: read.readFile }, data: { src: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' } }
+            { hooks: { openMediaWindow: read.readFile }, data: { src: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' } }
         );
 
         // Act
@@ -227,7 +227,7 @@ describe.each(['svg', 'canvas'] as const)('drawImage with the %s renderer in Chr
 
         // Assert
         expect(calls(error, 'SUI-RUN-DRAW')[0]?.[1]).toMatchObject({ path: `${ROOT}.plan` });
-        expect(String(calls(error, 'SUI-RUN-DRAW')[0]?.[0])).toContain('property "src" is not the stream record of a png, jpeg, gif or webp file');
+        expect(String(calls(error, 'SUI-RUN-DRAW')[0]?.[0])).toContain('property "src" is not the media record of a png, jpeg, gif or webp file');
         expect(read.reads).toEqual([]);
     });
 });

@@ -8,22 +8,27 @@ import {
     effectiveMaxSize,
     formatBytes,
     isFileRecord,
-    isStreamRecord,
+    isMediaRecord,
     mediaTypeOf,
     percentOf,
-    readStream,
-    streamErrorCode,
-    streamUrlOf,
+    inlineBytes,
+    mediaErrorCode,
+    mediaIdentity,
+    mediaUrlOf,
+    readMedia,
     typeFromName,
-    uploadStream
+    uploadMedia,
+    windowRanges
 } from './files.js';
 
-const SOURCE = `sha256:${'a'.repeat(64)}`;
+const HASH = 'a'.repeat(64);
+const reference = (size: number) => ({ '@bytes': HASH, size });
+const inline = { type: 'image/png', codec: '', size: 2, segments: { s0: { at: 0, bytes: 'AQ' }, s1: { at: 1, bytes: 'Ag' } } };
 
 /** An event target that answers the stream events the way the dispatcher does, with `answer` */
 function answering(answer: (detail: Record<string, unknown>) => unknown): EventTarget {
     const target = new EventTarget();
-    for (const name of ['ui-stream-upload', 'ui-stream-read', 'ui-stream-url']) {
+    for (const name of ['ui-media-upload', 'ui-media-window', 'ui-media-url']) {
         target.addEventListener(name, (event) => {
             const detail = (event as CustomEvent<Record<string, unknown>>).detail;
             (detail.respond as (value: unknown) => void)(answer(detail));
@@ -100,49 +105,110 @@ describe('file field helpers', () => {
         expect(acceptAttribute(['model/gltf-binary'])).toBe('model/gltf-binary,.glb');
     });
 
-    it('should recognise a stream record and an imported text record, and refuse an old reference', () => {
+    it('should recognise a media record and an imported text record, and refuse a stream record', () => {
         // Assert
-        expect(isStreamRecord({ type: 'image/png', size: 1, source: SOURCE, name: 'a.png' })).toBe(true);
-        expect(isStreamRecord({ type: 'text/plain', size: 1, content: 'x' })).toBe(false);
+        expect(isMediaRecord(inline)).toBe(true);
+        expect(isMediaRecord({ type: 'image/png', size: 1, source: `sha256:${HASH}`, name: 'a.png' })).toBe(false);
+        expect(isMediaRecord({ type: 'text/plain', size: 1, content: 'x' })).toBe(false);
         expect(isFileRecord({ type: 'text/plain', size: 1, content: 'x' })).toBe(true);
-        expect(isFileRecord({ type: 'image/png', size: 1, source: SOURCE })).toBe(true);
+        expect(isFileRecord(inline)).toBe(true);
         expect(isFileRecord({ id: 'f1', name: 'a.txt', size: 1, type: 'text/plain' })).toBe(false);
         expect(isFileRecord(null)).toBe(false);
     });
 
-    it('should ask for a stream URL, a read and an upload by path with the stream events', async () => {
+    it('should join the text of a record, and give nothing while a value is a reference', () => {
+        // Act
+        const joined = inlineBytes({ ...inline, init: 'AA' });
+        const referenced = inlineBytes({ ...inline, segments: { s0: { at: 0, bytes: reference(1) } } });
+
+        // Assert
+        expect([...new Uint8Array(joined as ArrayBuffer)]).toEqual([0, 1, 2]);
+        expect(referenced).toBeUndefined();
+    });
+
+    it('should plan windows over the referenced segments, at most the given number each', () => {
         // Arrange
-        const record = { type: 'image/png', size: 1, source: SOURCE };
+        const segments = Object.fromEntries(Array.from({ length: 6 }, (_, index) => [`s${index}`, { at: index, bytes: index === 0 || index === 2 ? 'AQ' : reference(1) }]));
+        const record = { type: 'video/webm', codec: 'vp9', size: 6, segments };
+
+        // Act and Assert
+        expect(windowRanges(record, 64)).toEqual([{ from: 's1', count: 5 }]);
+        expect(windowRanges(record, 2)).toEqual([
+            { from: 's1', count: 1 },
+            { from: 's3', count: 2 },
+            { from: 's5', count: 1 }
+        ]);
+        expect(windowRanges(inline)).toEqual([]);
+        expect(windowRanges({ ...inline, init: reference(1) })).toEqual([{ from: 's0', count: 1 }]);
+    });
+
+    it('should give a record an identity that changes with its bytes and holds no #', () => {
+        // Act
+        const first = mediaIdentity(inline);
+        const other = mediaIdentity({ ...inline, segments: { s0: { at: 0, bytes: reference(1) } } });
+
+        // Assert
+        expect(first).toBe('2.2.AQ');
+        expect(other).toBe(`2.1.${HASH}`);
+        expect(first.includes('#')).toBe(false);
+    });
+
+    it('should ask for a URL and an upload by path with the media events', async () => {
+        // Arrange
         const seen: Record<string, unknown>[] = [];
         const target = answering((detail) => {
             seen.push(detail);
-            if ('file' in detail) return Promise.resolve({ path: `${detail.path as string}.0`, record });
-            if ('signal' in detail) return Promise.resolve({ record, data: new ArrayBuffer(1) });
+            if ('file' in detail) return Promise.resolve({ path: `${detail.path as string}.0`, record: inline });
             return `https://host/${detail.path as string}`;
         });
         const onProgress = vi.fn();
-        const signal = new AbortController().signal;
 
         // Act
-        const url = streamUrlOf(target, '$.data.a.photo');
-        const read = await readStream(target, '$.data.a.photo', signal);
-        const uploaded = await uploadStream(target, '$.data.a.photos', new File(['a'], 'a.png'), { onProgress });
+        const url = mediaUrlOf(target, '$.data.a.photo');
+        const uploaded = await uploadMedia(target, '$.data.a.photos', new File(['a'], 'a.png'), { onProgress });
 
         // Assert
         expect(url).toBe('https://host/$.data.a.photo');
-        expect(read.record).toEqual(record);
-        expect(uploaded).toEqual({ path: '$.data.a.photos.0', record });
-        expect(seen[2]).toMatchObject({ path: '$.data.a.photos', onProgress });
+        expect(uploaded).toEqual({ path: '$.data.a.photos.0', record: inline });
+        expect(seen[1]).toMatchObject({ path: '$.data.a.photos', onProgress });
     });
 
-    it('should treat an unanswered stream event as offline or no URL', async () => {
+    it('should read a record held as text without a window, and open one for its references', async () => {
+        // Arrange
+        const state: Record<string, unknown> = { '$.data.a': inline, '$.data.b': { ...inline, segments: { s0: { at: 0, bytes: reference(1) }, s1: { at: 1, bytes: 'Ag' } } } };
+        const reader = { get: <T>(path: string): T => state[path] as T };
+        const opened: unknown[] = [];
+        const closed: string[] = [];
+        const target = new EventTarget();
+        target.addEventListener('ui-media-window', (event) => {
+            const detail = (event as CustomEvent<{ path: string; from: string; count: number; respond(window: unknown): void }>).detail;
+            opened.push([detail.path, detail.from, detail.count]);
+            state['$.data.b'] = inline;
+            detail.respond({ ready: Promise.resolve(), move: () => Promise.resolve(), close: () => closed.push(detail.path) });
+        });
+        const signal = new AbortController().signal;
+
+        // Act
+        const held = await readMedia(target, reader, '$.data.a', signal);
+        const windowed = await readMedia(target, reader, '$.data.b', signal);
+
+        // Assert
+        expect([...new Uint8Array(held.data)]).toEqual([1, 2]);
+        expect([...new Uint8Array(windowed.data)]).toEqual([1, 2]);
+        expect(opened).toEqual([['$.data.b.segments', 's0', 1]]);
+        expect(closed).toEqual(['$.data.b.segments']);
+    });
+
+    it('should treat an unanswered media event as offline or no URL, and a missing record as not found', async () => {
         // Arrange
         const target = new EventTarget();
+        const reader = { get: <T>(path: string): T => (path === '$.data.a' ? { ...inline, segments: { s0: { at: 0, bytes: reference(1) } } } : undefined) as T };
 
         // Act and Assert
-        expect(streamUrlOf(target, '$.data.a')).toBeUndefined();
-        await expect(readStream(target, '$.data.a', new AbortController().signal)).rejects.toEqual({ code: 'offline' });
-        await expect(uploadStream(target, '$.data.a', new File(['a'], 'a.png'))).rejects.toEqual({ code: 'offline' });
+        expect(mediaUrlOf(target, '$.data.a')).toBeUndefined();
+        await expect(readMedia(target, reader, '$.data.a', new AbortController().signal)).rejects.toEqual({ code: 'offline' });
+        await expect(readMedia(target, reader, '$.data.b', new AbortController().signal)).rejects.toEqual({ code: 'not_found' });
+        await expect(uploadMedia(target, '$.data.a', new File(['a'], 'a.png'))).rejects.toEqual({ code: 'offline' });
     });
 
     it('should format sizes in the locale and percent as a whole number', () => {
@@ -158,10 +224,10 @@ describe('file field helpers', () => {
 
     it('should read the code of a rejected upload or read and use internal for anything else', () => {
         // Assert
-        expect(streamErrorCode({ code: 'quota' })).toBe('quota');
-        expect(streamErrorCode({ code: 'refused' })).toBe('refused');
-        expect(streamErrorCode({ code: 'weird' })).toBe('internal');
-        expect(streamErrorCode(new Error('x'))).toBe('internal');
-        expect(streamErrorCode(undefined)).toBe('internal');
+        expect(mediaErrorCode({ code: 'quota' })).toBe('quota');
+        expect(mediaErrorCode({ code: 'refused' })).toBe('refused');
+        expect(mediaErrorCode({ code: 'weird' })).toBe('internal');
+        expect(mediaErrorCode(new Error('x'))).toBe('internal');
+        expect(mediaErrorCode(undefined)).toBe('internal');
     });
 });

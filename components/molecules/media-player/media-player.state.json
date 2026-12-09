@@ -16,7 +16,7 @@
     },
     "properties": {
         "src": { "type": "url", "default": "", "description": "The address of the media, an https URL or a path of the app; anything else plays nothing; file wins when set" },
-        "file": { "type": "object", "default": {}, "description": "A stream record of a video or audio file the app holds, usually linked; played in place of src" },
+        "file": { "type": "object", "default": {}, "description": "A media record of a video or audio file the app holds, usually linked; played in place of src through Media Source Extensions, following its segments while it is live" },
         "kind": { "type": "string", "values": ["video", "audio"], "default": "video", "reflect": true, "description": "What is played: video shows the picture with a full-screen button, audio only the controls" },
         "poster": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" }, "description": "The picture a video shows before it plays, an https or SVG data URL" },
         "tracks": {

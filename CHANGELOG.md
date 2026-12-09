@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **mediaPlayer plays media records through Media Source Extensions.** Breaking. With `ManagedMediaSource`, else
+  `MediaSource`, it keeps a window of about 4 segments around the playhead (`src/shared/media/mse.ts`), follows a live
+  record as segments arrive, and falls back to the record's `/paths` URL, or a `blob:` URL of inline bytes. Tests:
+  `src/shared/media/mse.test.ts`, `test/molecules/media-player.browser.test.ts`.
+- **Every file component works on media records.** Breaking. `fileField`, `paintField`, `richText`, drawing images,
+  `model`/`mesh` GLB loads (all segments joined), the GLB export and the scene's recording read a record's bytes
+  through segment windows (`readMedia`) and upload with `uploadMedia`; the `src`/`map`/`file` validators are
+  `media`. The scene's recording publishes live through `publishLive`. Tests: `src/shared/field/files.test.ts`,
+  `test/composites/scene3d.browser.test.ts`, `test/molecules/file-field.browser.test.ts`.
 - **The screen patterns and composed components leave the library.** Breaking. `patterns/` and
   `components/composed/` are removed: both are parts of the library owner now (stateui-mcp's `library:build`). The build
   passes no `patternsDir`; the catalog tests expect no composed component, and the pattern and composed browser suites

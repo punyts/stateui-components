@@ -1,12 +1,13 @@
 import type { JsonValue } from '@punyts/stateui-app/core';
-import { MAX_FILE_SIZE, isStreamRecord, streamErrorCode } from '../field/files.js';
-import type { StreamRecord, Uploaded } from '../field/files.js';
+import { mediaErrorCode } from '../field/files.js';
+import type { MediaRecord } from '../field/files.js';
 import { exportFileName, requestToken } from './glbExport.js';
 
 // The scene3d's video recording (docs/design/stateui-mesh-editor.md, V7): when `recordRequest` changes to a value that
 // is set and differs from `recorded.request`, the scene's canvas is recorded for the request's `seconds` as a WebM
-// video with the browser's MediaRecorder, uploaded to `recorded.file` through the host's `upload` hook, and its stream
-// record is recorded in `recorded`. It runs in the page, outside the 3D runtime chunk
+// video with the browser's MediaRecorder and published live (R4) as the media record at `recorded.file`: `init` once,
+// then each segment as the recorder makes it, `live: true` until the recording ends. `recorded.request` is written
+// last. It runs in the page, outside the 3D runtime chunk
 
 /** The media type of a recording */
 export const VIDEO_FILE_TYPE = 'video/webm';
@@ -31,39 +32,21 @@ export interface SceneRecordingHost {
     title(): JsonValue | undefined;
     /** The scene's canvas, undefined before the scene is made and after it is disposed */
     canvas(): HTMLCanvasElement | undefined;
-    upload(file: File, signal: AbortSignal): Promise<Uploaded>;
+    /**
+     * Publishes the stream live as the media record at `recorded.file` (the runtime's `publishLive`), stopping when
+     * `signal` aborts; resolves with the record once it is a recording, rejects with `{ code }`
+     */
+    publish(stream: MediaStream, name: string, signal: AbortSignal): Promise<MediaRecord>;
+    /** Writes `recorded` whole: `{}` before a recording, `{ request, error }` after a failed one */
     write(value: JsonValue): void;
-    raise(file: StreamRecord): void;
+    /** Writes `recorded.request` once the recording is done, so a reload does not record it again */
+    done(request: JsonValue): void;
+    raise(file: MediaRecord): void;
 }
 
-/** Records a canvas for `seconds`; rejects with `{ code: 'unsupported_type' }` without MediaRecorder or WebM */
-function record(canvas: HTMLCanvasElement, seconds: number, signal: AbortSignal): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-        const type = ['video/webm;codecs=vp9', 'video/webm'].find((candidate) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(candidate));
-        if (type === undefined || typeof canvas.captureStream !== 'function') {
-            reject({ code: 'unsupported_type' });
-            return;
-        }
-        const stream = canvas.captureStream(CAPTURE_FPS);
-        const recorder = new MediaRecorder(stream, { mimeType: type });
-        const parts: Blob[] = [];
-        const stop = (): void => {
-            if (recorder.state !== 'inactive') recorder.stop();
-        };
-        recorder.ondataavailable = (event) => {
-            if (event.data.size > 0) parts.push(event.data);
-        };
-        recorder.onstop = () => {
-            clearTimeout(timer);
-            signal.removeEventListener('abort', stop);
-            for (const track of stream.getTracks()) track.stop();
-            resolve(new Blob(parts, { type: VIDEO_FILE_TYPE }));
-        };
-        recorder.onerror = () => reject({ code: 'internal' });
-        signal.addEventListener('abort', stop);
-        recorder.start(1000);
-        const timer = setTimeout(stop, seconds * 1000);
-    });
+/** True when the browser records the canvas as WebM */
+function canRecord(canvas: HTMLCanvasElement): boolean {
+    return typeof MediaRecorder !== 'undefined' && typeof canvas.captureStream === 'function' && ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].some((type) => MediaRecorder.isTypeSupported(type));
 }
 
 /** Runs one recording per new request; a changed request stops the running one */
@@ -106,19 +89,29 @@ export class SceneRecording {
                 this.running = undefined;
                 return;
             }
-            const video = await record(canvas, recordSeconds(request), signal);
+            if (!canRecord(canvas)) throw { code: 'unsupported_type' };
+            const name = exportFileName(this.host.title()).replace(/.glb$/, '.webm');
+            const stream = canvas.captureStream(CAPTURE_FPS);
+            const stop = new AbortController();
+            const timer = setTimeout(() => stop.abort(), recordSeconds(request) * 1000);
+            const ended = (): void => stop.abort();
+            signal.addEventListener('abort', ended, { once: true });
+            this.host.write({});
+            let file: MediaRecord;
+            try {
+                file = await this.host.publish(stream, name, stop.signal);
+            } finally {
+                clearTimeout(timer);
+                signal.removeEventListener('abort', ended);
+                for (const track of stream.getTracks()) track.stop();
+            }
             if (signal.aborted) return;
-            if (video.size > MAX_FILE_SIZE) throw { code: 'too_large' };
-            const name = exportFileName(this.host.title()).replace(/\.glb$/, '.webm');
-            const result = await this.host.upload(new File([video], name, { type: VIDEO_FILE_TYPE }), signal);
-            if (signal.aborted) return;
-            if (!isStreamRecord(result.record)) throw { code: 'internal' };
-            const file: StreamRecord = { ...result.record };
-            finish({ request, file: { ...file } });
+            if (this.running?.abort === abort) this.running = undefined;
+            this.host.done(request);
             this.host.raise(file);
         } catch (error) {
             if (signal.aborted) return;
-            finish({ request, error: streamErrorCode(error) });
+            finish({ request, error: mediaErrorCode(error) });
         }
     }
 }

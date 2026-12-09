@@ -1,8 +1,8 @@
 import { report } from '@punyts/core';
-import type { ReadStream } from '@punyts/stateui-app';
+import type { OpenMediaWindow } from '@punyts/stateui-app';
 import { afterEach, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
-import { recordOf } from '../harness/fakeStreams.js';
+import { fakeMediaWindows, recordOf } from '../harness/fakeStreams.js';
 import type { MountedComponent } from '../harness/createMountComponent.js';
 import { isScene3dChunk } from '../../src/shared/scene3d/load.js';
 import type { Scene3dChunk } from '../../src/shared/scene3d/load.js';
@@ -29,8 +29,8 @@ function answerWith(chunk: unknown): () => void {
     return () => document.removeEventListener('ui-load-3d', listener);
 }
 
-/** A `readStream` hook that answers the fixture for any path */
-const readFile: ReadStream = async () => ({ record: { ...reference }, data: fixture() });
+/** An `openMediaWindow` hook that writes the fixture's text for the model's record */
+const readFile: OpenMediaWindow = (path, from, count) => fakeMediaWindows({ [MODEL_ID]: fixture() }).openMediaWindow(path, from, count);
 
 /** The number of red pixels on the row of the canvas a fraction of its height from the top, read in the task of the frame */
 function redOnRow(element: Element, fy: number): number {
@@ -48,7 +48,7 @@ function redOnRow(element: Element, fy: number): number {
 /** Mounts a scene and waits until its first frame is on screen */
 function mountReady(state: Record<string, unknown>, motion?: string): Promise<MountedComponent> {
     return new Promise((resolve, reject) => {
-        const mounted = mountComponent('scene3d', state, { hooks: { readStream: readFile }, ...(motion === undefined ? {} : { motion }) });
+        const mounted = mountComponent('scene3d', state, { hooks: { openMediaWindow: readFile }, ...(motion === undefined ? {} : { motion }) });
         const timer = setTimeout(() => reject(new Error(`the scene is still ${mounted.element.getAttribute('data-render')}`)), 8000);
         const observer = new MutationObserver(() => {
             if (mounted.element.getAttribute('data-render') !== 'ready') return;

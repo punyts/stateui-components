@@ -18,7 +18,7 @@ const CAPTIONS = '/test/fixtures/captions.en.vtt';
 /** A path the test server does not serve, as a file URL whose grant ran out answers */
 const MISSING = '/test/fixtures/missing-clip.wav';
 /** A stored file's reference, as a fileField writes it */
-const CLIP = { type: 'audio/wav', size: 64044, source: `sha256:${'0b6e8c1a'.repeat(8)}`, name: 'briefing.wav' };
+const CLIP = { type: 'audio/wav', size: 64044, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': '0b6e8c1a'.repeat(8), size: 1 } } }, name: 'briefing.wav' };
 
 describe('mediaPlayer in Chromium', () => {
     afterEach(() => {
@@ -98,16 +98,16 @@ describe('mediaPlayer in Chromium', () => {
         expect(part<HTMLButtonElement>(mounted.element, '.play').disabled).toBe(true);
     });
 
-    it('should play a stream record at the URL the host gives for its path, and play nothing without a host that gives one', async () => {
+    it('should play a media record at the URL the host gives for its path, and play nothing without a host that gives one', async () => {
         // Arrange
         const asked: string[] = [];
-        const streamUrl = (path: string): string | undefined => {
+        const mediaUrl = (path: string): string | undefined => {
             asked.push(path);
             return path === '$.app.file' ? SILENCE : undefined;
         };
 
         // Act
-        const mounted = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP, src: 'https://example.com/other.mp3' }, { hooks: { streamUrl } });
+        const mounted = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP, src: 'https://example.com/other.mp3' }, { hooks: { mediaUrl } });
         await until(() => mounted.store.get('$.app.duration') === 4);
         const bare = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP });
 
@@ -121,9 +121,9 @@ describe('mediaPlayer in Chromium', () => {
     it('should ask for a failed file URL once more and play on, and show the failure when the URL stays the same', async () => {
         // Arrange
         let answer = MISSING;
-        const streamUrl = (): string => answer;
-        const mounted = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP }, { hooks: { streamUrl } });
-        const stuck = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP }, { hooks: { streamUrl: () => MISSING } });
+        const mediaUrl = (): string => answer;
+        const mounted = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP }, { hooks: { mediaUrl } });
+        const stuck = mountComponent('mediaPlayer', { kind: 'audio', file: CLIP }, { hooks: { mediaUrl: () => MISSING } });
 
         // Act
         answer = SILENCE;

@@ -820,7 +820,7 @@ describe('pickers', () => {
 });
 
 describe('images', () => {
-    const photo = { type: 'image/png', size: 2048, source: `sha256:${'f1'.repeat(32)}`, name: 'photo.png' };
+    const photo = { type: 'image/png', codec: '', size: 2048, name: 'photo.png', segments: { s0: { at: 0, bytes: { '@bytes': 'f1'.repeat(32), size: 2048 } } } };
     const image = (key: string, order: string, extra: Partial<Block> = {}): KeyedBlock => block(key, order, { type: 'image', file: photo, ...extra });
 
     it('should put an image after the block and the caret in a paragraph after it', () => {

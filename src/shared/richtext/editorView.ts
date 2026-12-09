@@ -1,3 +1,4 @@
+import { mediaIdentity } from '../field/files.js';
 import { LIST_TYPES, plainText } from './model.js';
 import type { KeyedBlock, Run } from './model.js';
 import { imageFigure, markedNode, mentionNode, tableElement } from './render.js';
@@ -200,7 +201,7 @@ function shownIn(block: KeyedBlock, show: CommentShow): string {
 }
 
 const signatureOf = (block: KeyedBlock, number: number | undefined, show: CommentShow): string =>
-    JSON.stringify([block.type, block.level, block.indent, block.checked, block.language, block.runs, block.rows, block.align, block.file?.source, block.alt, block.caption, block.width, number, shownIn(block, show)]);
+    JSON.stringify([block.type, block.level, block.indent, block.checked, block.language, block.runs, block.rows, block.align, block.file === undefined ? undefined : mediaIdentity(block.file), block.alt, block.caption, block.width, number, shownIn(block, show)]);
 
 /** The selection a shadow root holds: Chromium answers it on the root; elsewhere the document's composed range is read */
 function shadowSelection(root: HTMLElement): { anchorNode: Node | null; anchorOffset: number; focusNode: Node | null; focusOffset: number } | null {

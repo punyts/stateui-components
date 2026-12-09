@@ -14,7 +14,7 @@ export interface RichTextRenderOptions {
     /** Added to a heading's level: with 1, a level 1 heading is an `h2`. The result is at most 6 */
     headingOffset: number;
     /**
-     * The URL the stream of an image block is read from (the runtime's `streamUrl` hook for the state path of the block's
+     * The URL the bytes of an image block is read from (the runtime's `mediaUrl` hook for the state path of the block's
      * `file`), by the block's key; an image without one is drawn as its alt text
      */
     imageUrl?: (key: string) => string | undefined;

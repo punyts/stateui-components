@@ -1,9 +1,10 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
 import { buildError } from '@punyts/stateui-app';
+import { publishLive } from '@punyts/stateui-app/live';
 import type { JsonValue } from '@punyts/stateui-app/core';
 import { resolveColor } from '../shared/drawing/paint.js';
-import { readStream, uploadStream } from '../shared/field/files.js';
+import { readMedia, uploadMedia } from '../shared/field/files.js';
 import { isReducedMotion } from '../shared/drawing/scheduler.js';
 import { requestScene3dChunk } from '../shared/scene3d/load.js';
 import { Repeat3dFeeder } from '../shared/scene3d/repeat.js';
@@ -82,16 +83,17 @@ const THEME_PATHS = ['$.theme.active', '$.theme.active.$all'];
  * `children` that is not a 3D node the renderer draws is reported once as `SUI-RUN-3D` at its own path, and the other
  * nodes draw.
  *
- * A `model`'s GLB file (G3.7b) is a stream record in `src`, read by the controller for the scene (its `readFile`
- * option) by the resolved state path of the record with the bubbling `ui-stream-read` event (`readStream`, as
- * `drawImage` reads its picture), since the chunk has no access to the store or the host. The tree hands the chunk
- * each record as `{ id: '<path>#<source>', type, size }` (`asChunkFile` of `tree.ts`); the scene parses the bytes. A `model` whose `src` is empty or whose file cannot be read draws nothing
+ * A `model`'s GLB file (G3.7b) is a media record in `src`, read by the controller for the scene (its `readFile`
+ * option) by the resolved state path of the record: all its segments joined into one buffer (`readMedia`, which opens
+ * windows with the bubbling `ui-media-window` event for segments the store holds as references, as `drawImage` reads
+ * its picture), since the chunk has no access to the store or the host. The tree hands the chunk
+ * each record as `{ id: '<path>#<identity>', type, size }` (`asChunkFile` of `tree.ts`); the scene parses the bytes. A `model` whose `src` is empty or whose file cannot be read draws nothing
  * and is reported as `SUI-RUN-FILE` at the node's path (reason `no_file` or the read's code: `not_found`, `offline`,
  * ...); one whose file is not a GLB the frame can draw (compressed with Draco, Meshopt or KTX2, or with a buffer or image
  * outside the file) as `SUI-RUN-3D` at the node's path with the reason. The other nodes draw, and the element stays
  * `pending` until every model asked for has loaded or failed (the scene's `drawn()` waits for them)
  *
- * Textures (G3.7c): a `mesh`'s `material.map` is the stream record of a picture (png, jpeg, gif or webp; the shape's `stream`
+ * Textures (G3.7c): a `mesh`'s `material.map` is the media record of a picture (png, jpeg, gif or webp; the shape's `media`
  * validator refuses another type, a GLB or a text file among them, as `SUI-STATE-INVALID`) read the same way: the
  * scene decodes it to an `ImageBitmap` (no `blob:` URL) and wraps the mesh in it, the right way up and in sRGB. Until
  * it is drawn, and when its file is missing or does not decode, the mesh shows its colour only and the map is reported
@@ -234,7 +236,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         exported: () => read(`${basePath}.exported`),
         title: () => read(`${basePath}._title`),
         scene: () => (disposed ? undefined : scene),
-        upload: (file, signal) => uploadStream(element, `${store.resolve(`${basePath}.exported`)}.file`, file, { signal }),
+        upload: (file, signal) => uploadMedia(element, `${store.resolve(`${basePath}.exported`)}.file`, file, { signal }),
         write: (value) => store.set(`${basePath}.exported`, value),
         raise: (file) => {
             report(CATEGORY, 'Exported the scene %s as a GLB of %s bytes', [basePath, file.size]);
@@ -249,8 +251,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         recorded: () => read(`${basePath}.recorded`),
         title: () => read(`${basePath}._title`),
         canvas: () => (disposed || scene === undefined ? undefined : (element.shadowRoot?.querySelector<HTMLCanvasElement>('.surface canvas') ?? undefined)),
-        upload: (file, signal) => uploadStream(element, `${store.resolve(`${basePath}.recorded`)}.file`, file, { signal }),
+        publish: (stream, name, signal) => publishLive(store, `${store.resolve(`${basePath}.recorded`)}.file`, stream, { name, signal }).done,
         write: (value) => store.set(`${basePath}.recorded`, value),
+        done: (request) => store.set(`${basePath}.recorded.request`, request),
         raise: (file) => {
             report(CATEGORY, 'Recorded the scene %s as a video of %s bytes', [basePath, file.size]);
             element.dispatchEvent(new CustomEvent('recorded', { detail: { file }, bubbles: true, composed: true }));
@@ -338,8 +341,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     /** Reads a model's or a map's file through the host, as `drawImage` reads its picture */
-    /** Reads the stream of a record the tree named `<path>#<source>` by its path */
-    const readFile = (id: string, signal: AbortSignal): Promise<ArrayBuffer> => readStream(element, recordPathOf(id), signal).then((stored) => stored.data);
+    /** Reads the bytes of a record the tree named `<path>#<identity>` by its path: every segment, joined */
+    const readFile = (id: string, signal: AbortSignal): Promise<ArrayBuffer> => readMedia(element, store, recordPathOf(id), signal).then((stored) => stored.data);
 
     const showFallback = (reason: string): void => {
         element.setAttribute('data-fallback', '');

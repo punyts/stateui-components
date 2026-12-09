@@ -1,5 +1,7 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { isStreamRecord, streamUrlOf } from '../shared/field/files.js';
+import { inlineBytes, isMediaRecord, mediaUrlOf, openMediaWindow } from '../shared/field/files.js';
+import type { MediaRecord } from '../shared/field/files.js';
+import { MsePlayer, canPlayThroughMse } from '../shared/media/mse.js';
 import { captionTracks, formatTime, mediaSource } from '../shared/media/media.js';
 import { pictureSource } from '../shared/raster/source.js';
 
@@ -8,12 +10,19 @@ interface CommandHost {
 }
 
 /**
- * Plays `file` (a stream record, read at the URL the runtime's `streamUrl` hook gives for the state path that holds it) or else `src` (an https URL
+ * Plays `file` (a media record) or else `src` (an https URL
  * or a path of the app's own origin; anything else plays nothing) in a `video` or `audio` element with
  * the player's own controls. The media's events write the runtime `playing`, `current`, `duration`, `timeText` and
  * `failed`, and raise `play`, `pause` and `ended`; the seek slider sets the time, the mute button writes `muted`, the
  * captions button shows the first caption track or hides them all (`captionsOn`) and the full-screen button asks for
- * the player full screen. Keys on the player: `k` plays or pauses, `m` mutes, `c` toggles captions, `f` goes full
+ * the player full screen.
+ *
+ * A `file` plays through Media Source Extensions when the browser has them (`ManagedMediaSource` first, else
+ * `MediaSource`) and takes `type; codecs="<codec>"` (`MsePlayer`): `init`, then the segments of a window of about four
+ * around the playhead, opened over `file.segments` with the bubbling `ui-media-window` event and moved on seeking and
+ * playing. While the record is `live` the window follows the segments a publisher appends. Without MSE or for a type
+ * it does not take, the player plays the URL the runtime's `mediaUrl` hook gives for the path (`/paths` with the read
+ * grant), or a `blob:` URL of the bytes when the record holds them all as text. Keys on the player: `k` plays or pauses, `m` mutes, `c` toggles captions, `f` goes full
  * screen, and the arrows (outside the slider) move five seconds. A play the browser refuses (no gesture) leaves
  * `playing` false. When a file's media fails (its read grant ran out), the player asks for the URL once more and, when it
  * changed, plays on from the same time
@@ -27,11 +36,71 @@ export default function controller({ element, store, basePath }: ControllerConte
         element.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true }));
     };
 
-    /** The URL of `file` when it is a stream record, else of `src`; empty when neither plays */
-    const sourceOf = (): string => {
+    const filePath = (): string => store.resolve(path('file'));
+    const record = (): MediaRecord | undefined => {
         const file = read('file');
-        if (isStreamRecord(file)) return streamUrlOf(element, store.resolve(path('file'))) ?? '';
-        return mediaSource(read('src'));
+        return isMediaRecord(file) ? file : undefined;
+    };
+    /** The MSE player of `file`, and the type and codec it was made for */
+    let player: { mse: MsePlayer; kind: string } | undefined;
+    /** A `blob:` URL of the bytes of a record held all as text, revoked when the source changes */
+    let blobUrl: string | undefined;
+    const release = (): void => {
+        player?.mse.dispose();
+        player = undefined;
+        if (blobUrl !== undefined) URL.revokeObjectURL(blobUrl);
+        blobUrl = undefined;
+    };
+    /** The URL of a file without MSE: its `/paths` URL, else a `blob:` URL of its bytes when the record holds them all */
+    const fileUrl = (file: MediaRecord): string => {
+        const url = mediaUrlOf(element, filePath());
+        if (url !== undefined) return url;
+        const bytes = inlineBytes(file);
+        if (bytes === undefined) return '';
+        blobUrl = URL.createObjectURL(new Blob([bytes], { type: file.type }));
+        return blobUrl;
+    };
+    /** The URL of `file` (an MSE `blob:` URL or `fileUrl`) when it is a media record, else of `src`; empty when neither plays */
+    const sourceOf = (): string => {
+        release();
+        const file = record();
+        shownKind = file === undefined ? undefined : `${file.type};${file.codec}`;
+        if (file === undefined) return mediaSource(read('src'));
+        if (!canPlayThroughMse(file)) return fileUrl(file);
+        const mse = new MsePlayer({
+            record,
+            openWindow: (from, count) => openMediaWindow(element, `${filePath()}.segments`, from, count),
+            current: () => media()?.currentTime ?? 0,
+            failed: () => {
+                if (player?.mse !== mse) return;
+                player = undefined;
+                const file = record();
+                store.set(path('source'), file === undefined ? '' : fileUrl(file));
+            }
+        });
+        player = { mse, kind: `${file.type};${file.codec}` };
+        const shown = media();
+        if (shown !== null && mse.managed) shown.disableRemotePlayback = true;
+        return mse.url;
+    };
+    /** What the source was made for: the record's type and codec, or none */
+    let shownKind: string | undefined;
+    /** A change at `file` itself (another record) starts over; one inside it (a segment, its text, `live`) is followed */
+    let fileQueued = false;
+    let replaced = false;
+    const onFile = (changed: string): void => {
+        if (changed === path('file') || changed === filePath()) replaced = true;
+        if (fileQueued) return;
+        fileQueued = true;
+        queueMicrotask(() => {
+            fileQueued = false;
+            const file = record();
+            const kind = file === undefined ? undefined : `${file.type};${file.codec}`;
+            const again = replaced || kind !== shownKind;
+            replaced = false;
+            if (again) refreshSource();
+            else player?.mse.update();
+        });
     };
     /** The time to go back to once a file's new URL has loaded; undefined while no retry waits */
     let resumeAt: number | undefined;
@@ -96,9 +165,11 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     const mutedWatch = [path('muted')];
     store.on(mutedWatch, applyMuted);
-    const sourceWatch = [path('src'), path('file'), path('file.$all')];
+    const sourceWatch = [path('src')];
+    const fileWatch = [path('file'), path('file.$all')];
     const trackWatch = [path('tracks'), path('tracks.$all')];
     store.on(sourceWatch, refreshSource);
+    store.on(fileWatch, onFile);
     store.on(trackWatch, refreshTracks);
     refreshSource();
     refreshTracks();
@@ -124,6 +195,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         onTime: (event: Event): void => {
             const target = event.currentTarget as HTMLMediaElement;
             store.set(path('current'), target.currentTime);
+            player?.mse.update();
             store.set(path('duration'), Number.isFinite(target.duration) ? target.duration : 0);
             writeTime();
         },
@@ -143,9 +215,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         onError: (event: Event): void => {
             const file = read('file');
-            if (!retried && isStreamRecord(file) && read('source') !== '') {
+            if (!retried && player === undefined && isMediaRecord(file) && read('source') !== '') {
                 retried = true;
-                const fresh = streamUrlOf(element, store.resolve(path('file')));
+                const fresh = mediaUrlOf(element, store.resolve(path('file')));
                 if (fresh !== undefined && fresh !== read('source')) {
                     resumeAt = (event.currentTarget as HTMLMediaElement).currentTime;
                     store.set(path('source'), fresh);
@@ -159,6 +231,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             const element = media();
             const value = Number((event.currentTarget as HTMLInputElement).value);
             if (element !== null && Number.isFinite(value)) element.currentTime = value;
+            player?.mse.update();
         },
         onMute: (): void => {
             store.set(path('muted'), read('muted') !== true);
@@ -181,6 +254,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         dispose: (): void => {
             store.off(mutedWatch, applyMuted);
             store.off(sourceWatch, refreshSource);
+            store.off(fileWatch, onFile);
+            release();
             store.off(trackWatch, refreshTracks);
             delete host.commands;
         }

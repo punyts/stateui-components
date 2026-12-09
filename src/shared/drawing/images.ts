@@ -1,7 +1,7 @@
 import { decodeImage, readRasterImage } from '@punyts/stateui-app/core';
 import type { BlockCompressor, JsonValue, RasterImage } from '@punyts/stateui-app/core';
-import { IMAGE_FILE_TYPES, isStreamRecord, readImageBitmap, streamErrorCode } from '../field/files.js';
-import type { ReadStoredStream, StoredStream } from '../field/files.js';
+import { IMAGE_FILE_TYPES, isMediaRecord, mediaErrorCode, mediaIdentity, readImageBitmap } from '../field/files.js';
+import type { ReadStoredMedia, StoredMedia } from '../field/files.js';
 import { fitViewBox } from './geometry.js';
 import type { Bounds, Fit } from './geometry.js';
 import { Unusable } from './shapeReader.js';
@@ -9,20 +9,20 @@ import { Unusable } from './shapeReader.js';
 /**
  * The pictures of `drawImage` (G1.9b of the graphics epic 1, moved to raster images in stage 1 of the media design):
  * what a picture is, how each renderer loads it, and where a picture lies in its box. A picture is a raster image in
- * state (`raster`, usually linked), decoded with the image codec of `@punyts/stateui-app/core`, or the stream record of
- * a png, jpeg, gif or webp file (`src`), read through the host by the state path that holds it (`ui-stream-read`, the
+ * state (`raster`, usually linked), decoded with the image codec of `@punyts/stateui-app/core`, or the media record of
+ * a png, jpeg, gif or webp file (`src`), read through the host by the state path that holds it (`readMedia`, the
  * feeder's `readFile`, which resolves the path's links). `data:` URLs are refused: a small picture is raster state. The runtime frame's policy has
  * `img-src data:` and no `blob:` and no network, so the SVG renderer shows a picture as a `data:` URL it builds (a PNG
  * of the raster's pixels, or the file's bytes), and the canvas renderer draws the decoded `ImageBitmap`
  */
 
-/** Where a picture comes from: a raster image of state (a copy, keyed by the shape's path and its blocks), or a stored stream by the state path of its record, keyed by that path and the record's source */
+/** Where a picture comes from: a raster image of state (a copy, keyed by the shape's path and its blocks), or a stored record by the state path of its record, keyed by that path and the record's identity */
 export type ImageSource =
     | { readonly kind: 'raster'; readonly key: string; readonly path: string; readonly image: RasterImage }
     | { readonly kind: 'file'; readonly key: string; readonly path: string; readonly type: string };
 
 /** The reason a `src` is refused with (`SUI-RUN-DRAW`); the document check refuses the same values as `SUI-STATE-INVALID` */
-const NOT_A_PICTURE = 'property "src" is not the stream record of a png, jpeg, gif or webp file';
+const NOT_A_PICTURE = 'property "src" is not the media record of a png, jpeg, gif or webp file';
 
 /** The reason a `raster` is refused with (`SUI-RUN-DRAW`) */
 const NOT_A_RASTER = 'property "raster" is not a raster image';
@@ -105,7 +105,7 @@ export function imageSourceOf(src: JsonValue | undefined, raster?: JsonValue, pa
         return rasters === undefined ? newRasterSource(path, read.image) : rasters.of(path, read.image);
     }
     if (src === undefined || src === null || src === '') return undefined;
-    if (isStreamRecord(src) && IMAGE_FILE_TYPES.includes(src.type)) return { kind: 'file', key: `file:${path}.src#${src.source}`, path: `${path}.src`, type: src.type };
+    if (isMediaRecord(src) && IMAGE_FILE_TYPES.includes(src.type)) return { kind: 'file', key: `file:${path}.src#${mediaIdentity(src)}`, path: `${path}.src`, type: src.type };
     throw new Unusable(NOT_A_PICTURE);
 }
 
@@ -258,7 +258,7 @@ function decodeUrl(document: Document, url: string): Promise<HTMLImageElement> {
 }
 
 /** The bytes of a stored picture as a `data:` URL of its type; rejects with `{ reason }` */
-function dataUrlOf(document: Document, stored: StoredStream): Promise<string> {
+function dataUrlOf(document: Document, stored: StoredMedia): Promise<string> {
     const type = stored.record.type.split(';')[0]?.trim().toLowerCase() ?? '';
     if (!IMAGE_FILE_TYPES.includes(type)) return Promise.reject({ reason: 'unsupported_type' });
     const view = document.defaultView;
@@ -272,7 +272,7 @@ function dataUrlOf(document: Document, stored: StoredStream): Promise<string> {
 }
 
 /** A source's file read with `readFile`; with none (a feeder that reads no files) it is `offline`, as an unanswered read */
-function readOf(readFile: ReadStoredStream | undefined): ReadStoredStream {
+function readOf(readFile: ReadStoredMedia | undefined): ReadStoredMedia {
     return readFile ?? (() => Promise.reject({ code: 'offline' }));
 }
 
@@ -281,14 +281,14 @@ function readOf(readFile: ReadStoredStream | undefined): ReadStoredStream {
  * from the file's bytes. Without a `compressor` a raster is not loaded (`internal`). Either is decoded once before it is used, so a picture that does not decode is reported (`not_an_image`) and
  * the drawing is not ready before its pictures are
  */
-export function loadImageUrl(document: Document, readFile: ReadStoredStream | undefined, compressor?: BlockCompressor): (source: ImageSource, signal: AbortSignal) => Promise<string> {
+export function loadImageUrl(document: Document, readFile: ReadStoredMedia | undefined, compressor?: BlockCompressor): (source: ImageSource, signal: AbortSignal) => Promise<string> {
     const read = readOf(readFile);
     return async (source, signal) => {
         let url: string;
         if (source.kind === 'raster') url = (await rasterCanvas(document, source, compressor)).toDataURL('image/png');
         else {
             const stored = await read(source.path, signal).catch((error: unknown) => {
-                throw { reason: streamErrorCode(error) };
+                throw { reason: mediaErrorCode(error) };
             });
             url = await dataUrlOf(document, stored);
         }
@@ -298,7 +298,7 @@ export function loadImageUrl(document: Document, readFile: ReadStoredStream | un
 }
 
 /** The canvas renderer's load: the decoded `ImageBitmap` of a file's bytes, or of a raster's pixels */
-export function loadImageBitmap(document: Document, readFile: ReadStoredStream | undefined, compressor?: BlockCompressor): (source: ImageSource, signal: AbortSignal) => Promise<ImageBitmap> {
+export function loadImageBitmap(document: Document, readFile: ReadStoredMedia | undefined, compressor?: BlockCompressor): (source: ImageSource, signal: AbortSignal) => Promise<ImageBitmap> {
     const read = readOf(readFile);
     return async (source, signal) => {
         if (source.kind === 'file') return readImageBitmap(read, source.path, signal);

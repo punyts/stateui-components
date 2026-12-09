@@ -303,8 +303,8 @@ export function toMarkdown(value: unknown): string {
                 lines.push('---');
                 break;
             case 'image':
-                //where an image was: its alt text and file id, and the caption as an italic line; text cannot carry the file back
-                lines.push(`![${escapeText(current.alt ?? '')}](${current.file?.source ?? ''})${current.caption === undefined ? '' : `\n*${escapeText(current.caption)}*`}`);
+                //where an image was: its alt text and file name, and the caption as an italic line; text cannot carry the file back
+                lines.push(`![${escapeText(current.alt ?? '')}](${current.file?.name ?? ''})${current.caption === undefined ? '' : `\n*${escapeText(current.caption)}*`}`);
                 break;
             case 'table':
                 lines.push(tableMarkdown(current));

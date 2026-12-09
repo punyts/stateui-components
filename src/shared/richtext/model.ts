@@ -1,5 +1,5 @@
-import { IMAGE_FILE_TYPES, bareType, isStreamRecord } from '../field/files.js';
-import type { StreamRecord } from '../field/files.js';
+import { IMAGE_FILE_TYPES, bareType, isMediaRecord } from '../field/files.js';
+import type { MediaRecord } from '../field/files.js';
 import { safeHref } from '../markdown/links.js';
 import { orderKeys } from './order.js';
 
@@ -79,8 +79,8 @@ export interface Block {
     rows?: Row[];
     /** A table's column alignment, one per column (`''` for none); left out when no column has one */
     align?: Array<Align | ''>;
-    /** An image's stream record (docs/design/statenet-media.md): a PNG, JPEG, GIF or WebP, read at the state path of the record */
-    file?: StreamRecord;
+    /** An image's media record (docs/design/statenet-media.md): a PNG, JPEG, GIF or WebP, read at the state path of the record */
+    file?: MediaRecord;
     /** An image's alt text, one line */
     alt?: string;
     /** An image's caption, one line */
@@ -224,9 +224,9 @@ export function imageText(value: unknown): string {
     return typeof value === 'string' ? value.replace(/[\r\n\t]+/gu, ' ').slice(0, MAX_IMAGE_TEXT) : '';
 }
 
-/** A stream record an image may show: a picture type, copied */
-export function imageFile(value: unknown): StreamRecord | undefined {
-    if (!isStreamRecord(value) || !IMAGE_FILE_TYPES.includes(bareType(value.type))) return undefined;
+/** A media record an image may show: a picture type, copied */
+export function imageFile(value: unknown): MediaRecord | undefined {
+    if (!isMediaRecord(value) || !IMAGE_FILE_TYPES.includes(bareType(value.type))) return undefined;
     return { ...value };
 }
 

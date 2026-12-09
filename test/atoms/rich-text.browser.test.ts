@@ -144,12 +144,12 @@ describe('richText images in Chromium', () => {
     it("should draw an image as a figure from the host's URL at its width, with its caption", async () => {
         // Arrange
         const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-        const value = { blocks: { bPic: { order: 'a', type: 'image', file: { type: 'image/png', size: 1, source: `sha256:${'f1'.repeat(32)}`, name: 'photo.png' }, alt: 'A chart', caption: 'Sales', width: 'medium' } } };
+        const value = { blocks: { bPic: { order: 'a', type: 'image', file: { type: 'image/png', size: 1, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': 'f1'.repeat(32), size: 1 } } }, name: 'photo.png' }, alt: 'A chart', caption: 'Sales', width: 'medium' } } };
         const asked: string[] = [];
 
         // Act
         const mounted = mountComponent('richText', { value });
-        mounted.element.addEventListener('ui-stream-url', (event) => {
+        mounted.element.addEventListener('ui-media-url', (event) => {
             const detail = (event as CustomEvent<{ path: string; respond: (url: string) => void }>).detail;
             asked.push(detail.path);
             detail.respond(pixel);

@@ -4,7 +4,7 @@ import { exportFileName, GLB_FILE_TYPE, requestToken, SceneExport } from './glbE
 import type { Uploaded } from '../field/files.js';
 import type { ExportedScene, SceneExportHost } from './glbExport.js';
 
-const SOURCE = `sha256:${'1'.repeat(64)}`;
+const SEGMENTS = { s0: { at: 0, bytes: { '@bytes': '1'.repeat(64), size: 16 } } };
 const PATH = '$.app.exported.file';
 
 /** A host over plain values; `upload` answers with a stream record of the file it got, or with `answer` */
@@ -28,7 +28,7 @@ function makeHost(values: { request?: JsonValue; exported?: JsonValue; title?: J
         upload: (file) => {
             handed.push(file);
             const answered = values.answer?.() as Promise<Uploaded> | undefined;
-            return answered ?? Promise.resolve({ path: PATH, record: { type: file.type, size: file.size, source: SOURCE, name: file.name } });
+            return answered ?? Promise.resolve({ path: PATH, record: { type: file.type, size: file.size, codec: '', segments: SEGMENTS, name: file.name } });
         },
         write: (value) => {
             written.push(value);
@@ -86,7 +86,7 @@ describe('glbExport', () => {
             expect(handed).toHaveLength(1);
             expect(handed[0]?.name).toBe('Board.glb');
             expect(handed[0]?.type).toBe(GLB_FILE_TYPE);
-            const file = { type: GLB_FILE_TYPE, size: 16, source: SOURCE, name: 'Board.glb' };
+            const file = { type: GLB_FILE_TYPE, size: 16, codec: '', segments: SEGMENTS, name: 'Board.glb' };
             expect(written).toEqual([{ request: 1, file }]);
             expect(raised).toEqual([file]);
         });
@@ -166,15 +166,15 @@ describe('glbExport', () => {
             // Act
             made.values.request = 2;
             exporter.sync();
-            answer({ path: PATH, record: { type: GLB_FILE_TYPE, size: 16, source: `sha256:${'0'.repeat(64)}`, name: 'scene.glb' } });
+            answer({ path: PATH, record: { type: GLB_FILE_TYPE, size: 16, codec: '', segments: SEGMENTS, name: 'scene.glb' } });
             await settle();
-            answer({ path: PATH, record: { type: GLB_FILE_TYPE, size: 16, source: SOURCE, name: 'scene.glb' } });
+            answer({ path: PATH, record: { type: GLB_FILE_TYPE, size: 16, codec: '', segments: SEGMENTS, name: 'scene.glb' } });
             await settle();
 
             // Assert
             expect(made.handed).toHaveLength(2);
             expect(made.handed[0]?.size).toBe(16);
-            expect(made.written).toEqual([{ request: 2, file: { type: GLB_FILE_TYPE, size: 16, source: SOURCE, name: 'scene.glb' } }]);
+            expect(made.written).toEqual([{ request: 2, file: { type: GLB_FILE_TYPE, size: 16, codec: '', segments: SEGMENTS, name: 'scene.glb' } }]);
         });
 
         it('should write nothing after dispose', async () => {

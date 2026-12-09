@@ -3,7 +3,7 @@ import { QUERY_DELAY_MS, filterComboOptions, readComboOptions } from '../shared/
 import { createField } from '../shared/field/field.js';
 import { createPopover } from '../shared/popover/popover.js';
 import type { PopoverHandle } from '../shared/popover/popover.js';
-import { IMAGE_FILE_TYPES, MAX_FILE_SIZE, isStreamRecord, mediaTypeOf, percentOf, streamUrlOf, uploadStream } from '../shared/field/files.js';
+import { IMAGE_FILE_TYPES, MAX_FILE_SIZE, isMediaRecord, mediaTypeOf, percentOf, mediaUrlOf, uploadMedia } from '../shared/field/files.js';
 import { BLOCK_TYPES, IMAGE_WIDTHS, MARKS, MAX_IMAGES, compareBlocks, isThreadId, newBlockKey, readRichText, textLength } from '../shared/richtext/model.js';
 import type { Block, BlockType, ImageWidth, KeyedBlock, Mark } from '../shared/richtext/model.js';
 import {
@@ -695,7 +695,7 @@ export default function controller(context: ControllerContext) {
         drawUploads();
     };
 
-    /** The resolved state path of an image block's stream record: the block's `file` */
+    /** The resolved state path of an image block's media record: the block's `file` */
     const imagePath = (key: string): string => `${store.resolve(valuePath)}.blocks.${key}.file`;
 
     /** Uploads one image; when it ends the image goes in after `place.after`, which then moves to it so a batch keeps its order */
@@ -714,13 +714,13 @@ export default function controller(context: ControllerContext) {
             upload.total = progress.total;
             drawUploads();
         };
-        uploadStream(element, imagePath(blockKey), sent, { onProgress, signal: upload.abort.signal }).then(
+        uploadMedia(element, imagePath(blockKey), sent, { onProgress, signal: upload.abort.signal }).then(
             (result) => {
                 if (!uploads.delete(key) || disposed) return;
                 const record = result.record;
-                const edit = isLocked() || !isStreamRecord(record) ? null : insertImage(blocks, place.after, record, settings(), blockKey);
+                const edit = isLocked() || !isMediaRecord(record) ? null : insertImage(blocks, place.after, record, settings(), blockKey);
                 if (edit === null) {
-                    notify(isStreamRecord(record) && !isLocked() ? 'imageLimit' : 'uploadFailed', file.name);
+                    notify(isMediaRecord(record) && !isLocked() ? 'imageLimit' : 'uploadFailed', file.name);
                     return;
                 }
                 apply(edit);
@@ -1169,7 +1169,7 @@ export default function controller(context: ControllerContext) {
         imageBox = element.shadowRoot?.querySelector<HTMLElement>('#imagePanel') ?? null;
         if (imageBox !== null) imagePanel = createPopover({ element: imageBox, placement: 'bottomStart', anchor: LINK_ANCHOR, onDismiss: (reason) => closeImage(reason === 'escape') });
         fileInput = element.shadowRoot?.querySelector<HTMLInputElement>('#imageFile') ?? null;
-        view = createEditorView(found, { checkLabel: () => tool('checkItem'), shownComments: openThreads, activeComment: () => activeThread, imageUrl: (blockKey) => streamUrlOf(element, imagePath(blockKey)) });
+        view = createEditorView(found, { checkLabel: () => tool('checkItem'), shownComments: openThreads, activeComment: () => activeThread, imageUrl: (blockKey) => mediaUrlOf(element, imagePath(blockKey)) });
         sync();
     };
     queueMicrotask(() => start(8));

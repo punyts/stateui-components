@@ -1,7 +1,7 @@
 import { buildError } from '@punyts/stateui-app/core';
 import type { BlockCompressor, BuildError, JsonValue } from '@punyts/stateui-app/core';
 import type { Bounds, ViewBox } from './geometry.js';
-import type { ReadStoredStream } from '../field/files.js';
+import type { ReadStoredMedia } from '../field/files.js';
 import type { PaintIssue } from './paint.js';
 import type { ShapeTree } from './tree.js';
 
@@ -102,9 +102,9 @@ export interface DrawingRendererOptions {
     onIssue?(issue: DrawingIssue): void;
     /**
      * Reads a stored file for a `drawImage` whose `src` is a file reference (G1.9b; the `drawing` raises
-     * `ui-stream-read`). Without it such a picture is not drawn and is reported as `SUI-RUN-FILE` `offline`
+     * `readMedia`). Without it such a picture is not drawn and is reported as `SUI-RUN-FILE` `offline`
      */
-    readonly readFile?: ReadStoredStream;
+    readonly readFile?: ReadStoredMedia;
     /**
      * The block compressor a `drawImage`'s `raster` is decoded with (the browser's `streamCompressor`). Without it such a
      * picture is not drawn and is reported as `SUI-RUN-FILE` `internal`

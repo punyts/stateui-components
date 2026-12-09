@@ -1,10 +1,10 @@
 import type { JsonValue } from '@punyts/stateui-app/core';
-import { isStreamRecord, MAX_FILE_SIZE, streamErrorCode } from '../field/files.js';
-import type { StreamRecord, Uploaded } from '../field/files.js';
+import { isMediaRecord, MAX_FILE_SIZE, mediaErrorCode } from '../field/files.js';
+import type { MediaRecord, Uploaded } from '../field/files.js';
 
 // The scene3d's GLB export (docs/design/stateui-3d-glb-export.md): when `exportRequest` changes to a value that is set
 // and differs from `exported.request`, the drawn scene is written as a GLB, uploaded to `exported.file` through the
-// host's `upload` hook, and its stream record is recorded in `exported`. A request `{ animated: true }` exports the
+// host's `upload` hook, and its media record is recorded in `exported`. A request `{ animated: true }` exports the
 // nodes' `animate` and skinned meshes' poses as an animation (docs/design/stateui-mesh-editor.md, V7)
 
 /** The media type of an exported scene */
@@ -41,12 +41,12 @@ export interface SceneExportHost {
     title(): JsonValue | undefined;
     /** The drawn scene, undefined before it is made and after it is disposed */
     scene(): ExportedScene | undefined;
-    /** Uploads the file to `exported.file` (`ui-stream-upload`); rejects with `{ code }` */
+    /** Uploads the file to `exported.file` (`ui-media-upload`); rejects with `{ code }` */
     upload(file: File, signal: AbortSignal): Promise<Uploaded>;
     /** Writes `exported` */
     write(value: JsonValue): void;
     /** Raises the `exported` event */
-    raise(file: StreamRecord): void;
+    raise(file: MediaRecord): void;
 }
 
 /** Lets any draw the change asked for run first: the store's watchers draw in a microtask */
@@ -103,13 +103,13 @@ export class SceneExport {
             const name = exportFileName(this.host.title());
             const result = await this.host.upload(new File([bytes], name, { type: GLB_FILE_TYPE }), signal);
             if (signal.aborted) return;
-            if (!isStreamRecord(result.record)) throw { code: 'internal' };
-            const file: StreamRecord = { ...result.record };
-            finish({ request, file: { ...file } });
+            if (!isMediaRecord(result.record)) throw { code: 'internal' };
+            const file: MediaRecord = { ...result.record };
+            finish({ request, file: { ...file } as unknown as JsonValue });
             this.host.raise(file);
         } catch (error) {
             if (signal.aborted) return;
-            finish({ request, error: streamErrorCode(error) });
+            finish({ request, error: mediaErrorCode(error) });
         }
     }
 }

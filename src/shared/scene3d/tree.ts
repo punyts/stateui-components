@@ -1,4 +1,4 @@
-import { isStreamRecord } from '@punyts/stateui-app/core';
+import { isMediaRecord, mediaIdentity } from '../field/files.js';
 import type { JsonObject, JsonValue } from '@punyts/stateui-app/core';
 
 /**
@@ -205,23 +205,23 @@ export interface ReadScene3dTreeOptions {
      */
     read?(statePath: string): JsonValue | undefined;
     /**
-     * Resolves a state path through its links (the store's `resolve`), for the path of a stream record. Without it the
+     * Resolves a state path through its links (the store's `resolve`), for the path of a media record. Without it the
      * node's own path is used
      */
     resolve?(statePath: string): string;
 }
 
 /**
- * The file a 3D node hands the chunk for a stream record (docs/design/statenet-media.md): the chunk reads a file by an
- * `id`, so the id is the resolved state path of the record and its source, `<path>#<source>`, which changes when the
- * record does. `recordPathOf` gives the path back. A value that is not a stream record is left as it is
+ * The file a 3D node hands the chunk for a media record (docs/design/statenet-media.md): the chunk reads a file by an
+ * `id`, so the id is the resolved state path of the record and its identity, `<path>#<identity>` (`mediaIdentity`),
+ * which changes when the record does. `recordPathOf` gives the path back. A value that is not a media record is left as it is
  */
 export function asChunkFile(value: JsonValue | undefined, path: string): JsonValue | undefined {
-    if (!isStreamRecord(value)) return value;
-    return { id: `${path}#${value.source}`, type: value.type, size: value.size, ...(value.name === undefined ? {} : { name: value.name }) };
+    if (!isMediaRecord(value)) return value;
+    return { id: `${path}#${mediaIdentity(value)}`, type: value.type, size: value.size, ...(value.name === undefined ? {} : { name: value.name }) };
 }
 
-/** The state path of the record a chunk file id names (`<path>#<source>`, `asChunkFile`) */
+/** The state path of the record a chunk file id names (`<path>#<identity>`, `asChunkFile`) */
 export function recordPathOf(id: string): string {
     const at = id.lastIndexOf('#');
     return at < 0 ? id : id.slice(0, at);

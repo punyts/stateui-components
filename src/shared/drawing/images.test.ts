@@ -7,13 +7,13 @@ import type { ImageSource } from './images.js';
 import { drawingIssueError } from './render.js';
 import { Unusable } from './shapeReader.js';
 
-const SOURCE = `sha256:${'6a'.repeat(32)}`;
+const HASH = '6a'.repeat(32);
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 const zlib: BlockCompressor = {
     deflate: async (bytes) => new Uint8Array(deflateSync(bytes)),
     inflate: async (bytes, maxBytes) => new Uint8Array(inflateSync(bytes, { maxOutputLength: Math.max(maxBytes, 1) }))
 };
-const reference = (type: string) => ({ type, size: 10, source: SOURCE, name: 'plan' });
+const reference = (type: string) => ({ type, codec: '', size: 10, name: 'plan', segments: { s0: { at: 0, bytes: { '@bytes': HASH, size: 10 } } } });
 
 /** A promise with its settle functions, so a test ends a load when it wants */
 function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reject: (error: unknown) => void } {
@@ -27,11 +27,11 @@ function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reje
 }
 
 describe('imageSourceOf (G1.9b, raster images in stage 1 of the media design)', () => {
-    it('should take the stream record of a picture, read at the src path and keyed by that path and its source', () => {
+    it('should take the media record of a picture, read at the src path and keyed by that path and its identity', () => {
         // Assert
         expect(imageSourceOf(reference('image/webp'), undefined, '$.app.children.plan')).toEqual({
             kind: 'file',
-            key: `file:$.app.children.plan.src#${SOURCE}`,
+            key: `file:$.app.children.plan.src#10.1.${HASH}`,
             path: '$.app.children.plan.src',
             type: 'image/webp'
         });
@@ -108,10 +108,10 @@ describe('imageSourceOf (G1.9b, raster images in stage 1 of the media design)', 
 
     it('should refuse data: URLs, raster ones among them, other types, and a value that is no picture', () => {
         // Assert
-        for (const value of [PNG, 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/plain,hi', 'https://example.com/a.png', 'plan.png', 42, reference('image/svg+xml'), reference('application/pdf'), { source: SOURCE }, { ...reference('image/png'), source: 'sha256:short' }]) {
+        for (const value of [PNG, 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/plain,hi', 'https://example.com/a.png', 'plan.png', 42, reference('image/svg+xml'), reference('application/pdf'), { source: `sha256:${HASH}` }, { ...reference('image/png'), segments: { 0: { at: 0, bytes: 'AA' } } }]) {
             expect(() => imageSourceOf(value as never)).toThrow(Unusable);
         }
-        expect(() => imageSourceOf(PNG)).toThrow('property "src" is not the stream record of a png, jpeg, gif or webp file');
+        expect(() => imageSourceOf(PNG)).toThrow('property "src" is not the media record of a png, jpeg, gif or webp file');
     });
 });
 
@@ -170,7 +170,7 @@ describe('placeImage (G1.9b)', () => {
 });
 
 describe('createImageLoader (G1.9b)', () => {
-    const source = imageSourceOf({ type: 'image/png', size: 1, source: `sha256:${'a1'.repeat(32)}`, name: 'a' }) as ImageSource;
+    const source = imageSourceOf({ type: 'image/png', codec: '', size: 1, name: 'a', segments: { s0: { at: 0, bytes: { '@bytes': 'a1'.repeat(32), size: 1 } } } }) as ImageSource;
     const other = imageSourceOf(reference('image/png')) as ImageSource;
 
     it('should load a source once, be pending until it ends, and say when it has', async () => {

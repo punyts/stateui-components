@@ -1,9 +1,9 @@
 import { report } from '@punyts/core';
-import { StreamError } from '@punyts/stateui-app';
-import type { ReadStream } from '@punyts/stateui-app';
+import { TransferError } from '@punyts/stateui-app';
+import type { OpenMediaWindow } from '@punyts/stateui-app';
 import { afterEach, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
-import { fakeReadStream, recordOf } from '../harness/fakeStreams.js';
+import { fakeMediaWindows, recordOf } from '../harness/fakeStreams.js';
 import type { MountedComponent } from '../harness/createMountComponent.js';
 import { isScene3dChunk } from '../../src/shared/scene3d/load.js';
 import type { Scene3dChunk } from '../../src/shared/scene3d/load.js';
@@ -30,10 +30,10 @@ function answerWith(chunk: unknown): () => void {
     return () => document.removeEventListener('ui-load-3d', listener);
 }
 
-/** A `readStream` hook over a map of stored files (`not_found` for another id); `gate` holds the answers back */
+/** A `openMediaWindow` hook over a map of stored files (`not_found` for another id); `gate` holds the answers back */
 function fakeRead(files: Record<string, ArrayBuffer>, gate: Promise<void> = Promise.resolve()) {
-    const { readStream, reads } = fakeReadStream(files, gate);
-    return { readFile: readStream, reads };
+    const { openMediaWindow, reads } = fakeMediaWindows(files, gate);
+    return { readFile: openMediaWindow, reads };
 }
 
 /** The colour at a point of the scene's canvas, as fractions of its size from the top-left */
@@ -105,13 +105,13 @@ describe.skipIf(script === '' || fixtureText === '')('scene3d model from a GLB f
         vi.restoreAllMocks();
     });
 
-    it('should read the model file through ui-stream-read, stay pending until it is drawn, and show its embedded texture', async () => {
+    it('should read the model file through ui-media-window, stay pending until it is drawn, and show its embedded texture', async () => {
         // Arrange
         remove = answerWith(chunk);
         const spy = vi.spyOn(report, 'error');
         let open: () => void = () => undefined;
         const read = fakeRead({ [IDS.chair]: fixture() }, new Promise<void>((resolve) => (open = resolve)));
-        const mounted = mountComponent('scene3d', viewer({ chair: { component: 'model', src: reference(IDS.chair) } }), { hooks: { readStream: read.readFile } });
+        const mounted = mountComponent('scene3d', viewer({ chair: { component: 'model', src: reference(IDS.chair) } }), { hooks: { openMediaWindow: read.readFile } });
         const drawn = ready(mounted);
 
         // Act: the file is answered only after a while
@@ -142,7 +142,7 @@ describe.skipIf(script === '' || fixtureText === '')('scene3d model from a GLB f
                 sun: { component: 'light', kind: 'directional', position: [0, 0, 10], target: [0, 0, 0] },
                 post: { component: 'mesh', geometry: { kind: 'box', width: 0.2, height: 2, depth: 0.2 }, material: { color: '#ff0000' }, position: [0, 0, -2] }
             }),
-            { hooks: { readStream: read.readFile } }
+            { hooks: { openMediaWindow: read.readFile } }
         );
         const { above } = await ready(mounted);
 
@@ -174,7 +174,7 @@ describe.skipIf(script === '' || fixtureText === '')('scene3d model from a GLB f
         const read = fakeRead({ [IDS.packed]: out.buffer });
 
         // Act
-        const mounted = mountComponent('scene3d', viewer({ chair: { component: 'model', src: reference(IDS.packed) } }), { hooks: { readStream: read.readFile } });
+        const mounted = mountComponent('scene3d', viewer({ chair: { component: 'model', src: reference(IDS.packed) } }), { hooks: { openMediaWindow: read.readFile } });
         const { above } = await ready(mounted);
 
         // Assert

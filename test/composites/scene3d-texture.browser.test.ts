@@ -1,16 +1,16 @@
 import { report } from '@punyts/core';
-import { StreamError } from '@punyts/stateui-app';
-import type { ReadStream } from '@punyts/stateui-app';
+import { TransferError } from '@punyts/stateui-app';
+import type { OpenMediaWindow } from '@punyts/stateui-app';
 import { afterEach, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
-import { fakeReadStream, recordOf } from '../harness/fakeStreams.js';
+import { fakeMediaWindows, recordOf } from '../harness/fakeStreams.js';
 import type { MountedComponent } from '../harness/createMountComponent.js';
 import { isScene3dChunk } from '../../src/shared/scene3d/load.js';
 import type { Scene3dChunk } from '../../src/shared/scene3d/load.js';
 
 /*
  * Textures from files (G3.7c of the graphics epic 3): a mesh's `material.map` is a picture file of the app's store, read
- * by the scene3d controller through `ui-stream-read` (the host's `readStream` hook, a fake here) and drawn by the real chunk.
+ * by the scene3d controller through `ui-media-window` (the host's `openMediaWindow` hook, a fake here) and drawn by the real chunk.
  */
 
 /** The owner's tolerance for pixels drawn by software WebGL: 12 per channel */
@@ -50,10 +50,10 @@ function answerWith(chunk: unknown): () => void {
     return () => document.removeEventListener('ui-load-3d', listener);
 }
 
-/** A `readStream` hook over a map of stored files (`not_found` for another id); `gate` holds the answers back */
+/** A `openMediaWindow` hook over a map of stored files (`not_found` for another id); `gate` holds the answers back */
 function fakeRead(files: Record<string, ArrayBuffer>, gate: Promise<void> = Promise.resolve()) {
-    const { readStream, reads } = fakeReadStream(files, gate);
-    return { readFile: readStream, reads };
+    const { openMediaWindow, reads } = fakeMediaWindows(files, gate);
+    return { readFile: openMediaWindow, reads };
 }
 
 /** The colour at a point of the scene's canvas, as fractions of its size from the top-left */
@@ -127,13 +127,13 @@ describe.skipIf(script === '')('scene3d mesh material.map from a picture file wi
         vi.restoreAllMocks();
     });
 
-    it('should read the map through ui-stream-read, stay pending until it is drawn, and show red at the top-left of the plane', async () => {
+    it('should read the map through ui-media-window, stay pending until it is drawn, and show red at the top-left of the plane', async () => {
         // Arrange
         remove = answerWith(chunk);
         const spy = vi.spyOn(report, 'error');
         let open: () => void = () => undefined;
         const read = fakeRead({ [IDS.plan]: await quadrants() }, new Promise<void>((resolve) => (open = resolve)));
-        const mounted = mountComponent('scene3d', viewer({ map: reference(IDS.plan) }), { hooks: { readStream: read.readFile } });
+        const mounted = mountComponent('scene3d', viewer({ map: reference(IDS.plan) }), { hooks: { openMediaWindow: read.readFile } });
         const drawn = ready(mounted);
 
         // Act: the file is answered only after a while
@@ -161,7 +161,7 @@ describe.skipIf(script === '')('scene3d mesh material.map from a picture file wi
             [IDS.text, 'not_an_image']
         ] as const) {
             // Act
-            const mounted = mountComponent('scene3d', viewer({ map: reference(id), color: '#ff00ff' }), { hooks: { readStream: read.readFile } });
+            const mounted = mountComponent('scene3d', viewer({ map: reference(id), color: '#ff00ff' }), { hooks: { openMediaWindow: read.readFile } });
             const { topLeft, bottomRight } = await ready(mounted);
             mountComponent.unmountAll();
 
@@ -176,7 +176,7 @@ describe.skipIf(script === '')('scene3d mesh material.map from a picture file wi
         expect(read.reads).toEqual([IDS.gone, IDS.text]);
     });
 
-    it('should draw backgroundImage behind the scene through ui-stream-read, and report SUI-RUN-FILE at its path when it is missing', async () => {
+    it('should draw backgroundImage behind the scene through ui-media-window, and report SUI-RUN-FILE at its path when it is missing', async () => {
         // Arrange
         remove = answerWith(chunk);
         const spy = vi.spyOn(report, 'error').mockImplementation(() => undefined);
@@ -184,9 +184,9 @@ describe.skipIf(script === '')('scene3d mesh material.map from a picture file wi
         const sky = (id: string): Record<string, unknown> => ({ background: '#000000', environment: 'none', backgroundImage: reference(id), children: { eye: { component: 'camera', position: [0, 0, 3], target: [0, 0, 0] } } });
 
         // Act
-        const drawn = await ready(mountComponent('scene3d', sky(IDS.plan), { hooks: { readStream: read.readFile } }));
+        const drawn = await ready(mountComponent('scene3d', sky(IDS.plan), { hooks: { openMediaWindow: read.readFile } }));
         mountComponent.unmountAll();
-        const missing = await ready(mountComponent('scene3d', sky(IDS.gone), { hooks: { readStream: read.readFile } }));
+        const missing = await ready(mountComponent('scene3d', sky(IDS.gone), { hooks: { openMediaWindow: read.readFile } }));
 
         // Assert: the picture the right way up, then the colour and the issue at the property's path
         expectColor(drawn.topLeft, [255, 0, 0]);
@@ -206,7 +206,7 @@ describe.skipIf(script === '')('scene3d mesh material.map from a picture file wi
         wall.geometry = { kind: 'custom', vertices: [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]], faces: [[0, 1, 2, 3]] };
 
         // Act
-        const mounted = mountComponent('scene3d', document, { hooks: { readStream: read.readFile } });
+        const mounted = mountComponent('scene3d', document, { hooks: { openMediaWindow: read.readFile } });
         const { topLeft, bottomRight } = await ready(mounted);
 
         // Assert
@@ -224,7 +224,7 @@ describe.skipIf(script === '')('scene3d mesh material.map from a picture file wi
 
         // Act / Assert
         for (const type of ['model/gltf-binary', 'text/plain']) {
-            expect(() => mountComponent('scene3d', viewer({ map: reference(IDS.plan, type) }), { hooks: { readStream: read.readFile } })).toThrow(
+            expect(() => mountComponent('scene3d', viewer({ map: reference(IDS.plan, type) }), { hooks: { openMediaWindow: read.readFile } })).toThrow(
                 /SUI-STATE-INVALID Property "material" at \$\.app\.children\.wall\.material/
             );
             mountComponent.unmountAll();

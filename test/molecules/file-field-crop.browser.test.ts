@@ -45,7 +45,7 @@ function hook(): { files: File[]; upload: Upload } {
     const files: File[] = [];
     const upload: Upload = (path, given) => {
         files.push(given);
-        const record = { type: given.type, size: given.size, source: `sha256:${'0'.repeat(64)}`, name: given.name };
+        const record = { type: given.type, size: given.size, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': '0'.repeat(64), size: 1 } } }, name: given.name };
         return Promise.resolve({ path: `${path}.${files.length - 1}`, record });
     };
     return { files, upload };

@@ -1,6 +1,6 @@
 import { addListener, removeListener, setCategories } from '@punyts/core';
-import { StreamError, libraryFromCatalog } from '@punyts/stateui-app';
-import type { AppDocument, AppHost, OpenedApp, ReadStream } from '@punyts/stateui-app';
+import { TransferError, libraryFromCatalog } from '@punyts/stateui-app';
+import type { AppDocument, AppHost, OpenedApp, OpenMediaWindow } from '@punyts/stateui-app';
 import type { Catalog } from '@punyts/stateui-app/build';
 import { userEvent } from 'vitest/browser';
 import { afterEach, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
@@ -161,11 +161,13 @@ describe.skipIf(script === '')('stateui-components scene3d reporting with the re
     it('should report the chunk loaded with its time, the scene made, an issue by code and path, and the dispose', async () => {
         // Arrange
         const id = '6f1c2a4e-8d3b-4c7a-9e21-3b5d7f9a1c02';
-        const readFile: ReadStream = () => Promise.reject(new StreamError('not_found', 'no such file'));
-        const children = { eye: { component: 'camera', position: [0, 0, 3], target: [0, 0, 0] }, chair: { component: 'model', src: { type: 'model/gltf-binary', size: 10, source: `sha256:${'0'.repeat(32)}${id.replaceAll('-', '')}`, name: 'secret-chair.glb' } } };
+        const failed = Promise.reject(new TransferError('not_found', 'no such file'));
+        failed.catch(() => undefined);
+        const readFile: OpenMediaWindow = () => ({ ready: failed, move: () => failed, close: () => undefined });
+        const children = { eye: { component: 'camera', position: [0, 0, 3], target: [0, 0, 0] }, chair: { component: 'model', src: { type: 'model/gltf-binary', codec: '', size: 10, name: 'secret-chair.glb', segments: { s0: { at: 0, bytes: { '@bytes': `${'0'.repeat(32)}${id.replaceAll('-', '')}`, size: 10 } } } } } };
 
         // Act
-        mountComponent('scene3d', { environment: 'none', children }, { hooks: { readStream: readFile } });
+        mountComponent('scene3d', { environment: 'none', children }, { hooks: { openMediaWindow: readFile } });
         for (let i = 0; i < 50 && !seen.some((entry) => entry.message.includes('cannot draw')); i++) await new Promise((resolve) => setTimeout(resolve, 20));
         mountComponent.unmountAll();
 

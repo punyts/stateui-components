@@ -12,9 +12,9 @@ import {
     isFileRecord,
     mediaTypeOf,
     percentOf,
-    streamErrorCode,
+    mediaErrorCode,
     typeFromName,
-    uploadStream
+    uploadMedia
 } from '../shared/field/files.js';
 import { CROPPABLE_TYPES, clampZoom, cropRatio, cropRect, croppedName, croppedSize, croppedType } from '../shared/field/crop.js';
 
@@ -53,7 +53,7 @@ interface CommandHost {
 }
 
 /**
- * A file field on the field base: `value` is a list of file records (docs/design/statenet-media.md): stream records
+ * A file field on the field base: `value` is a list of file records (docs/design/statenet-media.md): media records
  * `{ type, size, source, name? }` and, for a text file the server imports, text records `{ type, size, name?, content }`;
  * never bytes. Files come from the picker (the button) or are dropped on the field. Before a file is uploaded its type is
  * checked against `accept` (narrowed to the types ADR-0017 allows; an `accept` entry outside them is ignored), its size
@@ -62,7 +62,7 @@ interface CommandHost {
  * browser gives a file no type, the type its extension stands for is used.
  *
  * Each accepted file is uploaded to the state path `value` resolves to (its link's target when it is linked) with the
- * bubbling, composed `ui-stream-upload` event, which the dispatcher answers with `hooks.upload(path, file, { onProgress,
+ * bubbling, composed `ui-media-upload` event, which the dispatcher answers with `hooks.upload(path, file, { onProgress,
  * signal })`. The server appends the record to that list and answers the item's path; when the store does not hold the
  * record there yet, the field writes it there. The runtime property `rows` shows the files, by name and size, and the
  * uploads with their progress; the remove button of an upload aborts it through the hook's `signal`, and the remove
@@ -201,7 +201,7 @@ export default function controller(context: ControllerContext) {
         //the server appends to a list at the path and writes a bare record anywhere else: the field's value is a list first,
         //and the host sends that change before the upload
         if (!Array.isArray(store.get<unknown>(valuePath))) store.set(valuePath, [] as never);
-        uploadStream(element, store.resolve(valuePath), sent, { onProgress, signal: upload.abort.signal }).then(
+        uploadMedia(element, store.resolve(valuePath), sent, { onProgress, signal: upload.abort.signal }).then(
             (result) => {
                 if (!uploads.delete(key) || disposed) return;
                 if (!isFileRecord(result.record)) {
@@ -219,7 +219,7 @@ export default function controller(context: ControllerContext) {
             (error: unknown) => {
                 if (!uploads.delete(key) || disposed) return;
                 draw();
-                fail(streamErrorCode(error));
+                fail(mediaErrorCode(error));
                 waiters.wake();
             }
         );

@@ -1,4 +1,4 @@
-import { StreamError, snapshotState } from '@punyts/stateui-app';
+import { TransferError, snapshotState } from '@punyts/stateui-app';
 import type { Upload, UploadOptions, UploadResult } from '@punyts/stateui-app';
 import { report } from '@punyts/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,11 +8,12 @@ interface CommandElement extends Element {
     commands: { validate(): void; reset(): void; focus(): void; clear(): void };
 }
 
-/** A stream record as the server writes it; its source is made from the name, so two files differ */
+/** A media record as the server writes it; its source is made from the name, so two files differ */
 interface Rec {
     type: string;
+    codec: string;
     size: number;
-    source: string;
+    segments: { s0: { at: number; bytes: { '@bytes': string; size: number } } };
     name: string;
 }
 
@@ -22,7 +23,7 @@ interface Call {
     options: UploadOptions;
     /** Appends the record to the list at `path`, as the server does, and resolves the upload with the item's path */
     resolve(record: Rec): void;
-    reject(code: ConstructorParameters<typeof StreamError>[0]): void;
+    reject(code: ConstructorParameters<typeof TransferError>[0]): void;
 }
 
 const part = <T extends Element>(element: Element, selector: string): T => element.shadowRoot?.querySelector(selector) as T;
@@ -41,8 +42,8 @@ const events = (element: Element, name: string): unknown[] => {
 };
 
 const file = (content: string, name = 'a.txt', type = 'text/plain'): File => new File([content], name, { type });
-const sourceOf = (name: string): string => `sha256:${Array.from(name, (char) => char.charCodeAt(0).toString(16).padStart(2, '0')).join('').padEnd(64, '0').slice(0, 64)}`;
-const reference = (name = 'a.txt', size = 1, type = 'text/plain'): Rec => ({ type, size, source: sourceOf(name), name });
+const hashOf = (name: string): string => `${Array.from(name, (char) => char.charCodeAt(0).toString(16).padStart(2, '0')).join('').padEnd(64, '0').slice(0, 64)}`;
+const reference = (name = 'a.txt', size = 1, type = 'text/plain'): Rec => ({ type, codec: '', size, segments: { s0: { at: 0, bytes: { '@bytes': hashOf(name), size } } }, name });
 
 interface FakeHook {
     calls: Call[];
@@ -53,7 +54,7 @@ interface FakeHook {
 
 /** An `upload` hook the test settles by hand */
 function fakeHook(): FakeHook {
-    const hook: FakeHook = { calls: [], upload: () => Promise.reject(new StreamError('internal', 'unset')) };
+    const hook: FakeHook = { calls: [], upload: () => Promise.reject(new TransferError('internal', 'unset')) };
     hook.upload = (path, given, options = {}) =>
         new Promise<UploadResult>((resolve, reject) => {
             const append = (record: Rec): void => {
@@ -64,8 +65,8 @@ function fakeHook(): FakeHook {
                 hook.store?.set(path, [...items, record] as never);
                 resolve({ path: `${path}.${items.length}`, record: { ...record } });
             };
-            hook.calls.push({ path, file: given, options, resolve: append, reject: (code) => reject(new StreamError(code, 'rejected')) });
-            options.signal?.addEventListener('abort', () => reject(new StreamError('cancelled', 'cancelled')));
+            hook.calls.push({ path, file: given, options, resolve: append, reject: (code) => reject(new TransferError(code, 'rejected')) });
+            options.signal?.addEventListener('abort', () => reject(new TransferError('cancelled', 'cancelled')));
         });
     return hook;
 }
@@ -471,7 +472,7 @@ describe('fileField in Chromium', () => {
         expect(whole).not.toContain(secret);
         expect(whole).not.toContain(btoa(secret));
         expect(binary).toEqual([]);
-        expect(Object.keys((mounted.store.get('$.data.files') as Record<string, unknown>[])[0] ?? {}).sort()).toEqual(['name', 'size', 'source', 'type']);
+        expect(Object.keys((mounted.store.get('$.data.files') as Record<string, unknown>[])[0] ?? {}).sort()).toEqual(['codec', 'name', 'segments', 'size', 'type']);
     });
 
     it('should block picking, dropping and removing while disabled or read-only', async () => {

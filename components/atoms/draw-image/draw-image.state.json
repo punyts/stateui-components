@@ -5,7 +5,7 @@
     "purposes": ["place a picture inside a drawing", "use a map or plan image as a backdrop", "put a photo behind shapes"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
-        "src": { "type": "object", "validators": { "stream": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } }, "description": "A stored PNG, JPEG, GIF or WebP file to draw, by its stream record; used when raster is unset" },
+        "src": { "type": "object", "validators": { "media": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } }, "description": "A stored PNG, JPEG, GIF or WebP file to draw, by its media record; used when raster is unset" },
         "raster": { "type": "object", "description": "A raster image in state, usually linked, drawn in place of src while it holds one" },
         "x": { "type": "number", "default": 0, "description": "The x coordinate of the image box's top-left corner" },
         "y": { "type": "number", "default": 0, "description": "The y coordinate of the image box's top-left corner" },

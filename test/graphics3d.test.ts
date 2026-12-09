@@ -22,8 +22,8 @@ const NODES = {
 /** The properties every 3D node has: the partials `transform3d`, `interaction3d` and `motion3d` */
 const COMMON = ['position', 'rotation', 'scale', 'visible', 'interactive', '_label', 'transition', 'animate', 'layers', 'velocity', 'body'];
 
-const GLB = { type: 'model/gltf-binary', size: 18_000, source: `sha256:${'0b'.repeat(32)}`, name: 'chair.glb' };
-const PNG = { type: 'image/png', size: 2_000, source: `sha256:${'7c'.repeat(32)}`, name: 'wood.png' };
+const GLB = { type: 'model/gltf-binary', size: 18_000, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': '0b'.repeat(32), size: 1 } } }, name: 'chair.glb' };
+const PNG = { type: 'image/png', size: 2_000, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': '7c'.repeat(32), size: 1 } } }, name: 'wood.png' };
 
 /** One node of each kind, with the properties that make it draw something */
 const ONE_OF_EACH: Record<string, Record<string, unknown>> = {
@@ -115,8 +115,8 @@ describe('scene3d and the 3D nodes in the catalog', () => {
         expect(shape('mesh').properties.geometry?.validators.fields?.kind?.values).toEqual(['box', 'sphere', 'cylinder', 'cone', 'plane', 'torus', 'capsule', 'custom']);
         expect(Object.keys(shape('mesh').properties.material?.validators.fields ?? {})).toEqual(['color', 'metalness', 'roughness', 'opacity', 'emissive', 'map', 'bumpMap', 'bumpScale', 'fur']);
         expect(Object.keys(shape('mesh').properties.material?.validators.fields?.fur?.validators?.fields ?? {})).toEqual(['length', 'density', 'curl', 'droop', 'bones', 'shells', 'color', 'tipColor']);
-        expect(shape('mesh').properties.material?.validators.fields?.map?.validators?.stream).toEqual({ types: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] });
-        expect(shape('model').properties.src?.validators).toEqual({ stream: { types: ['model/gltf-binary'] } });
+        expect(shape('mesh').properties.material?.validators.fields?.map?.validators?.media).toEqual({ types: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] });
+        expect(shape('model').properties.src?.validators).toEqual({ media: { types: ['model/gltf-binary'] } });
         expect(Object.keys(shape('model').properties)).toEqual(expect.arrayContaining(['src', 'animation', 'playing']));
         expect(shape('group3d').childComponents).toEqual(Object.keys(NODES));
     });
@@ -161,7 +161,7 @@ describe('scene3d and the 3D nodes in the catalog', () => {
 });
 
 describe('a 3D scene document', () => {
-    it('should validate with one of each node, tokens, stream records and nested groups', () => {
+    it('should validate with one of each node, tokens, media records and nested groups', () => {
         // Act
         const result = validate(sceneDocument(ONE_OF_EACH));
 

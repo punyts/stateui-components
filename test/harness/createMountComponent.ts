@@ -2,7 +2,7 @@ import type { Store } from '@punyts/state';
 import { libraryFromCatalog, mountApp, registerLocaleStep } from '@punyts/stateui-app';
 import type { AppDocument, AppHost, AppState, ComponentLibrary, ComponentOverlays } from '@punyts/stateui-app';
 import type { Catalog } from '@punyts/stateui-app/build';
-import type { BuildError, RaisedReport, ReadStream, StreamUrl, Upload } from '@punyts/stateui-app';
+import type { BuildError, RaisedReport, MediaUrl, OpenMediaWindow, Upload } from '@punyts/stateui-app';
 
 /** One line per error: the build's own formatter reads files, so the browser harness cannot import it */
 const formatError = (error: BuildError): string => `${error.code} ${error.message}${error.statePath ? ` (${error.statePath})` : ''}`;
@@ -35,10 +35,11 @@ export interface MountOptions {
     /**
      * The host's hooks: `onRaised` receives each event of a node that carries an `@id` (`RaisedReport`), `upload` takes the
      * files of a `fileField`, `composer`, `richTextField` or a `scene3d` export by the state path of their record,
-     * `readStream` gives the bytes of the stream whose record is at a path (a `paintField` background, a `drawImage`, a
-     * `model`), `streamUrl` the URL it is read from (a `mediaPlayer`'s `file`, a rich-text image) (none by default)
+     * `openMediaWindow` brings the text of a record's referenced segments into the store (a `paintField` background, a
+     * `drawImage`, a `model`, a `mediaPlayer`), `mediaUrl` the `/paths` URL of a record (a `mediaPlayer`'s `file`
+     * without MSE, a rich-text image) (none by default)
      */
-    hooks?: { onRaised?(report: RaisedReport): void; upload?: Upload; readStream?: ReadStream; streamUrl?: StreamUrl };
+    hooks?: { onRaised?(report: RaisedReport): void; upload?: Upload; openMediaWindow?: OpenMediaWindow; mediaUrl?: MediaUrl };
     /** The page's app host, which an `embeddedApp` asks for apps by name (none by default) */
     apps?: AppHost;
 }
@@ -82,7 +83,7 @@ export interface ComponentBuild {
 
 const LOCALE_FILE = /^(?:.*\/)?([a-zA-Z0-9-]+)\.locale\.([a-zA-Z-]+)\.json$/;
 
-/** The stores of the components mounted now, oldest first: a fake stream hook reads the record at a path from them */
+/** The stores of the components mounted now, oldest first: the fake window host writes segment text to them */
 const liveStores = new Set<Store<AppState>>();
 
 /** The stores of the components mounted now, oldest first */

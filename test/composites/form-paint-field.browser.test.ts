@@ -1,4 +1,4 @@
-import { StreamError } from '@punyts/stateui-app';
+import { TransferError } from '@punyts/stateui-app';
 import type { Upload, UploadOptions } from '@punyts/stateui-app';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearImage, isClearImage, isRasterImage } from '@punyts/stateui-app/core';
@@ -14,11 +14,12 @@ import type { MountedComponent, NodeState } from '../harness/createMountComponen
 
 const RED = '#ff0000';
 
-/** A stream record as the server writes it */
+/** A media record as the server writes it */
 interface Rec {
     type: string;
+    codec: string;
     size: number;
-    source: string;
+    segments: { s0: { at: number; bytes: { '@bytes': string; size: number } } };
     name: string;
 }
 
@@ -28,7 +29,7 @@ interface Call {
     options: UploadOptions;
     /** Resolves the upload as the first item of the list at its path */
     resolve(record: Rec): void;
-    reject(code: ConstructorParameters<typeof StreamError>[0]): void;
+    reject(code: ConstructorParameters<typeof TransferError>[0]): void;
 }
 
 interface Hooks {
@@ -41,13 +42,13 @@ function fakeHooks(): Hooks {
     const calls: Call[] = [];
     const upload: Upload = (path, given, options = {}) =>
         new Promise((resolve, reject) => {
-            calls.push({ path, file: given, options, resolve: (record) => resolve({ path: `${path}.0`, record: { ...record } }), reject: (code) => reject(new StreamError(code, 'rejected')) });
-            options.signal?.addEventListener('abort', () => reject(new StreamError('cancelled', 'cancelled')));
+            calls.push({ path, file: given, options, resolve: (record) => resolve({ path: `${path}.0`, record: { ...record } }), reject: (code) => reject(new TransferError(code, 'rejected')) });
+            options.signal?.addEventListener('abort', () => reject(new TransferError('cancelled', 'cancelled')));
         });
     return { calls, upload };
 }
 
-const SOURCE = `sha256:${'f1'.repeat(32)}`;
+const SEGMENTS = { s0: { at: 0, bytes: { '@bytes': 'f1'.repeat(32), size: 1 } } };
 
 /** Every element with this tag under the node, through the shadow roots, in document order */
 const deep = (root: ParentNode, tag: string): Element[] => {
@@ -253,13 +254,13 @@ describe('fileField transfers and form submit in Chromium', () => {
         await flush();
         const before = [...submitted];
         const status = mounted.store.get('$.app.status');
-        (hooks.calls[0] as Call).resolve({ type: 'text/plain', size: 5, source: SOURCE, name: 'a.txt' });
+        (hooks.calls[0] as Call).resolve({ type: 'text/plain', size: 5, codec: '', segments: SEGMENTS, name: 'a.txt' });
         await vi.waitFor(() => expect(submitted).toHaveLength(1));
 
         // Assert
         expect(before).toEqual([]);
         expect(status).toBe('submitting');
-        expect(submitted).toEqual([{ values: { files: [{ type: 'text/plain', size: 5, source: SOURCE, name: 'a.txt' }] } }]);
+        expect(submitted).toEqual([{ values: { files: [{ type: 'text/plain', size: 5, codec: '', segments: SEGMENTS, name: 'a.txt' }] } }]);
     });
 
     it('should refuse the submit when the transfer fails', async () => {

@@ -8,9 +8,9 @@ import {
     isFileRecord,
     mediaTypeOf,
     percentOf,
-    streamErrorCode,
+    mediaErrorCode,
     typeFromName,
-    uploadStream
+    uploadMedia
 } from '../shared/field/files.js';
 import type { FileRecord } from '../shared/field/files.js';
 
@@ -38,7 +38,7 @@ const isEntry = (value: unknown): value is Record<string, unknown> => value !== 
 /**
  * Where the next chat message is written. `value` is the text and `attachments` the list of file records the files were
  * uploaded as (docs/design/statenet-media.md; never bytes): each file is uploaded to the state path `attachments`
- * resolves to with `ui-stream-upload`, as `fileField` does, and the server appends its record there. Files come from the
+ * resolves to with `ui-media-upload`, as `fileField` does, and the server appends its record there. Files come from the
  * attach button, a drop or a paste, checked against `accept`, `maxSize` and `maxFiles`; a failed check or transfer
  * shows its message from `_errors` until the next attempt.
  *
@@ -101,7 +101,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             upload.total = progress.total;
             draw();
         };
-        uploadStream(element, store.resolve(`${basePath}.attachments`), sent, { onProgress, signal: upload.abort.signal }).then(
+        uploadMedia(element, store.resolve(`${basePath}.attachments`), sent, { onProgress, signal: upload.abort.signal }).then(
             (result) => {
                 if (!uploads.delete(key) || disposed) return;
                 if (!isFileRecord(result.record)) fail('internal');
@@ -111,7 +111,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             },
             (error: unknown) => {
                 if (!uploads.delete(key) || disposed) return;
-                fail(streamErrorCode(error));
+                fail(mediaErrorCode(error));
                 draw();
             }
         );

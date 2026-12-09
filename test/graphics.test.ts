@@ -24,7 +24,7 @@ const SHAPES = {
 } as const;
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
-const PICTURE = { type: 'image/png', size: 10, source: `sha256:${'6a'.repeat(32)}`, name: 'plan.png' };
+const PICTURE = { type: 'image/png', size: 10, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': '6a'.repeat(32), size: 1 } } }, name: 'plan.png' };
 
 /** One node of each shape, with the properties that make it draw something */
 const ONE_OF_EACH: Record<string, Record<string, unknown>> = {

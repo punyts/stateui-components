@@ -10,7 +10,7 @@ const events = (element: Element, name: string): unknown[] => {
     element.addEventListener(name, (event) => seen.push((event as CustomEvent).detail ?? null));
     return seen;
 };
-const REF = { type: 'application/pdf', size: 2048, source: `sha256:${'f1'.repeat(32)}`, name: 'notes.pdf' };
+const REF = { type: 'application/pdf', size: 2048, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': 'f1'.repeat(32), size: 1 } } }, name: 'notes.pdf' };
 
 describe('composer in Chromium', () => {
     afterEach(() => mountComponent.unmountAll());
@@ -53,7 +53,7 @@ describe('composer in Chromium', () => {
 
     it('should send the attachments with the text and let one be removed first', async () => {
         // Arrange
-        const mounted = mountComponent('composer', { value: 'See these', attachments: [REF, { ...REF, source: `sha256:${'f2'.repeat(32)}`, name: 'plan.pdf' }] });
+        const mounted = mountComponent('composer', { value: 'See these', attachments: [REF, { ...REF, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': 'f2'.repeat(32), size: 1 } } }, name: 'plan.pdf' }] });
         const sent = events(mounted.element, 'send');
         await flush();
         const names = all(mounted.element, '.attachment .name').map((name) => name.textContent);
@@ -74,10 +74,10 @@ describe('composer in Chromium', () => {
         // Arrange
         const mounted = mountComponent('composer', {});
         const paths: string[] = [];
-        mounted.element.addEventListener('ui-stream-upload', (event) => {
+        mounted.element.addEventListener('ui-media-upload', (event) => {
             const detail = (event as CustomEvent).detail as { path: string; file: File; respond: (result: Promise<unknown>) => void };
             paths.push(detail.path);
-            const record = { type: detail.file.type, size: detail.file.size, source: `sha256:${'f9'.repeat(32)}`, name: detail.file.name };
+            const record = { type: detail.file.type, size: detail.file.size, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': 'f9'.repeat(32), size: 1 } } }, name: detail.file.name };
             detail.respond(Promise.resolve({ path: `${detail.path}.0`, record }));
         });
         await flush();
@@ -90,7 +90,7 @@ describe('composer in Chromium', () => {
 
         // Assert
         expect(paths).toEqual(['$.app.attachments']);
-        expect(mounted.store.get('$.app.attachments')).toEqual([{ type: 'text/plain', size: 2, source: `sha256:${'f9'.repeat(32)}`, name: 'hello.txt' }]);
+        expect(mounted.store.get('$.app.attachments')).toEqual([{ type: 'text/plain', size: 2, codec: '', segments: { s0: { at: 0, bytes: { '@bytes': 'f9'.repeat(32), size: 1 } } }, name: 'hello.txt' }]);
         expect(part(mounted.element, '.attachment .name')?.textContent).toBe('hello.txt');
     });
 
