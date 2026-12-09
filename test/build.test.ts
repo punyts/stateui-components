@@ -14,9 +14,10 @@ async function outFolder(): Promise<string> {
     return join(folder, 'components');
 }
 
-describe('buildComponents', () => {
+// each test builds real component folders, which takes far longer than the default 5 s while the whole suite runs
+describe('buildComponents', { timeout: 60_000 }, () => {
     afterEach(async () => {
-        for (const folder of folders.splice(0)) await rm(folder, { recursive: true, force: true });
+        for (const folder of folders.splice(0)) await rm(folder, { recursive: true, force: true, maxRetries: 5 });
     });
 
     it('should build the fixture component into modules, the German overlay and catalog.json', async () => {
