@@ -298,16 +298,17 @@ describe('a 3D scene document', () => {
         ]);
     });
 
-    it('should take a mesh look naming a bone, and refuse one without a bone, with most past 180 or a field it does not know', () => {
+    it('should take a mesh look naming a bone, and refuse one without a bone, with most past 180, a chain outside 1..4 or a field it does not know', () => {
         // Arrange
         const box = { kind: 'box' };
 
         // Act
         const found = codesAt(
             sceneDocument({
-                dog: { component: 'mesh', geometry: box, look: { bone: 'neck', most: 70 } },
+                dog: { component: 'mesh', geometry: box, look: { bone: 'head', most: 70, chain: 2 } },
                 boneless: { component: 'mesh', geometry: box, look: { most: 70 } },
                 round: { component: 'mesh', geometry: box, look: { bone: 'neck', most: 270 } },
+                long: { component: 'mesh', geometry: box, look: { bone: 'neck', chain: 5 } },
                 odd: { component: 'mesh', geometry: box, look: { bone: 'neck', at: 'camera' } }
             })
         );
@@ -316,6 +317,7 @@ describe('a 3D scene document', () => {
         expect(found).toEqual([
             ['SUI-STATE-INVALID', '$.app.children.boneless.look'],
             ['SUI-STATE-INVALID', '$.app.children.round.look'],
+            ['SUI-STATE-INVALID', '$.app.children.long.look'],
             ['SUI-STATE-INVALID', '$.app.children.odd.look']
         ]);
     });

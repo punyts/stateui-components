@@ -99,10 +99,11 @@
             "validators": {
                 "fields": {
                     "bone": { "type": "string", "required": true },
-                    "most": { "type": "number", "validators": { "range": { "min": 0, "max": 180 } } }
+                    "most": { "type": "number", "validators": { "range": { "min": 0, "max": 180 } } },
+                    "chain": { "type": "integer", "validators": { "range": { "min": 1, "max": 4 } } }
                 }
             },
-            "description": "Turns a bone of the skin toward the camera, on top of its pose: bone, its name; most, how far it turns each way from the mesh's front (+z), 60 degrees by default. A head that follows the viewer"
+            "description": "Eases a bone of the skin toward the camera: bone; most, degrees each way (60); chain, the bones that share the turn, it and those above (1). A camera behind is let go"
         },
         "castShadow": { "type": "boolean", "default": false, "description": "Makes the mesh cast shadows from lights that have shadows" },
         "receiveShadow": { "type": "boolean", "default": false, "description": "Makes the mesh show the shadows cast onto it" }

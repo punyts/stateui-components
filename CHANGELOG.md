@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **mesh look chain.** `look` takes `chain` (1 to 4): how many bones share the turn, the look's bone and those above
+  it. Test: `test/graphics3d.test.ts` (a chain of 5 refused).
 - **A stacked table sorts and filters.** Above the cards of a stacked table a sort bar (the runtime `stackSort`) lists the
   sortable columns in a select, with a direction button; both sort as a header press does and raise `sort`. The filter
   row stays, one control per line with its column title before it, and hides the columns without a filter. New content
