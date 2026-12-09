@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { COMPONENT_CATEGORIES, DEFAULT_LEAVES, KIND_GROUPS, OVERLAY_KINDS, SHIPPED_OVERLAYS, exposedPathResolves, libraryFromCatalog, resolveNode, validateDocument } from '@punyts/stateui-app/core';
+import { COMPONENT_CATEGORIES, DEFAULT_LEAVES, KIND_GROUPS, OVERLAY_KINDS, SHIPPED_OVERLAYS, validateDocument } from '@punyts/stateui-app/core';
 import type { JsonValue, PropertyShape } from '@punyts/stateui-app/core';
 import { formatError } from '@punyts/stateui-app/build';
 import type { Catalog, ComposedCatalogEntry, RootCatalogEntry } from '@punyts/stateui-app/build';
@@ -37,9 +37,6 @@ const SPEC_COMPOSITES = [
 /** Root components that are parts of another component, not placed by a minion: the row `table` builds per record */
 const PART_COMPONENTS = ['tableRow'] as const;
 
-/** The six composed components of Epic 5 */
-const SPEC_COMPOSED = ['confirmDialog', 'formDialog', 'masterDetail', 'settingsPanel', 'crudTable', 'dashboardGrid'] as const;
-
 /** The 2D shape components of the graphics epic 1 (G1.3) and the 3D nodes of epic 3 (G3.4): shape tier, in atoms and molecules, with no element */
 const SHAPE_NAMES = ['rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'drawText', 'drawImage', 'drawGroup', 'drawRepeat', 'camera', 'light', 'mesh', 'model', 'group3d', 'repeat3d', 'label3d'] as const;
 const elements = catalog.components.filter((entry) => entry.tier !== 'shape');
@@ -48,7 +45,6 @@ const SHAPE_MOLECULES = ['drawGroup', 'drawRepeat', 'group3d', 'repeat3d'] as co
 const SHAPE_ATOMS = SHAPE_NAMES.filter((name) => !(SHAPE_MOLECULES as readonly string[]).includes(name));
 
 const composedEntries = catalog.components.filter((entry): entry is ComposedCatalogEntry => entry.tier === 'composed');
-const library = libraryFromCatalog(catalog);
 
 /** Lists what the catalog has that the spec does not, and what it lacks */
 const difference = (found: readonly string[], spec: readonly string[]): { missing: string[]; extra: string[] } => ({
@@ -60,14 +56,13 @@ const difference = (found: readonly string[], spec: readonly string[]): { missin
 const LATER_ATOMS: readonly string[] = ['segmented', 'markdown', 'chip', 'chipList', 'codeBlock', 'toggleButton', 'richText', 'meter', 'sparkline', 'infoTip', 'qrCode', 'codeEditor'];
 const LATER_MOLECULES: readonly string[] = ['buttonGroup', 'treeSelectField', 'editableText', 'mediaPlayer', 'numberField', 'comboboxField', 'multiSelectField', 'breadcrumb', 'pagination', 'sliderField', 'disclosure', 'stepper', 'dateRangeField', 'fileField', 'paintField', 'timeField', 'rating', 'colorField', 'avatarGroup', 'timeline', 'pinField', 'richTextField', 'actionBar', 'sources', 'steps', 'actionConfirm', 'composer', 'dateTimeField'];
 const LATER_COMPOSITES: readonly string[] = ['popover', 'tour', 'lightbox', 'map', 'accordion', 'splitPane', 'tree', 'chart', 'board', 'calendar', 'recordGrid', 'messageList', 'drawing', 'scene3d', 'window', 'carousel', 'commandPalette', 'treeDiagram', 'viewport', 'embeddedApp', 'appFrame'];
-const LATER_COMPOSED: readonly string[] = ['wizard', 'chatView'];
 
 /** Every component Epic 8 adds; all are built, so none is skipped */
 const EPIC_8_COMPONENTS = [
     'comboboxField', 'multiSelectField', 'sliderField', 'dateRangeField', 'fileField',
     'breadcrumb', 'pagination', 'disclosure', 'stepper', 'accordion', 'splitPane',
     'tree', 'chart', 'board', 'calendar', 'recordGrid', 'messageList',
-    'markdown', 'wizard', 'chatView'
+    'markdown'
 ] as const;
 
 const FIELDS = ['textField', 'textareaField', 'selectField', 'treeSelectField', 'checkField', 'switchField', 'radioField', 'dateField', 'numberField', 'comboboxField', 'multiSelectField', 'sliderField', 'dateRangeField', 'fileField', 'paintField', 'timeField', 'rating', 'colorField', 'pinField'] as const;
@@ -211,13 +206,12 @@ describe('the component catalog holds the whole Epic 5 set', () => {
         expect(placeable).toHaveLength(45 + LATER_ATOMS.length + LATER_MOLECULES.length + LATER_COMPOSITES.length);
     });
 
-    it('should hold exactly the six composed components of Epic 5 and the later ones', () => {
+    it('should hold no composed component: they are parts of the library owner', () => {
         // Arrange
         const found = composedEntries.map((entry) => entry.name);
 
         // Assert
-        expect(difference(found, [...SPEC_COMPOSED, ...LATER_COMPOSED])).toEqual({ missing: [], extra: [] });
-        expect(found).toHaveLength(6 + LATER_COMPOSED.length);
+        expect(found).toEqual([]);
     });
 
     it('should give every root and composed component a German overlay', () => {
@@ -246,35 +240,10 @@ describe('the components of Epic 8', () => {
 
     it('should all be in the later sets', () => {
         // Arrange
-        const later: readonly string[] = [...LATER_ATOMS, ...LATER_MOLECULES, ...LATER_COMPOSITES, ...LATER_COMPOSED];
+        const later: readonly string[] = [...LATER_ATOMS, ...LATER_MOLECULES, ...LATER_COMPOSITES];
 
         // Assert
         expect(EPIC_8_COMPONENTS.filter((name) => !later.includes(name))).toEqual([]);
-    });
-});
-
-describe('every composed component', () => {
-    it.each(composedEntries.map((entry) => [entry.name, entry] as const))('should have an example that passes validateDocument: %s', (_name, entry) => {
-        // Act
-        const result = validateDocument(documentOf(entry.example), catalog, { isIconName });
-
-        // Assert
-        expect(entry.example.component).toBe(entry.name);
-        expect(result.errors.map(formatError)).toEqual([]);
-        expect(result.valid).toBe(true);
-    });
-
-    it.each(composedEntries.map((entry) => [entry.name, entry] as const))('should list exposed paths that each resolve in its resolved default tree: %s', (_name, entry) => {
-        // Arrange
-        const resolved = resolveNode(entry.tree, library, {}, { path: '$' });
-
-        // Act
-        const unresolved = (entry.exposes ?? []).map((exposed) => exposed.path).filter((path) => !exposedPathResolves(resolved.node, path, library));
-
-        // Assert
-        expect(resolved.errors.map(formatError)).toEqual([]);
-        expect(entry.exposes?.length ?? 0).toBeGreaterThan(0);
-        expect(unresolved).toEqual([]);
     });
 });
 
@@ -660,10 +629,6 @@ describe('the search keys of the whole catalog', () => {
         expect(bad).toEqual([]);
     });
 
-    it('should give every composed entry a summary', () => {
-        expect(composedEntries.filter((entry) => (entry.summary ?? '').trim() === '').map((entry) => entry.name)).toEqual([]);
-    });
-
     it('should give no composite or composed component a purpose made only of the words of its own name', () => {
         const bad = catalog.components
             .filter((entry) => entry.size === 'composite')
@@ -672,10 +637,10 @@ describe('the search keys of the whole catalog', () => {
         expect(bad).toEqual([]);
     });
 
-    it('should put the composed components the design names in their categories', () => {
+    it('should put the components the design names in their categories', () => {
         const categoryOf = (name: string): string | undefined => catalog.components.find((entry) => entry.name === name)?.category;
 
-        expect([categoryOf('dashboardGrid'), categoryOf('confirmDialog'), categoryOf('chatView'), categoryOf('tableRow')]).toEqual(['layout', 'overlays', 'conversation', 'data']);
+        expect([categoryOf('appFrame'), categoryOf('tableRow')]).toEqual(['layout', 'data']);
     });
 });
 

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The screen patterns and composed components leave the library.** Breaking. `patterns/` and
+  `components/composed/` are removed: both are parts of the library owner now (stateui-mcp's `library:build`). The build
+  passes no `patternsDir`; the catalog tests expect no composed component, and the pattern and composed browser suites
+  are gone with the code. Tests: `test/catalog.test.ts`, `test/catalog.browser.test.ts`.
 - **A mesh's material takes theme tokens.** `metalness` and `roughness` accept a value or a material token
   (`{material.metal.metalness}`), and the colour a `{material.<name>.color}` token. Covered by stateui-3d's
   `src/materials.test.ts` and the scene seed's sheets.

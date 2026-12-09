@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
@@ -127,14 +126,12 @@ export declare function register(window: { readonly customElements: CustomElemen
  * @returns {Promise<import('@punyts/stateui-app/build').BuildResult>}
  */
 export async function buildComponents(sourceDir, outDir) {
-    const patternsDir = resolve(sourceDir, '../patterns');
     const result = await buildLibrary(resolve(sourceDir), resolve(outDir), {
         cssTransforms: [compactCss],
         cssChecks: [],
         sharedCssDir: SHARED_CSS_DIR,
         sharedShapeDir: SHARED_SHAPE_DIR,
-        requireSearchKeys: true,
-        ...(existsSync(patternsDir) ? { patternsDir } : {})
+        requireSearchKeys: true
     });
     const registerDir = dirname(resolve(outDir));
     await mkdir(registerDir, { recursive: true });
