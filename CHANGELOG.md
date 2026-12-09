@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **A mesh's material takes theme tokens.** `metalness` and `roughness` accept a value or a material token
+  (`{material.metal.metalness}`), and the colour a `{material.<name>.color}` token. Covered by stateui-3d's
+  `src/materials.test.ts` and the scene seed's sheets.
 - **paintField keeps a lossy image lossy and keeps its metadata.** Changed blocks of an image with `webp` blocks are
   written back as `webp`, and a whole rewrite of it stays lossy; a whole rewrite keeps the keys beside the raster keys
   (`title`, `alt`, `source`). `image` draws `webp` blocks through `streamCompressor`. Tests:
