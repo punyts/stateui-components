@@ -11,7 +11,7 @@
             }
         },
         "animate": {
-            "description": "An animation: spin, bob, pulse; keyframes (keys of at 0-1 with position, rotation, scale, target, pose); path along points, face to turn with it. A camera plays keyframes and path",
+            "description": "spin, bob, pulse, keyframes (keys at 0-1; event raises marker) or path; blend eases in; keyframes and path raise settle with where it was. A camera plays keyframes and path",
             "type": "object",
             "validators": {
                 "fields": {
@@ -23,9 +23,14 @@
                     "closed": { "type": "boolean" },
                     "face": { "type": "boolean" },
                     "loop": { "type": "boolean" },
-                    "delay": { "type": "number", "validators": { "range": { "min": 0, "max": 60000 } } }
+                    "delay": { "type": "number", "validators": { "range": { "min": 0, "max": 60000 } } },
+                    "blend": { "type": "number", "validators": { "range": { "min": 0, "max": 5000 } } }
                 }
             }
+        },
+        "layers": {
+            "description": "Animations over animate by name, at most four: each an animate with bones it moves and weight 0-1; fades in and out over blend; loop false holds its last key",
+            "type": "object"
         }
     }
 }

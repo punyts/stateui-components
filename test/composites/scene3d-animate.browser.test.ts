@@ -209,4 +209,24 @@ describe.skipIf(script === '' || fixtureText === '')('scene3d animate and model 
         expect(row).toBe(resting);
         expect(frames).not.toHaveBeenCalled();
     });
+
+    it('should raise marker as a key with event passes, and settle with where the bar was when its keyframes end', async () => {
+        // Arrange
+        remove = answerWith(chunk);
+        const keys = [{ at: 0, position: [0, 0.9, 0] }, { at: 0.5, event: 'halfway' }, { at: 1, position: [1, 0.9, 0] }];
+        const raised: { type: string; detail: Record<string, unknown> }[] = [];
+        const listen = (element: Element): void => {
+            for (const type of ['marker', 'settle']) element.addEventListener(type, (event) => raised.push({ type, detail: (event as CustomEvent).detail }));
+        };
+
+        // Act
+        const mounted = await mountReady(scene({ animate: { name: 'keyframes', duration: 300, loop: false, keys } }));
+        listen(mounted.element);
+        await sleep(600);
+
+        // Assert
+        expect(raised.map((event) => event.type)).toEqual(['marker', 'settle']);
+        expect(raised[0]!.detail).toMatchObject({ shape: BAR, key: 'bar', marker: 'halfway', at: 0.5 });
+        expect(raised[1]!.detail).toMatchObject({ shape: BAR, reason: 'ended', values: { position: [1, 0.9, 0] } });
+    });
 });

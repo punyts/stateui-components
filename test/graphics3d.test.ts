@@ -20,7 +20,7 @@ const NODES = {
 } as const;
 
 /** The properties every 3D node has: the partials `transform3d`, `interaction3d` and `motion3d` */
-const COMMON = ['position', 'rotation', 'scale', 'visible', 'interactive', '_label', 'transition', 'animate', 'velocity', 'body'];
+const COMMON = ['position', 'rotation', 'scale', 'visible', 'interactive', '_label', 'transition', 'animate', 'layers', 'velocity', 'body'];
 
 const GLB = { type: 'model/gltf-binary', size: 18_000, source: `sha256:${'0b'.repeat(32)}`, name: 'chair.glb' };
 const PNG = { type: 'image/png', size: 2_000, source: `sha256:${'7c'.repeat(32)}`, name: 'wood.png' };
@@ -87,7 +87,7 @@ describe('scene3d and the 3D nodes in the catalog', () => {
         expect(entry.locales).toEqual(['de', 'es', 'fr']);
     });
 
-    it.each(Object.entries(NODES))('should hold %s as a shape of size %s with the shared 3D properties and the events press, hover, dragEnd and contact', (name, size) => {
+    it.each(Object.entries(NODES))('should hold %s as a shape of size %s with the shared 3D properties and the events press, hover, dragEnd, contact, marker and settle', (name, size) => {
         // Arrange
         const entry = catalog.components.find((candidate) => candidate.name === name) as ShapeCatalogEntry;
 
@@ -96,7 +96,7 @@ describe('scene3d and the 3D nodes in the catalog', () => {
         expect(entry.size).toBe(size);
         expect(entry.category).toBe('graphics');
         expect(entry.purposes?.length).toBeGreaterThanOrEqual(3);
-        expect(entry.events).toEqual(['press', 'hover', 'dragEnd', 'contact']);
+        expect(entry.events).toEqual(['press', 'hover', 'dragEnd', 'contact', 'marker', 'settle']);
         expect(entry.shape.properties.body?.validators.fields?.onContact?.values).toEqual(['stop', 'bounce', 'pass']);
         expect(Object.keys(entry.shape.properties)).toEqual(expect.arrayContaining(COMMON));
         expect(entry.shape.properties.position?.validators).toEqual({ vector: 3 });

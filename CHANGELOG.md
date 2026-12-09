@@ -4,10 +4,12 @@
 - **Fix: a table row reads the same as a card.** The column title a stacked card shows before each value has an empty
   alternative text, so it is not in the row's accessible name, which stays the same at any width. Test:
   `test/stack.browser.test.ts`; the phone runs of `e2e/connections.spec.ts`.
+- **3D nodes raise marker and settle, and take layers.** Every 3D node lists the events `marker` (detail
+  `{ shape, key, point, marker, at }`) and `settle` (`{ shape, key, point, reason, values }`); `animate` lists
+  `blend`, and `layers` is a shared property. Tests: `test/graphics3d.test.ts`,
+  `test/composites/scene3d-animate.browser.test.ts` ("should raise marker as a key with event passes").
 - **booking lists its rooms as horizontal cards.** The booking pattern's rooms are one column of cards with the
   picture beside the text, which stand the picture on top below `sm`. Test: `test/patterns.test.ts`.
-- **mesh look chain.** `look` takes `chain` (1 to 4): how many bones share the turn, the look's bone and those above
-  it. Test: `test/graphics3d.test.ts` (a chain of 5 refused).
 - **A stacked table sorts and filters.** Above the cards of a stacked table a sort bar (the runtime `stackSort`) lists the
   sortable columns in a select, with a direction button; both sort as a header press does and raise `sort`. The filter
   row stays, one control per line with its column title before it, and hides the columns without a filter. New content
@@ -15,6 +17,8 @@
 - **card lays its media beside the content.** `orientation` `horizontal` puts the media at the start, as tall as the
   card, with the header, body and footer beside it; `stackBelow` (`sm` default) draws it as a vertical card below the
   breakpoint. Only a horizontal card measures its layout. Test: `test/stack.browser.test.ts`.
+- **mesh look chain.** `look` takes `chain` (1 to 4): how many bones share the turn, the look's bone and those above
+  it. Test: `test/graphics3d.test.ts` (a chain of 5 refused).
 - **crudTable stacks into cards on a phone.** The composed crudTable's table sets `stackBelow` `sm`, so below 480 px of
   layout its rows are cards of label and value lines. Test: `test/seeds.test.ts` (the composed parts load).
 - **mesh fur droop and bones.** `material.fur` takes `droop` (0 to 1: how far a strand hangs at its tip) and `bones`

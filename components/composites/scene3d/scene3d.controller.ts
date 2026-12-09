@@ -417,10 +417,19 @@ export default function controller({ element, store, basePath }: ControllerConte
         store.set(path, after);
     };
 
-    /** Raises a node's `press`, `hover` or `dragEnd` on the element, for the dispatcher (`detail.shape` names the node, G3.8) */
+    /**
+     * Raises a node's `press`, `hover`, `dragEnd`, `marker` or `settle` on the element, for the dispatcher (`detail.shape`
+     * names the node, G3.8); a `marker` adds its name and `at`, a `settle` its `reason` and `values`
+     */
     const onEvent = (event: Scene3dEvent): void => {
         if (disposed) return;
-        const detail = { shape: event.shape, key: event.key, point: [...event.point] };
+        const detail = {
+            shape: event.shape,
+            key: event.key,
+            point: [...event.point],
+            ...(event.marker !== undefined && { marker: event.marker, at: event.at }),
+            ...(event.reason !== undefined && { reason: event.reason, values: event.values })
+        };
         element.dispatchEvent(new CustomEvent(event.name, { detail, bubbles: true, composed: true }));
     };
 
