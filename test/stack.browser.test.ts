@@ -124,7 +124,7 @@ describe('stackBelow in Chromium', () => {
         const line = part(row, '.row');
         expect(getComputedStyle(line).gridTemplateColumns.split(' ')).toHaveLength(1);
         const label = getComputedStyle(part(row, '.cell'), '::before');
-        expect(label.content).toBe('"Name"');
+        expect(label.content).toBe('"Name" / ""');
         expect(label.display).toBe('block');
         expect(line.getBoundingClientRect().height).toBeGreaterThan(2 * part(row, '.cell').getBoundingClientRect().height - 1);
         expect(wide.inner.hasAttribute('stacked')).toBe(false);

@@ -65,9 +65,10 @@
 }
 
 /* The column title before the value: a cell has a label only while the table is stacked into cards. Generated content,
-   so the cell's text stays its value */
+   so the cell's text stays its value; its empty alternative keeps it out of the row's accessible name, which reads the
+   same at any width */
 .cell[data-label]::before {
-    content: attr(data-label);
+    content: attr(data-label) / "";
     display: block;
     flex: 0 0 var(--table-label-width, 40%);
     margin-inline-end: auto;

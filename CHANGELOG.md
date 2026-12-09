@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Fix: a table row reads the same as a card.** The column title a stacked card shows before each value has an empty
+  alternative text, so it is not in the row's accessible name, which stays the same at any width. Test:
+  `test/stack.browser.test.ts`; the phone runs of `e2e/connections.spec.ts`.
 - **booking lists its rooms as horizontal cards.** The booking pattern's rooms are one column of cards with the
   picture beside the text, which stand the picture on top below `sm`. Test: `test/patterns.test.ts`.
 - **mesh look chain.** `look` takes `chain` (1 to 4): how many bones share the turn, the look's bone and those above
