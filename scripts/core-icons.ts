@@ -1,43 +1,72 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { ICON_ALIASES } from '../src/icons/aliases.ts';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CORE_ICON_NAMES } from '../src/icons/coreNames.ts';
-import type { IconPath } from '../src/icons/types.ts';
-import { findTablerRoot } from './build-icons.ts';
-import { svgToPaths } from './icon-convert.ts';
 
-/** The path data of one core icon: the same form as an entry of `icons.json` without its category and tags */
+const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** The icons org's owner number (`SEED_OWNERS.icons` of `@punyts/statenet`) */
+const ICONS_OWNER = '7';
+
+/**
+ * One path of a core icon: path data, or `{ d, fill?, stroke?, opacity? }` for a path the icon styles on its own (an
+ * icon part's `outline` or `filled` entry)
+ */
+export type CoreIconPath = string | { readonly d: string; readonly fill?: true; readonly stroke?: false; readonly opacity?: number };
+
+/** The path data of one core icon: an icon part of the icons org without its category, tags and release */
 export interface CoreIcon {
-    readonly outline: readonly IconPath[];
-    readonly filled?: readonly IconPath[];
+    readonly outline: readonly CoreIconPath[];
+    readonly filled?: readonly CoreIconPath[];
 }
 
-/** Reads the path data of every core icon from the installed `@tabler/icons` package */
-export async function buildCoreIcons(tablerRoot: string = findTablerRoot()): Promise<Record<string, CoreIcon>> {
+/**
+ * The icons org's seed folder (`statenet/seed/7`): `PUNYTS_ICON_SEED` when set, else `statenet/seed/7` beside this
+ * library in the workspace. The seed is committed in statenet, so the folder needs no build
+ */
+export function findIconSeed(from: string = PACKAGE_ROOT): string {
+    const given = process.env['PUNYTS_ICON_SEED'];
+    if (given !== undefined && given !== '') return resolve(given);
+    let folder = resolve(from);
+    for (;;) {
+        const candidate = join(folder, 'statenet', 'seed', ICONS_OWNER);
+        if (existsSync(join(candidate, 'bundle', 'core.json'))) return candidate;
+        const parent = dirname(folder);
+        if (parent === folder) throw new Error(`The icons org's seed (statenet/seed/${ICONS_OWNER}/bundle/core.json) is not beside ${from}; clone statenet or set PUNYTS_ICON_SEED`);
+        folder = parent;
+    }
+}
+
+/**
+ * Reads the icons org's `core` pack from its seed: every icon it names, with its outline and filled paths. Fails when a
+ * name of `CORE_ICON_NAMES` (the icons the components draw) is not in the pack, so nothing a component draws can go
+ * missing from the runtime
+ */
+export async function buildCoreIcons(seedDir: string = findIconSeed()): Promise<Record<string, CoreIcon>> {
+    const pack = JSON.parse(await readFile(join(seedDir, 'bundle', 'core.json'), 'utf8')) as { parts?: { icons?: unknown } };
+    const names = Array.isArray(pack.parts?.icons) ? (pack.parts.icons as unknown[]).filter((name): name is string => typeof name === 'string') : [];
+    const missing = CORE_ICON_NAMES.filter((name) => !names.includes(name));
+    if (missing.length > 0) {
+        throw new Error(`The icons org's core pack lacks icons the components draw: ${missing.join(', ')}. Run npm run icons:build -w @punyts/stateui-mcp`);
+    }
     const icons: Record<string, CoreIcon> = {};
-    for (const name of [...CORE_ICON_NAMES].sort()) {
-        const outline = svgToPaths(await readFile(join(tablerRoot, 'icons', 'outline', `${name}.svg`), 'utf8'), 'outline');
-        if (outline.length === 0) throw new Error(`The core icon "${name}" has no outline paths`);
-        const filledFile = join(tablerRoot, 'icons', 'filled', `${name}.svg`);
-        icons[name] = existsSync(filledFile)
-            ? { outline, filled: svgToPaths(await readFile(filledFile, 'utf8'), 'filled') }
-            : { outline };
+    for (const name of [...names].sort()) {
+        const part = JSON.parse(await readFile(join(seedDir, 'icon', `${name}.json`), 'utf8')) as { outline?: CoreIconPath[]; filled?: CoreIconPath[] };
+        if (!Array.isArray(part.outline) || part.outline.length === 0) throw new Error(`The core icon "${name}" has no outline paths`);
+        icons[name] = Array.isArray(part.filled) ? { outline: part.outline, filled: part.filled } : { outline: part.outline };
     }
     return icons;
 }
 
 /**
- * The text of `icons/core.js`: the core icons and the alias table, as plain data. The icon controller imports it, so
- * the set is part of the compiled library and needs no request
+ * The text of `icons/core.js`: the core pack's icons, as plain data. The icon controller imports it, so the set is part
+ * of the compiled library and draws with no request
  */
 export function coreIconsModule(icons: Readonly<Record<string, CoreIcon>>): string {
     return [
-        '/** Path data of the icons the library\'s own components use (generated from @tabler/icons by scripts/core-icons.ts) */',
+        "/** Path data of the icons org's core pack: the icons the library's own components draw (embedded from statenet's seed by scripts/core-icons.ts) */",
         `export const CORE_ICONS = ${JSON.stringify(icons)};`,
-        '',
-        '/** The semantic icon names and the Tabler icon each one draws */',
-        `export const CORE_ICON_ALIASES = ${JSON.stringify(ICON_ALIASES)};`,
         ''
     ].join('\n');
 }
@@ -53,7 +82,6 @@ export function coreIconsTypes(): string {
         '}',
         '',
         'export declare const CORE_ICONS: Readonly<Record<string, CoreIcon>>;',
-        'export declare const CORE_ICON_ALIASES: Readonly<Record<string, string>>;',
         ''
     ].join('\n');
 }

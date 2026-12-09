@@ -1,7 +1,7 @@
 import { report } from '@punyts/core';
 import { registerMixin } from '@punyts/stateui';
 import { buildError } from '@punyts/stateui-app';
-import { CORE_ICON_ALIASES, CORE_ICONS } from '../icons/core.js';
+import { CORE_ICONS } from '../icons/core.js';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const RUNTIME_ICONS = '$.runtime.icons';
@@ -61,18 +61,14 @@ function asIcon(value: unknown): IconData | undefined {
     return isPathList(filled) ? { outline, filled } : { outline };
 }
 
-/** The path data of a name: the app's icons first, then the core set, each by the name and then by its alias target */
+/** The path data of a name: the icons the runtime was given (the app's and the icons org's) first, then the core pack */
 function findIcon(store: Store, name: string): IconData | undefined {
     const runtime = store.get(RUNTIME_ICONS);
     const own = (table: unknown, key: string): unknown =>
         typeof table === 'object' && table !== null && Object.hasOwn(table, key) ? (table as Record<string, unknown>)[key] : undefined;
-    const keys = [name];
-    if (Object.hasOwn(CORE_ICON_ALIASES, name)) keys.push((CORE_ICON_ALIASES as Record<string, string>)[name] as string);
     for (const table of [runtime, CORE_ICONS]) {
-        for (const key of keys) {
-            const icon = asIcon(own(table, key));
-            if (icon) return icon;
-        }
+        const icon = asIcon(own(table, name));
+        if (icon) return icon;
     }
     return undefined;
 }

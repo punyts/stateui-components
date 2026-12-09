@@ -6,12 +6,7 @@ export const COMPONENT_GROUPS = ['atoms', 'molecules', 'composites', 'composed']
 
 export type ComponentGroup = (typeof COMPONENT_GROUPS)[number];
 
-export { ICON_ALIASES } from './icons/aliases.js';
 export { CORE_ICON_NAMES } from './icons/coreNames.js';
-export { createIconNames, isIconName, loadIconsFile, packagedIconNames } from './icons/names.js';
-export type { IconNames } from './icons/names.js';
-export { validateIconNode } from './icons/validate.js';
-export type { IconEntry, IconPath, IconStyledPath, IconsFile } from './icons/types.js';
 export { VALUE_FORMATS, formatValue, toNumber } from './shared/format/format.js';
 export type { FormatOptions, ValueFormat } from './shared/format/format.js';
 export { NUMBER_INPUT_FORMATS, formatNumberInput, parseNumberInput } from './shared/format/numberInput.js';

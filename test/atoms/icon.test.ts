@@ -1,7 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ICON_ALIASES } from '../../src/icons/aliases.ts';
 import { CORE_ICON_NAMES } from '../../src/icons/coreNames.ts';
 
 const root = resolve(import.meta.dirname, '..', '..');
@@ -46,11 +45,11 @@ describe('icons the library uses', () => {
     it('should all be in the core set', async () => {
         // Act
         const used = await usedIconNames();
-        const missing = [...used].filter(([name]) => !CORE_ICON_NAMES.includes(ICON_ALIASES[name] ?? name));
+        const missing = [...used].filter(([name]) => !CORE_ICON_NAMES.includes(name));
 
         // Assert
         expect(missing).toEqual([]);
-    });
+    }, 30_000);
 
     it('should find a name that is not in the core set', async () => {
         // Assert

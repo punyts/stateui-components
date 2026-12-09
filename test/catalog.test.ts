@@ -9,9 +9,7 @@ import type { Catalog, ComposedCatalogEntry, RootCatalogEntry } from '@punyts/st
 import { buildComponents } from '../scripts/buildComponents.mjs';
 import catalogJson from '../.test-build/real/components/catalog.json';
 import { CORE_ICON_NAMES } from '../src/icons/coreNames.js';
-import { buildIcons } from '../scripts/build-icons.ts';
-import { createIconNames } from '../src/icons/names.js';
-import type { IconNames } from '../src/icons/names.js';
+import { findIconSeed } from '../scripts/core-icons.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const catalog = catalogJson as unknown as Catalog;
@@ -67,12 +65,13 @@ const EPIC_8_COMPONENTS = [
 
 const FIELDS = ['textField', 'textareaField', 'selectField', 'treeSelectField', 'checkField', 'switchField', 'radioField', 'dateField', 'numberField', 'comboboxField', 'multiSelectField', 'sliderField', 'dateRangeField', 'fileField', 'paintField', 'timeField', 'rating', 'colorField', 'pinField'] as const;
 
-let names: IconNames;
-const isIconName = (name: string): boolean => names.isIconName(name);
+/** The icons org's icon names, from its seed (`statenet/seed/7/icon/<name>.json`) */
+let iconNames: ReadonlySet<string>;
+const isIconName = (name: string): boolean => iconNames.has(name);
 
 beforeAll(async () => {
-    names = createIconNames(await buildIcons());
-}, 60_000);
+    iconNames = new Set((await readdir(join(findIconSeed(), 'icon'))).map((file) => file.replace(/\.json$/, '')));
+});
 
 const documentOf = (node: Record<string, unknown>): Record<string, unknown> => ({ locale: 'en', app: node });
 const codes = (node: Record<string, unknown>): string[] =>

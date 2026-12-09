@@ -12,6 +12,7 @@
   written back as `webp`, and a whole rewrite of it stays lossy; a whole rewrite keeps the keys beside the raster keys
   (`title`, `alt`, `source`). `image` draws `webp` blocks through `streamCompressor`. Tests:
   `src/shared/raster/sync.test.ts`.
+- **The core icons come from the icons org's seed.** The build reads the `core` pack from `statenet/seed/7` (`scripts/core-icons.ts`, `PUNYTS_ICON_SEED` overrides the folder), fails when a name of `CORE_ICON_NAMES` is not in it, and embeds the whole pack in `icons/core.js`. `CORE_ICON_NAMES` holds the six semantic names; the icon controller has no aliases. Breaking: no `dist/icons.json`, `./icons.json` export, `build:icons`, `ICON_ALIASES`, `isIconName`, `createIconNames`, `loadIconsFile`, `packagedIconNames` or `validateIconNode`; the icon catalog is the icons org's parts. Tests: `test/icons/iconPixels.browser.test.ts` (the core pack draws like Tabler's SVGs), `test/atoms/icon.test.ts`, `test/catalog.test.ts`.
 - **Fix: a table row reads the same as a card.** The column title a stacked card shows before each value has an empty
   alternative text, so it is not in the row's accessible name, which stays the same at any width. Test:
   `test/stack.browser.test.ts`; the phone runs of `e2e/connections.spec.ts`.

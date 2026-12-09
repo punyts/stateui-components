@@ -1,7 +1,8 @@
 /**
- * The icons the library's own components draw, compiled into the library so components work before or without an
- * app's icon list. Every name is a Tabler icon name; `scripts/core-icons.ts` reads their path data from the pinned
- * `@tabler/icons` package. A test fails when a template or shape uses an icon that is not listed here
+ * The icons the library's own components draw: the names of the icons org's `core` pack (`statenet/seed/7`), whose path
+ * data the build embeds so components draw before or without any icon request. Most are Tabler names; `close`,
+ * `delete`, `warning`, `error`, `success` and `info` are semantic names drawn like a Tabler icon. A test fails when a
+ * template or shape uses an icon that is not listed here, and the build fails when the core pack lacks one
  */
 export const CORE_ICON_NAMES: readonly string[] = [
     'alert-circle',
@@ -23,13 +24,16 @@ export const CORE_ICON_NAMES: readonly string[] = [
     'circle',
     'circle-check',
     'circle-x',
+    'close',
     'code',
     'codeblock',
     'column-insert-right',
     'column-remove',
     'copy',
+    'delete',
     'dots',
     'eraser',
+    'error',
     'eye',
     'eye-off',
     'grip-vertical',
@@ -38,6 +42,7 @@ export const CORE_ICON_NAMES: readonly string[] = [
     'h-3',
     'indent-decrease',
     'indent-increase',
+    'info',
     'info-circle',
     'italic',
     'layout-sidebar',
@@ -66,12 +71,14 @@ export const CORE_ICON_NAMES: readonly string[] = [
     'square',
     'squares',
     'strikethrough',
+    'success',
     'table',
     'table-minus',
     'trash',
     'upload',
     'volume',
     'volume-off',
+    'warning',
     'x',
     'zoom-in',
     'zoom-out',

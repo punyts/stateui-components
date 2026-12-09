@@ -11,8 +11,10 @@ import search from '@tabler/icons/outline/search.svg?raw';
 import trash from '@tabler/icons/outline/trash.svg?raw';
 import x from '@tabler/icons/outline/x.svg?raw';
 import { describe, expect, it } from 'vitest';
-import { svgToPaths, type IconVariant } from '../../scripts/icon-convert.ts';
-import type { IconPath } from '../../src/icons/types.ts';
+import { CORE_ICONS } from '../../.test-build/real/icons/core.js';
+import type { CoreIconPath } from '../../.test-build/real/icons/core.js';
+
+type IconVariant = 'outline' | 'filled';
 
 const SIZE = 96;
 /** A pixel differs when its alpha differs by more than this (of 255) */
@@ -23,7 +25,7 @@ const DIFFERING_SHARE = 0.002;
 const OUTLINE_ROOT = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 const FILLED_ROOT = 'fill="currentColor"';
 
-function pathMarkup(path: IconPath): string {
+function pathMarkup(path: CoreIconPath): string {
     if (typeof path === 'string') return `<path d="${path}"/>`;
     const fill = path.fill === true ? ' fill="currentColor"' : '';
     const stroke = path.stroke === false ? ' stroke="none"' : '';
@@ -31,10 +33,13 @@ function pathMarkup(path: IconPath): string {
     return `<path d="${path.d}"${fill}${stroke}${opacity}/>`;
 }
 
-/** Draws the converted path data the way the icon component does: one root style and plain paths */
-function convertedSvg(source: string, variant: IconVariant): string {
+/** Draws a core icon's path data (embedded from the icons org's seed) the way the icon component does: one root style and plain paths */
+function coreSvg(name: string, variant: IconVariant): string {
+    const icon = CORE_ICONS[name];
+    const list = variant === 'outline' ? icon?.outline : icon?.filled;
+    if (list === undefined) throw new Error(`The core pack has no ${variant} paths for ${name}`);
     const root = variant === 'outline' ? OUTLINE_ROOT : FILLED_ROOT;
-    const paths = svgToPaths(source, variant).map(pathMarkup).join('');
+    const paths = list.map(pathMarkup).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" ${root}>${paths}</svg>`;
 }
 
@@ -88,42 +93,24 @@ const FILLED_SAMPLES: ReadonlyArray<readonly [string, string]> = [
     ['info-circle', infoCircleFilled]
 ];
 
-const SHAPES_SVG =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" ' +
-    `${OUTLINE_ROOT}>` +
-    '<circle cx="6" cy="6" r="3"/><ellipse cx="17" cy="6" rx="4" ry="2.5"/>' +
-    '<rect x="3" y="12" width="9" height="6" rx="2"/><rect x="14" y="12" width="6" height="6"/>' +
-    '<line x1="3" y1="21" x2="10" y2="21"/><polyline points="13 21 16 19 20 21"/></svg>';
-
-describe('icon path data against the source SVG', () => {
-    it.each(OUTLINE_SAMPLES)('should draw the outline icon %s like its source SVG', async (_name, source) => {
+describe('core pack path data against the Tabler SVG', () => {
+    it.each(OUTLINE_SAMPLES)('should draw the outline icon %s like its source SVG', async (name, source) => {
         // Arrange
         const expected = await rasterise(source);
 
         // Act
-        const actual = await rasterise(convertedSvg(source, 'outline'));
+        const actual = await rasterise(coreSvg(name, 'outline'));
 
         // Assert
         expect(differingShare(expected, actual)).toBeLessThanOrEqual(DIFFERING_SHARE);
     });
 
-    it.each(FILLED_SAMPLES)('should draw the filled icon %s like its source SVG', async (_name, source) => {
+    it.each(FILLED_SAMPLES)('should draw the filled icon %s like its source SVG', async (name, source) => {
         // Arrange
         const expected = await rasterise(source);
 
         // Act
-        const actual = await rasterise(convertedSvg(source, 'filled'));
-
-        // Assert
-        expect(differingShare(expected, actual)).toBeLessThanOrEqual(DIFFERING_SHARE);
-    });
-
-    it('should draw circle, ellipse, rect, line and polyline elements like their converted paths', async () => {
-        // Arrange
-        const expected = await rasterise(SHAPES_SVG);
-
-        // Act
-        const actual = await rasterise(convertedSvg(SHAPES_SVG, 'outline'));
+        const actual = await rasterise(coreSvg(name, 'filled'));
 
         // Assert
         expect(differingShare(expected, actual)).toBeLessThanOrEqual(DIFFERING_SHARE);
@@ -132,7 +119,7 @@ describe('icon path data against the source SVG', () => {
     it('should draw nothing differently when a path is changed (the comparison can fail)', async () => {
         // Arrange
         const expected = await rasterise(x);
-        const wrong = convertedSvg(search, 'outline');
+        const wrong = coreSvg('search', 'outline');
 
         // Act
         const actual = await rasterise(wrong);
