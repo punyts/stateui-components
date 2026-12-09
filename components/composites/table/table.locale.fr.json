@@ -12,6 +12,10 @@
         "pattern": "Pas au format attendu"
     },
     "_filterLabel": "Filtrer {column}",
+    "_sortBy": "Trier par",
+    "_sortNone": "Non trié",
+    "_sortAscending": "Croissant, appuyez pour décroissant",
+    "_sortDescending": "Décroissant, appuyez pour croissant",
     "_filterAll": "Tous",
     "_group": "{label} ({count})",
     "_exportName": "Enregistrements",

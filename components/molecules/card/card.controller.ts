@@ -1,4 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
+import { createStack, type Stack } from '../shared/stack/stack.js';
 
 /** Controls that keep their own click and keys: the card's `press` ignores events that start in them */
 const OWN_ACTION = 'button, a[href], input, select, textarea, summary, [tabindex]';
@@ -21,9 +22,25 @@ export interface CardDragPoint {
  * pixels raises `dragStart`, then `dragMove` as the pointer moves and `dragEnd` when it is let go, each with the
  * pointer's `{ x, y }` in the window; `dragEnd` has `cancelled: true` when Escape or the browser ended it. The card
  * keeps the pointer for the whole drag, so a page around a frame of cards learns where it goes from the events. A
- * drag is not a press
+ * drag is not a press.
+ *
+ * A horizontal card measures its layout (`createStack`) and draws as a vertical one below `stackBelow`; a vertical card
+ * measures nothing
  */
-export default function controller({ element, store, basePath }: ControllerContext) {
+export default function controller(context: ControllerContext) {
+    const { element, store, basePath } = context;
+    let stack: Stack | null = null;
+    const syncOrientation = (): void => {
+        const horizontal = store.get(`${basePath}.orientation`) === 'horizontal';
+        if (horizontal && stack === null) stack = createStack(context);
+        else if (!horizontal && stack !== null) {
+            stack.dispose();
+            stack = null;
+            if (store.get(`${basePath}.stacked`) === true) store.set(`${basePath}.stacked`, false);
+        }
+    };
+    store.on([`${basePath}.orientation`], syncOrientation);
+    syncOrientation();
     const interactive = (): boolean => store.get(`${basePath}.interactive`) === true;
     const draggable = (): boolean => store.get(`${basePath}.draggable`) === true;
     const press = (): void => {
@@ -66,6 +83,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     return {
         dispose: () => {
             store.off([`${basePath}.loading`], syncBusy);
+            store.off([`${basePath}.orientation`], syncOrientation);
+            stack?.dispose();
             removeEventListener('keydown', onEscape, true);
         },
         onInnerPress: (event: Event) => event.stopPropagation(),

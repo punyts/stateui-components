@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **A stacked table sorts and filters.** Above the cards of a stacked table a sort bar (the runtime `stackSort`) lists the
+  sortable columns in a select, with a direction button; both sort as a header press does and raise `sort`. The filter
+  row stays, one control per line with its column title before it, and hides the columns without a filter. New content
+  `_sortBy`, `_sortNone`, `_sortAscending`, `_sortDescending` (de, es, fr). Test: `test/stack.browser.test.ts`.
+- **card lays its media beside the content.** `orientation` `horizontal` puts the media at the start, as tall as the
+  card, with the header, body and footer beside it; `stackBelow` (`sm` default) draws it as a vertical card below the
+  breakpoint. Only a horizontal card measures its layout. Test: `test/stack.browser.test.ts`.
 - **crudTable stacks into cards on a phone.** The composed crudTable's table sets `stackBelow` `sm`, so below 480 px of
   layout its rows are cards of label and value lines. Test: `test/seeds.test.ts` (the composed parts load).
 - **mesh fur droop and bones.** `material.fur` takes `droop` (0 to 1: how far a strand hangs at its tip) and `bones`

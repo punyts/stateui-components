@@ -119,7 +119,7 @@ describe('stackBelow in Chromium', () => {
 
         // Assert
         expect(narrow.inner.hasAttribute('stacked')).toBe(true);
-        expect(getComputedStyle(part(narrow.inner, '.header')).display).toBe('none');
+        expect(getComputedStyle(part(narrow.inner, '.head-row')).display).toBe('none');
         const row = findDeep(narrow.inner.shadowRoot as ShadowRoot, 'ui-table-row') as Element;
         const line = part(row, '.row');
         expect(getComputedStyle(line).gridTemplateColumns.split(' ')).toHaveLength(1);
@@ -128,9 +128,63 @@ describe('stackBelow in Chromium', () => {
         expect(label.display).toBe('block');
         expect(line.getBoundingClientRect().height).toBeGreaterThan(2 * part(row, '.cell').getBoundingClientRect().height - 1);
         expect(wide.inner.hasAttribute('stacked')).toBe(false);
-        expect(getComputedStyle(part(wide.inner, '.header')).display).not.toBe('none');
+        expect(getComputedStyle(part(wide.inner, '.head-row')).display).not.toBe('none');
         const wideRow = findDeep(wide.inner.shadowRoot as ShadowRoot, 'ui-table-row') as Element;
         expect(getComputedStyle(part(wideRow, '.row')).gridTemplateColumns.split(' ')).toHaveLength(2);
         expect(part(wideRow, '.cell').hasAttribute('data-label')).toBe(false);
+    });
+    it('should give a stacked table a sort bar and a titled filter row, sorting and filtering as the headers do', async () => {
+        // Arrange
+        const node = {
+            component: 'table',
+            stackBelow: 'sm',
+            items: [{ id: 'a', name: 'Ada', total: 12 }, { id: 'b', name: 'Bo', total: 7 }],
+            columns: {
+                name: { _title: 'Name', field: 'name', sortable: true, filter: 'text' },
+                total: { _title: 'Total', field: 'total', sortable: true }
+            }
+        };
+        const mounted = await mountIn(390, node, 'ui-table');
+        const sorts: unknown[] = [];
+        mounted.inner.addEventListener('sort', (event) => sorts.push((event as CustomEvent).detail));
+        const select = part(mounted.inner, '.stack-sort-field') as unknown as HTMLSelectElement;
+
+        // Act
+        select.value = 'total';
+        select.dispatchEvent(new Event('input', { bubbles: true }));
+        await frames(2);
+        part(mounted.inner, '.stack-sort-direction').click();
+        await frames(2);
+
+        // Assert
+        expect(sorts).toEqual([{ sortBy: 'total', sortDir: 'asc' }, { sortBy: 'total', sortDir: 'desc' }]);
+        expect(part(mounted.inner, '.stack-sort-direction').getAttribute('aria-label')).toBe('Descending, press for ascending');
+        const cells = Array.from(mounted.inner.shadowRoot?.querySelectorAll<HTMLElement>('.filter-cell') ?? []);
+        expect(cells.map((cell) => getComputedStyle(cell).display)).toEqual(['flex', 'none']);
+        expect(cells[0]?.querySelector('.filter-title')?.textContent).toBe('Name');
+    });
+    it('should put the media of a horizontal card beside its content, and above it below sm', async () => {
+        // Arrange
+        const node = {
+            component: 'card',
+            orientation: 'horizontal',
+            _title: 'Ada',
+            media: { component: 'text', _text: 'Picture' },
+            children: { body: { component: 'text', _text: 'Body' } }
+        };
+
+        // Act
+        const narrow = await mountIn(390, node, 'ui-card');
+        const wide = await mountIn(600, node, 'ui-card');
+
+        // Assert
+        expect(narrow.inner.hasAttribute('stacked')).toBe(true);
+        expect(getComputedStyle(part(narrow.inner, '.surface')).display).toBe('flex');
+        expect(wide.inner.hasAttribute('stacked')).toBe(false);
+        expect(getComputedStyle(part(wide.inner, '.surface')).display).toBe('grid');
+        const media = part(wide.inner, '.media').getBoundingClientRect();
+        const header = part(wide.inner, '.header').getBoundingClientRect();
+        expect(header.left).toBeGreaterThanOrEqual(media.right);
+        expect(header.top).toBeLessThan(media.bottom);
     });
 });

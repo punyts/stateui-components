@@ -95,6 +95,48 @@
     padding-inline: var(--pad);
 }
 
+/* orientation: horizontal puts the media beside the header, body and footer, at the start and as tall as the card; the
+   content keeps its order in the second column, one gap between its parts. Stacked (below stackBelow) it is vertical */
+:host([orientation=horizontal]:not([stacked])) .surface:has(> .media) {
+    display: grid;
+    grid-template-columns: var(--card-media-width, 40%) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "media header" "media body" "media body" "media footer";
+    column-gap: 0;
+    row-gap: 0;
+}
+
+:host([orientation=horizontal]:not([stacked])) .media {
+    grid-area: media;
+    margin-block: calc(var(--pad) * -1);
+    margin-inline: calc(var(--pad) * -1) var(--pad);
+    overflow: hidden;
+}
+
+:host([orientation=horizontal]:not([stacked])) .media > sui-node > * {
+    block-size: 100%;
+}
+
+:host([orientation=horizontal]:not([stacked])) .surface:has(> .media) > .header {
+    grid-area: header;
+}
+
+:host([orientation=horizontal]:not([stacked])) .surface:has(> .media) > :is(.body, .body-skeleton) {
+    grid-area: body;
+}
+
+:host([orientation=horizontal]:not([stacked])) .surface:has(> .media) > .footer {
+    grid-area: footer;
+}
+
+:host([orientation=horizontal]:not([stacked])) .surface:has(> .media) > :not(.media) ~ :not(.media) {
+    margin-block-start: var(--ui-card-gap);
+}
+
+:host([orientation=horizontal]:not([stacked])) .surface:has(> .media) > :is(.header, .body, .body-skeleton, .footer) {
+    padding-inline-start: 0;
+}
+
 .header {
     display: flex;
     align-items: center;

@@ -12,6 +12,10 @@
         "pattern": "Nicht im erwarteten Format"
     },
     "_filterLabel": "{column} filtern",
+    "_sortBy": "Sortieren nach",
+    "_sortNone": "Unsortiert",
+    "_sortAscending": "Aufsteigend, drücken für absteigend",
+    "_sortDescending": "Absteigend, drücken für aufsteigend",
     "_filterAll": "Alle",
     "_group": "{label} ({count})",
     "_exportName": "Datensätze",

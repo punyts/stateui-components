@@ -1,5 +1,5 @@
 {
-    "summary": "A surface with media, header, body and footer slots; interactive raises press; draggable is a drag source",
+    "summary": "A surface with media (above or beside), header, body and footer; interactive raises press; draggable is a drag source",
     "category": "content",
     "package": "core",
     "purposes": ["show one item as a box with a picture", "present a product with its name and price", "group a title, body and actions on a surface", "make a clickable tile for a record"],
@@ -20,6 +20,9 @@
         "loading": { "type": "boolean", "default": false, "reflect": true, "description": "Shows skeleton placeholders in place of the title and body and marks the card busy" },
         "padding": { "type": "string", "values": ["md", "none", "sm", "lg"], "default": "md", "reflect": true, "description": "The space inside the card around its content: none, sm, md or lg, read from the card padding token" },
         "overflow": { "type": "string", "values": ["visible", "scroll"], "default": "visible", "reflect": true, "description": "What happens when the content is taller than the card's place: visible lets the card grow, scroll keeps the header and footer and scrolls the body" },
+        "orientation": { "type": "string", "values": ["vertical", "horizontal"], "default": "vertical", "reflect": true, "description": "Where the media sits: vertical puts it above the header, body and footer; horizontal beside them, at the start" },
+        "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "sm", "reflect": true, "description": "The layout width below which a horizontal card draws as a vertical one, its media above; none never does" },
+        "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while a horizontal card's layout is narrower than stackBelow" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_subtitle": { "type": "string", "kind": "content", "default": "" },
         "media": { "type": "node", "description": "A node shown at the top of the card, such as an image" },

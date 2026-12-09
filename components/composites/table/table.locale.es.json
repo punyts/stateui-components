@@ -12,6 +12,10 @@
         "pattern": "No tiene el formato esperado"
     },
     "_filterLabel": "Filtrar {column}",
+    "_sortBy": "Ordenar por",
+    "_sortNone": "Sin ordenar",
+    "_sortAscending": "Ascendente, pulse para descendente",
+    "_sortDescending": "Descendente, pulse para ascendente",
     "_filterAll": "Todos",
     "_group": "{label} ({count})",
     "_exportName": "Registros",

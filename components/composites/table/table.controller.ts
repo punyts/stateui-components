@@ -217,7 +217,9 @@ function rowTemplate(columns: unknown, stacked: boolean): Entry {
  * filtered or grouped in the browser
  *
  * Below `stackBelow` (the width of the layout the table sits in, `createStack`) the runtime `stacked` is set and the CSS
- * draws each row as a card: one line per shown column with its title before the value, no header and no sideways scroll.
+ * draws each row as a card: one line per shown column with its title before the value, no column titles and no sideways
+ * scroll. Above the cards the sort bar (the runtime `stackSort`: a select of the sortable columns and a direction button)
+ * sorts as a header press does and raises `sort`, and the filter row shows one titled control per column with a filter.
  * `--table-card-lines` on the host is the number of shown columns, so every card has the same height and the body stays
  * virtual
  */
@@ -350,6 +352,7 @@ export default function controller(context: ControllerContext) {
             const pin = pinOf(column);
             cells[key] = {
                 kind,
+                title: text(column['_title']),
                 value: filters[key] ?? '',
                 label: (template === '' ? 'Filter {column}' : template).split('{column}').join(text(column['_title'])),
                 options: kind === 'select' ? (viewColumn?.options ?? {}) : {},
@@ -368,7 +371,37 @@ export default function controller(context: ControllerContext) {
         syncCount();
     };
 
-    let groupsJson = '{}';
+    const stackSortPath = `${basePath}.stackSort`;
+    let stackSortJson = '';
+    /** The sortable columns with a field, by key, and the key of the one `sortBy` names: what the sort bar of a stacked table lists */
+    const sortableColumns = (): Array<[string, string, string]> =>
+        Object.entries(isEntry(read(columnsPath)) ? (read(columnsPath) as Entry) : {}).flatMap(([key, column]) =>
+            isEntry(column) && column['sortable'] === true && FIELD.test(text(column['field'])) ? [[key, text(column['field']), text(column['_title']) || key] as [string, string, string]] : []
+        );
+    /** Writes the sort bar a stacked table shows in place of its column headers */
+    const syncStackSort = (): void => {
+        if (disposed) return;
+        const columns = sortableColumns();
+        const sortBy = text(read(sortByPath));
+        const next = {
+            show: columns.length > 0,
+            options: Object.fromEntries(columns.map(([key, , title]) => [key, title])),
+            selected: columns.find(([, field]) => field === sortBy)?.[0] ?? ''
+        };
+        const json = JSON.stringify(next);
+        if (json === stackSortJson) return;
+        stackSortJson = json;
+        if (read(stackSortPath) === undefined) store.set(stackSortPath, next);
+        else store.replace(stackSortPath, next);
+    };
+    /** Sorts by a field and direction, as a header press does, and raises `sort` */
+    const sortTo = (field: string, direction: 'asc' | 'desc'): void => {
+        store.set(sortDirPath, direction);
+        store.set(sortByPath, field);
+        host.dispatchEvent(new CustomEvent('sort', { detail: { sortBy: field, sortDir: direction }, bubbles: true, composed: true }));
+    };
+
+    let groupsJson = {};
     const writeGroups = (groups: Record<string, GroupRow>): void => {
         const json = JSON.stringify(groups);
         if (json === groupsJson) return;
@@ -463,7 +496,10 @@ export default function controller(context: ControllerContext) {
         syncSelectable();
         selection.relocate();
     };
-    const onSort = (): void => sort.refresh();
+    const onSort = (): void => {
+        sort.refresh();
+        syncStackSort();
+    };
     const onFilters = (): void => {
         sort.refresh();
         syncFilterRow();
@@ -472,6 +508,7 @@ export default function controller(context: ControllerContext) {
     const onColumns = (): void => {
         syncColumns();
         syncFilterRow();
+        syncStackSort();
         sort.refresh();
     };
     const onTotal = (): void => sort.refresh();
@@ -480,6 +517,7 @@ export default function controller(context: ControllerContext) {
     const stack = createStack(context, syncColumns);
     syncColumns();
     syncFilterRow();
+    syncStackSort();
     const columnPaths = [columnsPath, `${columnsPath}.$all`];
     const sortPaths = [sortByPath, sortDirPath, groupByPath, collapsedPath, `${collapsedPath}.$all`];
     const filterPaths = [filterPath, filtersPath, `${filtersPath}.$all`];
@@ -833,10 +871,16 @@ export default function controller(context: ControllerContext) {
             const column = columnKey !== undefined && isEntry(columns) ? columns[columnKey] : undefined;
             const field = isEntry(column) ? text(column['field']) : '';
             if (!isEntry(column) || column['sortable'] !== true || !FIELD.test(field)) return;
-            const direction = text(read(sortByPath)) === field && readSortDirection(read(sortDirPath)) === 'asc' ? 'desc' : 'asc';
-            store.set(sortDirPath, direction);
-            store.set(sortByPath, field);
-            host.dispatchEvent(new CustomEvent('sort', { detail: { sortBy: field, sortDir: direction }, bubbles: true, composed: true }));
+            sortTo(field, text(read(sortByPath)) === field && readSortDirection(read(sortDirPath)) === 'asc' ? 'desc' : 'asc');
+        },
+        onStackSort: (event: Event) => {
+            const key = (event.currentTarget as HTMLSelectElement | null)?.value ?? '';
+            const field = sortableColumns().find(([candidate]) => candidate === key)?.[1] ?? '';
+            sortTo(field, readSortDirection(read(sortDirPath)));
+        },
+        onStackDirection: () => {
+            const field = text(read(sortByPath));
+            if (field !== '') sortTo(field, readSortDirection(read(sortDirPath)) === 'desc' ? 'asc' : 'desc');
         },
         dispose: () => {
             disposed = true;
