@@ -11,6 +11,15 @@ const zlib: BlockCompressor = {
     inflate: async (bytes, maxBytes) => new Uint8Array(inflateSync(bytes, { maxOutputLength: Math.max(maxBytes, 1) }))
 };
 
+/** zlib with a stand-in lossy codec: a webp block holds its pixels deflated, with the low bit of each channel dropped */
+const lossyZlib: BlockCompressor = {
+    ...zlib,
+    lossy: {
+        encode: async (pixels) => new Uint8Array(deflateSync(pixels.map((byte) => byte & 0xfe))),
+        decode: async (bytes) => new Uint8ClampedArray(inflateSync(bytes))
+    }
+};
+
 /** Lets every pending promise and timer run */
 const flush = async (): Promise<void> => {
     for (let round = 0; round < 30; round += 1) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -108,6 +117,31 @@ const solid = (width: number, height: number, rgba: [number, number, number, num
 };
 
 describe('createRasterSync', () => {
+    it('should write the changed blocks of a lossy image as webp, and keep the whole image lossy when it is written again', async () => {
+        // Arrange
+        const pixels = solid(64, 32, [10, 90, 200, 255]).map((byte, at) => (at % 4 === 0 ? (at * 7) % 256 : byte));
+        const photo = await encodeImage(pixels, 64, 32, lossyZlib, { block: 32, lossy: true });
+        const field = harness(structuredClone(photo), 64, 32, lossyZlib);
+        const grown = harness(structuredClone(photo), 64, 32, lossyZlib);
+        field.sync.load();
+        grown.sync.load();
+        await flush();
+
+        // Act
+        field.painter.paint(2, 2, 4, 4, [255, 0, 0, 255]);
+        field.sync.write(field.painter);
+        grown.painter.paint(40, 2, 4, 4, [255, 0, 0, 128]);
+        grown.sync.write(grown.painter);
+        await flush();
+
+        // Assert
+        expect(field.blocks).toEqual(['r0.c0']);
+        expect((field.state.value as RasterImage).pixels.r0?.c0?.startsWith('webp:')).toBe(true);
+        expect(grown.images.map((image) => [image.pixel, image.block])).toEqual([['rgba8', 32]]);
+        expect(grown.images[0]?.pixels.r0?.c1?.startsWith('webp:')).toBe(true);
+        expect(field.errors).toEqual([]);
+    });
+
     it('should write the whole image again as rgba8 when a stroke needs more than the held gray8 or rgb8 keeps', async () => {
         // Arrange
         const gray = await encodeImage(solid(64, 32, [90, 90, 90, 255]), 64, 32, zlib, { block: 32 });

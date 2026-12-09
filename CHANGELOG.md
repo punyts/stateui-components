@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **paintField keeps a lossy image lossy and keeps its metadata.** Changed blocks of an image with `webp` blocks are
+  written back as `webp`, and a whole rewrite of it stays lossy; a whole rewrite keeps the keys beside the raster keys
+  (`title`, `alt`, `source`). `image` draws `webp` blocks through `streamCompressor`. Tests:
+  `src/shared/raster/sync.test.ts`.
 - **Fix: a table row reads the same as a card.** The column title a stacked card shows before each value has an empty
   alternative text, so it is not in the row's accessible name, which stays the same at any width. Test:
   `test/stack.browser.test.ts`; the phone runs of `e2e/connections.spec.ts`.

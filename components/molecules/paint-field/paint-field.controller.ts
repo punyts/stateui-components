@@ -1,6 +1,6 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
-import { MAX_RASTER_SIDE, buildError, isClearImage, readRasterImage, streamCompressor } from '@punyts/stateui-app';
+import { MAX_RASTER_SIDE, RASTER_KEYS, buildError, isClearImage, readRasterImage, streamCompressor } from '@punyts/stateui-app';
 import type { BuildError, RasterImage } from '@punyts/stateui-app';
 import { resolveColor } from '../shared/drawing/paint.js';
 import { createField, createWaiters } from '../shared/field/field.js';
@@ -204,6 +204,10 @@ export default function controller(context: ControllerContext) {
     /** The code of the last failed write, or an empty string */
     let failure = '';
 
+    /** The keys of an image beside its raster keys (its title, alt text, source), kept when the image is written whole */
+    const metadataOf = (value: unknown): Record<string, unknown> =>
+        typeof value === 'object' && value !== null && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).filter(([key]) => !(RASTER_KEYS as readonly string[]).includes(key))) : {};
+
     const reportImage = (error: BuildError): void => {
         report.error(error.message, { code: error.code, path: basePath });
     };
@@ -213,7 +217,7 @@ export default function controller(context: ControllerContext) {
         path: imagePath,
         painter: () => ensurePainter(),
         setBlock: (path, value) => store.set(`${valuePath}.${path}`, value),
-        setImage: (image) => store.set(valuePath, image as never),
+        setImage: (image) => store.set(valuePath, { ...metadataOf(store.get<unknown>(valuePath)), ...image } as never),
         compressor: streamCompressor,
         onError: reportImage,
         onWritten: (blocks) => raise(blocks),

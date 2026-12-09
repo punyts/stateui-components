@@ -1,4 +1,4 @@
-import { RasterError, blocksOf, copyBlock, decodeBlock, decodeImage, diffPixels, encodeBlocks, encodeImage, encodingCovers, pickPixelEncoding, placeBlock, readRasterImage } from '@punyts/stateui-app/core';
+import { RasterError, blocksOf, copyBlock, decodeBlock, decodeImage, diffPixels, encodeBlocks, encodeImage, encodingCovers, isLossyImage, pickPixelEncoding, placeBlock, readRasterImage } from '@punyts/stateui-app/core';
 import type { BlockCompressor, BlockRef, BuildError, RasterHeader, RasterImage } from '@punyts/stateui-app/core';
 import type { PaintPixels } from '../paint/fill.js';
 
@@ -65,7 +65,7 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 /**
  * Makes the sync of a painting field. It remembers the header, the value of each block and the pixels of the image as
  * it last read or wrote them. A write diffs the painting against those pixels and writes only the blocks that changed,
- * in the held image's encoding; when the painting needs more than that encoding keeps (colour in `gray8`, alpha in
+ * in the held image's encoding and codec (a lossy image's blocks as `webp`, through the compressor's lossy codec); when the painting needs more than that encoding keeps (colour in `gray8`, alpha in
  * `rgb8`) the whole image is written again as `rgba8`. A value with no image is written whole, in `rgba8`; a value
  * that holds an image the sync has not read is never written whole over. A block that does not decode is reported and
  * left clear, and the other blocks still load. Writes are chained, so each diffs against the one before
@@ -180,9 +180,9 @@ export function createRasterSync(options: RasterSyncOptions): RasterSync {
         });
     };
 
-    /** Writes the whole painting as a new `rgba8` image */
-    const writeWhole = async (now: Uint8ClampedArray, engine: SyncPainter, at: number, block?: number): Promise<void> => {
-        const image = await encodeImage(now, engine.width, engine.height, options.compressor, { pixel: 'rgba8', block, path: options.path() });
+    /** Writes the whole painting as a new `rgba8` image, lossy when the image it replaces was */
+    const writeWhole = async (now: Uint8ClampedArray, engine: SyncPainter, at: number, block?: number, lossy = false): Promise<void> => {
+        const image = await encodeImage(now, engine.width, engine.height, options.compressor, { pixel: 'rgba8', block, lossy, path: options.path() });
         if (disposed || at !== epoch) return;
         remember(image, now);
         options.setImage(image);
@@ -219,9 +219,10 @@ export function createRasterSync(options: RasterSyncOptions): RasterSync {
                     if (image === undefined) return writeWhole(now, engine, at);
                     //an image this sync has not read (a load is under way or failed) is never written over whole
                     if (headerKey(image) !== knownHeader || image.width !== engine.width || image.height !== engine.height) return undefined;
-                    if (image.pixel !== 'rgba8' && !encodingCovers(image.pixel, pickPixelEncoding(now))) return writeWhole(now, engine, at, image.block);
+                    const lossy = isLossyImage(image);
+                    if (image.pixel !== 'rgba8' && !encodingCovers(image.pixel, pickPixelEncoding(now))) return writeWhole(now, engine, at, image.block, lossy);
                     const header: RasterHeader = { width: image.width, height: image.height, block: image.block, pixel: image.pixel };
-                    const changes = await encodeBlocks(now, header, diffPixels(knownPixels, now, header), options.compressor, options.path());
+                    const changes = await encodeBlocks(now, header, diffPixels(knownPixels, now, header), options.compressor, options.path(), lossy);
                     if (disposed || at !== epoch || changes.length === 0) return undefined;
                     knownPixels ??= new Uint8ClampedArray(now.length);
                     for (const change of changes) {
