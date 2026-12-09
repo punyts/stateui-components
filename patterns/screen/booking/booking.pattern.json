@@ -1,5 +1,5 @@
 {
-    "summary": "Book a stay: steps, room cards with pictures, availability, a guest form and a summary with the total",
+    "summary": "Book a stay: steps, room cards with a picture beside each, availability, a guest form and a summary with the total",
     "purposes": [
         "book a room for chosen dates",
         "reserve a stay for a number of guests",
@@ -47,8 +47,10 @@
                     "grid": {
                         "component": "recordGrid",
                         "<-records": "$.data.rooms",
+                        "columns": 1,
                         "row": {
                             "component": "card",
+                            "orientation": "horizontal",
                             "<-_title": "$row.title",
                             "media": {
                                 "component": "image",

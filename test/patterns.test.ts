@@ -142,6 +142,14 @@ describe('catalog patterns', () => {
         expect(entry.components).toEqual(expect.arrayContaining(['dateRangeField', 'calendar', 'form', 'numberField', 'stat', 'stepper', 'recordGrid', 'image', 'textField']));
     });
 
+    it('should list the rooms of booking in one column of horizontal cards, the picture beside the text', () => {
+        // Arrange and Act
+        const rooms = (pattern('booking').tree as unknown as { children: { rooms: { children: { grid: Record<string, unknown> } } } }).children.rooms.children.grid;
+
+        // Assert
+        expect(rooms).toMatchObject({ component: 'recordGrid', columns: 1, row: { component: 'card', orientation: 'horizontal' } });
+    });
+
     it.each(SHELLS)('should hold the layout shell %s with its slots and string params', (name, slots, params) => {
         // Arrange and Act
         const entry = pattern(name);

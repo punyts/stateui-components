@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **booking lists its rooms as horizontal cards.** The booking pattern's rooms are one column of cards with the
+  picture beside the text, which stand the picture on top below `sm`. Test: `test/patterns.test.ts`.
 - **mesh look chain.** `look` takes `chain` (1 to 4): how many bones share the turn, the look's bone and those above
   it. Test: `test/graphics3d.test.ts` (a chain of 5 refused).
 - **A stacked table sorts and filters.** Above the cards of a stacked table a sort bar (the runtime `stackSort`) lists the

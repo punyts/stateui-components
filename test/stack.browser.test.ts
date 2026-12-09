@@ -163,6 +163,29 @@ describe('stackBelow in Chromium', () => {
         expect(cells.map((cell) => getComputedStyle(cell).display)).toEqual(['flex', 'none']);
         expect(cells[0]?.querySelector('.filter-title')?.textContent).toBe('Name');
     });
+
+    it('should filter a stacked table by what is typed in its filter row', async () => {
+        // Arrange
+        const node = {
+            component: 'table',
+            stackBelow: 'sm',
+            items: [{ id: 'a', name: 'Ada' }, { id: 'b', name: 'Bo' }],
+            columns: { name: { _title: 'Name', field: 'name', filter: 'text' } }
+        };
+        const mounted = await mountIn(390, node, 'ui-table');
+        const filter = part(mounted.inner, '.filter') as unknown as HTMLInputElement;
+
+        // Act
+        filter.value = 'bo';
+        filter.dispatchEvent(new Event('input', { bubbles: true }));
+        await frames(4);
+
+        // Assert
+        expect(mounted.store.get(`${ONE}.filters`)).toEqual({ name: 'bo' });
+        const list = mounted.inner.shadowRoot?.querySelector('ui-record-list')?.shadowRoot;
+        const shown = Array.from(list?.querySelectorAll<HTMLElement>('.slot') ?? []).filter((slot) => !slot.hidden);
+        expect(shown.map((slot) => slot.querySelector('sui-node')?.firstElementChild?.shadowRoot?.querySelector('.cell')?.textContent?.trim())).toEqual(['Bo']);
+    });
     it('should put the media of a horizontal card beside its content, and above it below sm', async () => {
         // Arrange
         const node = {
