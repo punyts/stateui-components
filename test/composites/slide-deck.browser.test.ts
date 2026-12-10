@@ -90,7 +90,7 @@ describe('slideDeck in Chromium', () => {
         // Act
         await userEvent.keyboard('p');
         const view = part(mounted.element, '.deck').dataset['view'];
-        const notes = part(mounted.element, '.notes .text').textContent?.trim();
+        const notes = (part(mounted.element, '.notes .editor') as HTMLTextAreaElement).value;
         const timing = mounted.store.get('$.app.timing');
         const upcoming = roles(mounted.element);
         await userEvent.keyboard('{Escape}');
@@ -134,8 +134,8 @@ describe('slideDeck in Chromium', () => {
         const mounted = mountComponent('slideDeck', { children: deck });
 
         // Act
-        mounted.element.style.blockSize = '360px';
-        mounted.element.style.inlineSize = '1000px';
+        (mounted.element as HTMLElement).style.blockSize = '360px';
+        (mounted.element as HTMLElement).style.inlineSize = '1000px';
         const host = mounted.element.getBoundingClientRect();
         const slide = part(mounted.element, '.frame[data-role=current] .holder').getBoundingClientRect();
         const bar = part(mounted.element, '.bar').getBoundingClientRect();
@@ -170,5 +170,96 @@ describe('slideDeck in Chromium', () => {
         // Assert
         expect(later(mounted.element, 'two')).toEqual(['How']);
         expect((part(mounted.element, 'button.next') as HTMLButtonElement).disabled).toBe(false);
+    });
+    it('should save what the presenter types as their own note, show it over _notes, and show _notes again when it is left empty', async () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck, active: 'two' });
+        command(mounted.element, 'show', 'presenter');
+        const editor = part(mounted.element, '.notes .editor') as HTMLTextAreaElement;
+
+        // Act
+        await userEvent.click(editor);
+        await userEvent.keyboard('{Control>}a{/Control}Say it slowly.');
+        const saved = JSON.parse(JSON.stringify(mounted.store.get('$.app.notes'))) as Record<string, Record<string, { text: string; at: string }>>;
+        const shown = mounted.store.get('$.app.noteText');
+        await userEvent.keyboard('{Control>}a{/Control}{Backspace}');
+        const cleared = mounted.store.get('$.app.noteText');
+        await userEvent.tab();
+
+        // Assert
+        expect(saved['two']?.['en']?.text).toBe('Say it slowly.');
+        expect(typeof saved['two']?.['en']?.at).toBe('string');
+        expect(shown).toBe('Say it slowly.');
+        expect(cleared).toBe('');
+        expect(mounted.store.get('$.app.notes.two.en')).toBeUndefined();
+        expect(mounted.store.get('$.app.noteText')).toBe('Mention the build.');
+        expect(mounted.store.get('$.app.children.two.placement._notes')).toBe('Mention the build.');
+    });
+
+    it('should mark a note out of date when the same slide was noted later in another language', () => {
+        // Arrange
+        const notes = { two: { en: { text: 'Old', at: '2026-12-01T00:00:00.000Z' }, de: { text: 'Neu', at: '2026-12-02T00:00:00.000Z' } } };
+
+        // Act
+        const mounted = mountComponent('slideDeck', { children: deck, active: 'two', notes });
+        command(mounted.element, 'show', 'presenter');
+        const stale = part(mounted.element, '.notes .stale')?.textContent?.trim();
+        mounted.store.set('$.app.notes.two.en', { text: 'New', at: '2026-12-03T00:00:00.000Z' });
+
+        // Assert
+        expect(stale).toBe('Changed in another language since');
+        expect(mounted.store.get('$.app.noteText')).toBe('New');
+        expect(part(mounted.element, '.notes .stale')).toBeNull();
+    });
+
+    it('should show the notes as text when editableNotes is off', () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck, active: 'two', editableNotes: false });
+
+        // Act
+        command(mounted.element, 'show', 'presenter');
+
+        // Assert
+        expect(part(mounted.element, '.notes .editor')).toBeNull();
+        expect(part(mounted.element, '.notes .text').textContent?.trim()).toBe('Mention the build.');
+    });
+
+    it('should narrate only the shown slide and only in the audience view, and leave it to the slide with manual', () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+        const narrating = (): unknown[] => Object.keys(deck).map((key) => mounted.store.get(`$.app.children.${key}.narrate`));
+        const first = narrating();
+
+        // Act
+        mounted.store.set('$.app.active', 'two');
+        const moved = narrating();
+        mounted.store.set('$.app.view', 'presenter');
+        const presenting = narrating();
+        mounted.store.set('$.app.view', 'audience');
+        mounted.store.set('$.app.narration', 'manual');
+
+        // Assert
+        expect(first).toEqual([true, false, false]);
+        expect(moved).toEqual([false, true, false]);
+        expect(presenting).toEqual([false, false, false]);
+        expect(narrating()).toEqual([false, false, false]);
+    });
+
+    it('should show the next slide when the shown slide raises narrated with advance, and not with auto', () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+        const raise = (): void => {
+            all(mounted.element, 'ui-slide')[Object.keys(deck).indexOf(String(mounted.store.get('$.app.shown')))]?.dispatchEvent(new CustomEvent('narrated', { bubbles: true, composed: true }));
+        };
+
+        // Act
+        raise();
+        const stayed = mounted.store.get('$.app.shown');
+        mounted.store.set('$.app.narration', 'advance');
+        raise();
+
+        // Assert
+        expect(stayed).toBe('one');
+        expect(mounted.store.get('$.app.shown')).toBe('two');
     });
 });

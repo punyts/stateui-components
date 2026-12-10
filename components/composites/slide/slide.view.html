@@ -7,6 +7,9 @@
             <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}" data-later="{{ isLater($v, $.step) ? 'true' : null }}"></sui-node>
         </div>
     </div>
+    <div class="narration" if="{{ $.narration }}">
+        <sui-node state=".narration"></sui-node>
+    </div>
     <footer class="footer" if="{{ ($._footer !== '') || ($.numbered &amp;&amp; $.position &gt; 0) }}">
         <span class="note">{{ $._footer }}</span>
         <span class="number" if="{{ $.numbered &amp;&amp; $.position &gt; 0 }}">{{ $.position }}</span>

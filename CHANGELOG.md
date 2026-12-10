@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The presenter writes speaker notes in the presenter view.** `slideDeck` has `notes` (slide key, language, `{ text, at }`) and `editableNotes` (default true): the presenter view's notes are a text area that writes the note of the shown slide in the current language, never the placement `_notes`; clearing it shows `_notes` again. `notesStale` and `_notesStale` mark a note when the same slide was noted later in another language. Breaking: the runtime `notes` is now `noteText`. Tests: `test/composites/slide-deck.browser.test.ts`.
+- **Slides carry a narration clip.** `slide` has `narration` (a node, usually an audio `mediaPlayer`), the runtime `narrate`, commands `play` and `pause` and event `narrated`; `slideDeck` has `narration` (`auto`, `advance`, `manual`) and sets `narrate` on the shown slide in the audience view only, showing the next slide on `narrated` with `advance`. Tests: `test/composites/slide.browser.test.ts`, `test/composites/slide-deck.browser.test.ts`.
 - **slideDeck fits the height it is given.** Fix: the stage was the window's height less a fixed allowance, so a
   header above the deck pushed the bar below the fold. The deck is now a column that fits the height its placement
   gives it (alone, the window's height less the bar, now derived from the control and gap tokens); the stage is a size

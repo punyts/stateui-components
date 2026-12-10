@@ -6,6 +6,8 @@ interface CommandHost {
 }
 
 const VIEWS = ['audience', 'presenter', 'overview'] as const;
+const NARRATIONS = ['manual', 'auto', 'advance'] as const;
+type Narration = (typeof NARRATIONS)[number];
 type View = (typeof VIEWS)[number];
 
 const EDITABLE = new Set(['input', 'textarea', 'select']);
@@ -16,6 +18,17 @@ const SWIPE = 40;
 const decks = new Set<Element>();
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+const narrationOf = (value: unknown): Narration => (typeof value === 'string' && (NARRATIONS as readonly string[]).includes(value) ? (value as Narration) : 'auto');
+/** A note the presenter wrote: its text and when, as an ISO time */
+interface Note {
+    text: string;
+    at: string;
+}
+const noteOf = (value: unknown): Note | undefined => {
+    if (typeof value !== 'object' || value === null) return undefined;
+    const { text: body, at } = value as Record<string, unknown>;
+    return typeof body === 'string' && typeof at === 'string' ? { text: body, at } : undefined;
+};
 const isView = (value: unknown): value is View => typeof value === 'string' && (VIEWS as readonly string[]).includes(value);
 const fill = (template: unknown, index: number, count: number): string =>
     text(template).replaceAll('{index}', String(index)).replaceAll('{count}', String(count));
@@ -26,11 +39,18 @@ const fill = (template: unknown, index: number, count: number): string =>
  * like any node property, so two windows of one app follow each other; the first key stands in for an empty or
  * unknown `active`, and `step` is held to the slide's builds (the highest placement `build` of a `slide`'s children).
  * Forward shows the next build and, past the last, the next slide at step 0; back hides the last build and, at step 0,
- * shows the previous slide with every build. The runtime `shown`, `following`, `position`, `count`, `counter`, `notes`,
+ * shows the previous slide with every build. The runtime `shown`, `following`, `position`, `count`, `counter`, `noteText`,
  * `atStart` and `atEnd` describe where the deck is; each `slide` child is given its `step` (-1, all shown, on every
  * slide but the shown one) and `position`. A change of `shown` raises `change` with its key.
  *
- * `view` is per window: audience, presenter (the shown slide, the next one, the shown slide's placement `_notes`, a
+ * `notes` holds what the presenter writes, by slide key and language (`$.locale`), each `{ text, at }`; `noteText` is
+ * the note of the shown slide in the language shown, else its placement `_notes`, and `notesStale` marks it when a note
+ * of that slide in another language was written later. Typing in the presenter view's text area (with `editableNotes`)
+ * writes `notes`, never `_notes`, so the author's notes stay the definition's. `narration` decides what a slide's
+ * clip does: the deck writes `narrate` on the shown slide while this window shows the audience view and narration is
+ * not `manual`, and with `advance` it shows the next slide when that slide raises `narrated`.
+ *
+ * `view` is per window: audience, presenter (the shown slide, the next one, the shown slide's notes, a
  * timer that starts the first time and the counter) or overview (every slide; choosing one shows it in the audience
  * view). Keys work while focus is in the deck, or nowhere in particular when the deck is the only one mounted, not in a
  * text field: Right, Down, Space,
@@ -76,6 +96,15 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     decks.add(element);
+    const language = (): string => {
+        const locale = store.get<unknown>('$.locale');
+        return typeof locale === 'string' && /^[A-Za-z][A-Za-z0-9-]*$/.test(locale) ? locale : 'und';
+    };
+    const notesAt = (key: string): Record<string, unknown> => {
+        const all = read('notes');
+        const own = typeof all === 'object' && all !== null ? (all as Record<string, unknown>)[key] : undefined;
+        return typeof own === 'object' && own !== null ? (own as Record<string, unknown>) : {};
+    };
     const isFull = (): boolean => (element.getRootNode() as Document | ShadowRoot).fullscreenElement === element;
     const focusIn = (selector: string): void => {
         const target = element.shadowRoot?.querySelector(selector);
@@ -104,13 +133,19 @@ export default function controller({ element, store, basePath }: ControllerConte
                 slides[key] = own !== '' ? own : fill(read('_slideLabel'), at + 1, all.length);
             });
             write(`${basePath}.slides`, slides);
-            write(`${basePath}.notes`, shown === '' ? '' : placementOf(shown, '_notes'));
+            const lang = language();
+            const typed = shown === '' ? {} : notesAt(shown);
+            const mine = noteOf(typed[lang]);
+            write(`${basePath}.noteText`, mine !== undefined ? mine.text : shown === '' ? '' : placementOf(shown, '_notes'));
+            write(`${basePath}.notesStale`, Object.entries(typed).some(([other, note]) => other !== lang && (noteOf(note)?.at ?? '') > (mine?.at ?? '')));
+            const narrating = read('view') === 'audience' && narrationOf(read('narration')) !== 'manual';
             write(`${basePath}.atStart`, index <= 0 && step === 0);
             write(`${basePath}.atEnd`, index >= all.length - 1 && step >= buildsAt(shown));
             all.forEach((key, at) => {
                 if (!isSlide(key)) return;
                 write(`${childrenPath}.${key}.step`, key === shown ? step : -1);
                 write(`${childrenPath}.${key}.position`, at + 1);
+                write(`${childrenPath}.${key}.narrate`, narrating && key === shown);
             });
             write(`${basePath}.announce`, all.length === 0 ? '' : `${slides[shown] ?? ''}, ${text(read('counter'))}`);
             if (shown !== last) {
@@ -137,6 +172,11 @@ export default function controller({ element, store, basePath }: ControllerConte
         `${childrenPath}.$every.children`,
         `${childrenPath}.$every.children.$every.placement`,
         `${childrenPath}.$every.children.$every.placement.$all`,
+        `${basePath}.view`,
+        `${basePath}.narration`,
+        `${basePath}.notes`,
+        `${basePath}.notes.$all`,
+        '$.locale',
         `${basePath}._counter`,
         `${basePath}._slideLabel`
     ];
@@ -251,6 +291,28 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     document.addEventListener('keydown', onKey);
 
+    /** Writes the presenter's note for the shown slide in the language shown, empty text too while they type */
+    const writeNote = (body: string): void => {
+        const key = resolve();
+        if (key === '' || read('editableNotes') === false) return;
+        store.set(`${basePath}.notes.${key}`, { ...notesAt(key), [language()]: { text: body, at: new Date().toISOString() } });
+    };
+    /** A note left empty when the text area loses focus is removed, so the slide's _notes shows again */
+    const settleNote = (body: string): void => {
+        const key = resolve();
+        const path = `${basePath}.notes.${key}.${language()}`;
+        if (key !== '' && body === '' && store.get<unknown>(path) !== undefined) store.delete(path);
+    };
+
+    /** A slide's narration ended: with advance, in the audience view, the next slide is shown */
+    const onNarrated = (): void => {
+        if (narrationOf(read('narration')) !== 'advance' || read('view') !== 'audience') return;
+        const all = keys();
+        const index = all.indexOf(resolve());
+        if (index >= 0 && index < all.length - 1) go(all[index + 1] as string, 0);
+    };
+    element.addEventListener('narrated', onNarrated);
+
     let swipe: { id: number; x: number; y: number } | undefined;
 
     host.commands = {
@@ -291,6 +353,14 @@ export default function controller({ element, store, basePath }: ControllerConte
             else stopTimer();
         },
         onReset: resetTimer,
+        onNote: (event: Event) => {
+            const target = event.currentTarget;
+            if (target instanceof HTMLTextAreaElement) writeNote(target.value);
+        },
+        onNoteDone: (event: Event) => {
+            const target = event.currentTarget;
+            if (target instanceof HTMLTextAreaElement) settleNote(target.value);
+        },
         onPointerDown: (event: PointerEvent) => {
             swipe = read('view') === 'audience' && event.isPrimary && event.pointerType !== 'mouse' ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined;
         },
@@ -311,6 +381,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         dispose: () => {
             clearInterval(ticker);
             store.off(watched, sync);
+            element.removeEventListener('narrated', onNarrated);
             document.removeEventListener('keydown', onKey);
             document.removeEventListener('fullscreenchange', onFullscreenChange);
             decks.delete(element);

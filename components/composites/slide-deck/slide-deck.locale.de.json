@@ -15,5 +15,6 @@
     "_timer": "Zeit seit dem Start",
     "_pause": "Zeitmessung anhalten",
     "_resume": "Zeitmessung starten",
-    "_reset": "Zeitmessung zurücksetzen"
+    "_reset": "Zeitmessung zurücksetzen",
+    "_notesStale": "Seitdem in einer anderen Sprache geändert"
 }

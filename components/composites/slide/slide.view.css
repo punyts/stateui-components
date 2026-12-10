@@ -165,8 +165,21 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* The narration's controls sit small in the top corner, over the content */
+.narration {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 2cqi;
+    inset-inline-end: 2cqi;
+    inline-size: min(36cqi, 100%);
+}
+
 @media print {
     .body > sui-node[data-later] {
         visibility: visible;
+    }
+
+    .narration {
+        display: none;
     }
 }

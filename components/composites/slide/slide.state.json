@@ -2,7 +2,9 @@
     "summary": "One slide of a deck: a landscape surface that scales its text with its width, with a fill, a backdrop and builds",
     "category": "content",
     "package": "extended",
-    "purposes": ["lay out one slide of a presentation", "make a title or section slide on a coloured background", "put a picture behind a slide's text", "reveal a slide's points one at a time"],
+    "purposes": ["lay out one slide of a presentation", "make a title or section slide on a coloured background", "put a picture behind a slide's text", "reveal a slide's points one at a time", "narrate a slide with a recorded clip"],
+    "events": ["narrated"],
+    "commands": ["play", "pause"],
     "layout": true,
     "tokens": {
         "surface": "{color.surface.base}",
@@ -18,10 +20,12 @@
         "background": { "type": "string", "values": ["surface", "sunken", "accent", "inverse"], "default": "surface", "reflect": true, "description": "The slide's fill: surface, sunken, the accent colour or inverse (the text colour, with the surface colour for its text)" },
         "align": { "type": "string", "values": ["start", "center", "end"], "default": "start", "reflect": true, "description": "Where the content sits from top to bottom when it is shorter than the slide" },
         "backdrop": { "type": "node", "description": "A node drawn behind the content and filling the slide, usually an image with fit cover" },
+        "narration": { "type": "node", "description": "A clip spoken over the slide, usually a mediaPlayer with kind audio and its file linked to an uploaded mp3 or wav; drawn small in the slide's top corner, played and paused by the deck" },
         "dim": { "type": "string", "values": ["none", "light", "medium", "strong"], "default": "medium", "reflect": true, "description": "How much the backdrop is darkened under the content, so text over it stays legible" },
         "numbered": { "type": "boolean", "default": false, "reflect": true, "description": "Shows the slide's number in its footer" },
         "step": { "type": "number", "default": -1, "runtime": true, "description": "Set by the deck: how many builds are shown; -1 shows them all" },
         "position": { "type": "number", "default": 0, "runtime": true, "description": "Set by the deck: the slide's number in it; 0 outside a deck" },
+        "narrate": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the deck: true while the slide is shown in a window's audience view and its narration should play" },
         "_label": { "type": "string", "kind": "content", "default": "" },
         "_footer": { "type": "string", "kind": "content", "default": "" }
     }

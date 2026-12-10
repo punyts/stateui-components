@@ -25,6 +25,9 @@
         "aspect": { "type": "string", "values": ["16:9", "4:3", "16:10"], "default": "16:9", "reflect": true, "description": "The proportions of every slide" },
         "transition": { "type": "string", "values": ["fade", "slide", "none"], "default": "fade", "reflect": true, "description": "How a slide comes in: fade, slide in from the side it comes from, or none; reduced motion always shows none" },
         "controls": { "type": "boolean", "default": true, "reflect": true, "description": "Shows the bar of buttons under the stage: previous, the counter, next, overview, presenter view and full screen" },
+        "notes": { "type": "object", "default": {}, "description": "The notes the presenter writes, by slide key and language, each { text, at }; link it to a dataset record to share them. It never changes a slide's _notes" },
+        "editableNotes": { "type": "boolean", "default": true, "description": "Makes the notes in the presenter view a text area that writes notes" },
+        "narration": { "type": "string", "values": ["manual", "auto", "advance"], "default": "auto", "description": "What a slide's narration does: manual plays from its own controls, auto plays while the slide is shown in the audience view, advance also shows the next slide when it ends" },
         "view": { "type": "string", "values": ["audience", "presenter", "overview"], "default": "audience", "runtime": true, "description": "Set by the component and the show command, in each window apart: audience (the slide alone), presenter (the slide, the next one, its notes and a timer) or overview (every slide)" },
         "shown": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the key of the slide shown" },
         "following": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the key of the slide after the shown one, empty at the last" },
@@ -33,7 +36,8 @@
         "counter": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: _counter filled with the slide's number and the count" },
         "announce": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the shown slide's name and the counter, read out when it changes" },
         "slides": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the accessible name of each slide" },
-        "notes": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the speaker notes of the slide shown" },
+        "noteText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the notes of the slide shown, the presenter's own in the current language, else its placement _notes" },
+        "notesStale": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: true when a note of the slide shown in another language was written after the one shown" },
         "atStart": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: whether there is nothing before the step shown" },
         "atEnd": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: whether there is nothing after the step shown" },
         "direction": { "type": "string", "values": ["forward", "back"], "default": "forward", "runtime": true, "description": "Set by the component: the way the last move went, which the slide transition follows" },
@@ -56,6 +60,7 @@
         "_timer": { "type": "string", "kind": "content", "default": "Time since the start" },
         "_pause": { "type": "string", "kind": "content", "default": "Pause the timer" },
         "_resume": { "type": "string", "kind": "content", "default": "Start the timer" },
-        "_reset": { "type": "string", "kind": "content", "default": "Reset the timer" }
+        "_reset": { "type": "string", "kind": "content", "default": "Reset the timer" },
+        "_notesStale": { "type": "string", "kind": "content", "default": "Changed in another language since" }
     }
 }

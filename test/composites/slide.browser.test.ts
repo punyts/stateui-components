@@ -56,4 +56,23 @@ describe('slide in Chromium', () => {
         expect(part(mounted.element, '.footer .note').textContent?.trim()).toBe('Punyts');
         expect(part(mounted.element, '.footer .number').textContent?.trim()).toBe('4');
     });
+    it('should play its narration while the deck sets narrate, pause it when cleared, and raise narrated when the clip ends', () => {
+        // Arrange
+        const mounted = mountComponent('slide', { children, narration: { component: 'mediaPlayer', kind: 'audio' } });
+        const player = part(mounted.element, '.narration ui-media-player') as HTMLElement & { commands: Record<string, () => void> };
+        const calls: string[] = [];
+        player.commands = { ...player.commands, play: () => calls.push('play'), pause: () => calls.push('pause') };
+        let narrated = 0;
+        mounted.element.addEventListener('narrated', () => (narrated += 1));
+
+        // Act
+        mounted.store.set('$.app.narrate', true);
+        player.dispatchEvent(new CustomEvent('ended', { bubbles: true, composed: true }));
+        mounted.store.set('$.app.narrate', false);
+        player.dispatchEvent(new CustomEvent('ended', { bubbles: true, composed: true }));
+
+        // Assert
+        expect(calls).toEqual(['play', 'pause']);
+        expect(narrated).toBe(1);
+    });
 });

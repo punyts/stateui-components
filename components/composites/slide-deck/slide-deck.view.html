@@ -12,7 +12,9 @@
         </div>
         <div class="notes" if="{{ $.view === 'presenter' }}">
             <h2 class="caption">{{ $._notesTitle }}</h2>
-            <p class="text">{{ $.notes === '' ? $._noNotes : $.notes }}</p>
+            <textarea class="text editor" if="{{ $.editableNotes }}" aria-label="{{ $._notesTitle }}" placeholder="{{ $._noNotes }}" value="{{ $.noteText }}" bind="value" oninput="{{ onNote }}" onchange="{{ onNoteDone }}"></textarea>
+            <p class="text" else="">{{ $.noteText === '' ? $._noNotes : $.noteText }}</p>
+            <p class="stale" if="{{ $.notesStale }}">{{ $._notesStale }}</p>
         </div>
         <div class="clock" role="group" aria-label="{{ $._timer }}" if="{{ $.view === 'presenter' }}">
             <span class="time" role="timer">{{ $.clock }}</span>
