@@ -1,0 +1,418 @@
+/* The deck's proportions, which each slide frame keeps and each slide inside takes (--sui-deck-ratio) */
+:host {
+    display: block;
+    --sui-deck-ratio: 1.7778;
+    /* the room under the stage in the audience view: the bar and the deck's own padding */
+    --sui-deck-chrome: 5.5rem;
+}
+
+:host([aspect="4:3"]) {
+    --sui-deck-ratio: 1.3333;
+}
+
+:host([aspect="16:10"]) {
+    --sui-deck-ratio: 1.6;
+}
+
+:host(:not([controls])) {
+    --sui-deck-chrome: 2rem;
+}
+
+.deck {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-deck-gap);
+    min-block-size: 100%;
+    padding: var(--ui-deck-gap);
+    color: var(--ui-color-text-base);
+    background: var(--ui-deck-backdrop);
+    font-family: var(--ui-text-body-family);
+    font-size: var(--ui-text-body-size);
+    line-height: var(--ui-text-body-leading);
+}
+
+.stage {
+    position: relative;
+    touch-action: pan-y;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-items: start;
+    gap: var(--ui-deck-gap);
+    min-inline-size: 0;
+}
+
+/* Audience: one frame, as wide as fits beside the window's height, the others hidden */
+.frame {
+    position: relative;
+    grid-area: 1 / 1;
+    inline-size: min(100%, calc((100dvh - var(--sui-deck-chrome)) * var(--sui-deck-ratio)));
+}
+
+.frame[data-role=next],
+.frame[data-role=rest] {
+    display: none;
+}
+
+.holder {
+    overflow: hidden;
+    border-radius: var(--ui-radius-md);
+    box-shadow: var(--ui-elevation-raised-shadow);
+}
+
+.progress {
+    grid-area: 2 / 1;
+    inline-size: min(100%, calc((100dvh - var(--sui-deck-chrome)) * var(--sui-deck-ratio)));
+    block-size: 0.25rem;
+    margin: 0;
+    appearance: none;
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-color-border-base);
+    overflow: hidden;
+}
+
+.progress::-webkit-progress-bar {
+    background: var(--ui-color-border-base);
+}
+
+.progress::-webkit-progress-value {
+    background: var(--ui-deck-progress);
+    transition: inline-size var(--ui-motion-duration-base) var(--ui-motion-easing-standard);
+}
+
+.progress::-moz-progress-bar {
+    background: var(--ui-deck-progress);
+}
+
+/* Transitions: the frame that becomes current comes in; reduced motion and transition none show it at once */
+@keyframes sui-deck-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes sui-deck-from-end {
+    from {
+        opacity: 0;
+        transform: translateX(6%);
+    }
+}
+
+@keyframes sui-deck-from-start {
+    from {
+        opacity: 0;
+        transform: translateX(-6%);
+    }
+}
+
+:host(:not([transition=none])) .deck[data-view=audience] .frame[data-role=current] {
+    animation: sui-deck-fade var(--ui-motion-duration-slow) var(--ui-motion-easing-enter);
+}
+
+:host([transition=slide]) .deck[data-view=audience][data-direction=forward] .frame[data-role=current],
+:host([transition=slide]) .deck[data-view=audience][data-direction=back] .frame[data-role=current]:dir(rtl) {
+    animation-name: sui-deck-from-end;
+}
+
+:host([transition=slide]) .deck[data-view=audience][data-direction=back] .frame[data-role=current],
+:host([transition=slide]) .deck[data-view=audience][data-direction=forward] .frame[data-role=current]:dir(rtl) {
+    animation-name: sui-deck-from-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .frame {
+        animation: none !important;
+    }
+}
+
+/* Presenter: the slide shown, the next one under its caption, the notes and the timer with the counter */
+.upcoming,
+.notes,
+.clock {
+    box-sizing: border-box;
+    min-inline-size: 0;
+}
+
+.deck[data-view=presenter] .stage {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+        "clock clock"
+        "current upcoming"
+        "current next"
+        "current notes";
+    justify-items: stretch;
+    align-items: start;
+}
+
+.deck[data-view=presenter] .frame {
+    inline-size: auto;
+}
+
+.deck[data-view=presenter] .frame[data-role=current] {
+    grid-area: current;
+}
+
+.deck[data-view=presenter] .frame[data-role=next] {
+    display: block;
+    grid-area: next;
+}
+
+.upcoming {
+    grid-area: upcoming;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-gap-sm);
+}
+
+.end {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: var(--sui-deck-ratio);
+    color: var(--ui-color-text-muted);
+    background: var(--ui-deck-panel);
+    border: var(--ui-border-width-thin) dashed var(--ui-color-border-strong);
+    border-radius: var(--ui-radius-md);
+}
+
+.caption {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-family: var(--ui-text-label-family);
+    font-size: var(--ui-text-label-size);
+    font-weight: var(--ui-text-label-weight);
+    line-height: var(--ui-text-label-leading);
+}
+
+.notes {
+    grid-area: notes;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-gap-sm);
+    padding: var(--ui-space-inset-md);
+    background: var(--ui-deck-panel);
+    border-radius: var(--ui-radius-md);
+}
+
+.notes .text {
+    margin: 0;
+    font-size: var(--ui-text-heading-size);
+    line-height: var(--ui-text-body-leading);
+    white-space: pre-line;
+}
+
+.clock {
+    grid-area: clock;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+}
+
+.time {
+    margin-inline-end: var(--ui-space-gap-sm);
+    font-family: var(--ui-text-title-family);
+    font-size: var(--ui-text-title-size);
+    font-weight: var(--ui-text-title-weight);
+    line-height: var(--ui-text-title-leading);
+    font-variant-numeric: tabular-nums;
+}
+
+.clock .count {
+    margin-inline-start: auto;
+    font-size: var(--ui-text-heading-size);
+}
+
+/* Overview: every slide as a thumbnail; the frame's button chooses it */
+.deck[data-view=overview] .stage {
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    justify-items: stretch;
+}
+
+.deck[data-view=overview] .frame {
+    display: block;
+    grid-area: auto;
+    inline-size: auto;
+}
+
+.pick {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: var(--ui-border-width-thick) solid transparent;
+    border-radius: var(--ui-radius-md);
+    cursor: pointer;
+}
+
+.pick:hover {
+    border-color: var(--ui-color-border-strong);
+}
+
+.pick[aria-current=true] {
+    border-color: var(--ui-deck-current);
+}
+
+.pick:focus-visible {
+    outline: var(--ui-focus-width) solid var(--ui-color-focus);
+    outline-offset: var(--ui-focus-offset);
+}
+
+/* The bar of buttons */
+.bar {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+.count {
+    min-inline-size: 4em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.control {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--ui-size-control-sm);
+    block-size: var(--ui-size-control-sm);
+    margin: 0;
+    padding: 0;
+    color: var(--ui-color-text-base);
+    background: var(--ui-color-surface-base);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+    border-radius: var(--ui-radius-full);
+    cursor: pointer;
+    transition: background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+}
+
+.control:hover:not(:disabled) {
+    background: var(--ui-color-surface-sunken);
+}
+
+.control[aria-pressed=true] {
+    color: var(--ui-deck-pressed-text);
+    background: var(--ui-deck-pressed-fill);
+    border-color: var(--ui-deck-pressed-fill);
+}
+
+.control:disabled {
+    color: var(--ui-color-text-disabled);
+    border-color: var(--ui-color-border-base);
+    cursor: not-allowed;
+}
+
+.control:focus-visible {
+    outline: var(--ui-focus-width) solid var(--ui-color-focus);
+    outline-offset: var(--ui-focus-offset);
+}
+
+/* The arrows point the way the slides move, so they turn round in right-to-left text */
+.arrow:dir(rtl) {
+    transform: scaleX(-1);
+}
+
+/* Full screen: the stage fills the screen and the bar lies over its foot, shown while the pointer or focus is on it */
+:host(:fullscreen) .deck {
+    position: relative;
+    block-size: 100dvh;
+    padding: 0;
+}
+
+:host(:fullscreen) .stage {
+    flex: 1 1 auto;
+    align-content: center;
+}
+
+:host(:fullscreen) .deck[data-view=audience] .frame,
+:host(:fullscreen) .deck[data-view=audience] .progress {
+    inline-size: min(100vw, calc(100dvh * var(--sui-deck-ratio)));
+}
+
+:host(:fullscreen) .deck[data-view=audience] .progress {
+    align-self: end;
+    grid-area: 1 / 1;
+}
+
+:host(:fullscreen) .deck[data-view=audience] .holder {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+:host(:fullscreen) .deck[data-view=audience] .bar {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding: var(--ui-space-inset-sm);
+    opacity: 0;
+    transition: opacity var(--ui-motion-duration-base) var(--ui-motion-easing-standard);
+}
+
+:host(:fullscreen) .deck[data-view=audience] .bar:hover,
+:host(:fullscreen) .deck[data-view=audience] .bar:focus-within {
+    opacity: 1;
+}
+
+:host(:fullscreen) .deck:not([data-view=audience]) .stage {
+    overflow: auto;
+    padding: var(--ui-deck-gap);
+}
+
+@media (forced-colors: active) {
+    .pick[aria-current=true] {
+        border-color: Highlight;
+    }
+}
+
+/* Printed, every slide is a page, fully built */
+@media print {
+    .bar,
+    .progress,
+    .upcoming,
+    .notes,
+    .clock,
+    .pick {
+        display: none;
+    }
+
+    .deck {
+        padding: 0;
+        background: none;
+    }
+
+    .stage {
+        display: block;
+    }
+
+    .frame,
+    .frame[data-role=next],
+    .frame[data-role=rest] {
+        display: block;
+        inline-size: 100%;
+        animation: none;
+        break-after: page;
+    }
+
+    .holder {
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+
+.announce {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

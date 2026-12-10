@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **slide and slideDeck: presentations.** `slide` is one landscape slide (16:9 unless its deck says otherwise) that
+  sizes its text as a share of its width, with a `background` (surface, sunken, accent, inverse), `align`, a
+  `backdrop` node dimmed by `dim`, a footer and a slide number; `placement.build` on a direct child reveals it at
+  that step. `slideDeck` shows its slide children one at a time on a stage of the deck's `aspect`, steps through
+  builds and slides with the arrows, Page Up/Down, Space, Backspace, Home, End and a swipe, and has an overview (O),
+  a presenter view (P: the current and next slide, the speaker notes from `placement._notes`, a timer) and full
+  screen (F). `active` and `step` sync between windows of an app; `view` is per window. Commands `next`,
+  `previous`, `select`, `show`; event `change`. Tests: `test/composites/slide.browser.test.ts`,
+  `test/composites/slide-deck.browser.test.ts`, `src/shared/slide/build.test.ts`.
+- **text inherits its size on the inner element.** Fix: the inner element set `font-size` from the text role again,
+  so a role size in `em` (as a slide gives) applied twice. Covered by `test/composites/slide.browser.test.ts`.
 - **mediaPlayer plays media records through Media Source Extensions.** Breaking. With `ManagedMediaSource`, else
   `MediaSource`, it keeps a window of about 4 segments around the playhead (`src/shared/media/mse.ts`), follows a live
   record as segments arrive, and falls back to the record's `/paths` URL, or a `blob:` URL of inline bytes. Tests:

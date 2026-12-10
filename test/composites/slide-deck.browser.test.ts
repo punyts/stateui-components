@@ -1,0 +1,131 @@
+import { userEvent } from 'vitest/browser';
+import { afterEach, describe, expect, it } from 'vitest';
+import { mountComponent } from '../harness/mountComponent.js';
+
+const all = (element: Element, selector: string): HTMLElement[] => Array.from(element.shadowRoot?.querySelectorAll<HTMLElement>(selector) ?? []);
+const part = (element: Element, selector: string): HTMLElement => element.shadowRoot?.querySelector<HTMLElement>(selector) as HTMLElement;
+const roles = (element: Element): string[] => all(element, '.frame').map((frame) => frame.dataset['role'] ?? '');
+const command = (element: Element, name: string, value?: unknown): void => {
+    (element as Element & { commands: Record<string, (value?: unknown) => void> }).commands[name]?.(value);
+};
+const text = (value: string): Record<string, unknown> => ({ component: 'text', _text: value });
+const slide = (children: Record<string, unknown>, placement: Record<string, unknown> = {}): Record<string, unknown> => ({ component: 'slide', children, placement });
+/** A slide with two points that build in, then two plain slides, the second with notes */
+const deck = {
+    one: slide({ title: text('Why'), a: { ...text('First point'), placement: { build: 1 } }, b: { ...text('Second point'), placement: { build: 2 } } }, { _slide: 'Why' }),
+    two: slide({ title: text('How') }, { _notes: 'Mention the build.' }),
+    three: slide({ title: text('Thanks') })
+};
+/** The children of the slide `key` that are hidden as builds not reached yet */
+const later = (element: Element, key: string): string[] => {
+    const frame = all(element, '.frame')[Object.keys(deck).indexOf(key)] as HTMLElement;
+    const inner = frame.querySelector('ui-slide');
+    return Array.from(inner?.shadowRoot?.querySelectorAll<HTMLElement>('.body > sui-node[data-later]') ?? []).map((node) => node.querySelector('ui-text')?.shadowRoot?.textContent?.trim() ?? '');
+};
+
+describe('slideDeck in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should show the first slide on the stage with the counter and name each slide', () => {
+        // Arrange and Act
+        const mounted = mountComponent('slideDeck', { children: deck });
+
+        // Assert
+        expect(roles(mounted.element)).toEqual(['current', 'next', 'rest']);
+        expect(part(mounted.element, '.bar .count').textContent?.trim()).toBe('1 / 3');
+        expect(all(mounted.element, '.holder').map((holder) => holder.getAttribute('aria-label'))).toEqual(['Why', 'Slide 2 of 3', 'Slide 3 of 3']);
+        expect((part(mounted.element, 'button.previous') as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('should show each build before the next slide and every build again when it goes back', async () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+        const seen: string[] = [];
+        mounted.element.addEventListener('change', (event) => seen.push((event as CustomEvent<string>).detail));
+        const before = later(mounted.element, 'one');
+
+        // Act
+        await userEvent.keyboard('{ArrowRight}');
+        const first = later(mounted.element, 'one');
+        await userEvent.keyboard('{ArrowRight}');
+        const second = later(mounted.element, 'one');
+        await userEvent.keyboard('{ArrowRight}');
+        const moved = roles(mounted.element);
+        await userEvent.keyboard('{ArrowLeft}');
+
+        // Assert
+        expect(before).toEqual(['First point', 'Second point']);
+        expect(first).toEqual(['Second point']);
+        expect(second).toEqual([]);
+        expect(moved).toEqual(['rest', 'current', 'next']);
+        expect(mounted.store.get('$.app.active')).toBe('one');
+        expect(mounted.store.get('$.app.step')).toBe(2);
+        expect(later(mounted.element, 'one')).toEqual([]);
+        expect(seen).toEqual(['two', 'one']);
+    });
+
+    it('should follow active and step written from elsewhere, as another window of the app writes them, and read out the move', () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+
+        // Act
+        mounted.store.set('$.app.step', 1);
+        const stepped = later(mounted.element, 'one');
+        mounted.store.set('$.app.active', 'three');
+
+        // Assert
+        expect(stepped).toEqual(['Second point']);
+        expect(roles(mounted.element)).toEqual(['rest', 'rest', 'current']);
+        expect(part(mounted.element, '.bar .count').textContent?.trim()).toBe('3 / 3');
+        expect(part(mounted.element, '.announce').textContent?.trim()).toBe('Slide 3 of 3, 3 / 3');
+        expect((part(mounted.element, 'button.next') as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('should open the presenter view with P, show the notes, the next slide and a running timer, and leave it with Escape', async () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck, active: 'two' });
+
+        // Act
+        await userEvent.keyboard('p');
+        const view = part(mounted.element, '.deck').dataset['view'];
+        const notes = part(mounted.element, '.notes .text').textContent?.trim();
+        const timing = mounted.store.get('$.app.timing');
+        const upcoming = roles(mounted.element);
+        await userEvent.keyboard('{Escape}');
+
+        // Assert
+        expect(view).toBe('presenter');
+        expect(notes).toBe('Mention the build.');
+        expect(timing).toBe(true);
+        expect(upcoming).toEqual(['rest', 'current', 'next']);
+        expect(part(mounted.element, '.deck').dataset['view']).toBe('audience');
+        expect(part(mounted.element, '.notes')).toBeNull();
+    });
+
+    it('should show every slide in the overview and show the one chosen on the stage', async () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+        command(mounted.element, 'show', 'overview');
+        const picks = all(mounted.element, '.pick');
+
+        // Act
+        await userEvent.click(picks[2] as HTMLElement);
+
+        // Assert
+        expect(picks).toHaveLength(3);
+        expect(mounted.store.get('$.app.active')).toBe('three');
+        expect(mounted.store.get('$.app.view')).toBe('audience');
+        expect(all(mounted.element, '.pick')).toHaveLength(0);
+    });
+
+    it('should keep the stage at the deck proportions', () => {
+        // Arrange and Act
+        const mounted = mountComponent('slideDeck', { children: deck, aspect: '4:3' });
+        const box = part(mounted.element, '.frame[data-role=current] .holder').getBoundingClientRect();
+
+        // Assert
+        expect(box.width / box.height).toBeCloseTo(4 / 3, 1);
+    });
+});

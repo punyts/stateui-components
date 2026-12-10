@@ -1,0 +1,19 @@
+{
+    "_label": "Präsentation",
+    "_counter": "{index} / {count}",
+    "_slideLabel": "Folie {index} von {count}",
+    "_previous": "Zurück",
+    "_next": "Weiter",
+    "_controls": "Steuerung der Präsentation",
+    "_overview": "Alle Folien",
+    "_presenter": "Referentenansicht",
+    "_fullscreen": "Vollbild",
+    "_notesTitle": "Notizen",
+    "_noNotes": "Keine Notizen zu dieser Folie.",
+    "_nextTitle": "Als Nächstes",
+    "_end": "Ende der Präsentation",
+    "_timer": "Zeit seit dem Start",
+    "_pause": "Zeitmessung anhalten",
+    "_resume": "Zeitmessung starten",
+    "_reset": "Zeitmessung zurücksetzen"
+}

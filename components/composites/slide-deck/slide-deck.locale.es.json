@@ -1,0 +1,19 @@
+{
+    "_label": "Presentación",
+    "_counter": "{index} / {count}",
+    "_slideLabel": "Diapositiva {index} de {count}",
+    "_previous": "Anterior",
+    "_next": "Siguiente",
+    "_controls": "Controles de la presentación",
+    "_overview": "Todas las diapositivas",
+    "_presenter": "Vista del presentador",
+    "_fullscreen": "Pantalla completa",
+    "_notesTitle": "Notas",
+    "_noNotes": "Esta diapositiva no tiene notas.",
+    "_nextTitle": "A continuación",
+    "_end": "Fin de la presentación",
+    "_timer": "Tiempo desde el inicio",
+    "_pause": "Pausar el cronómetro",
+    "_resume": "Iniciar el cronómetro",
+    "_reset": "Reiniciar el cronómetro"
+}

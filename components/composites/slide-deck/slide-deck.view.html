@@ -1,0 +1,49 @@
+<section class="deck" role="region" aria-roledescription="slide deck" aria-label="{{ $._label }}" data-view="{{ $.view }}" data-direction="{{ $.direction }}">
+    <div class="stage" tabindex="-1" onpointerdown="{{ onPointerDown }}" onpointerup="{{ onPointerUp }}" onpointercancel="{{ onPointerCancel }}">
+        <div class="frame" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" data-role="{{ roleOf($k, $.shown, $.following) }}">
+            <div class="holder" role="group" aria-roledescription="slide" aria-label="{{ labelOf($.slides, $k) }}" inert="{{ $.view === 'overview' || ($.view === 'presenter' &amp;&amp; $k !== $.shown) }}">
+                <sui-node state="{{ $v }}"></sui-node>
+            </div>
+            <button class="pick" type="button" if="{{ $.view === 'overview' }}" data-key="{{ $k }}" aria-label="{{ labelOf($.slides, $k) }}" aria-current="{{ $k === $.shown ? 'true' : null }}" onclick="{{ onPick }}"></button>
+        </div>
+        <div class="upcoming" if="{{ $.view === 'presenter' }}">
+            <span class="caption">{{ $._nextTitle }}</span>
+            <span class="end" if="{{ $.following === '' }}">{{ $._end }}</span>
+        </div>
+        <div class="notes" if="{{ $.view === 'presenter' }}">
+            <h2 class="caption">{{ $._notesTitle }}</h2>
+            <p class="text">{{ $.notes === '' ? $._noNotes : $.notes }}</p>
+        </div>
+        <div class="clock" role="group" aria-label="{{ $._timer }}" if="{{ $.view === 'presenter' }}">
+            <span class="time" role="timer">{{ $.clock }}</span>
+            <button class="control timing" type="button" aria-label="{{ $.timing ? $._pause : $._resume }}" onclick="{{ onTiming }}">
+                <ui-icon size="sm" name="{{ $.timing ? 'player-pause' : 'player-play' }}"></ui-icon>
+            </button>
+            <button class="control reset" type="button" aria-label="{{ $._reset }}" onclick="{{ onReset }}">
+                <ui-icon size="sm" name="arrow-back-up"></ui-icon>
+            </button>
+            <span class="count">{{ $.counter }}</span>
+        </div>
+        <progress class="progress" if="{{ $.view === 'audience' }}" max="{{ $.count &gt; 0 ? $.count : 1 }}" value="{{ $.position }}" aria-hidden="true"></progress>
+    </div>
+    <span class="announce" aria-live="polite">{{ $.announce }}</span>
+    <div class="bar" role="toolbar" aria-label="{{ $._controls }}" if="{{ $.controls }}">
+        <button class="control previous" type="button" aria-label="{{ $._previous }}" disabled="{{ $.atStart }}" onclick="{{ onPrevious }}">
+            <ui-icon class="arrow" size="sm" name="chevron-left"></ui-icon>
+        </button>
+        <span class="count">{{ $.counter }}</span>
+        <button class="control next" type="button" aria-label="{{ $._next }}" disabled="{{ $.atEnd }}" onclick="{{ onNext }}">
+            <ui-icon class="arrow" size="sm" name="chevron-right"></ui-icon>
+        </button>
+        <span class="spacer"></span>
+        <button class="control overview" type="button" aria-label="{{ $._overview }}" aria-pressed="{{ $.view === 'overview' ? 'true' : 'false' }}" data-view="overview" onclick="{{ onView }}">
+            <ui-icon size="sm" name="squares"></ui-icon>
+        </button>
+        <button class="control presenter" type="button" aria-label="{{ $._presenter }}" aria-pressed="{{ $.view === 'presenter' ? 'true' : 'false' }}" data-view="presenter" onclick="{{ onView }}">
+            <ui-icon size="sm" name="layout-sidebar-right"></ui-icon>
+        </button>
+        <button class="control fullscreen" type="button" aria-label="{{ $._fullscreen }}" aria-pressed="{{ $.full ? 'true' : 'false' }}" onclick="{{ onFullscreen }}">
+            <ui-icon size="sm" name="{{ $.full ? 'minimize' : 'maximize' }}"></ui-icon>
+        </button>
+    </div>
+</section>

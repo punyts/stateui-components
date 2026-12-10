@@ -1,0 +1,305 @@
+import type { ControllerContext } from '@punyts/stateui';
+import { buildsOf, clockText } from '../shared/slide/build.js';
+
+interface CommandHost {
+    commands?: Record<string, (value?: unknown) => void>;
+}
+
+const VIEWS = ['audience', 'presenter', 'overview'] as const;
+type View = (typeof VIEWS)[number];
+
+const EDITABLE = new Set(['input', 'textarea', 'select']);
+const PRESSABLE = new Set(['button', 'a', 'summary']);
+/** How far a swipe must go sideways, in CSS pixels, to move a slide */
+const SWIPE = 40;
+/** The decks mounted now: a key pressed with focus nowhere in particular goes to a deck only when it is the one */
+const decks = new Set<Element>();
+
+const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+const isView = (value: unknown): value is View => typeof value === 'string' && (VIEWS as readonly string[]).includes(value);
+const fill = (template: unknown, index: number, count: number): string =>
+    text(template).replaceAll('{index}', String(index)).replaceAll('{count}', String(count));
+
+/**
+ * A presentation. Its children are the slides, each in a frame of the deck's `aspect`, shown one at a time and never
+ * removed, so their state survives. `active` (the slide) and `step` (the builds shown on it) are the author's and sync
+ * like any node property, so two windows of one app follow each other; the first key stands in for an empty or
+ * unknown `active`, and `step` is held to the slide's builds (the highest placement `build` of a `slide`'s children).
+ * Forward shows the next build and, past the last, the next slide at step 0; back hides the last build and, at step 0,
+ * shows the previous slide with every build. The runtime `shown`, `following`, `position`, `count`, `counter`, `notes`,
+ * `atStart` and `atEnd` describe where the deck is; each `slide` child is given its `step` (-1, all shown, on every
+ * slide but the shown one) and `position`. A change of `shown` raises `change` with its key.
+ *
+ * `view` is per window: audience, presenter (the shown slide, the next one, the shown slide's placement `_notes`, a
+ * timer that starts the first time and the counter) or overview (every slide; choosing one shows it in the audience
+ * view). Keys work while focus is in the deck, or nowhere in particular when the deck is the only one mounted, not in a
+ * text field: Right, Down, Space,
+ * PageDown and Enter go forward, Left, Up, PageUp and Backspace back (Left and Right swap in right-to-left text), Home
+ * and End to the first and last slide, P and O switch to the presenter view and the overview and back, F switches full
+ * screen and Escape goes back to the audience view. A sideways swipe of a finger or pen on the stage moves too. Commands: `select` (a
+ * key), `next`, `previous` and `show` (a view)
+ */
+export default function controller({ element, store, basePath }: ControllerContext) {
+    const host = element as Element & CommandHost;
+    const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
+    const activePath = `${basePath}.active`;
+    const stepPath = `${basePath}.step`;
+    const childrenPath = `${basePath}.children`;
+    const write = (path: string, value: unknown): void => {
+        const now = store.get<unknown>(path);
+        const same = typeof value === 'object' && value !== null ? JSON.stringify(now) === JSON.stringify(value) : now === value;
+        if (!same) store.set(path, value);
+    };
+    const keys = (): string[] => {
+        const children = read('children');
+        return children !== null && typeof children === 'object' ? Object.keys(children) : [];
+    };
+    const childOf = (key: string): Record<string, unknown> | undefined => {
+        const child = store.get<unknown>(`${childrenPath}.${key}`);
+        return typeof child === 'object' && child !== null ? (child as Record<string, unknown>) : undefined;
+    };
+    const isSlide = (key: string): boolean => childOf(key)?.['component'] === 'slide';
+    const buildsAt = (key: string): number => (isSlide(key) ? buildsOf(childOf(key)?.['children']) : 0);
+    const placementOf = (key: string, name: string): string => {
+        const placement = childOf(key)?.['placement'];
+        return typeof placement === 'object' && placement !== null ? text((placement as Record<string, unknown>)[name]) : '';
+    };
+    const resolve = (): string => {
+        const all = keys();
+        const active = read('active');
+        return typeof active === 'string' && all.includes(active) ? active : (all[0] ?? '');
+    };
+    const stepOf = (key: string): number => {
+        const step = read('step');
+        const whole = typeof step === 'number' && Number.isFinite(step) ? Math.floor(step) : 0;
+        return Math.min(Math.max(whole, 0), buildsAt(key));
+    };
+
+    decks.add(element);
+    const isFull = (): boolean => (element.getRootNode() as Document | ShadowRoot).fullscreenElement === element;
+    const focusIn = (selector: string): void => {
+        const target = element.shadowRoot?.querySelector(selector);
+        if (target instanceof HTMLElement) target.focus();
+    };
+    let last = '';
+    let syncing = false;
+    const sync = (): void => {
+        if (syncing) return;
+        syncing = true;
+        try {
+            const all = keys();
+            const shown = resolve();
+            const index = all.indexOf(shown);
+            const step = stepOf(shown);
+            const lastIndex = all.indexOf(last);
+            if (shown !== last && lastIndex >= 0) write(`${basePath}.direction`, index < lastIndex ? 'back' : 'forward');
+            write(`${basePath}.shown`, shown);
+            write(`${basePath}.following`, all[index + 1] ?? '');
+            write(`${basePath}.position`, index + 1);
+            write(`${basePath}.count`, all.length);
+            write(`${basePath}.counter`, all.length === 0 ? '' : fill(read('_counter'), index + 1, all.length));
+            const slides: Record<string, string> = {};
+            all.forEach((key, at) => {
+                const own = placementOf(key, '_slide');
+                slides[key] = own !== '' ? own : fill(read('_slideLabel'), at + 1, all.length);
+            });
+            write(`${basePath}.slides`, slides);
+            write(`${basePath}.notes`, shown === '' ? '' : placementOf(shown, '_notes'));
+            write(`${basePath}.atStart`, index <= 0 && step === 0);
+            write(`${basePath}.atEnd`, index >= all.length - 1 && step >= buildsAt(shown));
+            all.forEach((key, at) => {
+                if (!isSlide(key)) return;
+                write(`${childrenPath}.${key}.step`, key === shown ? step : -1);
+                write(`${childrenPath}.${key}.position`, at + 1);
+            });
+            write(`${basePath}.announce`, all.length === 0 ? '' : `${slides[shown] ?? ''}, ${text(read('counter'))}`);
+            if (shown !== last) {
+                const changed = last !== '';
+                last = shown;
+                if (changed) element.dispatchEvent(new CustomEvent('change', { detail: shown, bubbles: true, composed: true }));
+            }
+        } finally {
+            syncing = false;
+        }
+    };
+
+    if (!isView(read('view'))) store.set(`${basePath}.view`, 'audience');
+    sync();
+    last = text(read('shown'));
+    const watched = [activePath, stepPath, childrenPath, `${childrenPath}.$all`, `${basePath}._counter`, `${basePath}._slideLabel`];
+    store.on(watched, sync);
+
+    /** Shows a slide at a step: the step first, so this window never shows the slide with the step of the one before */
+    const go = (key: string, step: number): void => {
+        if (!keys().includes(key)) return;
+        store.set(stepPath, step);
+        store.set(activePath, key);
+    };
+    const select = (key: string): void => go(key, 0);
+    const forward = (): void => {
+        const all = keys();
+        const shown = resolve();
+        const index = all.indexOf(shown);
+        const step = stepOf(shown);
+        if (step < buildsAt(shown)) store.set(stepPath, step + 1);
+        else if (index >= 0 && index < all.length - 1) go(all[index + 1] as string, 0);
+    };
+    const back = (): void => {
+        const all = keys();
+        const shown = resolve();
+        const index = all.indexOf(shown);
+        const step = stepOf(shown);
+        if (step > 0) store.set(stepPath, step - 1);
+        else if (index > 0) {
+            const previous = all[index - 1] as string;
+            go(previous, buildsAt(previous));
+        }
+    };
+
+    // The presenter timer: it starts the first time the presenter view opens, and counts while it runs
+    let elapsed = 0;
+    let since: number | undefined;
+    let ticker: ReturnType<typeof setInterval> | undefined;
+    let timed = false;
+    const now = (): number => elapsed + (since === undefined ? 0 : Date.now() - since);
+    const tick = (): void => write(`${basePath}.clock`, clockText(now()));
+    const startTimer = (): void => {
+        if (since !== undefined) return;
+        since = Date.now();
+        ticker = setInterval(tick, 1000);
+        store.set(`${basePath}.timing`, true);
+    };
+    const stopTimer = (): void => {
+        if (since === undefined) return;
+        elapsed = now();
+        since = undefined;
+        clearInterval(ticker);
+        ticker = undefined;
+        store.set(`${basePath}.timing`, false);
+        tick();
+    };
+    const resetTimer = (): void => {
+        elapsed = 0;
+        if (since !== undefined) since = Date.now();
+        tick();
+    };
+
+    const show = (view: unknown): void => {
+        if (!isView(view)) return;
+        store.set(`${basePath}.view`, view);
+        if (view === 'presenter' && !timed) {
+            timed = true;
+            startTimer();
+        }
+    };
+    const toggle = (view: View): void => show(read('view') === view ? 'audience' : view);
+
+    const fullscreen = (): void => {
+        if (isFull()) {
+            void document.exitFullscreen().catch(() => undefined);
+            return;
+        }
+        if (typeof element.requestFullscreen === 'function') void element.requestFullscreen().catch(() => undefined);
+    };
+    const onFullscreenChange = (): void => write(`${basePath}.full`, isFull());
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+
+    const onKey = (event: KeyboardEvent): void => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+        const path = event.composedPath();
+        const origin = path[0];
+        const inside = path.includes(element);
+        const loose = origin === document.body || origin === document.documentElement || origin === document;
+        if (!inside && !(loose && decks.size === 1)) return;
+        if (origin instanceof HTMLElement && (EDITABLE.has(origin.localName) || origin.isContentEditable)) return;
+        const pressable = origin instanceof HTMLElement && PRESSABLE.has(origin.localName);
+        const rtl = getComputedStyle(element).direction === 'rtl';
+        const view = read('view');
+        const key = event.key;
+        if (key === (rtl ? 'ArrowLeft' : 'ArrowRight') || key === 'ArrowDown' || key === 'PageDown') forward();
+        else if (key === (rtl ? 'ArrowRight' : 'ArrowLeft') || key === 'ArrowUp' || key === 'PageUp' || key === 'Backspace') back();
+        else if ((key === ' ' || key === 'Enter') && !pressable) {
+            if (view === 'overview') show('audience');
+            else forward();
+        } else if (key === 'Home' && keys()[0] !== undefined) select(keys()[0] as string);
+        else if (key === 'End' && keys().length > 0) select(keys()[keys().length - 1] as string);
+        else if (key === 'p' || key === 'P') toggle('presenter');
+        else if (key === 'o' || key === 'O') {
+            toggle('overview');
+            if (read('view') === 'overview') focusIn('.pick[aria-current=true]');
+        }
+        else if (key === 'f' || key === 'F') fullscreen();
+        else if (key === 'Escape' && view !== 'audience') show('audience');
+        else return;
+        event.preventDefault();
+    };
+    document.addEventListener('keydown', onKey);
+
+    let swipe: { id: number; x: number; y: number } | undefined;
+
+    host.commands = {
+        select: (value?: unknown) => {
+            if (typeof value === 'string' || typeof value === 'number') select(String(value));
+        },
+        next: forward,
+        previous: back,
+        show
+    };
+
+    return {
+        roleOf: (key: unknown, shown: unknown, following: unknown): string => {
+            if (key === shown) return 'current';
+            return key === following ? 'next' : 'rest';
+        },
+        labelOf: (slides: unknown, key: unknown): string => {
+            const label = typeof slides === 'object' && slides !== null && typeof key === 'string' ? (slides as Record<string, unknown>)[key] : undefined;
+            return text(label);
+        },
+        onPrevious: back,
+        onNext: forward,
+        onView: (event: Event) => {
+            const view = (event.currentTarget as HTMLElement | null)?.dataset['view'];
+            if (view === 'presenter' || view === 'overview') toggle(view);
+        },
+        onPick: (event: Event) => {
+            const key = (event.currentTarget as HTMLElement | null)?.dataset['key'];
+            if (key === undefined) return;
+            select(key);
+            show('audience');
+            focusIn('.stage');
+        },
+        onFullscreen: fullscreen,
+        onTiming: () => {
+            timed = true;
+            if (since === undefined) startTimer();
+            else stopTimer();
+        },
+        onReset: resetTimer,
+        onPointerDown: (event: PointerEvent) => {
+            swipe = read('view') === 'audience' && event.isPrimary && event.pointerType !== 'mouse' ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined;
+        },
+        onPointerUp: (event: PointerEvent) => {
+            const start = swipe;
+            swipe = undefined;
+            if (start === undefined || start.id !== event.pointerId) return;
+            const dx = event.clientX - start.x;
+            const dy = event.clientY - start.y;
+            if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            const rtl = getComputedStyle(element).direction === 'rtl';
+            if (dx < 0 !== rtl) forward();
+            else back();
+        },
+        onPointerCancel: () => {
+            swipe = undefined;
+        },
+        dispose: () => {
+            clearInterval(ticker);
+            store.off(watched, sync);
+            document.removeEventListener('keydown', onKey);
+            document.removeEventListener('fullscreenchange', onFullscreenChange);
+            decks.delete(element);
+            if (isFull()) void document.exitFullscreen().catch(() => undefined);
+            delete host.commands;
+        }
+    };
+}

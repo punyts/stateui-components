@@ -1,0 +1,59 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { mountComponent } from '../harness/mountComponent.js';
+
+const part = (element: Element, selector: string): HTMLElement => element.shadowRoot?.querySelector<HTMLElement>(selector) as HTMLElement;
+const later = (element: Element): string[] =>
+    Array.from(element.shadowRoot?.querySelectorAll<HTMLElement>('.body > sui-node[data-later]') ?? []).map((node) => node.querySelector('ui-text')?.shadowRoot?.textContent?.trim() ?? '');
+const children = {
+    title: { component: 'text', textRole: 'title', _text: 'Blocks' },
+    a: { component: 'text', _text: 'Themes', placement: { build: 1 } },
+    b: { component: 'text', _text: 'Logic', placement: { build: 2 } }
+};
+
+describe('slide in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should show every child outside a deck and hide the builds above the step it is given', () => {
+        // Arrange
+        const mounted = mountComponent('slide', { children });
+        const outside = later(mounted.element);
+
+        // Act
+        mounted.store.set('$.app.step', 1);
+
+        // Assert
+        expect(outside).toEqual([]);
+        expect(later(mounted.element)).toEqual(['Logic']);
+        expect(getComputedStyle(part(mounted.element, '.body > sui-node[data-later] > *')).visibility).toBe('hidden');
+    });
+
+    it('should keep 16:9 and size its text as a share of its width', () => {
+        // Arrange
+        const mounted = mountComponent('slide', { children });
+        (mounted.element as HTMLElement).style.inlineSize = '800px';
+        const box = part(mounted.element, '.slide');
+
+        // Act
+        const small = parseFloat(getComputedStyle(box).fontSize);
+        (mounted.element as HTMLElement).style.inlineSize = '1600px';
+        const large = parseFloat(getComputedStyle(box).fontSize);
+
+        // Assert
+        expect(box.getBoundingClientRect().width / box.getBoundingClientRect().height).toBeCloseTo(16 / 9, 1);
+        expect(large / small).toBeCloseTo(2, 1);
+    });
+
+    it('should show its footer with the number the deck gives it', () => {
+        // Arrange
+        const mounted = mountComponent('slide', { children, numbered: true, _footer: 'Punyts' });
+
+        // Act
+        mounted.store.set('$.app.position', 4);
+
+        // Assert
+        expect(part(mounted.element, '.footer .note').textContent?.trim()).toBe('Punyts');
+        expect(part(mounted.element, '.footer .number').textContent?.trim()).toBe('4');
+    });
+});

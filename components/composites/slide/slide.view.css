@@ -1,0 +1,172 @@
+/* The slide is its own width container: its font size is a share of its width (cqi), and the sizes it gives what it
+   holds are in em of that, so the slide scales whole. Units of the containers inside (a column's layout host) would
+   be shares of those, which is why only the slide's own font size is in cqi. The colours are taken here, before the
+   slide re-declares the text and surface colours for what it holds */
+:host {
+    display: block;
+    container-type: inline-size;
+    --sui-slide-ink: var(--ui-slide-ink);
+    --sui-slide-paper: var(--ui-slide-surface);
+    --sui-slide-contrast: var(--ui-slide-contrast);
+    --sui-slide-fill: var(--ui-slide-surface);
+    --sui-slide-text: var(--ui-color-text-base);
+    --sui-slide-muted: var(--ui-color-text-muted);
+}
+
+:host([background=sunken]) {
+    --sui-slide-fill: var(--ui-slide-sunken);
+}
+
+:host([background=accent]) {
+    --sui-slide-fill: var(--ui-slide-accent);
+    --sui-slide-text: var(--ui-slide-contrast);
+    --sui-slide-muted: color-mix(in srgb, var(--ui-slide-contrast) 78%, transparent);
+}
+
+:host([background=inverse]) {
+    --sui-slide-fill: var(--ui-slide-ink);
+    --sui-slide-text: var(--ui-slide-surface);
+    --sui-slide-muted: color-mix(in srgb, var(--ui-slide-surface) 72%, transparent);
+}
+
+.slide {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    aspect-ratio: var(--sui-deck-ratio, 1.7778);
+    overflow: hidden;
+    padding: 6cqi 7cqi;
+    color: var(--sui-slide-text);
+    background: var(--sui-slide-fill);
+    font-family: var(--ui-text-body-family);
+    font-size: 2.15cqi;
+    line-height: var(--ui-text-body-leading);
+    /* the theme's sizes for what the slide holds, in em of the slide's body size */
+    --ui-text-display-size: 3.1em;
+    --ui-text-title-size: 2.05em;
+    --ui-text-heading-size: 1.35em;
+    --ui-text-body-size: 1em;
+    --ui-text-label-size: 0.85em;
+    --ui-text-caption-size: 0.72em;
+    --ui-text-code-size: 0.78em;
+    --ui-space-gap-sm: 0.42em;
+    --ui-space-gap-md: 0.84em;
+    --ui-space-gap-lg: 1.4em;
+    --ui-space-inset-sm: 0.56em;
+    --ui-space-inset-md: 0.93em;
+    --ui-space-inset-lg: 1.4em;
+    --ui-space-stack-sm: 0.93em;
+    --ui-space-stack-md: 1.4em;
+    --ui-space-stack-lg: 2.1em;
+    --ui-size-icon-sm: 0.93em;
+    --ui-size-icon-md: 1.3em;
+    --ui-size-icon-lg: 2.05em;
+    --ui-size-control-sm: 1.75em;
+    --ui-size-control-md: 2.1em;
+    --ui-size-control-lg: 2.5em;
+    --ui-color-text-base: var(--sui-slide-text);
+    --ui-color-text-muted: var(--sui-slide-muted);
+}
+
+/* On the accent or inverse fill the content's own surfaces (a card, a code block) keep the theme's colours */
+:host([background=accent]) .body,
+:host([background=inverse]) .body {
+    --ui-color-border-base: color-mix(in srgb, var(--sui-slide-text) 30%, transparent);
+}
+
+.backdrop {
+    position: absolute;
+    inset: 0;
+    display: flex;
+}
+
+.backdrop > sui-node > * {
+    flex: 1 1 auto;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+/* The dim layer sits over the backdrop and under the content; over a picture the text turns light */
+:host(:not([dim=none])) .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ui-slide-ink);
+    opacity: 0.45;
+}
+
+:host([dim=light]) .backdrop::after {
+    opacity: 0.25;
+}
+
+:host([dim=strong]) .backdrop::after {
+    opacity: 0.65;
+}
+
+.backdrop ~ .content,
+.backdrop ~ .footer {
+    --ui-color-text-base: var(--sui-slide-paper);
+    --ui-color-text-muted: color-mix(in srgb, var(--sui-slide-paper) 78%, transparent);
+    color: var(--sui-slide-paper);
+}
+
+:host([dim=none]) .backdrop ~ .content,
+:host([dim=none]) .backdrop ~ .footer {
+    --ui-color-text-base: var(--sui-slide-text);
+    --ui-color-text-muted: var(--sui-slide-muted);
+    color: var(--sui-slide-text);
+}
+
+.content {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-block-size: 0;
+}
+
+:host([align=center]) .content {
+    justify-content: center;
+}
+
+:host([align=end]) .content {
+    justify-content: flex-end;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-gap-lg);
+    min-block-size: 0;
+}
+
+/* A build not reached yet keeps its place and is hidden, also from assistive technology */
+.body > sui-node[data-later] {
+    visibility: hidden;
+}
+
+.footer {
+    position: absolute;
+    inset-inline: 7cqi;
+    inset-block-end: 2.4cqi;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ui-space-gap-md);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-text-caption-size);
+}
+
+.number {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+@media print {
+    .body > sui-node[data-later] {
+        visibility: visible;
+    }
+}

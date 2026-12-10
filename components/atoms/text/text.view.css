@@ -4,7 +4,7 @@
     margin: 0;
     color: var(--ui-color-text-base);
     font-family: var(--text-family);
-    font-size: var(--text-size);
+    font-size: inherit;
     font-weight: var(--text-weight);
     line-height: var(--text-leading);
     overflow-wrap: anywhere;
