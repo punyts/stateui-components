@@ -1,9 +1,16 @@
 /* The deck's proportions, which each slide frame keeps and each slide inside takes (--sui-deck-ratio) */
+/* The deck is a column that fits the height it is given: a layout that gives it less than the window (a header above
+   it) shrinks it, and alone it is the window's height less the bar. The stage is a size container, so the slide is as
+   large as fits in the stage's width and height (cqi, cqb), and the bar stays in view */
 :host {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
     --sui-deck-ratio: 1.7778;
-    /* the room under the stage in the audience view: the bar and the deck's own padding */
-    --sui-deck-chrome: 5.5rem;
+    /* the room the bar and the deck's padding take, so a deck alone is the window's height */
+    --sui-deck-chrome: calc(var(--ui-size-control-sm) + 3 * var(--ui-deck-gap));
+    /* the room under the slide in the stage: the progress line and the gap above it */
+    --sui-deck-under: calc(0.25rem + var(--ui-deck-gap));
 }
 
 :host([aspect="4:3"]) {
@@ -15,15 +22,16 @@
 }
 
 :host(:not([controls])) {
-    --sui-deck-chrome: 2rem;
+    --sui-deck-chrome: calc(2 * var(--ui-deck-gap));
 }
 
 .deck {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
     gap: var(--ui-deck-gap);
-    min-block-size: 100%;
+    min-block-size: 0;
     padding: var(--ui-deck-gap);
     color: var(--ui-color-text-base);
     background: var(--ui-deck-backdrop);
@@ -39,15 +47,25 @@
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     align-items: start;
+    align-content: start;
     gap: var(--ui-deck-gap);
+    flex: 1 1 auto;
+    block-size: calc(100dvh - var(--sui-deck-chrome));
+    min-block-size: 8rem;
     min-inline-size: 0;
+    container-type: size;
 }
 
-/* Audience: one frame, as wide as fits beside the window's height, the others hidden */
+/* Audience: one frame, as large as fits in the stage above the progress line, the others hidden */
 .frame {
     position: relative;
     grid-area: 1 / 1;
-    inline-size: min(100%, calc((100dvh - var(--sui-deck-chrome)) * var(--sui-deck-ratio)));
+    inline-size: min(100cqi, calc((100cqb - var(--sui-deck-under)) * var(--sui-deck-ratio)));
+}
+
+/* The slide and its progress line stand in the middle of a stage taller than they need */
+.deck[data-view=audience] .stage {
+    align-content: center;
 }
 
 .frame[data-role=next],
@@ -63,7 +81,7 @@
 
 .progress {
     grid-area: 2 / 1;
-    inline-size: min(100%, calc((100dvh - var(--sui-deck-chrome)) * var(--sui-deck-ratio)));
+    inline-size: min(100cqi, calc((100cqb - var(--sui-deck-under)) * var(--sui-deck-ratio)));
     block-size: 0.25rem;
     margin: 0;
     appearance: none;
@@ -147,13 +165,25 @@
     align-items: start;
 }
 
+.deck[data-view=presenter] .stage,
+.deck[data-view=overview] .stage {
+    overflow: auto;
+}
+
 .deck[data-view=presenter] .frame {
     inline-size: auto;
+}
+
+/* The current slide is as large as fits in its column and in the stage's height under the clock */
+.deck[data-view=presenter] .frame[data-role=current] {
+    justify-self: start;
+    inline-size: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-deck-gap)) * var(--sui-deck-ratio)));
 }
 
 .deck[data-view=presenter] .frame[data-role=current] {
     grid-area: current;
 }
+
 
 .deck[data-view=presenter] .frame[data-role=next] {
     display: block;
@@ -264,6 +294,7 @@
 /* The bar of buttons */
 .bar {
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--ui-space-gap-sm);
 }
@@ -329,13 +360,9 @@
 }
 
 :host(:fullscreen) .stage {
-    flex: 1 1 auto;
+    block-size: auto;
     align-content: center;
-}
-
-:host(:fullscreen) .deck[data-view=audience] .frame,
-:host(:fullscreen) .deck[data-view=audience] .progress {
-    inline-size: min(100vw, calc(100dvh * var(--sui-deck-ratio)));
+    --sui-deck-under: 0px;
 }
 
 :host(:fullscreen) .deck[data-view=audience] .progress {
@@ -363,7 +390,6 @@
 }
 
 :host(:fullscreen) .deck:not([data-view=audience]) .stage {
-    overflow: auto;
     padding: var(--ui-deck-gap);
 }
 
@@ -391,6 +417,9 @@
 
     .stage {
         display: block;
+        block-size: auto;
+        overflow: visible;
+        container-type: normal;
     }
 
     .frame,

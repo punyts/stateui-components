@@ -126,10 +126,26 @@ export default function controller({ element, store, basePath }: ControllerConte
     if (!isView(read('view'))) store.set(`${basePath}.view`, 'audience');
     sync();
     last = text(read('shown'));
-    const watched = [activePath, stepPath, childrenPath, `${childrenPath}.$all`, `${basePath}._counter`, `${basePath}._slideLabel`];
+    /** What sync reads: the slides, their names, notes and kind, and the builds of their children; not a change inside a slide's content */
+    const watched = [
+        activePath,
+        stepPath,
+        childrenPath,
+        `${childrenPath}.$every.component`,
+        `${childrenPath}.$every.placement`,
+        `${childrenPath}.$every.placement.$all`,
+        `${childrenPath}.$every.children`,
+        `${childrenPath}.$every.children.$every.placement`,
+        `${childrenPath}.$every.children.$every.placement.$all`,
+        `${basePath}._counter`,
+        `${basePath}._slideLabel`
+    ];
     store.on(watched, sync);
 
-    /** Shows a slide at a step: the step first, so this window never shows the slide with the step of the one before */
+    /**
+     * Shows a slide at a step: the step first, so the slide never shows with the step of the one before. Both writes
+     * are made in one task, which state-sync sends and applies as one batch, so another window sees them together
+     */
     const go = (key: string, step: number): void => {
         if (!keys().includes(key)) return;
         store.set(stepPath, step);

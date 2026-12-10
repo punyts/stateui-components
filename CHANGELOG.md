@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **slideDeck fits the height it is given.** Fix: the stage was the window's height less a fixed allowance, so a
+  header above the deck pushed the bar below the fold. The deck is now a column that fits the height its placement
+  gives it (alone, the window's height less the bar, now derived from the control and gap tokens); the stage is a size
+  container and the slide is as large as fits its width and height, centred in the audience view. The overview and
+  presenter views scroll inside the stage, so the bar stays in view. The deck re-reads its slides only on a change to
+  a slide's kind, placement or children, or to the placement of a slide's child, not on every change inside a slide.
+  `test/composites/slide-deck.browser.test.ts` ("should fit the slide and the bar into the height it is given",
+  "should take a build written on a child of a slide after it mounts", "should move focus to the stage").
 - **slide and slideDeck: presentations.** `slide` is one landscape slide (16:9 unless its deck says otherwise) that
   sizes its text as a share of its width, with a `background` (surface, sunken, accent, inverse), `align`, a
   `backdrop` node dimmed by `dim`, a footer and a slide number; `placement.build` on a direct child reveals it at

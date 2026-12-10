@@ -128,4 +128,47 @@ describe('slideDeck in Chromium', () => {
         // Assert
         expect(box.width / box.height).toBeCloseTo(4 / 3, 1);
     });
+
+    it('should fit the slide and the bar into the height it is given, as under a header', () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+
+        // Act
+        mounted.element.style.blockSize = '360px';
+        mounted.element.style.inlineSize = '1000px';
+        const host = mounted.element.getBoundingClientRect();
+        const slide = part(mounted.element, '.frame[data-role=current] .holder').getBoundingClientRect();
+        const bar = part(mounted.element, '.bar').getBoundingClientRect();
+
+        // Assert
+        expect(bar.bottom).toBeLessThanOrEqual(host.bottom + 0.5);
+        expect(slide.bottom).toBeLessThanOrEqual(bar.top);
+        expect(slide.width).toBeLessThan(1000);
+        expect(slide.width / slide.height).toBeCloseTo(16 / 9, 1);
+    });
+
+    it('should move focus to the stage when a slide is picked in the overview', async () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+        command(mounted.element, 'show', 'overview');
+
+        // Act
+        await userEvent.click(all(mounted.element, '.pick')[1] as HTMLElement);
+
+        // Assert
+        expect(mounted.element.shadowRoot?.activeElement).toBe(part(mounted.element, '.stage'));
+    });
+
+    it('should take a build written on a child of a slide after it mounts', () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+        command(mounted.element, 'select', 'two');
+
+        // Act
+        mounted.store.set('$.app.children.two.children.title.placement', { build: 1 });
+
+        // Assert
+        expect(later(mounted.element, 'two')).toEqual(['How']);
+        expect((part(mounted.element, 'button.next') as HTMLButtonElement).disabled).toBe(false);
+    });
 });
