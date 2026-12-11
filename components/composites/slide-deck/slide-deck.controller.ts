@@ -43,7 +43,7 @@ const fill = (template: unknown, index: number, count: number): string =>
  * like any node property, so two windows of one app follow each other; the first key stands in for an empty or
  * unknown `active`, and `step` is held to the slide's builds (the highest placement `build` of a `slide`'s children).
  * Forward shows the next build and, past the last, the next slide at step 0; back hides the last build and, at step 0,
- * shows the previous slide with every build. The runtime `shown`, `following`, `position`, `count`, `counter`, `noteText`,
+ * shows the previous slide with every build. The runtime `shown`, `following`, `preceding`, `position`, `count`, `counter`, `noteText`,
  * `atStart` and `atEnd` describe where the deck is; each `slide` child is given its `step` (-1, all shown, on every
  * slide but the shown one) and `position`. A change of `shown` raises `change` with its key.
  *
@@ -139,6 +139,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (shown !== last && lastIndex >= 0) write(`${basePath}.direction`, index < lastIndex ? 'back' : 'forward');
             write(`${basePath}.shown`, shown);
             write(`${basePath}.following`, all[index + 1] ?? '');
+            write(`${basePath}.preceding`, index > 0 ? (all[index - 1] ?? '') : '');
             write(`${basePath}.position`, index + 1);
             write(`${basePath}.count`, all.length);
             write(`${basePath}.counter`, all.length === 0 ? '' : fill(read('_counter'), index + 1, all.length));
@@ -387,9 +388,10 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     return {
-        roleOf: (key: unknown, shown: unknown, following: unknown): string => {
+        roleOf: (key: unknown, shown: unknown, following: unknown, preceding: unknown): string => {
             if (key === shown) return 'current';
-            return key === following ? 'next' : 'rest';
+            if (key === following) return 'next';
+            return key === preceding ? 'previous' : 'rest';
         },
         labelOf: (slides: unknown, key: unknown): string => {
             const label = typeof slides === 'object' && slides !== null && typeof key === 'string' ? (slides as Record<string, unknown>)[key] : undefined;

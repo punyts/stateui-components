@@ -23,5 +23,7 @@
     "_replaceClip": "Reemplazar",
     "_removeClip": "Quitar el audio",
     "_uploadingClip": "Subiendo…",
-    "_clipFailed": "El audio no se aceptó: usa mp3, m4a o webm"
+    "_clipFailed": "El audio no se aceptó: usa mp3, m4a o webm",
+    "_previousTitle": "Anterior",
+    "_start": "Inicio de la presentación"
 }

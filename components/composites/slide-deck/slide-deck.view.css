@@ -68,6 +68,7 @@
     align-content: center;
 }
 
+.frame[data-role=previous],
 .frame[data-role=next],
 .frame[data-role=rest] {
     display: none;
@@ -146,7 +147,8 @@
 }
 
 /* Presenter: the timer with the counter, the slide shown with the notes beside it at its height, and under the slide
-   the next one, smaller, under its caption */
+   the previous one on the left and the next one on the right, each smaller and under its caption */
+.earlier,
 .upcoming,
 .notes,
 .clock {
@@ -155,13 +157,13 @@
 }
 
 .deck[data-view=presenter] .stage {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 2fr);
     grid-template-rows: auto auto auto auto;
     grid-template-areas:
-        "clock clock"
-        "current notes"
-        "upcoming ."
-        "next .";
+        "clock clock clock"
+        "current current notes"
+        "earlier upcoming ."
+        "previous next .";
     justify-items: stretch;
     align-items: start;
 }
@@ -193,15 +195,29 @@
 }
 
 
+.deck[data-view=presenter] .frame[data-role=previous],
 .deck[data-view=presenter] .frame[data-role=next],
+.earlier .end,
 .upcoming .end {
     justify-self: start;
     inline-size: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) * var(--sui-deck-next) / (1 + var(--sui-deck-next))));
 }
 
+.deck[data-view=presenter] .frame[data-role=previous] {
+    display: block;
+    grid-area: previous;
+}
+
 .deck[data-view=presenter] .frame[data-role=next] {
     display: block;
     grid-area: next;
+}
+
+.earlier {
+    grid-area: earlier;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-gap-sm);
 }
 
 .upcoming {
@@ -472,6 +488,7 @@
 @media print {
     .bar,
     .progress,
+    .earlier,
     .upcoming,
     .notes,
     .clock,
@@ -492,6 +509,7 @@
     }
 
     .frame,
+    .frame[data-role=previous],
     .frame[data-role=next],
     .frame[data-role=rest] {
         display: block;

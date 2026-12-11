@@ -23,5 +23,7 @@
     "_replaceClip": "Ersetzen",
     "_removeClip": "Aufnahme entfernen",
     "_uploadingClip": "Wird hochgeladen…",
-    "_clipFailed": "Die Aufnahme wurde nicht angenommen: mp3, m4a oder webm verwenden"
+    "_clipFailed": "Die Aufnahme wurde nicht angenommen: mp3, m4a oder webm verwenden",
+    "_previousTitle": "Zuvor",
+    "_start": "Anfang der Präsentation"
 }

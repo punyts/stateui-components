@@ -59,7 +59,7 @@ describe('slideDeck in Chromium', () => {
         expect(before).toEqual(['First point', 'Second point']);
         expect(first).toEqual(['Second point']);
         expect(second).toEqual([]);
-        expect(moved).toEqual(['rest', 'current', 'next']);
+        expect(moved).toEqual(['previous', 'current', 'next']);
         expect(mounted.store.get('$.app.active')).toBe('one');
         expect(mounted.store.get('$.app.step')).toBe(2);
         expect(later(mounted.element, 'one')).toEqual([]);
@@ -77,13 +77,13 @@ describe('slideDeck in Chromium', () => {
 
         // Assert
         expect(stepped).toEqual(['Second point']);
-        expect(roles(mounted.element)).toEqual(['rest', 'rest', 'current']);
+        expect(roles(mounted.element)).toEqual(['rest', 'previous', 'current']);
         expect(part(mounted.element, '.bar .count').textContent?.trim()).toBe('3 / 3');
         expect(part(mounted.element, '.announce').textContent?.trim()).toBe('Slide 3 of 3, 3 / 3');
         expect((part(mounted.element, 'button.next') as HTMLButtonElement).disabled).toBe(true);
     });
 
-    it('should open the presenter view with P, show the notes, the next slide and a running timer, and leave it with Escape', async () => {
+    it('should open the presenter view with P, show the notes, the previous and next slides and a running timer, and leave it with Escape', async () => {
         // Arrange
         const mounted = mountComponent('slideDeck', { children: deck, active: 'two' });
 
@@ -93,13 +93,15 @@ describe('slideDeck in Chromium', () => {
         const notes = (part(mounted.element, '.notes .editor') as HTMLTextAreaElement).value;
         const timing = mounted.store.get('$.app.timing');
         const upcoming = roles(mounted.element);
+        const shownFrames = all(mounted.element, '.frame').map((frame) => getComputedStyle(frame).display);
         await userEvent.keyboard('{Escape}');
 
         // Assert
         expect(view).toBe('presenter');
         expect(notes).toBe('Mention the build.');
         expect(timing).toBe(true);
-        expect(upcoming).toEqual(['rest', 'current', 'next']);
+        expect(upcoming).toEqual(['previous', 'current', 'next']);
+        expect(shownFrames).toEqual(['block', 'block', 'block']);
         expect(part(mounted.element, '.deck').dataset['view']).toBe('audience');
         expect(part(mounted.element, '.notes')).toBeNull();
     });

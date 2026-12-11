@@ -1,10 +1,14 @@
 <section class="deck" role="region" aria-roledescription="slide deck" aria-label="{{ $._label }}" data-view="{{ $.view }}" data-direction="{{ $.direction }}">
     <div class="stage" tabindex="-1" onpointerdown="{{ onPointerDown }}" onpointerup="{{ onPointerUp }}" onpointercancel="{{ onPointerCancel }}">
-        <div class="frame" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" data-role="{{ roleOf($k, $.shown, $.following) }}">
+        <div class="frame" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" data-role="{{ roleOf($k, $.shown, $.following, $.preceding) }}">
             <div class="holder" role="group" aria-roledescription="slide" aria-label="{{ labelOf($.slides, $k) }}" inert="{{ $.view === 'overview' || ($.view === 'presenter' &amp;&amp; $k !== $.shown) }}">
                 <sui-node state="{{ $v }}"></sui-node>
             </div>
             <button class="pick" type="button" if="{{ $.view === 'overview' }}" data-key="{{ $k }}" aria-label="{{ labelOf($.slides, $k) }}" aria-current="{{ $k === $.shown ? 'true' : null }}" onclick="{{ onPick }}"></button>
+        </div>
+        <div class="earlier" if="{{ $.view === 'presenter' }}">
+            <span class="caption">{{ $._previousTitle }}</span>
+            <span class="end" if="{{ $.preceding === '' }}">{{ $._start }}</span>
         </div>
         <div class="upcoming" if="{{ $.view === 'presenter' }}">
             <span class="caption">{{ $._nextTitle }}</span>
