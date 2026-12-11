@@ -157,13 +157,13 @@
 }
 
 .deck[data-view=presenter] .stage {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-rows: auto auto auto auto;
     grid-template-areas:
-        "clock clock clock"
-        "current current notes"
-        "earlier upcoming ."
-        "previous next .";
+        "clock clock"
+        "current notes"
+        "earlier ."
+        "previous .";
     justify-items: stretch;
     align-items: start;
 }
@@ -178,29 +178,32 @@
 }
 
 /*
- * The next slide is --sui-deck-next of the current one's width. The current slide is as large as fits in its column
- * and, with the next slide and its caption under it, in the stage's height under the clock
+ * --sui-deck-room is the current slide's width: as large as fits in its column and, with the smaller slides and their
+ * captions under it, in the stage's height under the clock. The previous and next slides are --sui-deck-next of it,
+ * the previous one at its start and the next one at its end, each under its caption
  */
 .deck[data-view=presenter] {
     --sui-deck-next: 0.4;
-}
-
-.deck[data-view=presenter] .frame[data-role=current] {
-    justify-self: start;
-    inline-size: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
+    --sui-deck-room: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
 }
 
 .deck[data-view=presenter] .frame[data-role=current] {
     grid-area: current;
+    justify-self: start;
+    inline-size: var(--sui-deck-room);
 }
-
 
 .deck[data-view=presenter] .frame[data-role=previous],
 .deck[data-view=presenter] .frame[data-role=next],
-.earlier .end,
-.upcoming .end {
+.earlier,
+.upcoming {
     justify-self: start;
-    inline-size: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) * var(--sui-deck-next) / (1 + var(--sui-deck-next))));
+    inline-size: calc(var(--sui-deck-room) * var(--sui-deck-next));
+}
+
+.deck[data-view=presenter] .frame[data-role=next],
+.upcoming {
+    margin-inline-start: calc(var(--sui-deck-room) * (1 - var(--sui-deck-next)));
 }
 
 .deck[data-view=presenter] .frame[data-role=previous] {
@@ -210,18 +213,12 @@
 
 .deck[data-view=presenter] .frame[data-role=next] {
     display: block;
-    grid-area: next;
+    grid-area: previous;
 }
 
-.earlier {
-    grid-area: earlier;
-    display: flex;
-    flex-direction: column;
-    gap: var(--ui-space-gap-sm);
-}
-
+.earlier,
 .upcoming {
-    grid-area: upcoming;
+    grid-area: earlier;
     display: flex;
     flex-direction: column;
     gap: var(--ui-space-gap-sm);
