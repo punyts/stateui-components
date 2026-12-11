@@ -16,5 +16,12 @@
     "_pause": "Mettre le chronomètre en pause",
     "_resume": "Démarrer le chronomètre",
     "_reset": "Remettre le chronomètre à zéro",
-    "_notesStale": "Modifié dans une autre langue depuis"
+    "_notesStale": "Modifié dans une autre langue depuis",
+    "_narrationTitle": "Narration",
+    "_noClip": "Aucun extrait",
+    "_addClip": "Ajouter un extrait",
+    "_replaceClip": "Remplacer",
+    "_removeClip": "Retirer l’extrait",
+    "_uploadingClip": "Envoi…",
+    "_clipFailed": "L’extrait n’a pas été accepté : utilisez mp3, m4a ou webm"
 }

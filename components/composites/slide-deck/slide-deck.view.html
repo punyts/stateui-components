@@ -15,6 +15,16 @@
             <textarea class="text editor" if="{{ $.editableNotes }}" aria-label="{{ $._notesTitle }}" placeholder="{{ $._noNotes }}" value="{{ $.noteText }}" bind="value" oninput="{{ onNote }}" onchange="{{ onNoteDone }}"></textarea>
             <p class="text" else="">{{ $.noteText === '' ? $._noNotes : $.noteText }}</p>
             <p class="stale" if="{{ $.notesStale }}">{{ $._notesStale }}</p>
+            <div class="narration" role="group" aria-label="{{ $._narrationTitle }}" if="{{ $.narratable }}">
+                <span class="caption">{{ $._narrationTitle }}</span>
+                <span class="clip">{{ $.clipState === 'uploading' ? $._uploadingClip : ($.clipName === '' ? $._noClip : $.clipName) }}</span>
+                <input class="picker" type="file" hidden="" accept="{{ clipTypes() }}" onchange="{{ onClip }}" />
+                <button class="control add" type="button" if="{{ $.editableNarration }}" disabled="{{ $.clipState === 'uploading' }}" onclick="{{ onPickClip }}">{{ $.clipName === '' ? $._addClip : $._replaceClip }}</button>
+                <button class="control remove" type="button" if="{{ $.editableNarration &amp;&amp; $.clipName !== '' }}" aria-label="{{ $._removeClip }}" disabled="{{ $.clipState === 'uploading' }}" onclick="{{ onRemoveClip }}">
+                    <ui-icon size="sm" name="trash"></ui-icon>
+                </button>
+                <p class="stale failed" role="alert" if="{{ $.clipState === 'failed' }}">{{ $._clipFailed }}</p>
+            </div>
         </div>
         <div class="clock" role="group" aria-label="{{ $._timer }}" if="{{ $.view === 'presenter' }}">
             <span class="time" role="timer">{{ $.clock }}</span>

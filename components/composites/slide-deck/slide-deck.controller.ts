@@ -1,5 +1,9 @@
 import type { ControllerContext } from '@punyts/stateui';
+import { ALLOWED_FILE_TYPES, isMediaRecord, typeFromName, uploadMedia } from '../shared/field/files.js';
 import { buildsOf, clockText } from '../shared/slide/build.js';
+
+/** The clip types the presenter view takes for a slide's narration: the audio types an upload may be */
+const CLIP_TYPES: readonly string[] = ALLOWED_FILE_TYPES.filter((type) => type.startsWith('audio/'));
 
 interface CommandHost {
     commands?: Record<string, (value?: unknown) => void>;
@@ -48,7 +52,10 @@ const fill = (template: unknown, index: number, count: number): string =>
  * of that slide in another language was written later. Typing in the presenter view's text area (with `editableNotes`)
  * writes `notes`, never `_notes`, so the author's notes stay the definition's. `narration` decides what a slide's
  * clip does: the deck writes `narrate` on the shown slide while this window shows the audience view and narration is
- * not `manual`, and with `advance` it shows the next slide when that slide raises `narrated`.
+ * not `manual`, and with `advance` it shows the next slide when that slide raises `narrated`. With `editableNarration`, the
+ * presenter view adds, replaces and removes the clip of the shown slide's narration node (`narratable`): the file is
+ * uploaded to that node's `file` (its link's target when it is linked), so the server writes the record there, and
+ * removing writes an empty `file`. `clipName` is the clip's file name and `clipState` is uploading or failed.
  *
  * `view` is per window: audience, presenter (the shown slide, the next one, the shown slide's notes, a
  * timer that starts the first time and the counter) or overview (every slide; choosing one shows it in the audience
@@ -110,6 +117,14 @@ export default function controller({ element, store, basePath }: ControllerConte
         const target = element.shadowRoot?.querySelector(selector);
         if (target instanceof HTMLElement) target.focus();
     };
+    /** The path of a slide's narration clip: the `file` of its narration node */
+    const clipPathOf = (key: string): string => `${childrenPath}.${key}.narration.file`;
+    const narrationNodeOf = (key: string): boolean => {
+        const node = store.get<unknown>(`${childrenPath}.${key}.narration`);
+        return typeof node === 'object' && node !== null && typeof (node as Record<string, unknown>)['component'] === 'string';
+    };
+    /** Uploading while a clip is sent, failed after a refusal, else empty; it is cleared when another slide is shown */
+    let clipState = '';
     let last = '';
     let syncing = false;
     const sync = (): void => {
@@ -138,6 +153,12 @@ export default function controller({ element, store, basePath }: ControllerConte
             const mine = noteOf(typed[lang]);
             write(`${basePath}.noteText`, mine !== undefined ? mine.text : shown === '' ? '' : placementOf(shown, '_notes'));
             write(`${basePath}.notesStale`, Object.entries(typed).some(([other, note]) => other !== lang && (noteOf(note)?.at ?? '') > (mine?.at ?? '')));
+            if (shown !== last) clipState = '';
+            const narratable = shown !== '' && narrationNodeOf(shown);
+            const clip = narratable ? store.get<unknown>(clipPathOf(shown)) : undefined;
+            write(`${basePath}.narratable`, narratable);
+            write(`${basePath}.clipName`, isMediaRecord(clip) ? text((clip as { name?: unknown }).name) || text((clip as { type?: unknown }).type) : '');
+            write(`${basePath}.clipState`, clipState);
             const narrating = read('view') === 'audience' && narrationOf(read('narration')) !== 'manual';
             write(`${basePath}.atStart`, index <= 0 && step === 0);
             write(`${basePath}.atEnd`, index >= all.length - 1 && step >= buildsAt(shown));
@@ -172,6 +193,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         `${childrenPath}.$every.children`,
         `${childrenPath}.$every.children.$every.placement`,
         `${childrenPath}.$every.children.$every.placement.$all`,
+        `${childrenPath}.$every.narration`,
+        `${childrenPath}.$every.narration.file`,
         `${basePath}.view`,
         `${basePath}.narration`,
         `${basePath}.notes`,
@@ -304,6 +327,45 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (key !== '' && body === '' && store.get<unknown>(path) !== undefined) store.delete(path);
     };
 
+    /** Sends a clip to the shown slide's narration `file`; the server writes the record there */
+    const uploadClip = (file: File): void => {
+        const key = resolve();
+        if (key === '' || read('editableNarration') === false || !narrationNodeOf(key) || clipState === 'uploading') return;
+        const type = file.type === '' ? typeFromName(file.name) : file.type.split(';')[0]?.trim().toLowerCase() ?? '';
+        if (!CLIP_TYPES.includes(type)) {
+            clipState = 'failed';
+            sync();
+            return;
+        }
+        const sent = type === file.type ? file : new File([file], file.name, { type });
+        const target = store.resolve(clipPathOf(key));
+        clipState = 'uploading';
+        sync();
+        uploadMedia(element, target, sent).then(
+            (result) => {
+                if (disposed) return;
+                clipState = '';
+                //the server wrote the record; until its change arrives the deck writes it where the server put it
+                if (isMediaRecord(result.record) && !isMediaRecord(store.get<unknown>(result.path))) store.set(result.path, result.record as never);
+                sync();
+            },
+            () => {
+                if (disposed) return;
+                clipState = 'failed';
+                sync();
+            }
+        );
+    };
+    /** Removes the shown slide's clip: its narration `file` is emptied */
+    const removeClip = (): void => {
+        const key = resolve();
+        if (key === '' || read('editableNarration') === false || !narrationNodeOf(key) || clipState === 'uploading') return;
+        clipState = '';
+        store.set(store.resolve(clipPathOf(key)), {} as never);
+        sync();
+    };
+    let disposed = false;
+
     /** A slide's narration ended: with advance, in the audience view, the next slide is shown */
     const onNarrated = (): void => {
         if (narrationOf(read('narration')) !== 'advance' || read('view') !== 'audience') return;
@@ -361,6 +423,19 @@ export default function controller({ element, store, basePath }: ControllerConte
             const target = event.currentTarget;
             if (target instanceof HTMLTextAreaElement) settleNote(target.value);
         },
+        clipTypes: (): string => CLIP_TYPES.join(','),
+        onPickClip: () => {
+            const picker = element.shadowRoot?.querySelector('.picker');
+            if (picker instanceof HTMLInputElement) picker.click();
+        },
+        onClip: (event: Event) => {
+            const input = event.currentTarget;
+            if (!(input instanceof HTMLInputElement)) return;
+            const file = input.files?.[0];
+            input.value = '';
+            if (file !== undefined) uploadClip(file);
+        },
+        onRemoveClip: removeClip,
         onPointerDown: (event: PointerEvent) => {
             swipe = read('view') === 'audience' && event.isPrimary && event.pointerType !== 'mouse' ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined;
         },
@@ -379,6 +454,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             swipe = undefined;
         },
         dispose: () => {
+            disposed = true;
             clearInterval(ticker);
             store.off(watched, sync);
             element.removeEventListener('narrated', onNarrated);

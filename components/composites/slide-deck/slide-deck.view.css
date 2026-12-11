@@ -251,6 +251,32 @@
     font-size: var(--ui-text-label-size);
 }
 
+.notes .narration {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+    padding-block-start: var(--ui-space-inset-sm);
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+.notes .narration .clip {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notes .narration .add {
+    inline-size: auto;
+    padding-inline: var(--ui-space-inset-sm);
+}
+
+.notes .narration .failed {
+    flex-basis: 100%;
+}
+
 .notes .text {
     margin: 0;
     font-size: var(--ui-text-heading-size);

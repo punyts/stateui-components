@@ -27,6 +27,7 @@
         "controls": { "type": "boolean", "default": true, "reflect": true, "description": "Shows the bar of buttons under the stage: previous, the counter, next, overview, presenter view and full screen" },
         "notes": { "type": "object", "default": {}, "description": "The notes the presenter writes, by slide key and language, each { text, at }; link it to a dataset record to share them. It never changes a slide's _notes" },
         "editableNotes": { "type": "boolean", "default": true, "description": "Makes the notes in the presenter view a text area that writes notes" },
+        "editableNarration": { "type": "boolean", "default": true, "description": "Lets the presenter view upload, replace and remove the clip of the shown slide's narration" },
         "narration": { "type": "string", "values": ["manual", "auto", "advance"], "default": "auto", "description": "What a slide's narration does: manual plays from its own controls, auto plays while the slide is shown in the audience view, advance also shows the next slide when it ends" },
         "view": { "type": "string", "values": ["audience", "presenter", "overview"], "default": "audience", "runtime": true, "description": "Set by the component and the show command, in each window apart: audience (the slide alone), presenter (the slide, the next one, its notes and a timer) or overview (every slide)" },
         "shown": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the key of the slide shown" },
@@ -38,6 +39,9 @@
         "slides": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the accessible name of each slide" },
         "noteText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the notes of the slide shown, the presenter's own in the current language, else its placement _notes" },
         "notesStale": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: true when a note of the slide shown in another language was written after the one shown" },
+        "narratable": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: whether the slide shown has a narration node" },
+        "clipName": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the file name of the shown slide's narration clip, empty when it has none" },
+        "clipState": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: uploading while a clip is sent, failed when the last upload was refused, else empty" },
         "atStart": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: whether there is nothing before the step shown" },
         "atEnd": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: whether there is nothing after the step shown" },
         "direction": { "type": "string", "values": ["forward", "back"], "default": "forward", "runtime": true, "description": "Set by the component: the way the last move went, which the slide transition follows" },
@@ -61,6 +65,13 @@
         "_pause": { "type": "string", "kind": "content", "default": "Pause the timer" },
         "_resume": { "type": "string", "kind": "content", "default": "Start the timer" },
         "_reset": { "type": "string", "kind": "content", "default": "Reset the timer" },
-        "_notesStale": { "type": "string", "kind": "content", "default": "Changed in another language since" }
+        "_notesStale": { "type": "string", "kind": "content", "default": "Changed in another language since" },
+        "_narrationTitle": { "type": "string", "kind": "content", "default": "Narration" },
+        "_noClip": { "type": "string", "kind": "content", "default": "No clip" },
+        "_addClip": { "type": "string", "kind": "content", "default": "Add a clip" },
+        "_replaceClip": { "type": "string", "kind": "content", "default": "Replace" },
+        "_removeClip": { "type": "string", "kind": "content", "default": "Remove the clip" },
+        "_uploadingClip": { "type": "string", "kind": "content", "default": "Uploading…" },
+        "_clipFailed": { "type": "string", "kind": "content", "default": "The clip was not taken: use an mp3, m4a or webm" }
     }
 }

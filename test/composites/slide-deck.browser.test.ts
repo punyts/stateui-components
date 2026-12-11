@@ -245,6 +245,51 @@ describe('slideDeck in Chromium', () => {
         expect(narrating()).toEqual([false, false, false]);
     });
 
+    it('should upload, replace and remove the clip of the shown slide from the presenter view, and refuse a file that is not audio', async () => {
+        // Arrange
+        const narrated = { ...deck, two: { ...deck.two, narration: { component: 'mediaPlayer', kind: 'audio', file: {} } } };
+        const mounted = mountComponent('slideDeck', { children: narrated, active: 'two' });
+        const paths: string[] = [];
+        const listener = (event: Event): void => {
+            const { path, file, respond } = (event as CustomEvent<{ path: string; file: File; respond: (result: Promise<unknown>) => void }>).detail;
+            paths.push(path);
+            const record = { type: file.type, codec: 'mp4a.40.2', size: file.size, name: file.name, segments: { s0: { at: 0, bytes: { '@bytes': 'a'.repeat(64), size: file.size } } } };
+            respond(Promise.resolve({ path, record }));
+        };
+        document.addEventListener('ui-media-upload', listener);
+        const choose = (file: File): void => {
+            const picker = part(mounted.element, '.narration .picker') as HTMLInputElement;
+            const files = new DataTransfer();
+            files.items.add(file);
+            picker.files = files.files;
+            picker.dispatchEvent(new Event('change'));
+        };
+        command(mounted.element, 'show', 'presenter');
+        const empty = part(mounted.element, '.narration .clip').textContent?.trim();
+
+        // Act
+        choose(new File(['x'], 'talk.m4a', { type: 'audio/mp4' }));
+        for (let at = 0; at < 50 && mounted.store.get('$.app.clipName') === ''; at += 1) await new Promise((done) => requestAnimationFrame(done));
+        const uploaded = JSON.parse(JSON.stringify(mounted.store.get('$.app.children.two.narration.file'))) as { name?: string };
+        const shownName = part(mounted.element, '.narration .clip').textContent?.trim();
+        choose(new File(['x'], 'notes.txt', { type: 'text/plain' }));
+        const refused = part(mounted.element, '.narration .failed')?.textContent?.trim();
+        part(mounted.element, '.narration .remove').click();
+        const removed = mounted.store.get('$.app.children.two.narration.file');
+        mounted.store.set('$.app.active', 'one');
+        document.removeEventListener('ui-media-upload', listener);
+
+        // Assert
+        expect(empty).toBe('No clip');
+        expect(paths).toEqual(['$.app.children.two.narration.file']);
+        expect(uploaded.name).toBe('talk.m4a');
+        expect(shownName).toBe('talk.m4a');
+        expect(refused).toBe('The clip was not taken: use an mp3, m4a or webm');
+        expect(removed).toEqual({});
+        expect(mounted.store.get('$.app.narratable')).toBe(false);
+        expect(part(mounted.element, '.narration')).toBeNull();
+    });
+
     it('should show the next slide when the shown slide raises narrated with advance, and not with auto', () => {
         // Arrange
         const mounted = mountComponent('slideDeck', { children: deck });

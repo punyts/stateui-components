@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The presenter view adds, replaces and removes a slide's clip.** `slideDeck` has `editableNarration` (default true) and the runtime `narratable`, `clipName` and `clipState`: under the notes, a Narration row for the shown slide uploads an mp3, m4a or webm to its narration's `file` (through the link) and Remove empties it; other types are refused with a message. Tests: `test/composites/slide-deck.browser.test.ts`.
 - **The presenter writes speaker notes in the presenter view.** `slideDeck` has `notes` (slide key, language, `{ text, at }`) and `editableNotes` (default true): the presenter view's notes are a text area that writes the note of the shown slide in the current language, never the placement `_notes`; clearing it shows `_notes` again. `notesStale` and `_notesStale` mark a note when the same slide was noted later in another language. Breaking: the runtime `notes` is now `noteText`. Tests: `test/composites/slide-deck.browser.test.ts`.
 - **Slides carry a narration clip.** `slide` has `narration` (a node, usually an audio `mediaPlayer`), the runtime `narrate`, commands `play` and `pause` and event `narrated`; `slideDeck` has `narration` (`auto`, `advance`, `manual`) and sets `narrate` on the shown slide in the audience view only, showing the next slide on `narrated` with `advance`. Tests: `test/composites/slide.browser.test.ts`, `test/composites/slide-deck.browser.test.ts`.
 - **slideDeck fits the height it is given.** Fix: the stage was the window's height less a fixed allowance, so a

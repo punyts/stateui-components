@@ -16,5 +16,12 @@
     "_pause": "Zeitmessung anhalten",
     "_resume": "Zeitmessung starten",
     "_reset": "Zeitmessung zurücksetzen",
-    "_notesStale": "Seitdem in einer anderen Sprache geändert"
+    "_notesStale": "Seitdem in einer anderen Sprache geändert",
+    "_narrationTitle": "Sprechertext",
+    "_noClip": "Keine Aufnahme",
+    "_addClip": "Aufnahme hinzufügen",
+    "_replaceClip": "Ersetzen",
+    "_removeClip": "Aufnahme entfernen",
+    "_uploadingClip": "Wird hochgeladen…",
+    "_clipFailed": "Die Aufnahme wurde nicht angenommen: mp3, m4a oder webm verwenden"
 }
