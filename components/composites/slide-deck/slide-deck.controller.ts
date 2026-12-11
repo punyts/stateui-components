@@ -22,6 +22,12 @@ const SWIPE = 40;
 const decks = new Set<Element>();
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+/** Where the app keeps its active theme and overlays */
+const ACTIVE_THEME = '$.theme.active';
+/** The modes the style panel offers: the shipped mode overlays */
+const MODES: readonly string[] = ['light', 'dark', 'contrast'];
+/** The accents the style panel offers: the theme's, then its first chart colours */
+const ACCENTS: readonly string[] = ['theme', 'one', 'two', 'three', 'four', 'five'];
 const narrationOf = (value: unknown): Narration => (typeof value === 'string' && (NARRATIONS as readonly string[]).includes(value) ? (value as Narration) : 'auto');
 /** A note the presenter wrote: its text and when, as an ISO time */
 interface Note {
@@ -58,6 +64,9 @@ const fill = (template: unknown, index: number, count: number): string =>
  * removing writes an empty `file`. Its checkbox (`autoplay`, `_autoplay`) sets `narration` to `manual` and back to the
  * last mode that was not, `auto` at first. `clipName` is the clip's file name and `clipState` is uploading or failed.
  * The bar plays and pauses the shown slide's clip and shows its time (`clipReady`, `clipPlaying`, `clipTime`).
+ * With `editableLook` the presenter view has a style panel between the previous and next slides: the `themes` it lists
+ * (app theme names) and the modes light, dark and high contrast set `$.theme.active.theme` and `.mode` (runtime
+ * `themeName` and `mode` mark them), and `accent` recolours the slides with one of the theme's chart colours.
  *
  * `view` is per window: audience, presenter (the shown slide, the next one, the shown slide's notes, a
  * timer that starts the first time and the counter) or overview (every slide; choosing one shows it in the audience
@@ -118,6 +127,25 @@ export default function controller({ element, store, basePath }: ControllerConte
     const focusIn = (selector: string): void => {
         const target = element.shadowRoot?.querySelector(selector);
         if (target instanceof HTMLElement) target.focus();
+    };
+    /** Copies the app's active theme and mode, which the style panel marks */
+    const copyLook = (): void => {
+        write(`${basePath}.themeName`, text(store.get<unknown>(`${ACTIVE_THEME}.theme`)));
+        write(`${basePath}.mode`, text(store.get<unknown>(`${ACTIVE_THEME}.mode`)));
+    };
+    /** The style panel: a theme, mode or accent button writes its choice */
+    const pick = (event: Event, name: string): string => ((event.currentTarget as HTMLElement | null)?.dataset[name] ?? '');
+    const chooseTheme = (event: Event): void => {
+        const name = pick(event, 'theme');
+        if (name !== '') store.set(`${ACTIVE_THEME}.theme`, name);
+    };
+    const chooseMode = (event: Event): void => {
+        const name = pick(event, 'mode');
+        if (MODES.includes(name)) store.set(`${ACTIVE_THEME}.mode`, name);
+    };
+    const chooseAccent = (event: Event): void => {
+        const name = pick(event, 'accent');
+        if (ACCENTS.includes(name)) store.set(`${basePath}.accent`, name);
     };
     /** Copies the shown slide's player state (playing, time) into the bar */
     const copyClip = (): void => {
@@ -240,6 +268,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** The players write their state often, so the bar copies it apart from sync */
     const played = [`${childrenPath}.$every.narration.playing`, `${childrenPath}.$every.narration.timeText`];
     store.on(played, copyClip);
+    const looks = [`${ACTIVE_THEME}.theme`, `${ACTIVE_THEME}.mode`];
+    copyLook();
+    store.on(looks, copyLook);
 
     /**
      * Shows a slide at a step: the step first, so the slide never shows with the step of the one before. Both writes
@@ -447,6 +478,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         onFullscreen: fullscreen,
         onToggleClip: toggleClip,
+        onTheme: chooseTheme,
+        onMode: chooseMode,
+        onAccent: chooseAccent,
+        hasThemes: (themes: unknown): boolean => typeof themes === 'object' && themes !== null && Object.keys(themes).length > 0,
         onTiming: () => {
             timed = true;
             if (since === undefined) startTimer();
@@ -501,6 +536,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             clearInterval(ticker);
             store.off(watched, sync);
             store.off(played, copyClip);
+            store.off(looks, copyLook);
             element.removeEventListener('narrated', onNarrated);
             document.removeEventListener('keydown', onKey);
             document.removeEventListener('fullscreenchange', onFullscreenChange);

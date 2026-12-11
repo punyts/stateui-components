@@ -246,6 +246,90 @@
     grid-area: upcoming;
 }
 
+/*
+ * The style panel fills the room between the previous slide and the next: the theme, the mode and the accent of the
+ * slides. An accent colours the slides only, from the theme's own chart colours
+ */
+.looks {
+    grid-area: previous;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-gap-sm);
+    box-sizing: border-box;
+    inline-size: calc(100% - var(--sui-deck-small) - var(--ui-deck-gap));
+    min-inline-size: 0;
+    padding-inline: var(--ui-deck-gap);
+}
+
+.look {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+}
+
+.look .label {
+    flex: 0 0 100%;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-text-caption-size);
+}
+
+.choice {
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--ui-space-inset-sm);
+    block-size: var(--ui-size-control-sm);
+    color: var(--ui-color-text-base);
+    font: inherit;
+    font-size: var(--ui-text-label-size);
+    background: var(--ui-color-surface-base);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+    border-radius: var(--ui-radius-full);
+    cursor: pointer;
+}
+
+.choice[aria-pressed=true] {
+    color: var(--ui-deck-pressed-text);
+    background: var(--ui-deck-pressed-fill);
+    border-color: var(--ui-deck-pressed-fill);
+}
+
+.swatch {
+    inline-size: var(--ui-size-control-sm);
+    block-size: var(--ui-size-control-sm);
+    margin: 0;
+    padding: 0;
+    background: var(--sui-deck-swatch);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+    border-radius: var(--ui-radius-full);
+    cursor: pointer;
+}
+
+.swatch[aria-pressed=true] {
+    outline: var(--ui-focus-width) solid var(--ui-color-text-base);
+    outline-offset: var(--ui-focus-offset);
+}
+
+.choice:focus-visible,
+.swatch:focus-visible {
+    outline: var(--ui-focus-width) solid var(--ui-color-focus);
+    outline-offset: var(--ui-focus-offset);
+}
+
+.swatch[data-accent=theme] { --sui-deck-swatch: var(--ui-color-accent-base); }
+.swatch[data-accent=one], .deck[data-accent=one] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-1); }
+.swatch[data-accent=two], .deck[data-accent=two] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-2); }
+.swatch[data-accent=three], .deck[data-accent=three] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-3); }
+.swatch[data-accent=four], .deck[data-accent=four] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-4); }
+.swatch[data-accent=five], .deck[data-accent=five] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-6); }
+
+/* An accent other than the theme's recolours the slides, not the deck around them */
+.deck:not([data-accent=theme]) .holder {
+    --ui-color-accent-base: var(--sui-deck-swatch);
+    --ui-slide-accent: var(--sui-deck-swatch);
+}
+
 .earlier,
 .upcoming {
     display: flex;
@@ -430,14 +514,14 @@
 }
 
 /* The shown slide's narration: a play button and its time, beside the counter */
-.clip {
+.sound {
     display: inline-flex;
     align-items: center;
     gap: var(--ui-space-gap-sm);
     margin-inline-start: var(--ui-space-gap-md);
 }
 
-.time {
+.sound-time {
     color: var(--ui-color-text-muted);
     font-size: var(--ui-text-caption-size);
     font-variant-numeric: tabular-nums;

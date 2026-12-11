@@ -1,4 +1,4 @@
-<section class="deck" role="region" aria-roledescription="slide deck" aria-label="{{ $._label }}" data-view="{{ $.view }}" data-direction="{{ $.direction }}">
+<section class="deck" role="region" aria-roledescription="slide deck" aria-label="{{ $._label }}" data-view="{{ $.view }}" data-direction="{{ $.direction }}" data-accent="{{ $.accent }}">
     <div class="stage" tabindex="-1" onpointerdown="{{ onPointerDown }}" onpointerup="{{ onPointerUp }}" onpointercancel="{{ onPointerCancel }}">
         <div class="frame" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" data-role="{{ roleOf($k, $.shown, $.following, $.preceding) }}">
             <div class="holder" role="group" aria-roledescription="slide" aria-label="{{ labelOf($.slides, $k) }}" inert="{{ $.view === 'overview' || ($.view === 'presenter' &amp;&amp; $k !== $.shown) }}">
@@ -14,6 +14,28 @@
             <span class="caption">{{ $._nextTitle }}</span>
         </div>
         <span class="end last" if="{{ $.view === 'presenter' &amp;&amp; $.following === '' }}">{{ $._end }}</span>
+        <div class="looks" role="group" aria-label="{{ $._lookTitle }}" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}">
+            <h2 class="caption">{{ $._lookTitle }}</h2>
+            <div class="look" role="group" aria-label="{{ $._themeTitle }}" if="{{ hasThemes($.themes) }}">
+                <span class="label">{{ $._themeTitle }}</span>
+                <button class="choice theme" type="button" repeat="{{ $k,$i,$v in $.themes }}" key="{{ $k }}" data-theme="{{ $k }}" aria-pressed="{{ $k === $.themeName ? 'true' : 'false' }}" onclick="{{ onTheme }}">{{ $v._label === '' ? $k : $v._label }}</button>
+            </div>
+            <div class="look" role="group" aria-label="{{ $._modeTitle }}">
+                <span class="label">{{ $._modeTitle }}</span>
+                <button class="choice mode" type="button" data-mode="light" aria-pressed="{{ $.mode === 'light' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._light }}</button>
+                <button class="choice mode" type="button" data-mode="dark" aria-pressed="{{ $.mode === 'dark' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._dark }}</button>
+                <button class="choice mode" type="button" data-mode="contrast" aria-pressed="{{ $.mode === 'contrast' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._contrast }}</button>
+            </div>
+            <div class="look" role="group" aria-label="{{ $._accentTitle }}">
+                <span class="label">{{ $._accentTitle }}</span>
+                <button class="swatch" type="button" data-accent="theme" aria-label="{{ $._accentTheme }}" aria-pressed="{{ $.accent === 'theme' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+                <button class="swatch" type="button" data-accent="one" aria-label="{{ $._accentTitle + ' 1' }}" aria-pressed="{{ $.accent === 'one' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+                <button class="swatch" type="button" data-accent="two" aria-label="{{ $._accentTitle + ' 2' }}" aria-pressed="{{ $.accent === 'two' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+                <button class="swatch" type="button" data-accent="three" aria-label="{{ $._accentTitle + ' 3' }}" aria-pressed="{{ $.accent === 'three' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+                <button class="swatch" type="button" data-accent="four" aria-label="{{ $._accentTitle + ' 4' }}" aria-pressed="{{ $.accent === 'four' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+                <button class="swatch" type="button" data-accent="five" aria-label="{{ $._accentTitle + ' 5' }}" aria-pressed="{{ $.accent === 'five' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+            </div>
+        </div>
         <div class="notes" if="{{ $.view === 'presenter' }}">
             <h2 class="caption">{{ $._notesTitle }}</h2>
             <textarea class="text editor" if="{{ $.editableNotes }}" aria-label="{{ $._notesTitle }}" placeholder="{{ $._noNotes }}" value="{{ $.noteText }}" bind="value" oninput="{{ onNote }}" onchange="{{ onNoteDone }}"></textarea>
@@ -55,11 +77,11 @@
         <button class="control next" type="button" aria-label="{{ $._next }}" disabled="{{ $.atEnd }}" onclick="{{ onNext }}">
             <ui-icon class="arrow" size="sm" name="chevron-right"></ui-icon>
         </button>
-        <span class="clip" if="{{ $.clipReady }}">
+        <span class="sound" if="{{ $.clipReady }}">
             <button class="control play" type="button" aria-label="{{ $.clipPlaying ? $._pauseClip : $._playClip }}" aria-pressed="{{ $.clipPlaying ? 'true' : 'false' }}" onclick="{{ onToggleClip }}">
                 <ui-icon size="sm" name="{{ $.clipPlaying ? 'player-pause' : 'player-play' }}"></ui-icon>
             </button>
-            <span class="time">{{ $.clipTime }}</span>
+            <span class="sound-time">{{ $.clipTime }}</span>
         </span>
         <span class="spacer"></span>
         <button class="control overview" type="button" aria-label="{{ $._overview }}" aria-pressed="{{ $.view === 'overview' ? 'true' : 'false' }}" data-view="overview" onclick="{{ onView }}">

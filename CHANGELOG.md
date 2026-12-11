@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The presenter view has a style panel.** Between the previous and next slides, `slideDeck` offers the themes listed in `themes` (setting `$.theme.active.theme`), the modes light, dark and high contrast (`$.theme.active.mode`) and six accents (`accent`, which syncs: the theme's, or one of its chart colours, applied to the slides only); `editableLook` hides it. Fix: the bar's narration rules no longer restyle the presenter clock and the notes row. Test: `test/composites/slide-deck.browser.test.ts`.
 - **The deck bar plays the narration.** `slideDeck` shows a play button and the clip's time beside the counter while the shown slide has a clip (`clipReady`, `clipPlaying`, `clipTime`, `_playClip`, `_pauseClip`); `slide` keeps its player mounted but out of sight inside a deck. Tests: `test/composites/slide-deck.browser.test.ts`, `test/composites/slide.browser.test.ts`.
 - **The presenter view lifts the previous and next slides.** They carry `--ui-elevation-overlay-shadow`, a little more than the current slide. Test: none (a look).
 - **A slide hides its narration player while it has no clip.** `slide` hides the narration box when the node's `file` holds no media record and it has no `src`; the player stays mounted, so a clip uploaded later plays at once. Tests: `test/composites/slide.browser.test.ts`.

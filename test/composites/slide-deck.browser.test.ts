@@ -341,18 +341,40 @@ describe('slideDeck in Chromium', () => {
         inner.commands = { play: () => calls.push('play'), pause: () => calls.push('pause') };
 
         // Act
-        part(mounted.element, '.bar .clip .play').click();
+        part(mounted.element, '.bar .sound .play').click();
         mounted.store.set('$.app.children.two.narration.playing', true);
         mounted.store.set('$.app.children.two.narration.timeText', '0:03 / 0:07');
-        const label = part(mounted.element, '.bar .clip .play').getAttribute('aria-label');
-        const time = part(mounted.element, '.bar .clip .time').textContent?.trim();
-        part(mounted.element, '.bar .clip .play').click();
+        const label = part(mounted.element, '.bar .sound .play').getAttribute('aria-label');
+        const time = part(mounted.element, '.bar .sound .sound-time').textContent?.trim();
+        part(mounted.element, '.bar .sound .play').click();
         mounted.store.set('$.app.active', 'one');
 
         // Assert
         expect(calls).toEqual(['play', 'pause']);
         expect(label).toBe('Pause narration');
         expect(time).toBe('0:03 / 0:07');
-        expect(part(mounted.element, '.bar .clip')).toBeNull();
+        expect(part(mounted.element, '.bar .sound')).toBeNull();
+    });
+
+    it('should set the theme, the mode and the accent from the style panel of the presenter view', () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck, themes: { sea: { _label: 'Sea' }, sand: { _label: 'Sand' } } });
+        command(mounted.element, 'show', 'presenter');
+        const pressed = (selector: string): string[] => all(mounted.element, selector).filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.textContent?.trim() || (button.dataset['accent'] ?? ''));
+
+        // Act
+        part(mounted.element, '.looks .theme[data-theme=sand]').click();
+        part(mounted.element, '.looks .mode[data-mode=dark]').click();
+        
+        part(mounted.element, '.looks .swatch[data-accent=three]').click();
+
+        // Assert
+        expect(all(mounted.element, '.looks .theme').map((button) => button.textContent?.trim())).toEqual(['Sea', 'Sand']);
+        expect(mounted.store.get('$.theme.active.theme')).toBe('sand');
+        expect(mounted.store.get('$.theme.active.mode')).toBe('dark');
+        expect(pressed('.looks .mode')).toEqual(['Dark']);
+        expect(mounted.store.get('$.app.accent')).toBe('three');
+        expect(part(mounted.element, '.deck').dataset['accent']).toBe('three');
+        expect(pressed('.looks .swatch')).toEqual(['three']);
     });
 });
