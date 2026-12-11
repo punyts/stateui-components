@@ -75,4 +75,25 @@ describe('slide in Chromium', () => {
         expect(calls).toEqual(['play', 'pause']);
         expect(narrated).toBe(1);
     });
+
+    it('should hide its narration while it has no clip and show it once a clip or src is given', () => {
+        // Arrange
+        const mounted = mountComponent('slide', { children, narration: { component: 'mediaPlayer', kind: 'audio', file: {} } });
+        const box = (): HTMLElement => part(mounted.element, '.narration');
+        const empty = getComputedStyle(box()).display;
+
+        // Act
+        mounted.store.set('$.app.narration.file', { type: 'audio/mp4', codec: 'mp4a.40.2', size: 1, name: 'talk.m4a', segments: { s0: { at: 0, bytes: { '@bytes': 'a'.repeat(64), size: 1 } } } } as never);
+        const withFile = getComputedStyle(box()).display;
+        mounted.store.set('$.app.narration.file', {} as never);
+        const removed = getComputedStyle(box()).display;
+        mounted.store.set('$.app.narration.src', 'https://example.test/talk.mp3');
+        const withSrc = getComputedStyle(box()).display;
+
+        // Assert
+        expect(empty).toBe('none');
+        expect(withFile).not.toBe('none');
+        expect(removed).toBe('none');
+        expect(withSrc).not.toBe('none');
+    });
 });

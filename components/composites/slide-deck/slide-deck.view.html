@@ -8,12 +8,12 @@
         </div>
         <div class="earlier" if="{{ $.view === 'presenter' }}">
             <span class="caption">{{ $._previousTitle }}</span>
-            <span class="end" if="{{ $.preceding === '' }}">{{ $._start }}</span>
         </div>
+        <span class="end first" if="{{ $.view === 'presenter' &amp;&amp; $.preceding === '' }}">{{ $._start }}</span>
         <div class="upcoming" if="{{ $.view === 'presenter' }}">
             <span class="caption">{{ $._nextTitle }}</span>
-            <span class="end" if="{{ $.following === '' }}">{{ $._end }}</span>
         </div>
+        <span class="end last" if="{{ $.view === 'presenter' &amp;&amp; $.following === '' }}">{{ $._end }}</span>
         <div class="notes" if="{{ $.view === 'presenter' }}">
             <h2 class="caption">{{ $._notesTitle }}</h2>
             <textarea class="text editor" if="{{ $.editableNotes }}" aria-label="{{ $._notesTitle }}" placeholder="{{ $._noNotes }}" value="{{ $.noteText }}" bind="value" oninput="{{ onNote }}" onchange="{{ onNoteDone }}"></textarea>

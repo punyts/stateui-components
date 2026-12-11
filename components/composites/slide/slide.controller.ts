@@ -1,4 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
+import { isMediaRecord } from '../shared/field/files.js';
 import { buildOf } from '../shared/slide/build.js';
 
 interface CommandHost {
@@ -15,7 +16,8 @@ interface CommandHost {
  *
  * `narration` is a node, usually an audio `mediaPlayer`: the slide plays it when the deck sets `narrate` and pauses it
  * when `narrate` is cleared, through the commands of the first element in it that has `play` and `pause`. When that
- * clip ends while `narrate` is set, the slide raises `narrated`. Commands `play` and `pause` reach the narration
+ * clip ends while `narrate` is set, the slide raises `narrated`. The narration is hidden while it has no clip: no media
+ * record in its `file` and no `src`. Commands `play` and `pause` reach the narration
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const host = element as Element & CommandHost;
@@ -55,6 +57,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     host.commands = { play, pause };
 
     return {
+        hasClip: (file: unknown, src: unknown): boolean => isMediaRecord(file) || (typeof src === 'string' && src !== ''),
         isLater: (child: unknown, step: unknown): boolean => {
             const build = buildOf(child);
             return build > 0 && typeof step === 'number' && step >= 0 && build > step;

@@ -150,6 +150,7 @@
    the previous one on the left and the next one on the right, each smaller and under its caption */
 .earlier,
 .upcoming,
+.end,
 .notes,
 .clock {
     box-sizing: border-box;
@@ -200,13 +201,15 @@
 .deck[data-view=presenter] .frame[data-role=previous],
 .deck[data-view=presenter] .frame[data-role=next],
 .earlier,
-.upcoming {
+.upcoming,
+.end {
     justify-self: start;
     inline-size: var(--sui-deck-small);
 }
 
 .deck[data-view=presenter] .frame[data-role=next],
-.upcoming {
+.upcoming,
+.end.last {
     justify-self: end;
 }
 
@@ -222,6 +225,15 @@
 
 .earlier {
     grid-area: earlier;
+}
+
+/* Where there is no previous or next slide, a box of a slide's size says so in its place */
+.end.first {
+    grid-area: previous;
+}
+
+.end.last {
+    grid-area: next;
 }
 
 .upcoming {
@@ -517,6 +529,7 @@
     .progress,
     .earlier,
     .upcoming,
+    .end,
     .notes,
     .clock,
     .pick {
