@@ -145,7 +145,8 @@
     }
 }
 
-/* Presenter: the slide shown, the next one under its caption, the notes and the timer with the counter */
+/* Presenter: the timer with the counter, the slide shown with the notes beside it at its height, and under the slide
+   the next one, smaller, under its caption */
 .upcoming,
 .notes,
 .clock {
@@ -155,12 +156,12 @@
 
 .deck[data-view=presenter] .stage {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
     grid-template-areas:
         "clock clock"
-        "current upcoming"
-        "current next"
-        "current notes";
+        "current notes"
+        "upcoming ."
+        "next .";
     justify-items: stretch;
     align-items: start;
 }
@@ -174,16 +175,29 @@
     inline-size: auto;
 }
 
-/* The current slide is as large as fits in its column and in the stage's height under the clock */
+/*
+ * The next slide is --sui-deck-next of the current one's width. The current slide is as large as fits in its column
+ * and, with the next slide and its caption under it, in the stage's height under the clock
+ */
+.deck[data-view=presenter] {
+    --sui-deck-next: 0.4;
+}
+
 .deck[data-view=presenter] .frame[data-role=current] {
     justify-self: start;
-    inline-size: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-deck-gap)) * var(--sui-deck-ratio)));
+    inline-size: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
 }
 
 .deck[data-view=presenter] .frame[data-role=current] {
     grid-area: current;
 }
 
+
+.deck[data-view=presenter] .frame[data-role=next],
+.upcoming .end {
+    justify-self: start;
+    inline-size: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) * var(--sui-deck-next) / (1 + var(--sui-deck-next))));
+}
 
 .deck[data-view=presenter] .frame[data-role=next] {
     display: block;
@@ -219,6 +233,10 @@
 
 .notes {
     grid-area: notes;
+    align-self: stretch;
+    block-size: 0;
+    min-block-size: 100%;
+    overflow: auto;
     display: flex;
     flex-direction: column;
     gap: var(--ui-space-gap-sm);
@@ -229,10 +247,11 @@
 
 .notes .editor {
     box-sizing: border-box;
+    flex: 1 1 auto;
     inline-size: 100%;
-    min-block-size: 8em;
+    min-block-size: 4em;
     padding: var(--ui-space-inset-sm);
-    resize: vertical;
+    resize: none;
     color: inherit;
     font-family: inherit;
     background: var(--ui-color-surface-base);
