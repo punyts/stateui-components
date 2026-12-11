@@ -4,6 +4,8 @@
     "_slideLabel": "Folie {index} von {count}",
     "_previous": "Zurück",
     "_next": "Weiter",
+    "_playClip": "Kommentar abspielen",
+    "_pauseClip": "Kommentar anhalten",
     "_controls": "Steuerung der Präsentation",
     "_overview": "Alle Folien",
     "_presenter": "Referentenansicht",

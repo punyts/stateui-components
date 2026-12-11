@@ -57,6 +57,7 @@ const fill = (template: unknown, index: number, count: number): string =>
  * uploaded to that node's `file` (its link's target when it is linked), so the server writes the record there, and
  * removing writes an empty `file`. Its checkbox (`autoplay`, `_autoplay`) sets `narration` to `manual` and back to the
  * last mode that was not, `auto` at first. `clipName` is the clip's file name and `clipState` is uploading or failed.
+ * The bar plays and pauses the shown slide's clip and shows its time (`clipReady`, `clipPlaying`, `clipTime`).
  *
  * `view` is per window: audience, presenter (the shown slide, the next one, the shown slide's notes, a
  * timer that starts the first time and the counter) or overview (every slide; choosing one shows it in the audience
@@ -118,6 +119,28 @@ export default function controller({ element, store, basePath }: ControllerConte
         const target = element.shadowRoot?.querySelector(selector);
         if (target instanceof HTMLElement) target.focus();
     };
+    /** Copies the shown slide's player state (playing, time) into the bar */
+    const copyClip = (): void => {
+        const shown = text(read('shown'));
+        const at = (name: string): unknown => (shown === '' ? undefined : store.get<unknown>(`${childrenPath}.${shown}.narration.${name}`));
+        write(`${basePath}.clipPlaying`, at('playing') === true);
+        write(`${basePath}.clipTime`, text(at('timeText')));
+    };
+    /** The shown slide's element: the first element in the current frame that has the slide's play and pause commands */
+    const shownSlide = (): { play: () => void; pause: () => void } | undefined => {
+        const frame = element.shadowRoot?.querySelector('.frame[data-role=current] .holder');
+        for (const candidate of Array.from(frame?.querySelectorAll('*') ?? [])) {
+            const commands = (candidate as Element & { commands?: Record<string, unknown> }).commands;
+            if (typeof commands?.['play'] === 'function' && typeof commands['pause'] === 'function') return commands as { play: () => void; pause: () => void };
+        }
+        return undefined;
+    };
+    /** The bar's narration button: plays or pauses the shown slide's clip */
+    const toggleClip = (): void => {
+        const slide = shownSlide();
+        if (read('clipPlaying') === true) slide?.pause();
+        else slide?.play();
+    };
     /** The path of a slide's narration clip: the `file` of its narration node */
     const clipPathOf = (key: string): string => `${childrenPath}.${key}.narration.file`;
     const narrationNodeOf = (key: string): boolean => {
@@ -163,6 +186,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             write(`${basePath}.narratable`, narratable);
             write(`${basePath}.clipName`, isMediaRecord(clip) ? text((clip as { name?: unknown }).name) || text((clip as { type?: unknown }).type) : '');
             write(`${basePath}.clipState`, clipState);
+            const src = narratable ? store.get<unknown>(`${childrenPath}.${shown}.narration.src`) : undefined;
+            write(`${basePath}.clipReady`, isMediaRecord(clip) || (typeof src === 'string' && src !== ''));
+            copyClip();
             const mode = narrationOf(read('narration'));
             if (mode !== 'manual') playing = mode;
             write(`${basePath}.autoplay`, mode !== 'manual');
@@ -211,6 +237,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         `${basePath}._slideLabel`
     ];
     store.on(watched, sync);
+    /** The players write their state often, so the bar copies it apart from sync */
+    const played = [`${childrenPath}.$every.narration.playing`, `${childrenPath}.$every.narration.timeText`];
+    store.on(played, copyClip);
 
     /**
      * Shows a slide at a step: the step first, so the slide never shows with the step of the one before. Both writes
@@ -417,6 +446,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             focusIn('.stage');
         },
         onFullscreen: fullscreen,
+        onToggleClip: toggleClip,
         onTiming: () => {
             timed = true;
             if (since === undefined) startTimer();
@@ -470,6 +500,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             disposed = true;
             clearInterval(ticker);
             store.off(watched, sync);
+            store.off(played, copyClip);
             element.removeEventListener('narrated', onNarrated);
             document.removeEventListener('keydown', onKey);
             document.removeEventListener('fullscreenchange', onFullscreenChange);

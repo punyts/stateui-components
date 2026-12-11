@@ -55,6 +55,12 @@
         <button class="control next" type="button" aria-label="{{ $._next }}" disabled="{{ $.atEnd }}" onclick="{{ onNext }}">
             <ui-icon class="arrow" size="sm" name="chevron-right"></ui-icon>
         </button>
+        <span class="clip" if="{{ $.clipReady }}">
+            <button class="control play" type="button" aria-label="{{ $.clipPlaying ? $._pauseClip : $._playClip }}" aria-pressed="{{ $.clipPlaying ? 'true' : 'false' }}" onclick="{{ onToggleClip }}">
+                <ui-icon size="sm" name="{{ $.clipPlaying ? 'player-pause' : 'player-play' }}"></ui-icon>
+            </button>
+            <span class="time">{{ $.clipTime }}</span>
+        </span>
         <span class="spacer"></span>
         <button class="control overview" type="button" aria-label="{{ $._overview }}" aria-pressed="{{ $.view === 'overview' ? 'true' : 'false' }}" data-view="overview" onclick="{{ onView }}">
             <ui-icon size="sm" name="squares"></ui-icon>

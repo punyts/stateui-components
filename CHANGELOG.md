@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The deck bar plays the narration.** `slideDeck` shows a play button and the clip's time beside the counter while the shown slide has a clip (`clipReady`, `clipPlaying`, `clipTime`, `_playClip`, `_pauseClip`); `slide` keeps its player mounted but out of sight inside a deck. Tests: `test/composites/slide-deck.browser.test.ts`, `test/composites/slide.browser.test.ts`.
+- **The presenter view lifts the previous and next slides.** They carry `--ui-elevation-overlay-shadow`, a little more than the current slide. Test: none (a look).
 - **A slide hides its narration player while it has no clip.** `slide` hides the narration box when the node's `file` holds no media record and it has no `src`; the player stays mounted, so a clip uploaded later plays at once. Tests: `test/composites/slide.browser.test.ts`.
 - **Fix: the presenter view keeps the next slide on the right at the first and last slide.** The "Start" and "End" boxes stood in the caption row and pushed the next slide below the stage; they now take the place of the missing slide. Tests: `test/composites/slide-deck.browser.test.ts`.
 - **The presenter turns auto play on and off.** The Narration row of the presenter view has a "Play automatically" checkbox (`_autoplay`, runtime `autoplay`, shown with `editableNarration`): off sets `narration` to `manual`, on sets it back to the last mode that was not, `auto` at first. `narration` syncs, so the audience window follows. Tests: `test/composites/slide-deck.browser.test.ts`.

@@ -213,6 +213,12 @@
     justify-self: end;
 }
 
+/* The previous and next slides lift off the stage a little more than the current one */
+.deck[data-view=presenter] .frame[data-role=previous] .holder,
+.deck[data-view=presenter] .frame[data-role=next] .holder {
+    box-shadow: var(--ui-elevation-overlay-shadow);
+}
+
 .deck[data-view=presenter] .frame[data-role=previous] {
     display: block;
     grid-area: previous;
@@ -421,6 +427,20 @@
     flex: none;
     align-items: center;
     gap: var(--ui-space-gap-sm);
+}
+
+/* The shown slide's narration: a play button and its time, beside the counter */
+.clip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+    margin-inline-start: var(--ui-space-gap-md);
+}
+
+.time {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-text-caption-size);
+    font-variant-numeric: tabular-nums;
 }
 
 .spacer {

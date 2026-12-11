@@ -17,7 +17,8 @@ interface CommandHost {
  * `narration` is a node, usually an audio `mediaPlayer`: the slide plays it when the deck sets `narrate` and pauses it
  * when `narrate` is cleared, through the commands of the first element in it that has `play` and `pause`. When that
  * clip ends while `narrate` is set, the slide raises `narrated`. The narration is hidden while it has no clip: no media
- * record in its `file` and no `src`. Commands `play` and `pause` reach the narration
+ * record in its `file` and no `src`. In a deck (`position` above 0) the player is mounted but not seen: the deck's bar
+ * plays and pauses it. Commands `play` and `pause` reach the narration
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const host = element as Element & CommandHost;

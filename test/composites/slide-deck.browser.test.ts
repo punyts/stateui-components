@@ -331,4 +331,28 @@ describe('slideDeck in Chromium', () => {
         expect(stayed).toBe('one');
         expect(mounted.store.get('$.app.shown')).toBe('two');
     });
+
+    it('should play and pause the clip of the shown slide from the bar and show its time, and show nothing for a slide with no clip', () => {
+        // Arrange
+        const narrated = { ...deck, two: { ...deck.two, narration: { component: 'mediaPlayer', kind: 'audio', src: 'https://example.test/talk.mp3' } } };
+        const mounted = mountComponent('slideDeck', { children: narrated, active: 'two', narration: 'manual' });
+        const inner = all(mounted.element, 'ui-slide')[1] as HTMLElement & { commands: Record<string, () => void> };
+        const calls: string[] = [];
+        inner.commands = { play: () => calls.push('play'), pause: () => calls.push('pause') };
+
+        // Act
+        part(mounted.element, '.bar .clip .play').click();
+        mounted.store.set('$.app.children.two.narration.playing', true);
+        mounted.store.set('$.app.children.two.narration.timeText', '0:03 / 0:07');
+        const label = part(mounted.element, '.bar .clip .play').getAttribute('aria-label');
+        const time = part(mounted.element, '.bar .clip .time').textContent?.trim();
+        part(mounted.element, '.bar .clip .play').click();
+        mounted.store.set('$.app.active', 'one');
+
+        // Assert
+        expect(calls).toEqual(['play', 'pause']);
+        expect(label).toBe('Pause narration');
+        expect(time).toBe('0:03 / 0:07');
+        expect(part(mounted.element, '.bar .clip')).toBeNull();
+    });
 });

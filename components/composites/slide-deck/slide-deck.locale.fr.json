@@ -4,6 +4,8 @@
     "_slideLabel": "Diapositive {index} sur {count}",
     "_previous": "Précédente",
     "_next": "Suivante",
+    "_playClip": "Lire la narration",
+    "_pauseClip": "Mettre la narration en pause",
     "_controls": "Commandes de la présentation",
     "_overview": "Toutes les diapositives",
     "_presenter": "Mode présentateur",

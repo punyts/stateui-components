@@ -96,4 +96,19 @@ describe('slide in Chromium', () => {
         expect(removed).toBe('none');
         expect(withSrc).not.toBe('none');
     });
+
+    it('should keep its narration mounted but out of sight inside a deck', () => {
+        // Arrange
+        const mounted = mountComponent('slide', { children, narration: { component: 'mediaPlayer', kind: 'audio', src: 'https://example.test/talk.mp3' } });
+        const box = (): HTMLElement => part(mounted.element, '.narration');
+        const alone = box().getBoundingClientRect().width;
+
+        // Act
+        mounted.store.set('$.app.position', 2);
+
+        // Assert
+        expect(alone).toBeGreaterThan(1);
+        expect(box().getBoundingClientRect().width).toBeLessThanOrEqual(1);
+        expect(box().querySelector('ui-media-player')).not.toBeNull();
+    });
 });
