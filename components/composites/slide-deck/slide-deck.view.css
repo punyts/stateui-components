@@ -259,6 +259,10 @@
     box-sizing: border-box;
     inline-size: calc(100% - var(--sui-deck-small) - var(--ui-deck-gap));
     min-inline-size: 0;
+    /* The previous slide sizes the row; the panel scrolls inside it rather than growing it */
+    block-size: 0;
+    min-block-size: 100%;
+    overflow-y: auto;
     padding-inline: var(--ui-deck-gap);
 }
 
