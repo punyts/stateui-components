@@ -162,8 +162,8 @@
     grid-template-areas:
         "clock clock"
         "current notes"
-        "earlier ."
-        "previous .";
+        "earlier upcoming"
+        "previous next";
     justify-items: stretch;
     align-items: start;
 }
@@ -178,13 +178,14 @@
 }
 
 /*
- * --sui-deck-room is the current slide's width: as large as fits in its column and, with the smaller slides and their
+ * --sui-deck-room is the current slide's width: as large as fits in its column (3/5 of the stage less the gap) and, with the smaller slides and their
  * captions under it, in the stage's height under the clock. The previous and next slides are --sui-deck-next of it,
- * the previous one at its start and the next one at its end, each under its caption
+ * the previous one under the current slide and the next one at the end of the stage under the notes, each under its
+ * caption
  */
 .deck[data-view=presenter] {
     --sui-deck-next: 0.4;
-    --sui-deck-room: min(100%, calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
+    --sui-deck-room: min(calc((100cqi - var(--ui-deck-gap)) * 3 / 5), calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
 }
 
 .deck[data-view=presenter] .frame[data-role=current] {
@@ -203,7 +204,7 @@
 
 .deck[data-view=presenter] .frame[data-role=next],
 .upcoming {
-    margin-inline-start: calc(var(--sui-deck-room) * (1 - var(--sui-deck-next)));
+    justify-self: end;
 }
 
 .deck[data-view=presenter] .frame[data-role=previous] {
@@ -213,12 +214,19 @@
 
 .deck[data-view=presenter] .frame[data-role=next] {
     display: block;
-    grid-area: previous;
+    grid-area: next;
+}
+
+.earlier {
+    grid-area: earlier;
+}
+
+.upcoming {
+    grid-area: upcoming;
 }
 
 .earlier,
 .upcoming {
-    grid-area: earlier;
     display: flex;
     flex-direction: column;
     gap: var(--ui-space-gap-sm);
