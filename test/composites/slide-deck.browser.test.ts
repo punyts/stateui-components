@@ -292,6 +292,28 @@ describe('slideDeck in Chromium', () => {
         expect(part(mounted.element, '.narration')).toBeNull();
     });
 
+    it('should turn narration to manual with the checkbox of the presenter view and back to the mode it had', () => {
+        // Arrange
+        const narrated = { ...deck, two: { ...deck.two, narration: { component: 'mediaPlayer', kind: 'audio', file: {} } } };
+        const mounted = mountComponent('slideDeck', { children: narrated, active: 'two', narration: 'advance' });
+        command(mounted.element, 'show', 'presenter');
+        const box = (): HTMLInputElement => part(mounted.element, '.narration .check') as HTMLInputElement;
+        const first = box().checked;
+
+        // Act
+        box().click();
+        const off = mounted.store.get('$.app.narration');
+        const unchecked = box().checked;
+        box().click();
+
+        // Assert
+        expect(first).toBe(true);
+        expect(off).toBe('manual');
+        expect(unchecked).toBe(false);
+        expect(mounted.store.get('$.app.narration')).toBe('advance');
+        expect(box().checked).toBe(true);
+    });
+
     it('should show the next slide when the shown slide raises narrated with advance, and not with auto', () => {
         // Arrange
         const mounted = mountComponent('slideDeck', { children: deck });

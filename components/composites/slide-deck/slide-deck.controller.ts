@@ -55,7 +55,8 @@ const fill = (template: unknown, index: number, count: number): string =>
  * not `manual`, and with `advance` it shows the next slide when that slide raises `narrated`. With `editableNarration`, the
  * presenter view adds, replaces and removes the clip of the shown slide's narration node (`narratable`): the file is
  * uploaded to that node's `file` (its link's target when it is linked), so the server writes the record there, and
- * removing writes an empty `file`. `clipName` is the clip's file name and `clipState` is uploading or failed.
+ * removing writes an empty `file`. Its checkbox (`autoplay`, `_autoplay`) sets `narration` to `manual` and back to the
+ * last mode that was not, `auto` at first. `clipName` is the clip's file name and `clipState` is uploading or failed.
  *
  * `view` is per window: audience, presenter (the shown slide, the next one, the shown slide's notes, a
  * timer that starts the first time and the counter) or overview (every slide; choosing one shows it in the audience
@@ -125,6 +126,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     /** Uploading while a clip is sent, failed after a refusal, else empty; it is cleared when another slide is shown */
     let clipState = '';
+    /** The narration the checkbox turns back on: the last one that was not manual, auto at first */
+    let playing: 'auto' | 'advance' = 'auto';
     let last = '';
     let syncing = false;
     const sync = (): void => {
@@ -160,6 +163,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             write(`${basePath}.narratable`, narratable);
             write(`${basePath}.clipName`, isMediaRecord(clip) ? text((clip as { name?: unknown }).name) || text((clip as { type?: unknown }).type) : '');
             write(`${basePath}.clipState`, clipState);
+            const mode = narrationOf(read('narration'));
+            if (mode !== 'manual') playing = mode;
+            write(`${basePath}.autoplay`, mode !== 'manual');
             const narrating = read('view') === 'audience' && narrationOf(read('narration')) !== 'manual';
             write(`${basePath}.atStart`, index <= 0 && step === 0);
             write(`${basePath}.atEnd`, index >= all.length - 1 && step >= buildsAt(shown));
@@ -438,6 +444,11 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (file !== undefined) uploadClip(file);
         },
         onRemoveClip: removeClip,
+        onAutoplay: (event: Event) => {
+            const box = event.currentTarget;
+            if (!(box instanceof HTMLInputElement) || read('editableNarration') === false) return;
+            store.set(`${basePath}.narration`, box.checked ? playing : 'manual');
+        },
         onPointerDown: (event: PointerEvent) => {
             swipe = read('view') === 'audience' && event.isPrimary && event.pointerType !== 'mouse' ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined;
         },

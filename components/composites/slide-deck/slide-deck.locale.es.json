@@ -25,5 +25,6 @@
     "_uploadingClip": "Subiendo…",
     "_clipFailed": "El audio no se aceptó: usa mp3, m4a o webm",
     "_previousTitle": "Anterior",
-    "_start": "Inicio de la presentación"
+    "_start": "Inicio de la presentación",
+    "_autoplay": "Reproducir automáticamente"
 }

@@ -25,5 +25,6 @@
     "_uploadingClip": "Envoi…",
     "_clipFailed": "L’extrait n’a pas été accepté : utilisez mp3, m4a ou webm",
     "_previousTitle": "Précédente",
-    "_start": "Début de la présentation"
+    "_start": "Début de la présentation",
+    "_autoplay": "Lire automatiquement"
 }

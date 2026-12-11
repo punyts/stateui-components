@@ -316,6 +316,25 @@
     padding-inline: var(--ui-space-inset-sm);
 }
 
+.notes .narration .autoplay {
+    display: inline-flex;
+    flex-basis: 100%;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+    font-size: var(--ui-text-label-size);
+    cursor: pointer;
+}
+
+.notes .narration .check {
+    margin: 0;
+    accent-color: var(--ui-control-selected-fill);
+}
+
+.notes .narration .check:focus-visible {
+    outline: var(--ui-focus-width) solid var(--ui-color-focus);
+    outline-offset: var(--ui-focus-offset);
+}
+
 .notes .narration .failed {
     flex-basis: 100%;
 }
