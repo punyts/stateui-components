@@ -178,14 +178,17 @@
 }
 
 /*
- * --sui-deck-room is the current slide's width: as large as fits in its column (3/5 of the stage less the gap) and, with the smaller slides and their
- * captions under it, in the stage's height under the clock. The previous and next slides are --sui-deck-next of it,
- * the previous one under the current slide and the next one at the end of the stage under the notes, each under its
- * caption
+ * --sui-deck-room is the current slide's width: as large as fits in its column (3/5 of the stage less the gap) and,
+ * with smaller slides of at least --sui-deck-next of it and their captions under it, in the stage's height under the
+ * clock (--sui-deck-height). The previous and next slides (--sui-deck-small) take the height left under the current
+ * slide, no wider than the notes column; the previous one is under the current slide and the next one at the end of
+ * the stage under the notes, each under its caption
  */
 .deck[data-view=presenter] {
     --sui-deck-next: 0.4;
-    --sui-deck-room: min(calc((100cqi - var(--ui-deck-gap)) * 3 / 5), calc((100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 1.5 - 3 * var(--ui-deck-gap)) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
+    --sui-deck-height: calc(100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 2 - var(--ui-space-gap-sm) - 3 * var(--ui-deck-gap));
+    --sui-deck-room: min(calc((100cqi - var(--ui-deck-gap)) * 3 / 5), calc(var(--sui-deck-height) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
+    --sui-deck-small: min(calc((100cqi - var(--ui-deck-gap)) * 2 / 5), calc(var(--sui-deck-height) * var(--sui-deck-ratio) - var(--sui-deck-room)));
 }
 
 .deck[data-view=presenter] .frame[data-role=current] {
@@ -199,7 +202,7 @@
 .earlier,
 .upcoming {
     justify-self: start;
-    inline-size: calc(var(--sui-deck-room) * var(--sui-deck-next));
+    inline-size: var(--sui-deck-small);
 }
 
 .deck[data-view=presenter] .frame[data-role=next],
