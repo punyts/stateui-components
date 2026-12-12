@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **`connector` joins two shapes of a drawing.** A new shape atom (paint and interaction, the `connect` event):
+  `from` and `to` (a key path or a point), `fromAnchor` and `toAnchor`, `route`, `waypoints`, `start` and `end`
+  marks, `labelAt`. `drawGroup` gains `anchors` and `arrange` and holds connectors, as do the drawing and a
+  `drawRepeat` row. The drawing gains `snap`, the `arrange` command (`{ group, kind, ... }`, writing each shape's
+  `x` and `y` once) and writes a dropped connector end (`from` or `to` and its anchor) before raising `connect`.
+  The components bundle's measure is 385,483 bytes for the connector code. Tests:
+  `test/atoms/connector.browser.test.ts`, `test/graphics.test.ts`, `test/catalog.test.ts`, `test/bundleSize.test.ts`.
 - **Licensed under Apache-2.0 instead of MIT.** Apache-2.0 is as permissive as MIT and adds a patent grant. Releases
   before this one remain under MIT.
 - **The 2D and game code moved to stateui-2d and stateui-game.** Breaking. `src/shared/drawing/`, `chart/` (all but

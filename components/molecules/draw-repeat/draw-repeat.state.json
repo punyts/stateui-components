@@ -9,7 +9,7 @@
         "row": {
             "type": "node",
             "row": true,
-            "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup"],
+            "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup", "connector"],
             "description": "The shape drawn once per record, whose $row links read the fields of that record"
         }
     }

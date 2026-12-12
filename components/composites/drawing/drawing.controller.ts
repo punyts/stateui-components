@@ -4,7 +4,9 @@ import { streamCompressor } from '@punyts/stateui-app';
 import type { JsonValue } from '@punyts/stateui-app/core';
 import { lockUnlinkedCopies } from '@punyts/stateui-2d/drawing/drag.js';
 import { createDrawingRenderer, drawingIssueError, isRendererKind } from '@punyts/stateui-2d/drawing/render.js';
-import type { DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent, ShapeMove } from '@punyts/stateui-2d/drawing/render.js';
+import type { ConnectorDrop, DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent, ShapeMove } from '@punyts/stateui-2d/drawing/render.js';
+import { arrangedPositions, readArrangement } from '@punyts/stateui-2d/diagram/arrange.js';
+import { findTree } from '@punyts/stateui-2d/connect/endpoints.js';
 import '@punyts/stateui-2d/drawing/canvasRenderer.js';
 import '@punyts/stateui-2d/drawing/svgRenderer.js';
 import '../shared/vectorHost.js';
@@ -13,6 +15,11 @@ import { readMedia } from '../shared/field/files.js';
 import { isReducedMotion } from '@punyts/stateui-2d/drawing/scheduler.js';
 import { locateShape, readShapeTree, shapeProperties } from '@punyts/stateui-2d/drawing/tree.js';
 import type { ShapeTree } from '@punyts/stateui-2d/drawing/tree.js';
+
+/** What the drawing's commands need of its element */
+interface CommandHost {
+    commands?: Record<string, (value?: unknown) => void>;
+}
 
 const rendererOf = (value: unknown): RendererKind => (isRendererKind(value) ? value : 'svg');
 
@@ -66,6 +73,7 @@ const hasInteractive = (shapes: readonly ShapeTree[]): boolean =>
  * reported once as `SUI-RUN-FILE` with the node's path, and the other shapes draw
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
+    const host = element as Element & CommandHost;
     const childrenPath = `${basePath}.children`;
     const read = (name: string): JsonValue | undefined => store.get<JsonValue | undefined>(`${basePath}.${name}`) ?? undefined;
     const watched = [
@@ -126,6 +134,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                 readProperty: read,
                 onEvent: raise,
                 onMove: write,
+                onConnect: connect,
                 onIssue,
                 readFile: (path, signal) => readMedia(element, store, store.resolve(path), signal),
                 compressor: streamCompressor
@@ -138,7 +147,15 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** Raises a shape's event on the element, for the dispatcher (`detail.shape` names the shape) */
     const raise = (event: ShapeEvent): void => {
         if (disposed) return;
-        const detail = { shape: event.shape, key: event.key, x: event.x, y: event.y };
+        const detail = {
+            shape: event.shape,
+            key: event.key,
+            x: event.x,
+            y: event.y,
+            ...(event.end !== undefined && { end: event.end }),
+            ...(event.target !== undefined && { target: event.target }),
+            ...(event.anchor !== undefined && { anchor: event.anchor })
+        };
         element.dispatchEvent(new CustomEvent(event.name, { detail, bubbles: true, composed: true }));
     };
 
@@ -159,6 +176,48 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (target !== undefined) store.set(target, value);
         }
     };
+
+    /** Writes one property of a shape: its own, or for a shape of a repeat copy the record path its link reaches */
+    const writeProperty = (path: string, name: string, value: JsonValue): void => {
+        const chain = locateShape(drawnTree, path);
+        const shape = chain?.[chain.length - 1];
+        if (chain === undefined || shape === undefined) return;
+        const inCopy = chain.slice(0, -1).some((ancestor) => ancestor.kind === 'drawRepeat');
+        const target = inCopy ? targetOf(shape, name) : `${shape.path}.${name}`;
+        if (target !== undefined) store.set(target, value);
+    };
+
+    /**
+     * Writes where a dragged end of a connector was dropped: `from` (or `to`) the key path of the shape and
+     * `fromAnchor` its anchor, or the point and `auto`
+     */
+    const connect = (drop: ConnectorDrop): void => {
+        if (disposed) return;
+        const point = drop.point === undefined ? undefined : [Math.round(drop.point[0] * 100) / 100, Math.round(drop.point[1] * 100) / 100];
+        writeProperty(drop.connector, drop.end, drop.shape ?? (point as JsonValue));
+        writeProperty(drop.connector, `${drop.end}Anchor`, drop.anchor ?? 'auto');
+    };
+
+    /**
+     * The `arrange` command: places the children of the group `group` names (a key path from `children`; absent for the
+     * drawing's own) once, as `{ kind, direction, gap, layerGap, columns }` asks, and writes each one's `x` and `y`
+     */
+    const arrange = (value?: unknown): void => {
+        if (disposed || typeof value !== 'object' || value === null || Array.isArray(value)) return;
+        const arrangement = readArrangement(value as JsonValue);
+        if (arrangement === undefined) return;
+        const groupName = (value as Record<string, unknown>).group;
+        const group: ShapeTree | undefined =
+            typeof groupName === 'string' && groupName !== ''
+                ? findTree(drawnTree, groupName)
+                : { kind: 'drawGroup', key: '', path: childrenPath, properties: {}, children: drawnTree };
+        if (group === undefined || group.kind !== 'drawGroup') return;
+        for (const [path, position] of arrangedPositions(drawnTree, group, arrangement)) {
+            writeProperty(path, 'x', position.x);
+            writeProperty(path, 'y', position.y);
+        }
+    };
+    host.commands = { arrange };
 
     /** The role of the drawing: `group` while a shape is interactive, so the shapes are reached as buttons, else `img` */
     const syncRole = (shapes: readonly ShapeTree[]): void => {
@@ -300,6 +359,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             renderer?.dispose();
             renderer = undefined;
             drawnTree = [];
+            delete host.commands;
         }
     };
 }

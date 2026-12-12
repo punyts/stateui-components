@@ -2,10 +2,24 @@
     "summary": "A group of shapes in a drawing that move, paint and clip together",
     "category": "graphics",
     "package": "graphics",
-    "purposes": ["group shapes to move them together", "clip shapes to an outline", "build a reusable symbol from shapes"],
+    "purposes": ["group shapes to move them together", "clip shapes to an outline", "build a reusable symbol from shapes", "arrange shapes as a diagram from their connectors"],
     "includes": ["paint", "transform", "interaction", "motion"],
-    "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup", "drawRepeat"],
+    "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup", "drawRepeat", "connector"],
     "properties": {
-        "clip": { "type": "node", "childComponents": ["rect", "circle", "ellipse", "polygon", "path"], "description": "A shape the group is clipped to: only the parts of its shapes inside it are drawn" }
+        "clip": { "type": "node", "childComponents": ["rect", "circle", "ellipse", "polygon", "path"], "description": "A shape the group is clipped to: only the parts of its shapes inside it are drawn" },
+        "anchors": { "type": "object", "validators": { "anchors": true }, "description": "Named points connectors attach at, each [x, y] or [x, y, angle] in the group's own units; the angle (degrees, 0 east, 90 south) is the way a line leaves" },
+        "arrange": {
+            "type": "object",
+            "validators": {
+                "fields": {
+                    "kind": { "type": "string", "required": true, "values": ["layered", "tree", "grid", "circle"] },
+                    "direction": { "type": "string", "values": ["down", "right", "up", "left"] },
+                    "gap": { "type": "number", "validators": { "range": { "min": 0 } } },
+                    "layerGap": { "type": "number", "validators": { "range": { "min": 0 } } },
+                    "columns": { "type": "number", "validators": { "range": { "min": 1 } } }
+                }
+            },
+            "description": "Places the group's shapes itself from the connectors among them: layered (in layers along direction), tree, grid or circle; its shapes then do not drag"
+        }
     }
 }

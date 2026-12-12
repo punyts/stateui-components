@@ -1,0 +1,78 @@
+/* The paper, in inches, that each page inside takes: its width (--sui-doc-inches), its height (--sui-doc-tall) and
+   the margins at the top and bottom (--sui-doc-top) and at the sides (--sui-doc-side). A page turns them into shares
+   of its own width, so it keeps the paper's proportions at any size */
+:host {
+    display: block;
+    container-type: inline-size;
+    --sui-doc-inches: 8.5;
+    --sui-doc-tall: 11;
+    --sui-doc-top: 1;
+    --sui-doc-side: 1;
+}
+
+:host([size=a4]) {
+    --sui-doc-inches: 8.27;
+    --sui-doc-tall: 11.69;
+}
+
+:host([size=legal]) {
+    --sui-doc-tall: 14;
+}
+
+:host([orientation=landscape]) {
+    --sui-doc-inches: 11;
+    --sui-doc-tall: 8.5;
+}
+
+:host([orientation=landscape][size=a4]) {
+    --sui-doc-inches: 11.69;
+    --sui-doc-tall: 8.27;
+}
+
+:host([orientation=landscape][size=legal]) {
+    --sui-doc-inches: 14;
+    --sui-doc-tall: 8.5;
+}
+
+:host([margins=narrow]) {
+    --sui-doc-top: 0.5;
+    --sui-doc-side: 0.5;
+}
+
+:host([margins=wide]) {
+    --sui-doc-side: 1.5;
+}
+
+/* The pages lie on a desk, one under another, each as wide as its paper (six rem to the inch) or the room there is */
+.document {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-document-gap);
+    padding: var(--ui-document-gap);
+    background: var(--ui-document-desk);
+}
+
+.document > sui-node > * {
+    inline-size: 100%;
+    max-inline-size: calc(var(--sui-doc-inches) * 6rem);
+}
+
+@container (width < 30rem) {
+    .document {
+        padding: var(--ui-space-gap-sm) 0;
+        gap: var(--ui-space-gap-sm);
+    }
+}
+
+@media print {
+    .document {
+        display: block;
+        padding: 0;
+        background: none;
+    }
+
+    .document > sui-node > * {
+        max-inline-size: none;
+    }
+}

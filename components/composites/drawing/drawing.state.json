@@ -3,12 +3,15 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["draw a diagram from shapes", "show a seat map or floor plan", "draw custom graphics and icons in the page", "place pressable shapes on a picture"],
+    "events": ["connect"],
+    "commands": ["arrange"],
+    "commandNeeds": { "arrange": "value" },
     "tokenGroup": "drawing",
     "tokens": {
         "background": "{color.surface.base}",
         "height": "calc({size.control.md} * 6)"
     },
-    "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup", "drawRepeat"],
+    "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup", "drawRepeat", "connector"],
     "properties": {
         "renderer": { "type": "string", "values": ["svg", "canvas"], "default": "svg", "reflect": true, "description": "How the shapes are drawn: svg as vector elements, canvas as pixels on a canvas, faster for many shapes" },
         "viewBox": {
@@ -42,6 +45,11 @@
                 "center": { "type": "array", "validators": { "vector": 2 } }
             },
             "description": "Named linear or radial gradients, each with colour stops, that a shape's fill or stroke uses by name"
+        },
+        "snap": {
+            "type": "object",
+            "validators": { "fields": { "grid": { "type": "number", "validators": { "range": { "min": 0 } } }, "shapes": { "type": "boolean" } } },
+            "description": "Snapping while shapes are dragged: grid, a step in the drawing's units the shapes land on, and shapes: true to line them up with the others"
         },
         "_title": { "type": "string", "kind": "content", "default": "Drawing" },
         "_description": { "type": "string", "kind": "content", "default": "" }

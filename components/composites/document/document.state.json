@@ -1,0 +1,22 @@
+{
+    "summary": "A paged document as a word processor makes one: its children are pages of one paper size, numbered, with an outline, printing and an export to Word",
+    "category": "content",
+    "package": "extended",
+    "purposes": ["write a report or paper as pages", "print a document one page per sheet", "export a document to Word", "number the headings, figures and tables of a document", "lay out a letter or memo on paper"],
+    "events": ["exported"],
+    "commands": ["print", "export"],
+    "tokens": {
+        "desk": "{color.surface.sunken}",
+        "gap": "{space.gap.lg}"
+    },
+    "properties": {
+        "size": { "type": "string", "values": ["letter", "a4", "legal"], "default": "letter", "reflect": true, "description": "The paper of every page: letter, a4 or legal" },
+        "orientation": { "type": "string", "values": ["portrait", "landscape"], "default": "portrait", "reflect": true, "description": "How every page is turned: portrait (tall) or landscape (wide)" },
+        "margins": { "type": "string", "values": ["normal", "narrow", "wide"], "default": "normal", "reflect": true, "description": "The space around each page's text: normal (an inch), narrow (half an inch) or wide (an inch and a half at the sides)" },
+        "count": { "type": "number", "default": 0, "runtime": true, "exposed": true, "description": "Set by the component: how many pages there are" },
+        "outline": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each heading, numbered figure and numbered table in order, keyed e1, e2…, as { kind, level, number, text, label, page }; a list linked to it is a table of contents" },
+        "exporting": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while an export is being written" },
+        "_title": { "type": "string", "kind": "content", "default": "" },
+        "_exportName": { "type": "string", "kind": "content", "default": "Document" }
+    }
+}

@@ -44,6 +44,7 @@ const ONE_OF_EACH: Record<string, Record<string, unknown>> = {
         clip: { component: 'rect', width: 50, height: 50 },
         children: { inner: { component: 'circle', r: 3, animate: { name: 'pulse', duration: 800, loop: true } } }
     },
+    link: { component: 'connector', from: 'box', to: 'dot', route: 'orthogonal', end: 'arrowHollow', _label: 'to' },
     seats: {
         component: 'drawRepeat',
         '<-records': '$.data.seats',
@@ -79,11 +80,12 @@ describe('the drawing and the 2D shapes in the catalog', () => {
         expect(entry.tag).toBe('ui-drawing');
         expect(entry.size).toBe('composite');
         expect(entry.category).toBe('graphics');
-        expect(entry.own).toEqual(['renderer', 'viewBox', 'fit', 'passThrough', 'paints', '_title', '_description']);
+        expect(entry.own).toEqual(['renderer', 'viewBox', 'fit', 'passThrough', 'paints', 'snap', '_title', '_description']);
+        expect(entry.commands).toEqual(['arrange']);
         expect(entry.shape.properties.renderer?.default).toBe('svg');
         expect(entry.shape.properties.fit?.values).toEqual(['contain', 'cover', 'stretch']);
         expect(Object.keys(entry.shape.properties.viewBox?.validators.fields ?? {})).toEqual(['x', 'y', 'width', 'height']);
-        expect(entry.shape.childComponents).toEqual(Object.keys(SHAPES));
+        expect(entry.shape.childComponents).toEqual([...Object.keys(SHAPES), 'connector']);
         expect((entry.tokens ?? []).map((token) => token.path)).toEqual(['drawing.background', 'drawing.height']);
         expect(entry.locales).toEqual(['de', 'es', 'fr']);
     });
@@ -104,7 +106,19 @@ describe('the drawing and the 2D shapes in the catalog', () => {
         expect(entry.shape.properties.fill?.validators).toEqual({ color: true });
     });
 
-    it.each(Object.keys(SHAPES))('should list the properties of %s in SHAPE_PROPERTIES, which the drawing reads linked values by', (name) => {
+    it('should hold the connector as a shape with paint and interaction, its ends and its connect event', () => {
+        // Arrange
+        const entry = catalog.components.find((candidate) => candidate.name === 'connector') as ShapeCatalogEntry;
+
+        // Assert
+        expect(entry.tier).toBe('shape');
+        expect(entry.events).toEqual(['connect', 'press', 'hover', 'dragEnd']);
+        expect(entry.shape.properties.route?.values).toEqual(['straight', 'orthogonal', 'curved']);
+        expect(entry.shape.properties.end?.default).toBe('arrowFilled');
+        expect(entry.shape.properties.x).toBeUndefined();
+    });
+
+    it.each([...Object.keys(SHAPES), 'connector'])('should list the properties of %s in SHAPE_PROPERTIES, which the drawing reads linked values by', (name) => {
         // Arrange
         const entry = catalog.components.find((candidate) => candidate.name === name) as ShapeCatalogEntry;
         const declared = Object.entries(entry.shape.properties)
@@ -112,7 +126,7 @@ describe('the drawing and the 2D shapes in the catalog', () => {
             .map(([key]) => key);
 
         // Assert
-        expect([...SHAPE_PROPERTIES[name as keyof typeof SHAPES]].sort()).toEqual(declared.sort());
+        expect([...SHAPE_PROPERTIES[name as keyof typeof SHAPE_PROPERTIES]].sort()).toEqual(declared.sort());
     });
 });
 

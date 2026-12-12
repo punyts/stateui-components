@@ -1,0 +1,29 @@
+{
+    "summary": "A line joining two shapes of a drawing at their anchors that follows them, routed straight, orthogonal or curved",
+    "category": "graphics",
+    "package": "graphics",
+    "purposes": ["join two shapes with an arrow that follows them", "draw the edges of a flowchart or graph", "route a line round other shapes at right angles", "label the link between two boxes"],
+    "includes": ["paint", "interaction"],
+    "events": ["connect"],
+    "properties": {
+        "from": { "type": ["string", "array"], "description": "Where the connector starts: the key path of a shape from the drawing's children (\"pool.task\"), or an [x, y] point in the drawing's units" },
+        "to": { "type": ["string", "array"], "description": "Where the connector ends: the key path of a shape from the drawing's children, or an [x, y] point" },
+        "fromAnchor": { "type": "string", "default": "auto", "description": "The anchor of the from shape the connector leaves at; auto picks the best one, a shape with no anchors has n, e, s and w" },
+        "toAnchor": { "type": "string", "default": "auto", "description": "The anchor of the to shape the connector arrives at; auto picks the best one" },
+        "route": { "type": "string", "values": ["straight", "orthogonal", "curved"], "default": "straight", "description": "How the line runs: straight, orthogonal (at right angles, round other shapes) or curved" },
+        "waypoints": { "type": "array", "validators": { "points": true, "length": { "max": 32 } }, "description": "Points, in the drawing's units, the route passes through on its way" },
+        "start": {
+            "type": "string",
+            "values": ["none", "arrowOpen", "arrowFilled", "arrowHollow", "arrowStealth", "diamondFilled", "diamondHollow", "circle", "dot", "bar", "one", "many", "oneOrMany", "zeroOrOne", "zeroOrMany", "cross", "halfArrow", "socket", "ball"],
+            "default": "none",
+            "description": "The mark drawn where the connector starts"
+        },
+        "end": {
+            "type": "string",
+            "values": ["none", "arrowOpen", "arrowFilled", "arrowHollow", "arrowStealth", "diamondFilled", "diamondHollow", "circle", "dot", "bar", "one", "many", "oneOrMany", "zeroOrOne", "zeroOrMany", "cross", "halfArrow", "socket", "ball"],
+            "default": "arrowFilled",
+            "description": "The mark drawn where the connector ends"
+        },
+        "labelAt": { "type": "number", "validators": { "range": { "min": 0, "max": 1 } }, "default": 0.5, "description": "Where along the line its _label sits, from 0 at the start to 1 at the end" }
+    }
+}
