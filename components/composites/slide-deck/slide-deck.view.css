@@ -660,15 +660,17 @@
 
 /*
  * Without room for the notes beside the current slide (a narrow or portrait stage), the slide takes the stage's width
- * and the notes fall under it, --sui-deck-notes tall, the rest a row lower. The stage cannot query its own size, so its
- * children move by line numbers, and the sizes they use leave the notes' height out
+ * and the notes fall under it, --sui-deck-notes tall, the rest a row lower, the previous and next slides half the width
+ * each. The stage cannot query its own size, so its children move by line numbers, and the sizes they use leave the
+ * notes' height out
  */
 @container (inline-size < 48rem) or (aspect-ratio < 0.9) {
     .deck[data-view=presenter] .stage > * {
         --sui-deck-notes: 13rem;
         --sui-deck-left: calc(var(--sui-deck-height) - var(--sui-deck-notes) - var(--ui-deck-gap));
         --sui-deck-room: min(100cqi, calc(var(--sui-deck-left) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
-        --sui-deck-small: min(calc((100cqi - var(--ui-deck-gap)) * 2 / 5), calc(var(--sui-deck-left) * var(--sui-deck-ratio) - var(--sui-deck-room)));
+        /* The previous and next slides share the width; the stage scrolls down to them */
+        --sui-deck-small: calc((100cqi - var(--ui-deck-gap)) / 2);
     }
 
     .deck[data-view=presenter] .frame[data-role=current] {
