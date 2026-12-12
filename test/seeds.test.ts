@@ -3,8 +3,11 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import catalogJson from '../.test-build/real/components/catalog.json';
 
-/** The starter seeds every new owner gets (docs/design/statenet-seed.md, "Seeds"): the demo apps (2) and the showcase (3) */
-const SEED_DIRS = ['2', '3'].map((owner) => resolve(import.meta.dirname, '..', '..', 'statenet', 'seed', owner));
+/**
+ * The starter seeds every new owner gets (docs/design/statenet-seed.md, "Seeds"): the demo apps (statenet's seed 2) and
+ * the showcase (owner 3, this package's own seed, docs/design/library-seeds.md)
+ */
+const SEED_DIRS = [resolve(import.meta.dirname, '..', '..', 'statenet', 'seed', '2'), resolve(import.meta.dirname, '..', 'seed')];
 
 /** Every component name placed in a value, under any key */
 function placedComponents(value: unknown, names: Set<string>): Set<string> {

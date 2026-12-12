@@ -28,11 +28,14 @@
         "./register": {
             "types": "./dist/register.d.ts",
             "default": "./dist/register.js"
-        }
+        },
+        "./package.json": "./package.json"
     },
     "files": [
         "dist",
-        "LICENSE-tabler-icons"
+        "LICENSE-tabler-icons",
+        "seed",
+        "seed.embeddings.json"
     ],
     "scripts": {
         "clean": "node -e \"const fs=require('fs');for(const f of ['dist','.build-stamp',...fs.readdirSync('.').filter((n)=>n.endsWith('.tsbuildinfo'))])fs.rmSync(f,{recursive:true,force:true})\"",

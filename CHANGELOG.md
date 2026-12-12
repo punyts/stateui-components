@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The component showcase's seed ships here.** `seed/` (owner 3, moved from statenet's `seed/3`) and its vectors
+  `seed.embeddings.json` are in the package, with `./package.json` exported so statenet finds them. Built by
+  stateui-mcp's `showcase:build`. Test: `test/seeds.test.ts` reads it here.
 - **Fix: a `text` fills placeholders whose values are linked one by one.** `values: { "<-page": "#page.position" }`
   left `filled` empty, because a linked key is not an own key of the object; the controller now reads each placeholder
   by its path. Test: `test/composites/document.browser.test.ts`.

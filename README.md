@@ -56,6 +56,13 @@ value or else that payload from the event that runs them. A shape's `eventPayloa
 refuses a `value` command with neither `value` nor `from`, a `row` command not aimed at `$row`, and a `lookAt` with
 neither on an event that does not carry its kind (`SUI-ON-NEED`).
 
+## seed/
+The component showcase's seed (owner 3, docs/design/library-seeds.md): the app `component-showcase`, a card with a live
+example of every catalog component, with its themes, models, data and logic, and its vectors in `seed.embeddings.json`.
+`@punyts/statenet` installs it for owner 3 and as a starter (`seedDirOf`). It is built, never edited: `npm run
+showcase:build -w @punyts/stateui-mcp` makes it from stateui-mcp's `showcase/examples/`, and `test/seeds.test.ts` here
+requires every catalog component in the demo or showcase seed.
+
 ## Package exports
 - `.`: `COMPONENT_GROUPS`, `CORE_ICON_NAMES` (the icons the components draw: the core pack of the icons org), and the formatting and popover helpers.
 - `./components`: `components`, `componentTokens` and `registerAll()`.
@@ -63,6 +70,7 @@ neither on an event that does not carry its kind (`SUI-ON-NEED`).
 - `./catalog.json`: the component catalog.
 
 - `./functions`: `COMPONENT_FUNCTIONS`, the catalog of the components' functions, for a browser host's `mountApp` (the `.` export reads files, so a browser cannot load it).
+- `./package.json`: the package file, for finding the package's folder and its `seed/`.
 - `./register`: `register(window)` defines every component on the page. StateUI defines elements on the global registry, so `window` must be the page's own; it throws otherwise, and a component that is already defined is skipped.
 
 ## Atoms: `text`, `link`, `divider`, `image`
