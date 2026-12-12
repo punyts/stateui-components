@@ -1,0 +1,6 @@
+<div class="view" role="group" aria-roledescription="slide" aria-label="{{ $._label === '' ? null : $._label }}">
+    <div class="holder" if="{{ $.slide }}" inert="{{ $.raised ? '' : null }}">
+        <sui-node state=".slide"></sui-node>
+    </div>
+    <div class="empty" if="{{ !$.slide }}">{{ $._empty }}</div>
+</div>

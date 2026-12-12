@@ -1,5 +1,5 @@
 import { userEvent } from 'vitest/browser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 
 const root = (element: Element): ShadowRoot => element.shadowRoot as ShadowRoot;
@@ -175,6 +175,50 @@ describe('panel in Chromium', () => {
         expect(region[2]?.top).toBeGreaterThan(region[0]?.top ?? 0);
         expect((adhoc[1]?.left ?? 0) - (adhoc[0]?.left ?? 0)).toBeCloseTo(100, 0);
         expect((adhoc[2]?.top ?? 0) - (adhoc[0]?.top ?? 0)).toBeCloseTo(40, 0);
+    });
+
+    it('should put the children of a row in the order their placement gives, and follow a change of it', async () => {
+        // Arrange
+        const mounted = mountComponent('panel', {
+            layout: { type: 'row' },
+            children: { a: text('A', { placement: { order: 2 } }), b: text('B', { placement: { order: 1 } }), c: text('C') }
+        });
+        const lefts = (): number[] => all(mounted.element, '.body > sui-node > ui-text').map((item) => box(item).left);
+        const before = lefts();
+
+        // Act
+        mounted.store.set('$.app.children.c.placement', { order: 3 });
+        await vi.waitFor(() => expect(lefts()[2]).toBeGreaterThan(lefts()[0] ?? 0));
+        const after = lefts();
+
+        // Assert
+        expect(before[2]).toBeLessThan(before[1] ?? 0);
+        expect(before[1]).toBeLessThan(before[0] ?? 0);
+        expect(after[1]).toBeLessThan(after[0] ?? 0);
+        expect(after[0]).toBeLessThan(after[2] ?? 0);
+    });
+
+    it('should write the width and height inside its padding and follow a resize', async () => {
+        // Arrange
+        const mounted = mountComponent('panel', { padding: 'sm', overflow: 'scroll', children: { a: text('A') } });
+        const element = mounted.element as HTMLElement;
+        element.style.display = 'block';
+        element.style.inlineSize = '400px';
+        element.style.blockSize = '300px';
+        const inner = part(mounted.element, '.panel') as HTMLElement;
+        await vi.waitFor(() => expect(mounted.store.get('$.app.width')).toBeGreaterThan(0));
+        const first = { width: mounted.store.get('$.app.width'), height: mounted.store.get('$.app.height') };
+        const style = getComputedStyle(inner);
+        const expected = Math.round(inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+
+        // Act
+        element.style.inlineSize = '250px';
+        await vi.waitFor(() => expect(mounted.store.get('$.app.width')).toBeLessThan(first.width as number));
+
+        // Assert
+        expect(first.width).toBe(expected);
+        expect(first.height).toBeGreaterThan(0);
+        expect((first.width as number) - (mounted.store.get('$.app.width') as number)).toBeCloseTo(150, -1);
     });
 
     it('should render nested panels with their own layouts', () => {

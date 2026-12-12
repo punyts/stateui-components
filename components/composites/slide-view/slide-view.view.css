@@ -1,0 +1,45 @@
+/* The slide takes the width it is given and keeps the deck's proportions (--sui-deck-ratio, which the slide reads) */
+:host {
+    display: block;
+    min-inline-size: 0;
+    --sui-deck-ratio: 1.7778;
+}
+
+:host([aspect="4:3"]) {
+    --sui-deck-ratio: 1.3333;
+}
+
+:host([aspect="16:10"]) {
+    --sui-deck-ratio: 1.6;
+}
+
+.holder {
+    overflow: hidden;
+    border-radius: var(--ui-radius-md);
+    box-shadow: var(--ui-elevation-raised-shadow);
+}
+
+:host([raised]) .holder {
+    box-shadow: var(--ui-elevation-overlay-shadow);
+}
+
+/* An accent other than the theme's recolours the slide */
+:host([accent=one]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-1); }
+:host([accent=two]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-2); }
+:host([accent=three]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-3); }
+:host([accent=four]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-4); }
+:host([accent=five]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-6); }
+
+.empty {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: var(--sui-deck-ratio);
+    color: var(--ui-preview-ink);
+    background: var(--ui-preview-empty);
+    border: var(--ui-border-width-thin) dashed var(--ui-preview-edge);
+    border-radius: var(--ui-radius-md);
+    font-family: var(--ui-text-label-family);
+    font-size: var(--ui-text-label-size);
+}

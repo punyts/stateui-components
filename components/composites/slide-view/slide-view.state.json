@@ -1,0 +1,20 @@
+{
+    "summary": "One slide of a deck drawn by its path elsewhere, such as the shown, previous or next slide in a presenter view",
+    "category": "content",
+    "tokenGroup": "preview",
+    "package": "extended",
+    "purposes": ["show the next slide of a deck beside the current one", "preview the previous slide in a presenter view", "draw the shown slide of a deck in a layout of its own", "show the start or end of a deck where there is no slide"],
+    "tokens": {
+        "empty": "{color.surface.base}",
+        "ink": "{color.text.muted}",
+        "edge": "{color.border.strong}"
+    },
+    "properties": {
+        "slide": { "type": "node", "description": "The slide to draw, usually linked to a deck's shownSlide, precedingSlide or followingSlide; none shows _empty" },
+        "aspect": { "type": "string", "values": ["16:9", "4:3", "16:10"], "default": "16:9", "reflect": true, "description": "The proportions the slide is drawn at, usually linked to the deck's aspect" },
+        "accent": { "type": "string", "values": ["theme", "one", "two", "three", "four", "five"], "default": "theme", "reflect": true, "description": "The accent of the slide, usually linked to the deck's accent: the theme's, or one of the theme's first chart colours" },
+        "raised": { "type": "boolean", "default": false, "reflect": true, "description": "Lifts the slide off the page with a larger shadow, as for the previous and next slides beside the shown one" },
+        "_label": { "type": "string", "kind": "content", "default": "" },
+        "_empty": { "type": "string", "kind": "content", "default": "" }
+    }
+}
