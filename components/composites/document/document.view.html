@@ -1,3 +1,6 @@
+<div class="toolbar" if="{{ $.toolbar }}">
+    <sui-node state=".toolbar"></sui-node>
+</div>
 <section class="document" role="document" aria-label="{{ $._title === '' ? null : $._title }}">
     <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}"></sui-node>
 </section>

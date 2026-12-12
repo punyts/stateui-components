@@ -29,7 +29,7 @@ function hexOf(color: string, fallback: string): string {
 }
 
 /**
- * A paged document. Its children are `page`s (anything else is drawn between them and left out of the numbering), on
+ * A paged document. Its children are `page`s, on
  * a desk, each the paper's proportions: `size`, `orientation` and `margins` apply to all of them. The document numbers
  * them, writing each page's `position`, `count` and `section`, so a footer on a page shows "Page 3 of 8" by linking
  * `#page.position` and `#page.count`; it numbers each `heading` (1, 1.1, 1.1.1) and each `figure`, figures and tables

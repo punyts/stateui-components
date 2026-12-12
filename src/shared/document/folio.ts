@@ -210,6 +210,7 @@ export async function folioOf(input: FolioInput): Promise<FolioDocument> {
     const plainFirst = first !== undefined && !isNode(first['header']) && !isNode(first['footer']) && (header !== undefined || footer !== undefined);
     const size = text(input.node['paper']);
     const margins = text(input.node['margins']);
+    const fontSize = text(input.node['fontSize']);
     return {
         title: input.title,
         size: size === 'a4' || size === 'legal' ? size : 'letter',
@@ -219,6 +220,7 @@ export async function folioOf(input: FolioInput): Promise<FolioDocument> {
         ...(footer === undefined ? {} : { footer }),
         ...(watermark === undefined ? {} : { watermark }),
         differentFirst: plainFirst,
+        points: fontSize === 'small' ? 10 : fontSize === 'large' ? 12 : 11,
         fonts: input.fonts,
         colors: input.colors,
         blocks

@@ -21,7 +21,7 @@
     background: var(--ui-page-paper);
     box-shadow: var(--ui-elevation-raised-shadow);
     font-family: var(--ui-text-body-family);
-    font-size: calc(var(--sui-page-inch) * 11 / 72);
+    font-size: calc(var(--sui-page-inch) * var(--sui-doc-points, 11) / 72);
     line-height: var(--ui-text-body-leading);
     /* the theme's sizes for what the page holds, in em of its body size */
     --ui-text-display-size: 2.6em;
@@ -40,6 +40,10 @@
     --ui-size-icon-sm: 0.9em;
     --ui-size-icon-md: 1.2em;
     --ui-size-icon-lg: 1.8em;
+    /* rows of lists and tables are control heights: a line of body text and its room, so they scale with the page */
+    --ui-size-control-sm: 2em;
+    --ui-size-control-md: 2.4em;
+    --ui-size-control-lg: 3em;
 }
 
 /* The paper's own height, which content taller than it runs past: then a dashed line marks where the paper ends */

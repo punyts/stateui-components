@@ -4,6 +4,13 @@
 - **The component showcase's seed ships here.** `seed/` (owner 3, moved from statenet's `seed/3`) and its vectors
   `seed.embeddings.json` are in the package, with `./package.json` exported so statenet finds them. Built by
   stateui-mcp's `showcase:build`. Test: `test/seeds.test.ts` reads it here.
+- **A document's `font`, `fontSize` and `toolbar`.** `font` sets every page's text in one of the theme's families
+  (`theme`, `heading`, `body`, `code`) and `fontSize` its body size (10, 11 or 12 points), which the Word export
+  follows. The `toolbar` slot sits above the pages, sticky on wider screens and left out of printing; its controls
+  link to `#doc.font`, `#doc.fontSize` and `#doc.margins`. Breaking: a document's children are `page`s only.
+  Test: `test/composites/document.browser.test.ts`.
+- **Fix: list and table rows on a page scale with the paper.** A page sets the control heights in em; at the theme's
+  pixel heights a page of contents ran past its paper. Test: `test/composites/document.browser.test.ts`.
 - **Fix: a `text` fills placeholders whose values are linked one by one.** `values: { "<-page": "#page.position" }`
   left `filled` empty, because a linked key is not an own key of the object; the controller now reads each placeholder
   by its path. Test: `test/composites/document.browser.test.ts`.

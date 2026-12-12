@@ -34,6 +34,39 @@
     --sui-doc-tall: 8.5;
 }
 
+/* The typeface and body size of every page; a page sets its text in points of its paper (--sui-doc-points). The host
+   reads the family from the theme around it, and the pages inside take it for every role, so the two never cycle */
+:host([font=heading]) {
+    --sui-doc-family: var(--ui-text-title-family);
+}
+
+:host([font=body]) {
+    --sui-doc-family: var(--ui-text-body-family);
+}
+
+:host([font=code]) {
+    --sui-doc-family: var(--ui-text-code-family);
+}
+
+:host([font=heading]) .document,
+:host([font=body]) .document,
+:host([font=code]) .document {
+    --ui-text-display-family: var(--sui-doc-family);
+    --ui-text-title-family: var(--sui-doc-family);
+    --ui-text-heading-family: var(--sui-doc-family);
+    --ui-text-body-family: var(--sui-doc-family);
+    --ui-text-label-family: var(--sui-doc-family);
+    --ui-text-caption-family: var(--sui-doc-family);
+}
+
+:host([font-size=small]) {
+    --sui-doc-points: 10;
+}
+
+:host([font-size=large]) {
+    --sui-doc-points: 12;
+}
+
 :host([margins=narrow]) {
     --sui-doc-top: 0.5;
     --sui-doc-side: 0.5;
@@ -41,6 +74,15 @@
 
 :host([margins=wide]) {
     --sui-doc-side: 1.5;
+}
+
+/* The toolbar stays above the pages as they scroll, on the desk */
+.toolbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding: var(--ui-space-gap-sm) var(--ui-document-gap);
+    background: var(--ui-document-desk);
 }
 
 /* The pages lie on a desk, one under another, each as wide as its paper (six rem to the inch) or the room there is */
@@ -59,6 +101,12 @@
 }
 
 @container (width < 30rem) {
+    /* On a phone the toolbar takes too much of the screen to stay: it scrolls away with the first page */
+    .toolbar {
+        position: static;
+        padding-inline: var(--ui-space-gap-sm);
+    }
+
     .document {
         padding: var(--ui-space-gap-sm) 0;
         gap: var(--ui-space-gap-sm);
@@ -66,6 +114,10 @@
 }
 
 @media print {
+    .toolbar {
+        display: none;
+    }
+
     .document {
         display: block;
         padding: 0;

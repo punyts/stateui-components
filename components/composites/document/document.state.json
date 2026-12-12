@@ -1,6 +1,7 @@
 {
     "summary": "A paged document: pages of one paper size, numbered, with an outline, printing and an export to Word",
     "category": "content",
+    "childComponents": ["page"],
     "package": "extended",
     "purposes": ["write a report or paper as pages", "print a document one page per sheet", "export a document to Word", "number the headings, figures and tables of a document", "lay out a letter or memo on paper"],
     "events": ["exported"],
@@ -13,6 +14,9 @@
         "paper": { "type": "string", "values": ["letter", "a4", "legal"], "default": "letter", "reflect": true, "description": "The paper size of every page: letter, a4 or legal" },
         "orientation": { "type": "string", "values": ["portrait", "landscape"], "default": "portrait", "reflect": true, "description": "How every page is turned: portrait (tall) or landscape (wide)" },
         "margins": { "type": "string", "values": ["normal", "narrow", "wide"], "default": "normal", "reflect": true, "description": "The space around each page's text: normal (an inch), narrow (half an inch) or wide (an inch and a half at the sides)" },
+        "font": { "type": "string", "values": ["theme", "heading", "body", "code"], "default": "theme", "reflect": true, "description": "The typeface of every page's text: the theme's own per role, or one of the theme's families for all of it: heading (its title family), body or code" },
+        "fontSize": { "type": "string", "values": ["small", "medium", "large"], "default": "medium", "reflect": true, "description": "The body text size of every page: small (10 points), medium (11) or large (12); headings scale with it" },
+        "toolbar": { "type": "node", "description": "A node above the pages, left out of printing and the export: controls linked to #doc.font, #doc.fontSize and #doc.margins, buttons sending print and export to #doc" },
         "count": { "type": "number", "default": 0, "runtime": true, "exposed": true, "description": "Set by the component: how many pages there are" },
         "outline": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each heading, numbered figure and numbered table in order, keyed e1, e2…, as { kind, level, number, text, label, page }; a list linked to it is a table of contents" },
         "exporting": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while an export is being written" },

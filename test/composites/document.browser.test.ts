@@ -67,6 +67,25 @@ describe('document in Chromium', () => {
         const pages = Array.from(mounted.element.shadowRoot?.querySelectorAll('ui-page') ?? []);
         expect(shadowText(pages[1]?.shadowRoot?.querySelector('.footer ui-text'))).toBe('Page 2 of 2');
     });
+    it('should set every page in the font and size it is given and draw its toolbar above the pages', async () => {
+        // Arrange
+        const toolbar = { component: 'button', _title: 'Print', on: { press: { command: 'print', target: '#doc' } } };
+        const mounted = mountComponent('document', { '@id': 'doc', children, toolbar, font: 'code', fontSize: 'large' });
+
+        // Act
+        (mounted.element as HTMLElement).style.inlineSize = '60rem';
+        await settle();
+        const root = mounted.element.shadowRoot;
+        const first = root?.querySelector('ui-page');
+        const body = first?.shadowRoot?.querySelector('.page');
+        const style = body === null || body === undefined ? undefined : getComputedStyle(body);
+        const paper = first?.shadowRoot?.querySelector('.page')?.getBoundingClientRect().width ?? 0;
+
+        // Assert
+        expect(root?.querySelector('.toolbar ui-button')).not.toBeNull();
+        expect(style?.fontFamily).toContain('monospace');
+        expect(Number.parseFloat(style?.fontSize ?? '0')).toBeCloseTo((paper / 8.5) * 12 / 72, 1);
+    });
 
     it('should export a Word package and raise exported with its name', async () => {
         // Arrange
