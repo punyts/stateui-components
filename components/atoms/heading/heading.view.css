@@ -1,0 +1,30 @@
+:host {
+    display: block;
+}
+
+.heading {
+    margin: 0;
+    color: var(--ui-color-text-base);
+    font-family: var(--ui-text-heading-family);
+    font-size: var(--ui-text-heading-size);
+    font-weight: var(--ui-text-heading-weight);
+    line-height: var(--ui-text-heading-leading);
+    overflow-wrap: anywhere;
+    break-after: avoid;
+}
+
+h1.heading {
+    color: var(--ui-heading-accent);
+    font-family: var(--ui-text-title-family);
+    font-size: var(--ui-text-title-size);
+    line-height: var(--ui-text-title-leading);
+}
+
+h3.heading {
+    font-size: var(--ui-text-body-size);
+}
+
+.number {
+    margin-inline-end: 0.6em;
+    font-variant-numeric: tabular-nums;
+}

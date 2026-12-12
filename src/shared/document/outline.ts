@@ -7,7 +7,7 @@ export interface OutlineEntry {
     level: number;
     number: string;
     text: string;
-    /** The number and the text as a contents list shows them: `1.2  Bell's theorem`, `Figure 3. The CHSH test` */
+    /** The number and the text as a contents list shows them: `1.2 Bell's theorem`, `Figure 3. The CHSH test` */
     label: string;
     page: number;
 }
@@ -82,7 +82,7 @@ export function outlineOf(children: unknown, childrenPath: string): Outline {
                 }
                 outline.numbers.push({ path, number });
                 const words = text(node['_text']);
-                const label = number === '' ? words : `${number}  ${words}`;
+                const label = number === '' ? words : `${number} ${words}`;
                 if (level === 1 && first === '') first = label;
                 if (level === 1) section = label;
                 entry += 1;

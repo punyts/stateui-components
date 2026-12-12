@@ -27,21 +27,21 @@ describe('outlineOf', () => {
         // Assert
         expect(outline.pages).toEqual([
             { path: '$.app.children.cover', position: 1, section: '' },
-            { path: '$.app.children.one', position: 2, section: '1  Basics' },
-            { path: '$.app.children.two', position: 3, section: '1  Basics' },
+            { path: '$.app.children.one', position: 2, section: '1 Basics' },
+            { path: '$.app.children.two', position: 3, section: '1 Basics' },
             { path: '$.app.children.three', position: 4, section: 'Applications' }
         ]);
         expect(outline.numbers.map((entry) => entry.number)).toEqual(['1', '1.1', '1', '1.2', '1', '1.2.1', '2', '2', '']);
         expect(Object.keys(outline.entries)).toEqual(['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9']);
         expect(Object.values(outline.entries).map((entry) => [entry.kind, entry.label, entry.page])).toEqual([
-            ['heading', '1  Basics', 2],
-            ['heading', '1.1  States', 2],
+            ['heading', '1 Basics', 2],
+            ['heading', '1.1 States', 2],
             ['figure', 'Figure 1. A pair', 2],
-            ['heading', '1.2  Spin', 2],
+            ['heading', '1.2 Spin', 2],
             ['table', 'Table 1. Bounds', 3],
-            ['heading', '1.2.1  Detail', 3],
+            ['heading', '1.2.1 Detail', 3],
             ['figure', 'Figure 2', 3],
-            ['heading', '2  Uses', 4],
+            ['heading', '2 Uses', 4],
             ['heading', 'Aside', 4]
         ]);
     });

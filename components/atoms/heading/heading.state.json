@@ -1,0 +1,15 @@
+{
+    "summary": "A numbered heading of a document, level 1 to 3, listed in its table of contents",
+    "category": "content",
+    "package": "extended",
+    "purposes": ["number the chapters and sections of a document", "write a chapter title in a report", "start a section that a table of contents lists"],
+    "tokens": {
+        "accent": "{color.accent.base}"
+    },
+    "properties": {
+        "_text": { "type": "string", "kind": "content", "default": "Heading" },
+        "level": { "type": "integer", "validators": { "range": { "min": 1, "max": 3 } }, "default": 1, "reflect": true, "description": "The heading's level: 1 a chapter, 2 a section, 3 a subsection; it is written as h1, h2 or h3" },
+        "numbered": { "type": "boolean", "default": true, "description": "Gives the heading an outline number (1, 1.1, 1.1.1) in its document" },
+        "number": { "type": "string", "default": "", "runtime": true, "description": "Set by the document: the heading's outline number; empty when it is not numbered or outside a document" }
+    }
+}

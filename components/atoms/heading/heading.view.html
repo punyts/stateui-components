@@ -1,0 +1,3 @@
+<h1 if="{{ $.level !== 2 &amp;&amp; $.level !== 3 }}" class="heading"><span class="number" if="{{ $.number !== '' }}">{{ $.number }}</span><span>{{ $._text }}</span></h1>
+<h2 ifelse="{{ $.level === 2 }}" class="heading"><span class="number" if="{{ $.number !== '' }}">{{ $.number }}</span><span>{{ $._text }}</span></h2>
+<h3 else="" class="heading"><span class="number" if="{{ $.number !== '' }}">{{ $.number }}</span><span>{{ $._text }}</span></h3>

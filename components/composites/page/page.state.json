@@ -1,0 +1,24 @@
+{
+    "summary": "One page of a document: a sheet with margins, a running header and footer, a watermark and its text",
+    "category": "content",
+    "package": "extended",
+    "purposes": ["lay out one page of a document", "put a running header and footer on a page", "lay a DRAFT watermark behind a page", "wrap text around a figure on a page"],
+    "layout": true,
+    "tokens": {
+        "paper": "{color.surface.base}",
+        "ink": "{color.text.base}",
+        "watermark": "{color.text.muted}",
+        "edge": "{color.border.strong}"
+    },
+    "properties": {
+        "header": { "type": "node", "description": "A node in the top margin, such as a row of the document's title and the section linked to #page.section" },
+        "footer": { "type": "node", "description": "A node in the bottom margin, such as a text 'Page {page} of {count}' whose values link #page.position and #page.count" },
+        "watermark": { "type": "node", "description": "A node laid faint and diagonal across the page behind its text, usually a text such as DRAFT with textRole display" },
+        "position": { "type": "number", "default": 0, "runtime": true, "exposed": true, "description": "Set by the document: the page's number, from 1; 0 outside a document" },
+        "count": { "type": "number", "default": 0, "runtime": true, "exposed": true, "description": "Set by the document: how many pages it has" },
+        "section": { "type": "string", "default": "", "runtime": true, "exposed": true, "description": "Set by the document: _section, else the first level-1 heading on the page with its number, else the last one before it" },
+        "overflowing": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when the page's content is taller than its paper; a dashed line marks where the paper ends" },
+        "_section": { "type": "string", "kind": "content", "default": "" },
+        "_label": { "type": "string", "kind": "content", "default": "Page {page} of {count}" }
+    }
+}

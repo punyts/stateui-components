@@ -1,0 +1,9 @@
+<figure class="figure">
+    <div class="content" if="{{ $.content }}">
+        <sui-node state=".content"></sui-node>
+    </div>
+    <figcaption class="caption" if="{{ tagOf($.label, $._figure, $._table, $.number) !== '' || $._caption !== '' }}">
+        <span class="tag" if="{{ tagOf($.label, $._figure, $._table, $.number) !== '' }}">{{ tagOf($.label, $._figure, $._table, $.number) }}</span>
+        <span class="words">{{ $._caption }}</span>
+    </figcaption>
+</figure>

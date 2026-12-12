@@ -1,0 +1,147 @@
+/* A page is its own width container. The paper's inches come from the document (--sui-doc-*), letter with an inch of
+   margin outside one; every length is a share of the page's width (cqi), and the sizes it gives what it holds are in
+   em of its body size, 11 points on the paper, so a page scales whole: as a thumbnail, on a laptop and in print */
+:host {
+    display: block;
+    container-type: inline-size;
+    --sui-page-inches: var(--sui-doc-inches, 8.5);
+    --sui-page-tall: var(--sui-doc-tall, 11);
+    --sui-page-inch: calc(100cqi / var(--sui-page-inches));
+    --sui-page-height: calc(var(--sui-page-inch) * var(--sui-page-tall));
+    --sui-page-top: calc(var(--sui-page-inch) * var(--sui-doc-top, 1));
+    --sui-page-side: calc(var(--sui-page-inch) * var(--sui-doc-side, 1));
+}
+
+.page {
+    position: relative;
+    box-sizing: border-box;
+    min-block-size: var(--sui-page-height);
+    padding: var(--sui-page-top) var(--sui-page-side);
+    color: var(--ui-page-ink);
+    background: var(--ui-page-paper);
+    box-shadow: var(--ui-elevation-raised-shadow);
+    font-family: var(--ui-text-body-family);
+    font-size: calc(var(--sui-page-inch) * 11 / 72);
+    line-height: var(--ui-text-body-leading);
+    /* the theme's sizes for what the page holds, in em of its body size */
+    --ui-text-display-size: 2.6em;
+    --ui-text-title-size: 1.75em;
+    --ui-text-heading-size: 1.3em;
+    --ui-text-body-size: 1em;
+    --ui-text-label-size: 0.9em;
+    --ui-text-caption-size: 0.82em;
+    --ui-text-code-size: 0.85em;
+    --ui-space-gap-sm: 0.35em;
+    --ui-space-gap-md: 0.75em;
+    --ui-space-gap-lg: 1.25em;
+    --ui-space-inset-sm: 0.5em;
+    --ui-space-inset-md: 0.8em;
+    --ui-space-inset-lg: 1.25em;
+    --ui-size-icon-sm: 0.9em;
+    --ui-size-icon-md: 1.2em;
+    --ui-size-icon-lg: 1.8em;
+}
+
+/* The paper's own height, which content taller than it runs past: then a dashed line marks where the paper ends */
+.paper {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: var(--sui-page-height);
+    pointer-events: none;
+}
+
+.page[data-overflowing] .paper {
+    border-block-end: 1px dashed var(--ui-page-edge);
+}
+
+/* The running header and footer sit in the top and bottom margins, half an inch from the paper's edge */
+.header,
+.footer {
+    position: absolute;
+    inset-inline: var(--sui-page-side);
+    z-index: 1;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-text-caption-size);
+}
+
+.header {
+    inset-block-start: calc(var(--sui-page-inch) * 0.45);
+}
+
+.footer {
+    inset-block-end: calc(var(--sui-page-inch) * 0.45);
+}
+
+/* The body is a stacking context over the watermark: a figure behind the text is drawn under the text, over the mark */
+.body {
+    position: relative;
+    z-index: 1;
+}
+
+/* The watermark lies across the middle of the paper, turned and faint, never in the way of a press */
+.watermark {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: var(--sui-page-height);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    --ui-text-display-size: 7em;
+    --ui-color-text-base: var(--ui-page-watermark);
+    --ui-color-text-muted: var(--ui-page-watermark);
+}
+
+.watermark > sui-node > * {
+    rotate: -45deg;
+    opacity: 0.16;
+    white-space: nowrap;
+}
+
+/* On a phone a page drops its paper: its text reflows at the screen's own size, with the header above it and the
+   footer under it */
+@container (width < 30rem) {
+    .page {
+        min-block-size: 0;
+        padding: var(--ui-space-inset-md);
+        font-size: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: var(--ui-space-gap-md);
+    }
+
+    .paper {
+        display: none;
+    }
+
+    .header,
+    .footer {
+        position: static;
+    }
+
+    .header {
+        order: -1;
+    }
+
+    .watermark {
+        block-size: 100%;
+        --ui-text-display-size: 3.5em;
+    }
+}
+
+@media print {
+    :host {
+        break-after: page;
+    }
+
+    .page {
+        box-shadow: none;
+        min-block-size: var(--sui-page-height);
+        block-size: var(--sui-page-height);
+        overflow: hidden;
+    }
+
+    .paper {
+        display: none;
+    }
+}

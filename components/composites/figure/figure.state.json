@@ -1,0 +1,23 @@
+{
+    "summary": "A picture, drawing, chart or table with a numbered caption, inline or with text wrapped around it",
+    "category": "content",
+    "package": "extended",
+    "purposes": ["number and caption a figure in a document", "wrap text around a picture", "caption a table as Table 1", "float a chart beside a paragraph"],
+    "tokens": {
+        "caption": "{color.text.muted}"
+    },
+    "properties": {
+        "content": { "type": "node", "description": "What the figure shows: an image, a drawing, a chart or a table" },
+        "label": { "type": "string", "values": ["figure", "table"], "default": "figure", "reflect": true, "description": "What the figure is counted as: figures and tables are numbered apart, and a table's caption sits above it" },
+        "numbered": { "type": "boolean", "default": true, "description": "Numbers the figure in its document and starts the caption with Figure n or Table n" },
+        "wrap": { "type": "string", "values": ["inline", "square", "tight", "behind", "front"], "default": "inline", "reflect": true, "description": "How the text around it goes: inline (above and below), square (around its box), tight (along its shape), behind (over it) or front (under it); every wrap is inline below a width of 30rem" },
+        "side": { "type": "string", "values": ["start", "end"], "default": "end", "reflect": true, "description": "The edge a wrapped figure keeps to: start or end" },
+        "width": { "type": "string", "values": ["25%", "33%", "50%", "100%"], "default": "100%", "reflect": true, "description": "Its width as a share of the text's width" },
+        "distance": { "type": "string", "values": ["sm", "md", "lg"], "default": "md", "reflect": true, "description": "The room between a wrapped figure and the text around it, a space.gap step" },
+        "shape": { "type": "string", "values": ["box", "ellipse", "circle"], "default": "box", "reflect": true, "description": "The outline the text follows with wrap tight" },
+        "number": { "type": "string", "default": "", "runtime": true, "description": "Set by the document: the figure's number among its figures or tables; empty when it is not numbered or outside a document" },
+        "_caption": { "type": "string", "kind": "content", "default": "" },
+        "_figure": { "type": "string", "kind": "content", "default": "Figure {number}" },
+        "_table": { "type": "string", "kind": "content", "default": "Table {number}" }
+    }
+}

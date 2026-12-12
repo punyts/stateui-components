@@ -10,12 +10,12 @@
     --sui-doc-side: 1;
 }
 
-:host([size=a4]) {
+:host([paper=a4]) {
     --sui-doc-inches: 8.27;
     --sui-doc-tall: 11.69;
 }
 
-:host([size=legal]) {
+:host([paper=legal]) {
     --sui-doc-tall: 14;
 }
 
@@ -24,12 +24,12 @@
     --sui-doc-tall: 8.5;
 }
 
-:host([orientation=landscape][size=a4]) {
+:host([orientation=landscape][paper=a4]) {
     --sui-doc-inches: 11.69;
     --sui-doc-tall: 8.27;
 }
 
-:host([orientation=landscape][size=legal]) {
+:host([orientation=landscape][paper=legal]) {
     --sui-doc-inches: 14;
     --sui-doc-tall: 8.5;
 }

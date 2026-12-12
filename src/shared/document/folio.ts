@@ -208,7 +208,7 @@ export async function folioOf(input: FolioInput): Promise<FolioDocument> {
     }
     const [, first] = pages[0] ?? [];
     const plainFirst = first !== undefined && !isNode(first['header']) && !isNode(first['footer']) && (header !== undefined || footer !== undefined);
-    const size = text(input.node['size']);
+    const size = text(input.node['paper']);
     const margins = text(input.node['margins']);
     return {
         title: input.title,

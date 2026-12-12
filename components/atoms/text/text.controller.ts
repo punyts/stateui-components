@@ -11,8 +11,15 @@ import { fillText, isPluralForms, textPlaceholders } from '@punyts/stateui-app';
 export default function controller({ store, basePath }: ControllerContext) {
     const refresh = (): void => {
         const text = store.get<unknown>(`${basePath}._text`);
-        const values = store.get<unknown>(`${basePath}.values`);
-        const some = typeof values === 'object' && values !== null && Object.keys(values).length > 0;
+        // each placeholder is read by its path: a value linked by node reference is not an own key of the object
+        const names = isPluralForms(text) || typeof text === 'string' ? textPlaceholders(text).map((placeholder) => placeholder.name) : [];
+        if (isPluralForms(text) && !names.includes('count')) names.push('count');
+        const values: Record<string, unknown> = {};
+        for (const name of names) {
+            const value = store.get<unknown>(`${basePath}.values.${name}`);
+            if (value !== undefined) values[name] = value;
+        }
+        const some = Object.keys(values).length > 0;
         const locale = typeof store.get<unknown>('$.locale') === 'string' ? store.get<string>('$.locale') : undefined;
         let filled = '';
         if (isPluralForms(text)) filled = fillText(text, values, locale);

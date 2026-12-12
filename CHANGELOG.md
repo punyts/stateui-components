@@ -1,6 +1,19 @@
 # Changelog
 
 ## Unreleased
+- **Fix: a `text` fills placeholders whose values are linked one by one.** `values: { "<-page": "#page.position" }`
+  left `filled` empty, because a linked key is not an own key of the object; the controller now reads each placeholder
+  by its path. Test: `test/composites/document.browser.test.ts`.
+- **Documents: `document`, `page`, `figure` and `heading`.** A `document` of `page`s on one paper (`paper`,
+  `orientation`, `margins`) numbers its pages, headings and figures and exposes its `outline`, which a `list` shows as
+  a table of contents; `print` prints one page per sheet and `export` saves a Word file written by
+  `@punyts/stateui-folio`, raising `exported`. A `page` scales its text with its width, holds `header`, `footer` and
+  `watermark` slots that reach it as `#page`, sets `overflowing` when its text is taller than its paper and reflows
+  below 30rem. A `figure` captions and numbers its content and wraps text around it (`wrap` inline, square, tight,
+  behind, front; `side`, `width`, `distance`, `shape`). The components bundle's measure is 404,829 bytes. Tests:
+  `src/shared/document/outline.test.ts`, `test/composites/document.browser.test.ts`, `test/composites/page.browser.test.ts`,
+  `test/composites/figure.browser.test.ts`, `test/atoms/heading.browser.test.ts`, `test/catalog.test.ts`,
+  `test/bundleSize.test.ts`.
 - **`connector` joins two shapes of a drawing.** A new shape atom (paint and interaction, the `connect` event):
   `from` and `to` (a key path or a point), `fromAnchor` and `toAnchor`, `route`, `waypoints`, `start` and `end`
   marks, `labelAt`. `drawGroup` gains `anchors` and `arrange` and holds connectors, as do the drawing and a

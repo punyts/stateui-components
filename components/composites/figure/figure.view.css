@@ -1,0 +1,111 @@
+:host {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    --sui-figure-distance: var(--ui-space-gap-md);
+}
+
+:host([width="25%"]) { inline-size: 25%; }
+:host([width="33%"]) { inline-size: 33.333%; }
+:host([width="50%"]) { inline-size: 50%; }
+:host([distance=sm]) { --sui-figure-distance: var(--ui-space-gap-sm); }
+:host([distance=lg]) { --sui-figure-distance: var(--ui-space-gap-lg); }
+
+.figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-gap-sm);
+    margin: 0;
+}
+
+/* A table's caption sits above it, a figure's below, as in a word processor */
+:host([label=table]) .caption {
+    order: -1;
+}
+
+.caption {
+    color: var(--ui-figure-caption);
+    font-size: var(--ui-text-caption-size);
+    font-style: italic;
+    line-height: var(--ui-text-body-leading);
+    text-align: center;
+}
+
+:host([label=table]) .caption {
+    text-align: start;
+}
+
+.tag {
+    font-style: normal;
+    font-weight: 600;
+}
+
+.tag:not(:last-child)::after {
+    content: ".";
+    margin-inline-end: 0.35em;
+}
+
+.words:empty {
+    display: none;
+}
+
+/* Inline: on its own line, in the middle */
+:host([wrap=inline]) {
+    margin-inline: auto;
+}
+
+/* Square and tight: the figure floats to its side and the text after it runs around it */
+:host([wrap=square]),
+:host([wrap=tight]) {
+    float: inline-end;
+    margin-inline-start: var(--sui-figure-distance);
+    margin-block-end: var(--sui-figure-distance);
+}
+
+:host([wrap=square][side=start]),
+:host([wrap=tight][side=start]) {
+    float: inline-start;
+    margin-inline: 0 var(--sui-figure-distance);
+}
+
+:host([wrap=tight][shape=ellipse]) {
+    shape-outside: ellipse();
+    shape-margin: var(--sui-figure-distance);
+}
+
+:host([wrap=tight][shape=circle]) {
+    shape-outside: circle();
+    shape-margin: var(--sui-figure-distance);
+}
+
+/* Behind and front: the figure floats to its side but takes no room, so the text runs over or under it */
+:host([wrap=behind]),
+:host([wrap=front]) {
+    float: inline-end;
+    shape-outside: inset(50%);
+}
+
+:host([wrap=behind][side=start]),
+:host([wrap=front][side=start]) {
+    float: inline-start;
+}
+
+:host([wrap=front]) {
+    position: relative;
+    z-index: 2;
+}
+
+:host([wrap=behind]) {
+    opacity: 0.35;
+}
+
+/* With too little room for text beside it, every figure is inline */
+@container (width < 30rem) {
+    :host {
+        float: none !important;
+        inline-size: 100% !important;
+        margin-inline: 0 !important;
+        shape-outside: none !important;
+        opacity: 1 !important;
+    }
+}

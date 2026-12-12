@@ -89,7 +89,7 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     /** While printing, the page's paper and no margin of the browser's own: a sheet in the document's head */
     const beforePrint = (): void => {
-        const size = PAPER[text(read('size'))] ?? PAPER['letter'];
+        const size = PAPER[text(read('paper'))] ?? PAPER['letter'];
         const sheet = document.createElement('style');
         sheet.setAttribute(PRINT_SHEET, '');
         sheet.textContent = `@page { size: ${size} ${read('orientation') === 'landscape' ? 'landscape' : 'portrait'}; margin: 0; }`;
