@@ -51,7 +51,7 @@ describe('document in Chromium', () => {
         expect(outline[3]?.label).toBe('Figure 2. A picture');
     });
 
-    it('should renumber when a page is removed', async () => {
+    it('should renumber pages and their footers when a page is removed', async () => {
         // Arrange
         const mounted = mountComponent('document', { children });
         await settle();
@@ -64,6 +64,8 @@ describe('document in Chromium', () => {
         expect(mounted.store.get('$.app.count')).toBe(2);
         expect(mounted.store.get('$.app.children.third.position')).toBe(2);
         expect(mounted.store.get('$.app.children.third.children.heading.number')).toBe('2');
+        const pages = Array.from(mounted.element.shadowRoot?.querySelectorAll('ui-page') ?? []);
+        expect(shadowText(pages[1]?.shadowRoot?.querySelector('.footer ui-text'))).toBe('Page 2 of 2');
     });
 
     it('should export a Word package and raise exported with its name', async () => {
