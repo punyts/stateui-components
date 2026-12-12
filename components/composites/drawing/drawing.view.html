@@ -1,4 +1,4 @@
-<div class="drawing" role="img" aria-labelledby="title" aria-describedby="{{ $._description !== '' ? 'description' : null }}">
+<div class="drawing" role="img" style="{{ $.fit === 'width' &amp;&amp; $.viewBox ? 'block-size: auto; aspect-ratio: ' + $.viewBox.width + ' / ' + $.viewBox.height : null }}" aria-labelledby="title" aria-describedby="{{ $._description !== '' ? 'description' : null }}">
     <span class="title" id="title">{{ $._title }}</span>
     <span class="description" id="description">{{ $._description }}</span>
     <div class="surface"></div>

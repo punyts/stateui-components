@@ -83,7 +83,7 @@ describe('the drawing and the 2D shapes in the catalog', () => {
         expect(entry.own).toEqual(['renderer', 'viewBox', 'fit', 'passThrough', 'paints', 'snap', '_title', '_description']);
         expect(entry.commands).toEqual(['arrange']);
         expect(entry.shape.properties.renderer?.default).toBe('svg');
-        expect(entry.shape.properties.fit?.values).toEqual(['contain', 'cover', 'stretch']);
+        expect(entry.shape.properties.fit?.values).toEqual(['contain', 'cover', 'stretch', 'width']);
         expect(Object.keys(entry.shape.properties.viewBox?.validators.fields ?? {})).toEqual(['x', 'y', 'width', 'height']);
         expect(entry.shape.childComponents).toEqual([...Object.keys(SHAPES), 'connector']);
         expect((entry.tokens ?? []).map((token) => token.path)).toEqual(['drawing.background', 'drawing.height']);

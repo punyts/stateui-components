@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **A drawing can follow its width at its viewBox's shape.** `fit: "width"` with a viewBox sets the drawing's
+  `aspect-ratio` to the viewBox's and its height to auto, in place of the `height` token, so a drawing on a phone has
+  no empty bands above and below. Test: `test/composites/drawing-view.browser.test.ts` ("should span its width at its
+  viewBox's aspect ratio with fit width…").
 - **The component showcase's seed ships here.** `seed/` (owner 3, moved from statenet's `seed/3`) and its vectors
   `seed.embeddings.json` are in the package, with `./package.json` exported so statenet finds them. Built by
   stateui-mcp's `showcase:build`. Test: `test/seeds.test.ts` reads it here.

@@ -42,6 +42,28 @@ describe('drawing view (the skeleton of G1.3) in Chromium', () => {
         expect(surface(mounted.element).dataset['renderer']).toBe('canvas');
     });
 
+    it('should span its width at its viewBox\'s aspect ratio with fit width, and keep the height token otherwise', async () => {
+        // Arrange
+        const mounted = mountComponent('drawing', { fit: 'width', viewBox: { x: 0, y: 0, width: 400, height: 100 } });
+        const element = mounted.element as HTMLElement;
+        element.style.inlineSize = '600px';
+        element.style.setProperty('--ui-drawing-height', '300px');
+        await settle();
+        const auto = host(element).getBoundingClientRect().height;
+
+        // Act
+        mounted.store.set('$.app.viewBox', { x: 0, y: 0, width: 300, height: 300 });
+        await settle();
+        const square = host(element).getBoundingClientRect().height;
+        mounted.store.set('$.app.fit', 'contain');
+        await settle();
+
+        // Assert
+        expect(auto).toBe(150);
+        expect(square).toBe(600);
+        expect(host(element).getBoundingClientRect().height).toBe(300);
+    });
+
     it('should show the German title', async () => {
         // Arrange
         const mounted = mountComponent('drawing', {}, { locale: 'de' });

@@ -12,6 +12,7 @@
     position: relative;
     box-sizing: border-box;
     inline-size: 100%;
+    /* fit width: the view's inline style sets block-size auto and the viewBox's aspect ratio */
     block-size: var(--ui-drawing-height);
     background: var(--ui-drawing-background);
 }
