@@ -365,7 +365,6 @@ describe('slideDeck in Chromium', () => {
         // Act
         part(mounted.element, '.looks .theme[data-theme=sand]').click();
         part(mounted.element, '.looks .mode[data-mode=dark]').click();
-        
         part(mounted.element, '.looks .swatch[data-accent=three]').click();
 
         // Assert
@@ -376,5 +375,29 @@ describe('slideDeck in Chromium', () => {
         expect(mounted.store.get('$.app.accent')).toBe('three');
         expect(part(mounted.element, '.deck').dataset['accent']).toBe('three');
         expect(pressed('.looks .swatch')).toEqual(['three']);
+    });
+
+    it('should keep the style panel beside the previous slide while it fits and move it under the slides when it does not', async () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck, themes: { sea: { _label: 'Sea' }, sand: { _label: 'Sand' } } });
+        const element = mounted.element as HTMLElement;
+        element.style.blockSize = '900px';
+        element.style.inlineSize = '1600px';
+        command(mounted.element, 'show', 'presenter');
+        await vi.waitFor(() => expect(mounted.store.get('$.app.lookBelow')).toBe(false));
+        const beside = part(mounted.element, '.looks').getBoundingClientRect();
+        const slide = part(mounted.element, '.end.first').getBoundingClientRect();
+
+        // Act
+        element.style.inlineSize = '640px';
+        await vi.waitFor(() => expect(mounted.store.get('$.app.lookBelow')).toBe(true));
+        const below = part(mounted.element, '.looks').getBoundingClientRect();
+        const moved = part(mounted.element, '.end.first').getBoundingClientRect();
+
+        // Assert
+        expect(beside.left).toBeGreaterThanOrEqual(slide.right);
+        expect(beside.bottom).toBeLessThanOrEqual(slide.bottom + 0.5);
+        expect(below.top).toBeGreaterThanOrEqual(moved.bottom);
+        expect(below.width).toBeCloseTo(beside.width, 0);
     });
 });

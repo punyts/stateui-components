@@ -14,7 +14,8 @@
             <span class="caption">{{ $._nextTitle }}</span>
         </div>
         <span class="end last" if="{{ $.view === 'presenter' &amp;&amp; $.following === '' }}">{{ $._end }}</span>
-        <div class="looks" role="group" aria-label="{{ $._lookTitle }}" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}">
+        <span class="room" aria-hidden="true" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}"></span>
+        <div class="looks" role="group" aria-label="{{ $._lookTitle }}" data-below="{{ $.lookBelow ? '' : null }}" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}">
             <h2 class="caption">{{ $._lookTitle }}</h2>
             <div class="look" role="group" aria-label="{{ $._themeTitle }}" if="{{ hasThemes($.themes) }}">
                 <span class="label">{{ $._themeTitle }}</span>

@@ -273,6 +273,51 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(looks, copyLook);
 
     /**
+     * The style panel stays beside the previous slide while it fits in the room there: the width .room is given and
+     * the slide's height. Sizes come from a ResizeObserver and lookBelow is written one frame later, outside the
+     * observer's callback. The panel's size does not depend on where it is, so the move cannot flip it back
+     */
+    const sizes = new Map<Element, { width: number; height: number }>();
+    const SIZED = ['.looks', '.room', '.frame[data-role=previous]', '.end.first'];
+    let fitFrame = 0;
+    let watchFrame = 0;
+    const fit = (): void => {
+        fitFrame = 0;
+        const root = element.shadowRoot;
+        const panel = root?.querySelector('.looks');
+        const room = root?.querySelector('.room');
+        const own = panel ? sizes.get(panel) : undefined;
+        const space = room ? sizes.get(room) : undefined;
+        if (own === undefined || space === undefined) return;
+        const slides = SIZED.slice(2).map((selector) => root?.querySelector(selector));
+        const height = Math.max(0, ...slides.map((slide) => (slide ? (sizes.get(slide)?.height ?? 0) : 0)));
+        write(`${basePath}.lookBelow`, own.width > space.width || own.height > height);
+    };
+    const resized = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+            const box = entry.borderBoxSize[0];
+            if (box !== undefined) sizes.set(entry.target, { width: box.inlineSize, height: box.blockSize });
+        }
+        if (fitFrame === 0) fitFrame = requestAnimationFrame(fit);
+    });
+    /** The panel, the room and the previous slide come and go with the view, so they are observed anew after a change */
+    const watchLooks = (): void => {
+        watchFrame = 0;
+        resized.disconnect();
+        sizes.clear();
+        for (const selector of SIZED) {
+            const target = element.shadowRoot?.querySelector(selector);
+            if (target) resized.observe(target);
+        }
+    };
+    const rewatch = (): void => {
+        if (watchFrame === 0) watchFrame = requestAnimationFrame(watchLooks);
+    };
+    const placed = [`${basePath}.view`, `${basePath}.editableLook`, `${basePath}.preceding`];
+    rewatch();
+    store.on(placed, rewatch);
+
+    /**
      * Shows a slide at a step: the step first, so the slide never shows with the step of the one before. Both writes
      * are made in one task, which state-sync sends and applies as one batch, so another window sees them together
      */
@@ -537,6 +582,10 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off(watched, sync);
             store.off(played, copyClip);
             store.off(looks, copyLook);
+            store.off(placed, rewatch);
+            resized.disconnect();
+            cancelAnimationFrame(fitFrame);
+            cancelAnimationFrame(watchFrame);
             element.removeEventListener('narrated', onNarrated);
             document.removeEventListener('keydown', onKey);
             document.removeEventListener('fullscreenchange', onFullscreenChange);

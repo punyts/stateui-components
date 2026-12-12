@@ -11,6 +11,7 @@
         "backdrop": "{color.surface.sunken}",
         "panel": "{color.surface.base}",
         "progress": "{color.accent.base}",
+        "accent": "{color.accent.base}",
         "current": "{color.accent.base}",
         "pressed": { "fill": "{color.accent.base}", "text": "{color.accent.on}" },
         "gap": "{space.gap.md}"
@@ -53,6 +54,7 @@
         "autoplay": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: true while narration is not manual; the presenter view's checkbox turns narration to manual and back" },
         "narratable": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: whether the slide shown has a narration node" },
         "themeName": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the app's active theme, which the style panel marks" },
+        "lookBelow": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: true when the style panel does not fit beside the previous slide, which moves it under the slides" },
         "mode": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the app's active mode (light, dark, contrast or system), which the style panel marks" },
         "clipReady": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: true when the shown slide has a narration clip, which shows its play button and time in the bar" },
         "clipPlaying": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: true while the shown slide's narration plays" },
