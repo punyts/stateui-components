@@ -248,9 +248,11 @@
 
 /*
  * The style panel fills the room between the previous slide and the next: the theme, the mode and the accent of the
- * slides. An accent colours the slides only, from the theme's own chart colours
+ * slides. An accent colours the slides only, from the theme's own chart colours. With room enough, each label sits
+ * beside its choices; on a tall or narrow stage the panel takes its own row under the slides, its groups side by side
  */
 .looks {
+    container: looks / inline-size;
     grid-area: previous;
     justify-self: end;
     display: flex;
@@ -277,6 +279,79 @@
     flex: 0 0 100%;
     color: var(--ui-color-text-muted);
     font-size: var(--ui-text-caption-size);
+}
+
+@container looks (inline-size >= 11rem) {
+    .look .label {
+        flex: 0 0 auto;
+        min-inline-size: 3.75rem;
+    }
+}
+
+/* On a short stage the panel is as tall as a small slide: its controls shrink and its heading is read, not shown */
+@container (block-size < 48rem) {
+    .looks,
+    .look {
+        gap: calc(var(--ui-space-gap-sm) / 2);
+    }
+
+    .looks > .caption {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .choice {
+        block-size: calc(var(--ui-size-control-sm) * 0.8);
+        padding-inline: calc(var(--ui-space-inset-sm) * 0.75);
+        font-size: var(--ui-text-caption-size);
+    }
+
+    .swatch {
+        inline-size: calc(var(--ui-size-control-sm) * 0.8);
+        block-size: calc(var(--ui-size-control-sm) * 0.8);
+    }
+
+    /* Too narrow for labels beside the choices: the groups keep their names for screen readers, the choices say the rest */
+    @container looks (inline-size < 11rem) {
+        .look .label {
+            display: none;
+        }
+    }
+}
+
+@container (aspect-ratio < 1.1) or (inline-size < 40rem) {
+    .looks {
+        grid-area: auto;
+        grid-row: 5;
+        grid-column: 1 / -1;
+        justify-self: stretch;
+        flex-flow: row wrap;
+        align-items: start;
+        column-gap: calc(var(--ui-deck-gap) * 2);
+        inline-size: auto;
+        block-size: auto;
+        min-block-size: 0;
+        overflow: visible;
+        padding-inline: 0;
+    }
+
+    .looks > .caption {
+        flex: 0 0 100%;
+    }
+
+    .look {
+        flex: 0 1 auto;
+        max-inline-size: 100%;
+    }
+
+    .look .label {
+        flex: 0 0 100%;
+        min-inline-size: 0;
+    }
 }
 
 .choice {
