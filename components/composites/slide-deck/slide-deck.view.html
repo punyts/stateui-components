@@ -15,7 +15,8 @@
         </div>
         <span class="end last" if="{{ $.view === 'presenter' &amp;&amp; $.following === '' }}">{{ $._end }}</span>
         <span class="room" aria-hidden="true" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}"></span>
-        <div class="looks" role="group" aria-label="{{ $._lookTitle }}" data-below="{{ $.lookBelow ? '' : null }}" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}">
+        <div class="place" data-below="{{ $.lookBelow ? '' : null }}" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}">
+        <div class="looks" role="group" aria-label="{{ $._lookTitle }}">
             <h2 class="caption">{{ $._lookTitle }}</h2>
             <div class="look" role="group" aria-label="{{ $._themeTitle }}" if="{{ hasThemes($.themes) }}">
                 <span class="label">{{ $._themeTitle }}</span>
@@ -36,6 +37,7 @@
                 <button class="swatch" type="button" data-accent="four" aria-label="{{ $._accentTitle + ' 4' }}" aria-pressed="{{ $.accent === 'four' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
                 <button class="swatch" type="button" data-accent="five" aria-label="{{ $._accentTitle + ' 5' }}" aria-pressed="{{ $.accent === 'five' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
             </div>
+        </div>
         </div>
         <div class="notes" if="{{ $.view === 'presenter' }}">
             <h2 class="caption">{{ $._notesTitle }}</h2>
