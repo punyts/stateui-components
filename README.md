@@ -736,4 +736,4 @@ Both test configs build the fixture library and `components/` into `.test-build/
 Build `@punyts/state`, `@punyts/expression`, `@punyts/stateui` and `@punyts/stateui-app` first.
 
 ## License
-MIT
+Apache-2.0. See `LICENSE`.

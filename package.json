@@ -51,7 +51,7 @@
     },
     "keywords": [],
     "author": "",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "dependencies": {
         "@punyts/core": "^1.0.0",
         "@punyts/stateui": "^0.2.0",
