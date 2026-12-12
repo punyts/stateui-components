@@ -2,8 +2,8 @@ import { report } from '@punyts/core';
 import { applyLinks, disposeLinks, resolveRowLinks, runtimePath } from '@punyts/stateui-app/core';
 import type { Link, Node } from '@punyts/stateui-app/core';
 import type { ControllerContext } from '@punyts/stateui';
-import { fitScale, layoutTree, settleRoom } from '../shared/diagram/layoutTree.js';
-import type { LayoutTreeOptions, RoomHistory, TreeLinkIn, TreeNodeIn } from '../shared/diagram/layoutTree.js';
+import { fitScale, layoutTree, settleRoom } from '@punyts/stateui-2d/diagram/layoutTree.js';
+import type { LayoutTreeOptions, RoomHistory, TreeLinkIn, TreeNodeIn } from '@punyts/stateui-2d/diagram/layoutTree.js';
 import { removeLinked } from '../shared/records/slotPool.js';
 import { isUnrendered } from '../shared/records/viewport.js';
 
@@ -67,7 +67,7 @@ const textOf = (value: unknown): string => (typeof value === 'string' ? value : 
 
 /**
  * A tree of cards laid out by the component's own function, `layoutTree` (`$.components.treeDiagram.functions.layoutTree`,
- * in `src/shared/diagram/layoutTree.ts`). Each record of `nodes` (an array, or an object keyed by id) is drawn with the
+ * in `stateui-2d/src/diagram/layoutTree.ts`). Each record of `nodes` (an array, or an object keyed by id) is drawn with the
  * consumer's `card` template (a row template: `$row` is the record), or a label-and-note card without one. The cards
  * live in the runtime map `cards`, each with its template copy at `cards.<name>.node.main` and that copy's `row` linked to
  * the record, so the template's `$row` links and its `on` commands reach the record as a list row's do. The cards are

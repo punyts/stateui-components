@@ -1,6 +1,7 @@
 import type { JsonValue } from '@punyts/stateui-app/core';
-import { isMediaRecord, MAX_FILE_SIZE, mediaErrorCode } from '../field/files.js';
+import { isMediaRecord, MAX_FILE_SIZE } from '../field/files.js';
 import type { MediaRecord, Uploaded } from '../field/files.js';
+import { mediaErrorCode } from '@punyts/stateui-app/core';
 
 // The scene3d's GLB export (docs/design/stateui-3d-glb-export.md): when `exportRequest` changes to a value that is set
 // and differs from `exported.request`, the drawn scene is written as a GLB, uploaded to `exported.file` through the

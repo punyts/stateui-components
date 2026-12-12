@@ -3,7 +3,7 @@ import { validateDocument } from '@punyts/stateui-app/core';
 import type { JsonValue } from '@punyts/stateui-app/core';
 import type { Catalog } from '@punyts/stateui-app/build';
 import catalogJson from '../../.test-build/real/components/catalog.json';
-import { PAINT_TOOLS } from '../../src/shared/paint/strokes.js';
+import { PAINT_TOOLS } from '@punyts/stateui-2d/paint/strokes.js';
 
 const catalog = catalogJson as unknown as Catalog;
 

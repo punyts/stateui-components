@@ -19,7 +19,11 @@ export const PREBUNDLED_PACKAGES = [
     '@punyts/state-sync',
     '@punyts/stateui',
     '@punyts/stateui-app',
-    '@punyts/stateui-app/core'
+    '@punyts/stateui-app/core',
+    '@punyts/stateui-game',
+    // Each module of the 2D library, imported by its subpath (`@punyts/stateui-2d/drawing/render.js`). Vite expands the
+    // glob from the files of the `./*.js` export, so stateui-2d must be built first: unbuilt, only its root is pre-bundled
+    '@punyts/stateui-2d/**/*.js'
 ];
 
 /**

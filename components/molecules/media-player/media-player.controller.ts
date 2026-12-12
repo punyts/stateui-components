@@ -3,7 +3,7 @@ import { inlineBytes, isMediaRecord, mediaUrlOf, openMediaWindow } from '../shar
 import type { MediaRecord } from '../shared/field/files.js';
 import { MsePlayer, canPlayThroughMse } from '../shared/media/mse.js';
 import { captionTracks, formatTime, mediaSource } from '../shared/media/media.js';
-import { pictureSource } from '../shared/raster/source.js';
+import { pictureSource } from '@punyts/stateui-2d/raster/source.js';
 
 interface CommandHost {
     commands?: Record<string, () => void>;

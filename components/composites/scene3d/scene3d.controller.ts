@@ -3,18 +3,17 @@ import type { ControllerContext } from '@punyts/stateui';
 import { buildError } from '@punyts/stateui-app';
 import { publishLive } from '@punyts/stateui-app/live';
 import type { JsonValue } from '@punyts/stateui-app/core';
-import { resolveColor } from '../shared/drawing/paint.js';
+import { resolveColor } from '@punyts/stateui-2d/drawing/paint.js';
 import { readMedia, uploadMedia } from '../shared/field/files.js';
-import { isReducedMotion } from '../shared/drawing/scheduler.js';
+import { isReducedMotion } from '@punyts/stateui-2d/drawing/scheduler.js';
 import { requestScene3dChunk } from '../shared/scene3d/load.js';
 import { Repeat3dFeeder } from '../shared/scene3d/repeat.js';
-import { keyName, readSceneKeys, takenKey } from '../shared/scene3d/keys.js';
+import { SceneLoop, keyName, readSceneKeys, takenKey } from '@punyts/stateui-game';
 import { MeshHistory, historyKey } from '../shared/scene3d/history.js';
 import { runEditRequests } from '../shared/scene3d/editRequest.js';
 import { SceneExport } from '../shared/scene3d/glbExport.js';
 import { SceneRecording } from '../shared/scene3d/recording.js';
-import { SceneLoop } from '../shared/play/loop.js';
-import type { PlayContact, Vec3 } from '../shared/play/play.js';
+import type { PlayContact, Vec3 } from '@punyts/stateui-game';
 import type { Load3dFailure, Scene3dChunk } from '../shared/scene3d/load.js';
 import { asChunkFile, isScene3dError, readScene3dTree, recordPathOf } from '../shared/scene3d/tree.js';
 import type { ColorResolver, Scene3d, Scene3dIssue, Scene3dSettings, Scene3dStatus } from '../shared/scene3d/tree.js';
@@ -159,7 +158,7 @@ const THEME_PATHS = ['$.theme.active', '$.theme.active.$all'];
  *
  * The game loop (docs/design/stateui-game-loop.md): while `play.running` is true, the nodes with a `body` (a `mesh`,
  * `group3d` or `model`) move by their `velocity`, the keys held on their `control` and `play.gravity` (`SceneLoop` of
- * `src/shared/play/`, stepping 60 times a second on the animation frame while something moves). The scene draws each
+ * `stateui-game/src/`, stepping 60 times a second on the animation frame while something moves). The scene draws each
  * frame's positions; the store hears of a body only at a contact, when it comes to rest and when the game stops. A
  * contact raises `contact` with `detail: { shape, key, with, repeat?, side }` on each of the two bodies (one for a side
  * of its `bounds`; `repeat` names the other's `repeat3d` when it is a copy), after both bodies' `position` and
@@ -191,7 +190,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const recordWatched = [`${basePath}.recordRequest`, `${basePath}.recordRequest.$all`];
 
     /** The game loop of `play` and the nodes' `body` (docs/design/stateui-game-loop.md) */
-    const loop = new SceneLoop({
+    const loop = new SceneLoop<Scene3dTree>({
         write: (path, value) => {
             // A copy's velocity with no $row link has nowhere to go; its game value lives in the scene until it stops
             if (repeats.writesNowhere(path)) return false;

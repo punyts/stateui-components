@@ -1,25 +1,25 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
-import { buildScene } from '../shared/chart/chart.js';
+import { buildScene } from '@punyts/stateui-2d/chart/chart.js';
 import { formatOnce, readCategories, readEntries, readSeries, readValues } from '../shared/chart/data.js';
-import { interactiveMarks, primitivePath, sceneToTree } from '../shared/chart/drawingTree.js';
-import { createChartMotion } from '../shared/chart/motion.js';
-import type { ChartMotion } from '../shared/chart/motion.js';
-import { POINT_KEYS, pointAfter, tabStop } from '../shared/chart/navigate.js';
-import { CHART_TYPES, px, seriesClass } from '../shared/chart/scene.js';
-import type { ChartInput, ChartType, Point, Primitive, Sector } from '../shared/chart/scene.js';
-import type { ViewBox } from '../shared/drawing/geometry.js';
-import { createDrawingRenderer, drawingIssueError, isRendererKind } from '../shared/drawing/render.js';
-import type { DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent } from '../shared/drawing/render.js';
-import type { CanvasDrawingRenderer } from '../shared/drawing/canvasRenderer.js';
-import { createScheduler, isReducedMotion } from '../shared/drawing/scheduler.js';
-import type { Scheduler } from '../shared/drawing/scheduler.js';
-import type { ShapeTree } from '../shared/drawing/tree.js';
-import { styleReader, timingOf } from '../shared/drawing/transition.js';
-import '../shared/drawing/canvasRenderer.js';
-import '../shared/drawing/svgRenderer.js';
-import { createDataTable, tableModel } from '../shared/chart/table.js';
-import type { DataTable } from '../shared/chart/table.js';
+import { interactiveMarks, primitivePath, sceneToTree } from '@punyts/stateui-2d/chart/drawingTree.js';
+import { createChartMotion } from '@punyts/stateui-2d/chart/motion.js';
+import type { ChartMotion } from '@punyts/stateui-2d/chart/motion.js';
+import { POINT_KEYS, pointAfter, tabStop } from '@punyts/stateui-2d/chart/navigate.js';
+import { CHART_TYPES, px, seriesClass } from '@punyts/stateui-2d/chart/scene.js';
+import type { ChartInput, ChartType, Point, Primitive, Sector } from '@punyts/stateui-2d/chart/scene.js';
+import type { ViewBox } from '@punyts/stateui-2d/drawing/geometry.js';
+import { createDrawingRenderer, drawingIssueError, isRendererKind } from '@punyts/stateui-2d/drawing/render.js';
+import type { DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent } from '@punyts/stateui-2d/drawing/render.js';
+import type { CanvasDrawingRenderer } from '@punyts/stateui-2d/drawing/canvasRenderer.js';
+import { createScheduler, isReducedMotion } from '@punyts/stateui-2d/drawing/scheduler.js';
+import type { Scheduler } from '@punyts/stateui-2d/drawing/scheduler.js';
+import type { ShapeTree } from '@punyts/stateui-2d/drawing/tree.js';
+import { styleReader, timingOf } from '@punyts/stateui-2d/drawing/transition.js';
+import '@punyts/stateui-2d/drawing/canvasRenderer.js';
+import '@punyts/stateui-2d/drawing/svgRenderer.js';
+import { createDataTable, tableModel } from '@punyts/stateui-2d/chart/table.js';
+import type { DataTable } from '@punyts/stateui-2d/chart/table.js';
 import { createPopover } from '../shared/popover/popover.js';
 import type { PopoverHandle } from '../shared/popover/popover.js';
 import { formatValue } from '../shared/format/format.js';
@@ -50,7 +50,7 @@ interface LegendItem {
  * plot (the template parser makes every element HTML, so an `svg` in the view would not draw). The controller gives
  * that `svg` `role="group"`, labels it by `_title` and describes it by `_description`; the renderer writes only its
  * own attributes there, among them the `viewBox`, which the chart gives it as `0 0 <width> <height>`. The size comes
- * from a `ResizeObserver` on the plot; scales, ticks and marks come from `src/shared/chart/` (`scale.ts`,
+ * from a `ResizeObserver` on the plot; scales, ticks and marks come from `stateui-2d/src/chart/` (`scale.ts`,
  * `geometry.ts`, `donut.ts`), and labels from the shared formatter for `$.locale`. Series colours are the tokens
  * `color.data.categorical.1` to `8` in key order, written by the tree as paint; a donut colours its slices.
  *
@@ -86,7 +86,7 @@ interface LegendItem {
  *
  * With `transition` (`{ duration, easing }`, G2.4b of the graphics epic 2) a change of the records tweens the marks'
  * geometry (bar boxes, line and area points, slice angles) from where they are on screen to the new values, through
- * the shared scheduler of G1.8 (`createChartMotion` of `src/shared/chart/motion.ts`), in either renderer; a change
+ * the shared scheduler of G1.8 (`createChartMotion` of `stateui-2d/src/chart/motion.ts`), in either renderer; a change
  * during a tween starts from the current geometry. Axes, ticks and gridlines are drawn at once. Any other redraw (the
  * series, `type`, `stacked`, the hidden series, a resize, a new renderer) jumps. With reduced motion
  * (`--ui-motion-duration-base` at 0, read on mount and after a theme switch) the marks jump and no frame is asked

@@ -1,10 +1,10 @@
 import { report } from '@punyts/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createCanvasRenderer } from '../../src/shared/drawing/canvasRenderer.js';
-import { createDrawingRenderer } from '../../src/shared/drawing/render.js';
-import type { DrawingRendererOptions } from '../../src/shared/drawing/render.js';
-import '../../src/shared/drawing/svgRenderer.js';
-import type { ShapeTree } from '../../src/shared/drawing/tree.js';
+import { createCanvasRenderer } from '@punyts/stateui-2d/drawing/canvasRenderer.js';
+import { createDrawingRenderer } from '@punyts/stateui-2d/drawing/render.js';
+import type { DrawingRendererOptions } from '@punyts/stateui-2d/drawing/render.js';
+import '@punyts/stateui-2d/drawing/svgRenderer.js';
+import type { ShapeTree } from '@punyts/stateui-2d/drawing/tree.js';
 import { medianMs } from '../harness/medianMs.js';
 import { mountComponent } from '../harness/mountComponent.js';
 import type { MountedComponent, MountOptions, NodeState } from '../harness/createMountComponent.js';

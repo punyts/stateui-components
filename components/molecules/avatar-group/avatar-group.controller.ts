@@ -1,6 +1,6 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { initialsOf } from '../shared/avatar/initials.js';
-import { pictureSource } from '../shared/raster/source.js';
+import { pictureSource } from '@punyts/stateui-2d/raster/source.js';
 
 /** One avatar the view draws: the person's name (its accessible name), the initials and the picture, if any */
 interface Shown {

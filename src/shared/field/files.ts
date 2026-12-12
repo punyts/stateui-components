@@ -1,5 +1,5 @@
 import { base64UrlDecode, isByteReference, isImportedTextRecord, isMediaRecord as isRecordOfMedia, segmentIndex, segmentKeys } from '@punyts/stateui-app/core';
-import type { ByteReference, ImportedTextRecord, MediaRecord as CoreMediaRecord } from '@punyts/stateui-app/core';
+import type { ByteReference, ImportedTextRecord, MediaRecord as CoreMediaRecord, StoredMedia } from '@punyts/stateui-app/core';
 
 /**
  * The media types ADR-0017 allows for an app's files, with `model/gltf-binary` (a GLB, G3.7) and audio and video that
@@ -77,20 +77,6 @@ export function isFileRecord(value: unknown): value is FileRecord {
     return isRecordOfMedia(value) || isImportedTextRecord(value);
 }
 
-/** The first characters of a segment's text that `mediaIdentity` takes */
-const IDENTITY_TEXT = 24;
-
-/**
- * A short key that changes when a record is replaced: its size, its segment count and the hash of its first byte
- * reference or the first characters of its first bytes. Caches key on `<path>#<identity>`; it holds no `#`
- */
-export function mediaIdentity(record: MediaRecord): string {
-    const keys = segmentKeys(record.segments);
-    const first = keys.length === 0 ? record.init : record.segments[keys[0] as string]?.bytes;
-    const mark = first === undefined ? '' : typeof first === 'string' ? first.slice(0, IDENTITY_TEXT) : first['@bytes'];
-    return `${record.size}.${keys.length}.${mark}`;
-}
-
 /** The media type without parameters, in lower case */
 export function bareType(mediaType: string): string {
     return (mediaType.split(';')[0] ?? '').trim().toLowerCase();
@@ -161,15 +147,6 @@ export function percentOf(loaded: number, total: number): number {
     return Math.max(0, Math.min(100, Math.floor((loaded / total) * 100)));
 }
 
-/** The codes an upload or a read rejects with (the runtime's `TRANSFER_ERROR_CODES`) */
-export const MEDIA_ERROR_CODES: readonly string[] = ['too_large', 'unsupported_type', 'quota', 'not_found', 'unauthorized', 'refused', 'offline', 'cancelled', 'internal'];
-
-/** The code of a rejected upload or read: the error's own `code` when it is one the runtime names, else `internal` */
-export function mediaErrorCode(error: unknown): string {
-    const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : undefined;
-    return typeof code === 'string' && MEDIA_ERROR_CODES.includes(code) ? code : 'internal';
-}
-
 /** The event that uploads a file through the host's `upload` hook (the dispatcher answers it; unanswered without a hook) */
 export const MEDIA_UPLOAD_EVENT = 'ui-media-upload';
 
@@ -228,22 +205,10 @@ export function openMediaWindow(target: EventTarget, segmentsPath: string, from:
     return window;
 }
 
-/** The types of the app's files that are pictures: what a `paintField` background and a `drawImage` file may be */
-export const IMAGE_FILE_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
-
 /** Reads state by resolved path: the store's `get` */
 export interface StateReader {
     get<T>(path: string): T;
 }
-
-/** A record and its bytes, joined: `init` then the segments in order */
-export interface StoredMedia {
-    readonly record: MediaRecord;
-    readonly data: ArrayBuffer;
-}
-
-/** Reads the record at a resolved state path and its bytes; rejects with an object whose `code` names the failure */
-export type ReadStoredMedia = (path: string, signal: AbortSignal) => Promise<StoredMedia>;
 
 /** The bytes of a value of a record: base64url text decoded; undefined for a reference or text that is not base64url */
 export function bytesOf(value: string | ByteReference | undefined): Uint8Array | undefined {
@@ -385,21 +350,4 @@ export function uploadMedia(target: EventTarget, path: string, file: File, optio
         target.dispatchEvent(new CustomEvent(MEDIA_UPLOAD_EVENT, { detail, bubbles: true, composed: true }));
         if (!answered) reject({ code: 'offline' });
     });
-}
-
-/**
- * Reads a stored picture and decodes it to an `ImageBitmap` (`createImageBitmap` on a `Blob`, which the frame's
- * `img-src` does not govern). Rejects with `{ reason }`: the read's code (`mediaErrorCode`), or `not_an_image` when the
- * bytes do not decode
- */
-export function readImageBitmap(read: ReadStoredMedia, path: string, signal: AbortSignal): Promise<ImageBitmap> {
-    return read(path, signal).then(
-        ({ record, data }) =>
-            createImageBitmap(new Blob([data], { type: record.type })).catch(() => {
-                throw { reason: 'not_an_image' };
-            }),
-        (error: unknown) => {
-            throw { reason: mediaErrorCode(error) };
-        }
-    );
 }

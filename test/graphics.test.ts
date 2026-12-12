@@ -3,7 +3,7 @@ import { convertSvg, drawingOfVector, themeTokenLookup, libraryFromCatalog, vali
 import { formatError } from '@punyts/stateui-app/build';
 import type { Catalog, RootCatalogEntry, ShapeCatalogEntry } from '@punyts/stateui-app/build';
 import catalogJson from '../.test-build/real/components/catalog.json';
-import { SHAPE_PROPERTIES } from '../src/shared/drawing/tree.js';
+import { SHAPE_PROPERTIES } from '@punyts/stateui-2d/drawing/tree.js';
 
 const catalog = catalogJson as unknown as Catalog;
 const hasToken = themeTokenLookup(libraryFromCatalog(catalog));

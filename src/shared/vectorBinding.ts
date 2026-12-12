@@ -1,4 +1,4 @@
-import type { VectorHost, VectorHostOptions } from './drawing/vectorHost.js';
+import type { VectorHost, VectorHostOptions } from './vectorHost.js';
 
 type BindVector = (options: VectorHostOptions) => VectorHost;
 
@@ -6,7 +6,7 @@ let binder: BindVector | undefined;
 const waiting = new Set<() => void>();
 
 /**
- * Installs what draws a component's `vector` property. `shared/drawing/vectorHost` installs it when its module runs,
+ * Installs what draws a component's `vector` property. `shared/vectorHost` installs it when its module runs,
  * which is when the `graphics` runtime package loads, so `image` and `avatar` keep the drawing code out of `core`
  */
 export function provideVectorBinding(bind: BindVector): void {

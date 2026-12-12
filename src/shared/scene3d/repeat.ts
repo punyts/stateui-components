@@ -1,9 +1,9 @@
 import { buildError } from '@punyts/stateui-app/core';
 import type { BuildError, JsonValue } from '@punyts/stateui-app/core';
-import { createRowBinder, targetOf } from '../drawing/rows.js';
-import type { RowBinding } from '../drawing/rows.js';
-import type { ShapeTree } from '../drawing/tree.js';
-import { readBody, readVector } from '../play/play.js';
+import { createRowBinder, targetOf } from '@punyts/stateui-2d/drawing/rows.js';
+import type { RowBinding } from '@punyts/stateui-2d/drawing/rows.js';
+import type { ShapeTree } from '@punyts/stateui-2d/drawing/tree.js';
+import { readBody, readVector } from '@punyts/stateui-game';
 import { NODE3D_PROPERTIES, isNode3dKind } from './tree.js';
 import type { Node3dKind, Scene3dTree } from './tree.js';
 

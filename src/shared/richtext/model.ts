@@ -1,7 +1,8 @@
-import { IMAGE_FILE_TYPES, bareType, isMediaRecord } from '../field/files.js';
+import { bareType, isMediaRecord } from '../field/files.js';
 import type { MediaRecord } from '../field/files.js';
 import { safeHref } from '../markdown/links.js';
 import { orderKeys } from './order.js';
+import { IMAGE_FILE_TYPES } from '@punyts/stateui-app/core';
 
 /**
  * The block value of rich text: a keyed map of blocks, each with a fractional `order` and its text as runs of marked

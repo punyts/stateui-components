@@ -1,5 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { isReducedMotion } from '../shared/drawing/scheduler.js';
+import { isReducedMotion } from '@punyts/stateui-2d/drawing/scheduler.js';
 
 interface CommandHost {
     commands?: Record<string, (value?: unknown) => void>;

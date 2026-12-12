@@ -12,11 +12,11 @@ import {
     isFileRecord,
     mediaTypeOf,
     percentOf,
-    mediaErrorCode,
     typeFromName,
     uploadMedia
 } from '../shared/field/files.js';
 import { CROPPABLE_TYPES, clampZoom, cropRatio, cropRect, croppedName, croppedSize, croppedType } from '../shared/field/crop.js';
+import { mediaErrorCode } from '@punyts/stateui-app/core';
 
 /** One row the view draws: a stored file, or a transfer under way */
 interface Row {

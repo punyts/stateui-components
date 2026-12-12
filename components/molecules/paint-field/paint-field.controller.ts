@@ -2,15 +2,17 @@ import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
 import { MAX_RASTER_SIDE, RASTER_KEYS, buildError, isClearImage, readRasterImage, streamCompressor } from '@punyts/stateui-app';
 import type { BuildError, RasterImage } from '@punyts/stateui-app';
-import { resolveColor } from '../shared/drawing/paint.js';
+import { resolveColor } from '@punyts/stateui-2d/drawing/paint.js';
 import { createField, createWaiters } from '../shared/field/field.js';
-import { IMAGE_FILE_TYPES, isMediaRecord, mediaIdentity, readImageBitmap, readMedia } from '../shared/field/files.js';
-import { createPainter } from '../shared/paint/draw.js';
-import type { Painter } from '../shared/paint/draw.js';
-import { clampBrushSize, clampDimension, clampSizes, containBox } from '../shared/paint/size.js';
-import { isPaintTool } from '../shared/paint/strokes.js';
-import type { PaintTool } from '../shared/paint/strokes.js';
-import { createRasterSync } from '../shared/raster/sync.js';
+import { isMediaRecord, readMedia } from '../shared/field/files.js';
+import { createPainter } from '@punyts/stateui-2d/paint/draw.js';
+import type { Painter } from '@punyts/stateui-2d/paint/draw.js';
+import { clampBrushSize, clampDimension, clampSizes, containBox } from '@punyts/stateui-2d/paint/size.js';
+import { isPaintTool } from '@punyts/stateui-2d/paint/strokes.js';
+import type { PaintTool } from '@punyts/stateui-2d/paint/strokes.js';
+import { createRasterSync } from '@punyts/stateui-2d/raster/sync.js';
+import { IMAGE_FILE_TYPES, mediaIdentity } from '@punyts/stateui-app/core';
+import { readImageBitmap } from '@punyts/stateui-2d/drawing/images.js';
 
 /** The width and height of a painting when the node gives none that can be used */
 const DEFAULT_WIDTH = 480;
@@ -67,7 +69,7 @@ const fill = (template: unknown, value: string): string => (typeof template === 
 
 /**
  * A painting field on the field base: a canvas on which a person paints with a pointer, using the painting engine of
- * `src/shared/paint/` (`createPainter`). The toolbar has a button per entry of `tools` (`brush`, `eraser`, `line`,
+ * `stateui-2d/src/paint/` (`createPainter`). The toolbar has a button per entry of `tools` (`brush`, `eraser`, `line`,
  * `rect`, `ellipse`, `fill`), of `colors` (literals or tokens, the first is the default) and of `sizes`, each with
  * `aria-pressed` for the current `tool`, `color` and `brushSize`, which are writable. The buttons and the commands
  * `undo`, `redo` and `clear` work the stroke log.
@@ -80,7 +82,7 @@ const fill = (template: unknown, value: string): string => (typeof template === 
  * written whole, at `width` by `height` (at most `MAX_RASTER_SIDE`) in `rgba8`. A value that holds an image sets the
  * canvas's size and is decoded onto it when the field mounts. Blocks written from elsewhere (another person) under the
  * same header are decoded and patched in under the strokes, keeping undo and the writes under way; a new header or a
- * reset is decoded onto the canvas again, which starts a new undo history (all in `src/shared/raster/sync.ts`).
+ * reset is decoded onto the canvas again, which starts a new undo history (all in `stateui-2d/src/raster/sync.ts`).
  * `changed` is raised with the keys of the blocks written (`{ blocks: ['r0.c1'] }`), never their pixels. A block that
  * cannot be encoded sets the error `internal`; one that cannot be decoded is reported (`SUI-IMAGE-*`, with the value's
  * state path) and left clear, and the other blocks still load.

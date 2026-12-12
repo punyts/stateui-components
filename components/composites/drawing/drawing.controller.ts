@@ -2,17 +2,17 @@ import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
 import { streamCompressor } from '@punyts/stateui-app';
 import type { JsonValue } from '@punyts/stateui-app/core';
-import { lockUnlinkedCopies } from '../shared/drawing/drag.js';
-import { createDrawingRenderer, drawingIssueError, isRendererKind } from '../shared/drawing/render.js';
-import type { DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent, ShapeMove } from '../shared/drawing/render.js';
-import '../shared/drawing/canvasRenderer.js';
-import '../shared/drawing/svgRenderer.js';
-import '../shared/drawing/vectorHost.js';
-import { expandRepeats, targetOf } from '../shared/drawing/rows.js';
+import { lockUnlinkedCopies } from '@punyts/stateui-2d/drawing/drag.js';
+import { createDrawingRenderer, drawingIssueError, isRendererKind } from '@punyts/stateui-2d/drawing/render.js';
+import type { DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent, ShapeMove } from '@punyts/stateui-2d/drawing/render.js';
+import '@punyts/stateui-2d/drawing/canvasRenderer.js';
+import '@punyts/stateui-2d/drawing/svgRenderer.js';
+import '../shared/vectorHost.js';
+import { expandRepeats, targetOf } from '@punyts/stateui-2d/drawing/rows.js';
 import { readMedia } from '../shared/field/files.js';
-import { isReducedMotion } from '../shared/drawing/scheduler.js';
-import { locateShape, readShapeTree, shapeProperties } from '../shared/drawing/tree.js';
-import type { ShapeTree } from '../shared/drawing/tree.js';
+import { isReducedMotion } from '@punyts/stateui-2d/drawing/scheduler.js';
+import { locateShape, readShapeTree, shapeProperties } from '@punyts/stateui-2d/drawing/tree.js';
+import type { ShapeTree } from '@punyts/stateui-2d/drawing/tree.js';
 
 const rendererOf = (value: unknown): RendererKind => (isRendererKind(value) ? value : 'svg');
 
@@ -27,7 +27,7 @@ const hasInteractive = (shapes: readonly ShapeTree[]): boolean =>
  * The drawing (G1.5 of the graphics epic 1). The view holds the host (`role="img"`, labelled by `_title` and described
  * by `_description` when there is one) and a surface marked with `data-renderer`. The controller reads the shape nodes
  * of `children` into the plain shape tree (`readShapeTree`, links followed through the store) and hands it to the
- * renderer `renderer` names (`createDrawingRenderer`; the SVG renderer is `src/shared/drawing/svgRenderer.ts`), again
+ * renderer `renderer` names (`createDrawingRenderer`; the SVG renderer is `stateui-2d/src/drawing/svgRenderer.ts`), again
  * on every change at or below `children`, `paints`, `viewBox` or `fit`, at most once per microtask. A node that is not a
  * 2D shape, a shape the renderer cannot draw and a colour that resolves to no paint are reported once each
  * (`SUI-RUN-DRAW`, `SUI-STATE-PAINT`, `SUI-STATE-TOKEN`); the other shapes draw. Each `drawRepeat` is bound to its

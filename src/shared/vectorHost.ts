@@ -1,9 +1,9 @@
 import { report } from '@punyts/core';
 import type { Store } from '@punyts/state';
-import type { Fit } from './geometry.js';
-import { drawingIssueError } from './render.js';
-import { createVectorView, hasVectorImage } from './vectorView.js';
-import { provideVectorBinding } from '../vectorBinding.js';
+import type { Fit } from '@punyts/stateui-2d/drawing/geometry.js';
+import { drawingIssueError } from '@punyts/stateui-2d/drawing/render.js';
+import { createVectorView, hasVectorImage } from '@punyts/stateui-2d/drawing/vectorView.js';
+import { provideVectorBinding } from './vectorBinding.js';
 
 /** What a component that shows a `vector` property gives the binding */
 export interface VectorHostOptions {

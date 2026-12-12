@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatOnce, readCategories, readEntries, readKeys, readRows, readSeries, readValues } from './data.js';
-import { withRange } from './scene.js';
+import { withRange } from '@punyts/stateui-2d/chart/scene.js';
 
 describe('readRows', () => {
     it('should read an array as it is and a keyed map in key order', () => {

@@ -8,11 +8,11 @@ import {
     isFileRecord,
     mediaTypeOf,
     percentOf,
-    mediaErrorCode,
     typeFromName,
     uploadMedia
 } from '../shared/field/files.js';
 import type { FileRecord } from '../shared/field/files.js';
+import { mediaErrorCode } from '@punyts/stateui-app/core';
 
 interface Row {
     name: string;

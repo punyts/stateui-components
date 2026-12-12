@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createPainter } from '../../src/shared/paint/draw.ts';
-import type { Painter } from '../../src/shared/paint/draw.ts';
+import { createPainter } from '@punyts/stateui-2d/paint/draw.js';
+import type { Painter } from '@punyts/stateui-2d/paint/draw.js';
 import { medianMsAsync } from '../harness/medianMs.ts';
 
 const WIDTH = 160;

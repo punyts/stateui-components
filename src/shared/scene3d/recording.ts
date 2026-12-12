@@ -1,7 +1,7 @@
 import type { JsonValue } from '@punyts/stateui-app/core';
-import { mediaErrorCode } from '../field/files.js';
 import type { MediaRecord } from '../field/files.js';
 import { exportFileName, requestToken } from './glbExport.js';
+import { mediaErrorCode } from '@punyts/stateui-app/core';
 
 // The scene3d's video recording (docs/design/stateui-mesh-editor.md, V7): when `recordRequest` changes to a value that
 // is set and differs from `recorded.request`, the scene's canvas is recorded for the request's `seconds` as a WebM

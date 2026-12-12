@@ -3,7 +3,7 @@ import { QUERY_DELAY_MS, filterComboOptions, readComboOptions } from '../shared/
 import { createField } from '../shared/field/field.js';
 import { createPopover } from '../shared/popover/popover.js';
 import type { PopoverHandle } from '../shared/popover/popover.js';
-import { IMAGE_FILE_TYPES, MAX_FILE_SIZE, isMediaRecord, mediaTypeOf, percentOf, mediaUrlOf, uploadMedia } from '../shared/field/files.js';
+import { MAX_FILE_SIZE, isMediaRecord, mediaTypeOf, percentOf, mediaUrlOf, uploadMedia } from '../shared/field/files.js';
 import { BLOCK_TYPES, IMAGE_WIDTHS, MARKS, MAX_IMAGES, compareBlocks, isThreadId, newBlockKey, readRichText, textLength } from '../shared/richtext/model.js';
 import type { Block, BlockType, ImageWidth, KeyedBlock, Mark } from '../shared/richtext/model.js';
 import {
@@ -47,6 +47,7 @@ import { createHistory } from '../shared/richtext/history.js';
 import { allowedShapes, htmlToShapes, textToShapes } from '../shared/richtext/paste.js';
 import type { EditKind, HistoryStep } from '../shared/richtext/history.js';
 import type { DeleteUnit } from '../shared/richtext/runs.js';
+import { IMAGE_FILE_TYPES } from '@punyts/stateui-app/core';
 
 interface CommandHost {
     commands?: Record<string, () => void>;

@@ -1,8 +1,8 @@
-import { mediaIdentity } from '../field/files.js';
 import { LIST_TYPES, plainText } from './model.js';
 import type { KeyedBlock, Run } from './model.js';
 import { imageFigure, markedNode, mentionNode, tableElement } from './render.js';
 import type { CellPoint, Point, TextSelection } from './edit.js';
+import { mediaIdentity } from '@punyts/stateui-app/core';
 
 /**
  * The DOM of the rich-text editor: one flat element per block inside the `contenteditable` root, keyed by the block key.

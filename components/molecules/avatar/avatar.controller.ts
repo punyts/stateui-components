@@ -1,7 +1,7 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { initialsOf } from '../shared/avatar/initials.js';
 import { bindVector } from '../shared/vectorBinding.js';
-import { pictureSource } from '../shared/raster/source.js';
+import { pictureSource } from '@punyts/stateui-2d/raster/source.js';
 
 /**
  * Keeps the runtime property `initials` in step with `_name`, so a language switch or a linked name redraws them. The

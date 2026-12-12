@@ -12,8 +12,6 @@ import {
     mediaTypeOf,
     percentOf,
     inlineBytes,
-    mediaErrorCode,
-    mediaIdentity,
     mediaUrlOf,
     readMedia,
     typeFromName,
@@ -142,17 +140,6 @@ describe('file field helpers', () => {
         expect(windowRanges({ ...inline, init: reference(1) })).toEqual([{ from: 's0', count: 1 }]);
     });
 
-    it('should give a record an identity that changes with its bytes and holds no #', () => {
-        // Act
-        const first = mediaIdentity(inline);
-        const other = mediaIdentity({ ...inline, segments: { s0: { at: 0, bytes: reference(1) } } });
-
-        // Assert
-        expect(first).toBe('2.2.AQ');
-        expect(other).toBe(`2.1.${HASH}`);
-        expect(first.includes('#')).toBe(false);
-    });
-
     it('should ask for a URL and an upload by path with the media events', async () => {
         // Arrange
         const seen: Record<string, unknown>[] = [];
@@ -220,14 +207,5 @@ describe('file field helpers', () => {
         expect(percentOf(50, 200)).toBe(25);
         expect(percentOf(5, 0)).toBe(0);
         expect(percentOf(300, 200)).toBe(100);
-    });
-
-    it('should read the code of a rejected upload or read and use internal for anything else', () => {
-        // Assert
-        expect(mediaErrorCode({ code: 'quota' })).toBe('quota');
-        expect(mediaErrorCode({ code: 'refused' })).toBe('refused');
-        expect(mediaErrorCode({ code: 'weird' })).toBe('internal');
-        expect(mediaErrorCode(new Error('x'))).toBe('internal');
-        expect(mediaErrorCode(undefined)).toBe('internal');
     });
 });

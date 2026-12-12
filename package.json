@@ -55,7 +55,9 @@
     "dependencies": {
         "@punyts/core": "^1.0.0",
         "@punyts/stateui": "^0.2.0",
-        "@punyts/stateui-app": "^0.1.0"
+        "@punyts/stateui-2d": "^0.1.0",
+        "@punyts/stateui-app": "^0.1.0",
+        "@punyts/stateui-game": "^0.1.0"
     },
     "devDependencies": {
         "@punyts/state": "^1.2.0",

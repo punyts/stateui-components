@@ -1,6 +1,6 @@
 import type { LogicComputeFunction } from '@punyts/stateui-app/core';
-import { layoutTree } from '../shared/diagram/layoutTree.js';
-import type { LayoutTreeInput } from '../shared/diagram/layoutTree.js';
+import { layoutTree } from '@punyts/stateui-2d/diagram/layoutTree.js';
+import type { LayoutTreeInput } from '@punyts/stateui-2d/diagram/layoutTree.js';
 import type { ComponentFunctions } from './types.js';
 
 /** The GUID of `layoutTree`, kept for its life whatever its path becomes */

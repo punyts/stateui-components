@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 import type { MountedComponent } from '../harness/createMountComponent.js';
-import { parseDuration } from '../../src/shared/drawing/scheduler.js';
+import { parseDuration } from '@punyts/stateui-2d/drawing/scheduler.js';
 import { isScene3dChunk } from '../../src/shared/scene3d/load.js';
 import type { Scene3dChunk } from '../../src/shared/scene3d/load.js';
 

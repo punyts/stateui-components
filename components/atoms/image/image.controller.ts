@@ -2,9 +2,9 @@ import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
 import { streamCompressor } from '@punyts/stateui-app';
 import { bindVector } from '../shared/vectorBinding.js';
-import { pictureSource } from '../shared/raster/source.js';
-import { createRasterView } from '../shared/raster/view.js';
-import type { RasterCanvas } from '../shared/raster/view.js';
+import { pictureSource } from '@punyts/stateui-2d/raster/source.js';
+import { createRasterView } from '@punyts/stateui-2d/raster/view.js';
+import type { RasterCanvas } from '@punyts/stateui-2d/raster/view.js';
 
 /** True for an object with at least one key: `raster: {}` (a link to nothing yet) leaves `src` showing */
 const isRaster = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value) && Object.keys(value).length > 0;

@@ -1,8 +1,8 @@
 import { report } from '@punyts/core';
 import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import '../../src/shared/drawing/canvasRenderer.js';
-import '../../src/shared/drawing/svgRenderer.js';
+import '@punyts/stateui-2d/drawing/canvasRenderer.js';
+import '@punyts/stateui-2d/drawing/svgRenderer.js';
 import { mountComponent } from '../harness/mountComponent.js';
 import type { MountedComponent, MountOptions } from '../harness/createMountComponent.js';
 

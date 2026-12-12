@@ -13,19 +13,22 @@ import { describe, expect, it } from 'vitest';
  * `qrCode` encoder, `lightbox`, `mediaPlayer` and `fileField`'s crop step) did, and to 323,941 when the editor's comments (T6) and
  * images (T7) did, and to 342,419 at statenet-seed.md's stage 3: `appFrame` adds about 2.65 KB, and most of the growth
  * since 323,941 is the 3D play and edit code (`shared/play`, `shared/model`, `scene3d/repeat`) in the eager bundle,
- * proposed to move behind the `scene3d` lazy load, and to 363,431 when the layout sheet gained `shrink`, `basis`, `minWidth`,
+ * proposed to move behind the `scene3d` lazy load (since moved to `@punyts/stateui-game`, which the gate counts), and to 363,431 when the layout sheet gained `shrink`, `basis`, `minWidth`,
  * `maxWidth`, `justify` and `overflow` (copied into each of the six layout components) and nine components the label
  * truncation rules (component-behaviour-vocabulary.md). Component functions add to this
  * bundle, so it has a gate like stateui-3d's chunk: the test fails when it is more than 5% above the measure. A component
- * that needs more raises the measure in the same commit, with the reason
+ * that needs more raises the measure in the same commit, with the reason. The 2D and game libraries the controllers import
+ * (`@punyts/stateui-2d`, `@punyts/stateui-game`) are counted with it; the other punyts libraries are left out
  */
 const MEASURED_GZIP_BYTES = 363_431;
+/** The punyts libraries left out of the measure: all but the 2D and game code, which moved out of this package */
+const EXTERNAL = ['core', 'expression', 'state', 'state-sync', 'stateui', 'stateui-app', 'stateui-3d'].flatMap((name) => [`@punyts/${name}`, `@punyts/${name}/*`]);
 const GZIP_LIMIT = Math.floor(MEASURED_GZIP_BYTES * 1.05);
 
 describe('the components bundle', () => {
     it('should stay under its gzip gate', async () => {
-        // Arrange: the built `register` entry, minified, with the punyts libraries it builds on left out
-        const result = await build({ entryPoints: ['dist/register.js'], bundle: true, minify: true, format: 'esm', write: false, external: ['@punyts/*'], logLevel: 'silent' });
+        // Arrange: the built `register` entry, minified, with the punyts libraries it builds on left out but the 2D and game code
+        const result = await build({ entryPoints: ['dist/register.js'], bundle: true, minify: true, format: 'esm', write: false, external: EXTERNAL, logLevel: 'silent' });
 
         // Act
         const gzipped = gzipSync(result.outputFiles[0]!.contents, { level: 9 }).length;

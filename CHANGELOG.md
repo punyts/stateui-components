@@ -3,6 +3,15 @@
 ## Unreleased
 - **Licensed under Apache-2.0 instead of MIT.** Apache-2.0 is as permissive as MIT and adds a patent grant. Releases
   before this one remain under MIT.
+- **The 2D and game code moved to stateui-2d and stateui-game.** Breaking. `src/shared/drawing/`, `chart/` (all but
+  `data.ts`), `paint/`, `raster/` and `diagram/` are `@punyts/stateui-2d`; `src/shared/play/` and
+  `src/shared/scene3d/keys.ts` are `@punyts/stateui-game`, whose `SceneLoop` the `scene3d` controller runs as
+  `SceneLoop<Scene3dTree>`. The components and their controllers stay here and import those packages module by module;
+  `vectorHost.ts` moved to `src/shared/`. The stored-media helpers of `field/files.ts` (`mediaIdentity`,
+  `mediaErrorCode`, `IMAGE_FILE_TYPES`, `StoredMedia`, `ReadStoredMedia`) are `@punyts/stateui-app/core`, and
+  `readImageBitmap` is `@punyts/stateui-2d/drawing/images.js`. The package no longer exports `createBandScale`,
+  `createLinearScale`, `extentOf`, `niceTicks`, `stack`, `stackExtent` or `layoutTree`: import them from
+  `@punyts/stateui-2d`. The browser tests pre-bundle both packages. Tests: the existing suites, unchanged.
 - **The presenter view has a style panel.** Between the previous and next slides, `slideDeck` offers the themes listed in `themes` (setting `$.theme.active.theme`), the modes light, dark and high contrast (`$.theme.active.mode`) and six accents (`accent`, which syncs: the theme's, or one of its chart colours, applied to the slides only); `editableLook` hides it. The panel is one box that keeps its size: it sits beside the previous slide while it fits there and moves under the slides otherwise (runtime `lookBelow`, measured with a ResizeObserver). On a narrow or portrait stage the notes fall under the current slide, which takes the full width, and the presenter view no longer scrolls sideways. Fix: the slide's `narration` description fits the catalog's 200 characters, and the theme swatch uses the deck token `accent` instead of a tone token. Test: `test/composites/slide-deck.browser.test.ts`. Fix: the bar's narration rules no longer restyle the presenter clock and the notes row. Test: `test/composites/slide-deck.browser.test.ts`.
 - **The deck bar plays the narration.** `slideDeck` shows a play button and the clip's time beside the counter while the shown slide has a clip (`clipReady`, `clipPlaying`, `clipTime`, `_playClip`, `_pauseClip`); `slide` keeps its player mounted but out of sight inside a deck. Tests: `test/composites/slide-deck.browser.test.ts`, `test/composites/slide.browser.test.ts`.
 - **The presenter view lifts the previous and next slides.** They carry `--ui-elevation-overlay-shadow`, a little more than the current slide. Test: none (a look).

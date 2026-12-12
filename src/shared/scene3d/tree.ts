@@ -1,5 +1,6 @@
-import { isMediaRecord, mediaIdentity } from '../field/files.js';
+import { isMediaRecord } from '../field/files.js';
 import type { JsonObject, JsonValue } from '@punyts/stateui-app/core';
+import { mediaIdentity } from '@punyts/stateui-app/core';
 
 /**
  * The plain 3D node tree the renderer of `@punyts/stateui-3d` draws, and its API, declared here by structure: the
