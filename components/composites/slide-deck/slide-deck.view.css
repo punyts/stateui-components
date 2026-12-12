@@ -1,14 +1,14 @@
 /* The deck's proportions, which each slide frame keeps and each slide inside takes (--sui-deck-ratio) */
-/* The deck is a column that fits the height it is given: a layout that gives it less than the window (a header above
-   it) shrinks it, and alone it is the window's height less the bar. The stage is a size container, so the slide is as
-   large as fits in the stage's width and height (cqi, cqb), and the bar stays in view */
+/* The deck is a column of its header, the stage (or the presenter slot) and its footer that fits the height it is
+   given: alone it is the window's height, and a layout that gives it less shrinks it. The stage is a size container,
+   so the slide is as large as fits in the stage's width and height (cqi, cqb) */
 :host {
     display: flex;
     flex-direction: column;
+    block-size: 100dvh;
+    max-block-size: 100%;
     min-block-size: 0;
     --sui-deck-ratio: 1.7778;
-    /* the room the bar and the deck's padding take, so a deck alone is the window's height */
-    --sui-deck-chrome: calc(var(--ui-size-control-sm) + 3 * var(--ui-deck-gap));
     /* the room under the slide in the stage: the progress line and the gap above it */
     --sui-deck-under: calc(0.25rem + var(--ui-deck-gap));
 }
@@ -19,10 +19,6 @@
 
 :host([aspect="16:10"]) {
     --sui-deck-ratio: 1.6;
-}
-
-:host(:not([controls])) {
-    --sui-deck-chrome: calc(2 * var(--ui-deck-gap));
 }
 
 .deck {
@@ -40,6 +36,27 @@
     line-height: var(--ui-text-body-leading);
 }
 
+/* The slots: the header and footer as tall as their nodes, the presenter slot the room the stage had */
+.header,
+.footer {
+    flex: none;
+    min-inline-size: 0;
+}
+
+/* named, so a slideView in it can ask whether the room is narrow */
+.presenter {
+    container: sui-deck-presenter / size;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    flex: 1 1 0;
+    min-block-size: 8rem;
+    min-inline-size: 0;
+}
+
+.deck[data-view=presenter]:has(> .presenter) > .stage {
+    display: none;
+}
+
 .stage {
     position: relative;
     touch-action: pan-y;
@@ -49,8 +66,7 @@
     align-items: start;
     align-content: start;
     gap: var(--ui-deck-gap);
-    flex: 1 1 auto;
-    block-size: calc(100dvh - var(--sui-deck-chrome));
+    flex: 1 1 0;
     min-block-size: 8rem;
     min-inline-size: 0;
     container-type: size;
@@ -146,364 +162,15 @@
     }
 }
 
-/* Presenter: the timer with the counter, the slide shown with the notes beside it at its height, and under the slide
-   the previous one on the left and the next one on the right, each smaller and under its caption */
-.earlier,
-.upcoming,
-.end,
-.notes,
-.clock {
-    box-sizing: border-box;
-    min-inline-size: 0;
-}
+/* An accent other than the theme's recolours the slides, not the deck around them */
+.deck[data-accent=one] .holder { --ui-slide-accent: var(--ui-color-data-categorical-1); }
+.deck[data-accent=two] .holder { --ui-slide-accent: var(--ui-color-data-categorical-2); }
+.deck[data-accent=three] .holder { --ui-slide-accent: var(--ui-color-data-categorical-3); }
+.deck[data-accent=four] .holder { --ui-slide-accent: var(--ui-color-data-categorical-4); }
+.deck[data-accent=five] .holder { --ui-slide-accent: var(--ui-color-data-categorical-6); }
 
-.deck[data-view=presenter] .stage {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: auto auto auto auto;
-    grid-template-areas:
-        "clock clock"
-        "current notes"
-        "earlier upcoming"
-        "previous next";
-    justify-items: stretch;
-    align-items: start;
-}
-
-.deck[data-view=presenter] .stage,
 .deck[data-view=overview] .stage {
     overflow: auto;
-}
-
-/* Every part of the presenter view is sized to the stage's width, so it only scrolls down */
-.deck[data-view=presenter] .stage {
-    overflow-x: hidden;
-}
-
-.deck[data-view=presenter] .frame {
-    inline-size: auto;
-}
-
-/*
- * --sui-deck-room is the current slide's width: as large as fits in its column (3/5 of the stage less the gap) and,
- * with smaller slides of at least --sui-deck-next of it and their captions under it, in the stage's height under the
- * clock (--sui-deck-height). The previous and next slides (--sui-deck-small) take the height left under the current
- * slide, no wider than the notes column; the previous one is under the current slide and the next one at the end of
- * the stage under the notes, each under its caption
- */
-.deck[data-view=presenter] {
-    --sui-deck-next: 0.4;
-    --sui-deck-height: calc(100cqb - var(--ui-size-control-sm) - var(--ui-text-label-size) * 2 - var(--ui-space-gap-sm) - 3 * var(--ui-deck-gap));
-    --sui-deck-room: min(calc((100cqi - var(--ui-deck-gap)) * 3 / 5), calc(var(--sui-deck-height) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
-    --sui-deck-small: min(calc((100cqi - var(--ui-deck-gap)) * 2 / 5), calc(var(--sui-deck-height) * var(--sui-deck-ratio) - var(--sui-deck-room)));
-}
-
-.deck[data-view=presenter] .frame[data-role=current] {
-    grid-area: current;
-    justify-self: start;
-    inline-size: var(--sui-deck-room);
-}
-
-.deck[data-view=presenter] .frame[data-role=previous],
-.deck[data-view=presenter] .frame[data-role=next],
-.earlier,
-.upcoming,
-.end {
-    justify-self: start;
-    inline-size: var(--sui-deck-small);
-}
-
-.deck[data-view=presenter] .frame[data-role=next],
-.upcoming,
-.end.last {
-    justify-self: end;
-}
-
-/* The previous and next slides lift off the stage a little more than the current one */
-.deck[data-view=presenter] .frame[data-role=previous] .holder,
-.deck[data-view=presenter] .frame[data-role=next] .holder {
-    box-shadow: var(--ui-elevation-overlay-shadow);
-}
-
-.deck[data-view=presenter] .frame[data-role=previous] {
-    display: block;
-    grid-area: previous;
-}
-
-.deck[data-view=presenter] .frame[data-role=next] {
-    display: block;
-    grid-area: next;
-}
-
-.earlier {
-    grid-area: earlier;
-}
-
-/* Where there is no previous or next slide, a box of a slide's size says so in its place */
-.end.first {
-    grid-area: previous;
-}
-
-.end.last {
-    grid-area: next;
-}
-
-.upcoming {
-    grid-area: upcoming;
-}
-
-/*
- * The style panel is one box: the theme, the mode and the accent of the slides. It sits in the middle of the room beside
- * the previous slide while it fits there (the controller compares its size with .room, the width the previous slide
- * leaves, and the slide's height) and moves under the slides otherwise (lookBelow). Its size does not depend on where
- * it is, so a move cannot flip it back. An accent colours the slides only, from the theme's own chart colours
- */
-.place {
-    grid-area: previous;
-    justify-self: end;
-    align-self: stretch;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: max(0px, calc(100% - var(--sui-deck-small) - var(--ui-deck-gap)));
-    min-inline-size: 0;
-}
-
-.place[data-below] {
-    grid-area: auto;
-    grid-row: 5;
-    grid-column: 1 / -1;
-    justify-self: stretch;
-    justify-content: start;
-    inline-size: auto;
-}
-
-.looks {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    gap: var(--ui-space-gap-sm);
-    box-sizing: border-box;
-    inline-size: max-content;
-    max-inline-size: min(24rem, 100cqi);
-    padding: var(--ui-space-inset-md);
-    background: var(--ui-color-surface-base);
-    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-radius-md);
-}
-
-.room {
-    grid-area: previous;
-    justify-self: end;
-    inline-size: max(0px, calc(100% - var(--sui-deck-small) - var(--ui-deck-gap)));
-    block-size: 0;
-    visibility: hidden;
-}
-
-.look {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ui-space-gap-sm);
-}
-
-.look .label {
-    flex: 0 0 auto;
-    min-inline-size: 3.75rem;
-    color: var(--ui-color-text-muted);
-    font-size: var(--ui-text-caption-size);
-}
-
-.choice {
-    margin: 0;
-    padding-block: 0;
-    padding-inline: var(--ui-space-inset-sm);
-    block-size: var(--ui-size-control-sm);
-    color: var(--ui-color-text-base);
-    font: inherit;
-    font-size: var(--ui-text-label-size);
-    background: var(--ui-color-surface-base);
-    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-radius-full);
-    cursor: pointer;
-}
-
-.choice[aria-pressed=true] {
-    color: var(--ui-deck-pressed-text);
-    background: var(--ui-deck-pressed-fill);
-    border-color: var(--ui-deck-pressed-fill);
-}
-
-.swatch {
-    inline-size: var(--ui-size-control-sm);
-    block-size: var(--ui-size-control-sm);
-    margin: 0;
-    padding: 0;
-    background: var(--sui-deck-swatch);
-    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-radius-full);
-    cursor: pointer;
-}
-
-.swatch[aria-pressed=true] {
-    outline: var(--ui-focus-width) solid var(--ui-color-text-base);
-    outline-offset: var(--ui-focus-offset);
-}
-
-.choice:focus-visible,
-.swatch:focus-visible {
-    outline: var(--ui-focus-width) solid var(--ui-color-focus);
-    outline-offset: var(--ui-focus-offset);
-}
-
-.swatch[data-accent=theme] { --sui-deck-swatch: var(--ui-deck-accent); }
-.swatch[data-accent=one], .deck[data-accent=one] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-1); }
-.swatch[data-accent=two], .deck[data-accent=two] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-2); }
-.swatch[data-accent=three], .deck[data-accent=three] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-3); }
-.swatch[data-accent=four], .deck[data-accent=four] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-4); }
-.swatch[data-accent=five], .deck[data-accent=five] .holder { --sui-deck-swatch: var(--ui-color-data-categorical-6); }
-
-/* An accent other than the theme's recolours the slides, not the deck around them */
-.deck:not([data-accent=theme]) .holder {
-    --ui-slide-accent: var(--sui-deck-swatch);
-}
-
-.earlier,
-.upcoming {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ui-space-gap-sm);
-}
-
-.end {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: var(--sui-deck-ratio);
-    color: var(--ui-color-text-muted);
-    background: var(--ui-deck-panel);
-    border: var(--ui-border-width-thin) dashed var(--ui-color-border-strong);
-    border-radius: var(--ui-radius-md);
-}
-
-.caption {
-    margin: 0;
-    color: var(--ui-color-text-muted);
-    font-family: var(--ui-text-label-family);
-    font-size: var(--ui-text-label-size);
-    font-weight: var(--ui-text-label-weight);
-    line-height: var(--ui-text-label-leading);
-}
-
-.notes {
-    grid-area: notes;
-    align-self: stretch;
-    block-size: 0;
-    min-block-size: 100%;
-    overflow: auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--ui-space-gap-sm);
-    padding: var(--ui-space-inset-md);
-    background: var(--ui-deck-panel);
-    border-radius: var(--ui-radius-md);
-}
-
-.notes .editor {
-    box-sizing: border-box;
-    flex: 1 1 auto;
-    inline-size: 100%;
-    min-block-size: 4em;
-    padding: var(--ui-space-inset-sm);
-    resize: none;
-    color: inherit;
-    font-family: inherit;
-    background: var(--ui-color-surface-base);
-    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-radius-sm);
-}
-
-.notes .editor:focus-visible {
-    outline: var(--ui-focus-width) solid var(--ui-color-focus);
-    outline-offset: var(--ui-focus-offset);
-}
-
-.notes .stale {
-    margin: 0;
-    color: var(--ui-color-text-muted);
-    font-size: var(--ui-text-label-size);
-}
-
-.notes .narration {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ui-space-gap-sm);
-    padding-block-start: var(--ui-space-inset-sm);
-    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-}
-
-.notes .narration .clip {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.notes .narration .add {
-    inline-size: auto;
-    padding-inline: var(--ui-space-inset-sm);
-}
-
-.notes .narration .autoplay {
-    display: inline-flex;
-    flex-basis: 100%;
-    align-items: center;
-    gap: var(--ui-space-gap-sm);
-    font-size: var(--ui-text-label-size);
-    cursor: pointer;
-}
-
-.notes .narration .check {
-    margin: 0;
-    accent-color: var(--ui-control-selected-fill);
-}
-
-.notes .narration .check:focus-visible {
-    outline: var(--ui-focus-width) solid var(--ui-color-focus);
-    outline-offset: var(--ui-focus-offset);
-}
-
-.notes .narration .failed {
-    flex-basis: 100%;
-}
-
-.notes .text {
-    margin: 0;
-    font-size: var(--ui-text-heading-size);
-    line-height: var(--ui-text-body-leading);
-    white-space: pre-line;
-}
-
-.clock {
-    grid-area: clock;
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-gap-sm);
-}
-
-.time {
-    margin-inline-end: var(--ui-space-gap-sm);
-    font-family: var(--ui-text-title-family);
-    font-size: var(--ui-text-title-size);
-    font-weight: var(--ui-text-title-weight);
-    line-height: var(--ui-text-title-leading);
-    font-variant-numeric: tabular-nums;
-}
-
-.clock .count {
-    margin-inline-start: auto;
-    font-size: var(--ui-text-heading-size);
 }
 
 /* Overview: every slide as a thumbnail; the frame's button chooses it */
@@ -542,82 +209,7 @@
     outline-offset: var(--ui-focus-offset);
 }
 
-/* The bar of buttons */
-.bar {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--ui-space-gap-sm);
-}
-
-/* The shown slide's narration: a play button and its time, beside the counter */
-.sound {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ui-space-gap-sm);
-    margin-inline-start: var(--ui-space-gap-md);
-}
-
-.sound-time {
-    color: var(--ui-color-text-muted);
-    font-size: var(--ui-text-caption-size);
-    font-variant-numeric: tabular-nums;
-}
-
-.spacer {
-    flex: 1 1 auto;
-}
-
-.count {
-    min-inline-size: 4em;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-}
-
-.control {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--ui-size-control-sm);
-    block-size: var(--ui-size-control-sm);
-    margin: 0;
-    padding: 0;
-    color: var(--ui-color-text-base);
-    background: var(--ui-color-surface-base);
-    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-radius-full);
-    cursor: pointer;
-    transition: background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
-}
-
-.control:hover:not(:disabled) {
-    background: var(--ui-color-surface-sunken);
-}
-
-.control[aria-pressed=true] {
-    color: var(--ui-deck-pressed-text);
-    background: var(--ui-deck-pressed-fill);
-    border-color: var(--ui-deck-pressed-fill);
-}
-
-.control:disabled {
-    color: var(--ui-color-text-disabled);
-    border-color: var(--ui-color-border-base);
-    cursor: not-allowed;
-}
-
-.control:focus-visible {
-    outline: var(--ui-focus-width) solid var(--ui-color-focus);
-    outline-offset: var(--ui-focus-offset);
-}
-
-/* The arrows point the way the slides move, so they turn round in right-to-left text */
-.arrow:dir(rtl) {
-    transform: scaleX(-1);
-}
-
-/* Full screen: the stage fills the screen and the bar lies over its foot, shown while the pointer or focus is on it */
+/* Full screen: the stage fills the screen and the footer lies over its foot, shown while the pointer or focus is on it */
 :host(:fullscreen) .deck {
     position: relative;
     block-size: 100dvh;
@@ -625,7 +217,6 @@
 }
 
 :host(:fullscreen) .stage {
-    block-size: auto;
     align-content: center;
     --sui-deck-under: 0px;
 }
@@ -640,73 +231,27 @@
     box-shadow: none;
 }
 
-:host(:fullscreen) .deck[data-view=audience] .bar {
+:host(:fullscreen) .deck[data-view=audience] .header {
+    display: none;
+}
+
+:host(:fullscreen) .deck[data-view=audience] .footer {
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
     padding: var(--ui-space-inset-sm);
+    background: var(--ui-deck-panel);
     opacity: 0;
     transition: opacity var(--ui-motion-duration-base) var(--ui-motion-easing-standard);
 }
 
-:host(:fullscreen) .deck[data-view=audience] .bar:hover,
-:host(:fullscreen) .deck[data-view=audience] .bar:focus-within {
+:host(:fullscreen) .deck[data-view=audience] .footer:hover,
+:host(:fullscreen) .deck[data-view=audience] .footer:focus-within {
     opacity: 1;
 }
 
-:host(:fullscreen) .deck:not([data-view=audience]) .stage {
+:host(:fullscreen) .deck:not([data-view=audience]) {
     padding: var(--ui-deck-gap);
-}
-
-/*
- * Without room for the notes beside the current slide (a narrow or portrait stage), the slide takes the stage's width
- * and the notes fall under it, --sui-deck-notes tall, the rest a row lower, the previous and next slides half the width
- * each. The stage cannot query its own size, so its children move by line numbers, and the sizes they use leave the
- * notes' height out
- */
-@container (inline-size < 48rem) or (aspect-ratio < 0.9) {
-    .deck[data-view=presenter] .stage > * {
-        --sui-deck-notes: 13rem;
-        --sui-deck-left: calc(var(--sui-deck-height) - var(--sui-deck-notes) - var(--ui-deck-gap));
-        --sui-deck-room: min(100cqi, calc(var(--sui-deck-left) * var(--sui-deck-ratio) / (1 + var(--sui-deck-next))));
-        /* The previous and next slides share the width; the stage scrolls down to them */
-        --sui-deck-small: calc((100cqi - var(--ui-deck-gap)) / 2);
-    }
-
-    .deck[data-view=presenter] .frame[data-role=current] {
-        grid-area: 2 / 1 / 3 / -1;
-        justify-self: center;
-    }
-
-    .deck[data-view=presenter] .stage > .notes {
-        grid-area: 3 / 1 / 4 / -1;
-        block-size: var(--sui-deck-notes);
-        min-block-size: 0;
-    }
-
-    .deck[data-view=presenter] .stage > .earlier {
-        grid-area: 4 / 1;
-    }
-
-    .deck[data-view=presenter] .stage > .upcoming {
-        grid-area: 4 / 2;
-    }
-
-    .deck[data-view=presenter] .frame[data-role=previous],
-    .deck[data-view=presenter] .stage > .end.first,
-    .deck[data-view=presenter] .stage > .room,
-    .deck[data-view=presenter] .stage > .place {
-        grid-area: 5 / 1;
-    }
-
-    .deck[data-view=presenter] .frame[data-role=next],
-    .deck[data-view=presenter] .stage > .end.last {
-        grid-area: 5 / 2;
-    }
-
-    .deck[data-view=presenter] .stage > .place[data-below] {
-        grid-area: 6 / 1 / 7 / -1;
-    }
 }
 
 @media (forced-colors: active) {
@@ -717,13 +262,10 @@
 
 /* Printed, every slide is a page, fully built */
 @media print {
-    .bar,
+    .header,
+    .footer,
+    .presenter,
     .progress,
-    .earlier,
-    .upcoming,
-    .end,
-    .notes,
-    .clock,
     .pick {
         display: none;
     }

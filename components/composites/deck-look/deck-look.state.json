@@ -1,0 +1,33 @@
+{
+    "summary": "A style panel for slides: the app's theme and mode, and an accent from the theme's chart colours",
+    "category": "content",
+    "tokenGroup": "decklook",
+    "package": "extended",
+    "purposes": ["restyle a presentation while giving it", "switch slides between light and dark", "pick an accent colour for slides"],
+    "tokens": {
+        "panel": "{color.surface.base}",
+        "accent": "{color.accent.base}",
+        "pressed": { "fill": "{color.accent.base}", "text": "{color.accent.on}" }
+    },
+    "properties": {
+        "themes": {
+            "type": "map",
+            "default": {},
+            "items": {
+                "_label": { "type": "string", "kind": "content", "default": "" }
+            },
+            "description": "The themes the panel offers, each keyed by the name of one of the app's themes, with its label; picking one sets the app's active theme"
+        },
+        "accent": { "type": "string", "values": ["theme", "one", "two", "three", "four", "five"], "default": "theme", "description": "The accent chosen, usually linked to a deck's accent: the theme's, or one of the theme's first chart colours" },
+        "themeName": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the app's active theme, which the panel marks" },
+        "mode": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the app's active mode (light, dark, contrast or system), which the panel marks" },
+        "_title": { "type": "string", "kind": "content", "default": "Style" },
+        "_themeTitle": { "type": "string", "kind": "content", "default": "Theme" },
+        "_modeTitle": { "type": "string", "kind": "content", "default": "Mode" },
+        "_light": { "type": "string", "kind": "content", "default": "Light" },
+        "_dark": { "type": "string", "kind": "content", "default": "Dark" },
+        "_contrast": { "type": "string", "kind": "content", "default": "High contrast" },
+        "_accentTitle": { "type": "string", "kind": "content", "default": "Accent" },
+        "_accentTheme": { "type": "string", "kind": "content", "default": "The theme accent" }
+    }
+}

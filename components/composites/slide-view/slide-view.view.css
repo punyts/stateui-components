@@ -13,13 +13,41 @@
     --sui-deck-ratio: 1.6;
 }
 
+/* fit box: as large as fits the place's width and height (cqi, cqb), at its top start; the place gives the height,
+   so the slide adds none of its own. In a deck's presenter room under 48rem wide, where layouts stack and give no
+   height, the slide takes its height from its width again */
+:host([fit=box]) {
+    container-type: size;
+    min-block-size: 0;
+}
+
+@container sui-deck-presenter (width < 48rem) {
+    :host([fit=box]) {
+        aspect-ratio: var(--sui-deck-ratio);
+    }
+}
+
+:host([fit=box]) .holder,
+:host([fit=box]) .empty {
+    inline-size: min(100cqi, 100cqb * var(--sui-deck-ratio));
+}
+
 .holder {
     overflow: hidden;
     border-radius: var(--ui-radius-md);
     box-shadow: var(--ui-elevation-raised-shadow);
 }
 
-:host([raised]) .holder {
+:host([elevation=flat]) .holder {
+    box-shadow: none;
+}
+
+:host([bordered]) .holder {
+    box-sizing: border-box;
+    border: var(--ui-border-width-thin) solid var(--ui-preview-edge);
+}
+
+:host([elevation=overlay]) .holder {
     box-shadow: var(--ui-elevation-overlay-shadow);
 }
 

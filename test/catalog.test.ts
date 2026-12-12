@@ -50,10 +50,10 @@ const difference = (found: readonly string[], spec: readonly string[]): { missin
     extra: found.filter((name) => !spec.includes(name))
 });
 
-/** Components that joined the library after the first set (Epic 8, plus popover, numberField, segmented, chip, timeField, rating, colorField, avatarGroup, codeBlock, toggleButton, timeline, pinField, carousel, commandPalette, richText, richTextField, actionBar, sources, steps, actionConfirm, composer, codeEditor, slide, slideDeck and slideView); the Epic 4 and 5 counts below stay as the spec fixed them */
+/** Components that joined the library after the first set (Epic 8, plus popover, numberField, segmented, chip, timeField, rating, colorField, avatarGroup, codeBlock, toggleButton, timeline, pinField, carousel, commandPalette, richText, richTextField, actionBar, sources, steps, actionConfirm, composer, codeEditor, slide, slideDeck, slideView, deckClock, deckNotes and deckLook); the Epic 4 and 5 counts below stay as the spec fixed them */
 const LATER_ATOMS: readonly string[] = ['segmented', 'markdown', 'chip', 'chipList', 'codeBlock', 'toggleButton', 'richText', 'meter', 'sparkline', 'infoTip', 'qrCode', 'codeEditor'];
 const LATER_MOLECULES: readonly string[] = ['buttonGroup', 'treeSelectField', 'editableText', 'mediaPlayer', 'numberField', 'comboboxField', 'multiSelectField', 'breadcrumb', 'pagination', 'sliderField', 'disclosure', 'stepper', 'dateRangeField', 'fileField', 'paintField', 'timeField', 'rating', 'colorField', 'avatarGroup', 'timeline', 'pinField', 'richTextField', 'actionBar', 'sources', 'steps', 'actionConfirm', 'composer', 'dateTimeField'];
-const LATER_COMPOSITES: readonly string[] = ['popover', 'tour', 'lightbox', 'map', 'accordion', 'splitPane', 'tree', 'chart', 'board', 'calendar', 'recordGrid', 'messageList', 'drawing', 'scene3d', 'window', 'carousel', 'commandPalette', 'treeDiagram', 'viewport', 'embeddedApp', 'appFrame', 'slide', 'slideDeck', 'slideView'];
+const LATER_COMPOSITES: readonly string[] = ['popover', 'tour', 'lightbox', 'map', 'accordion', 'splitPane', 'tree', 'chart', 'board', 'calendar', 'recordGrid', 'messageList', 'drawing', 'scene3d', 'window', 'carousel', 'commandPalette', 'treeDiagram', 'viewport', 'embeddedApp', 'appFrame', 'slide', 'slideDeck', 'slideView', 'deckClock', 'deckNotes', 'deckLook'];
 
 /** Every component Epic 8 adds; all are built, so none is skipped */
 const EPIC_8_COMPONENTS = [

@@ -1,0 +1,35 @@
+{
+    "summary": "A slide's speaker notes, which the presenter can edit per language, and its narration clip",
+    "category": "content",
+    "tokenGroup": "decknotes",
+    "package": "extended",
+    "purposes": ["give a talk with speaker notes", "write notes for the slide shown", "add a narration clip to a slide", "read a presenter's notes in another language"],
+    "tokens": {
+        "panel": "{color.surface.base}"
+    },
+    "properties": {
+        "notes": { "type": "object", "default": {}, "description": "The notes the presenter writes, by slide key and language, each { text, at }; link it to a dataset record to share them. It never changes a slide's _notes" },
+        "slideKey": { "type": "string", "default": "", "description": "The key of the slide the notes are for, usually linked to a deck's shown" },
+        "slide": { "type": "object", "default": {}, "description": "The slide the notes are for, usually linked to a deck's shownSlide: its placement _notes show when the presenter wrote none, and its narration node takes the clip" },
+        "editable": { "type": "boolean", "default": true, "description": "Makes the notes a text area that writes notes" },
+        "editableNarration": { "type": "boolean", "default": true, "description": "Lets the presenter upload, replace and remove the clip of the slide's narration" },
+        "narration": { "type": "string", "values": ["manual", "auto", "advance"], "default": "auto", "description": "What the slide's narration does, usually linked to a deck's narration: the checkbox turns it to manual and back" },
+        "noteText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the presenter's note in the current language, else the slide's placement _notes" },
+        "notesStale": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: true when a note of the slide in another language was written after the one shown" },
+        "narratable": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: whether the slide has a narration node" },
+        "autoplay": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: true while narration is not manual" },
+        "clipName": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the file name of the slide's narration clip, empty when it has none" },
+        "clipState": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: uploading while a clip is sent, failed when the last upload was refused, else empty" },
+        "_title": { "type": "string", "kind": "content", "default": "Notes" },
+        "_empty": { "type": "string", "kind": "content", "default": "No notes for this slide." },
+        "_stale": { "type": "string", "kind": "content", "default": "Changed in another language since" },
+        "_narrationTitle": { "type": "string", "kind": "content", "default": "Narration" },
+        "_autoplay": { "type": "string", "kind": "content", "default": "Play automatically" },
+        "_noClip": { "type": "string", "kind": "content", "default": "No clip" },
+        "_addClip": { "type": "string", "kind": "content", "default": "Add a clip" },
+        "_replaceClip": { "type": "string", "kind": "content", "default": "Replace" },
+        "_removeClip": { "type": "string", "kind": "content", "default": "Remove the clip" },
+        "_uploadingClip": { "type": "string", "kind": "content", "default": "Uploading…" },
+        "_clipFailed": { "type": "string", "kind": "content", "default": "The clip was not taken: use an mp3, m4a or webm" }
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "summary": "A presenter's timer that counts from when it first shows, with pause, resume and reset",
+    "category": "content",
+    "tokenGroup": "deckclock",
+    "package": "extended",
+    "purposes": ["time a talk from its start", "pause and reset a presentation timer", "show how long a presenter has spoken"],
+    "tokens": {
+        "time": "{color.text.base}"
+    },
+    "properties": {
+        "running": { "type": "boolean", "default": true, "runtime": true, "description": "Whether the timer counts: it starts when the clock first shows, and the pause button turns it off and on" },
+        "elapsed": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the milliseconds counted before the timer last started" },
+        "since": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: when the timer last started, in milliseconds since 1970, 0 while it is paused" },
+        "clock": { "type": "string", "default": "0:00", "runtime": true, "description": "Set by the component: the time counted, minutes and seconds" },
+        "_label": { "type": "string", "kind": "content", "default": "Time since the start" },
+        "_pause": { "type": "string", "kind": "content", "default": "Pause the timer" },
+        "_resume": { "type": "string", "kind": "content", "default": "Start the timer" },
+        "_reset": { "type": "string", "kind": "content", "default": "Reset the timer" }
+    }
+}

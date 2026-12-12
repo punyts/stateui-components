@@ -1,0 +1,22 @@
+<div class="looks" role="group" aria-label="{{ $._title }}">
+    <h2 class="caption">{{ $._title }}</h2>
+    <div class="look" role="group" aria-label="{{ $._themeTitle }}" if="{{ hasThemes($.themes) }}">
+        <span class="label">{{ $._themeTitle }}</span>
+        <button class="choice theme" type="button" repeat="{{ $k,$i,$v in $.themes }}" key="{{ $k }}" data-theme="{{ $k }}" aria-pressed="{{ $k === $.themeName ? 'true' : 'false' }}" onclick="{{ onTheme }}">{{ $v._label === '' ? $k : $v._label }}</button>
+    </div>
+    <div class="look" role="group" aria-label="{{ $._modeTitle }}">
+        <span class="label">{{ $._modeTitle }}</span>
+        <button class="choice mode" type="button" data-mode="light" aria-pressed="{{ $.mode === 'light' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._light }}</button>
+        <button class="choice mode" type="button" data-mode="dark" aria-pressed="{{ $.mode === 'dark' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._dark }}</button>
+        <button class="choice mode" type="button" data-mode="contrast" aria-pressed="{{ $.mode === 'contrast' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._contrast }}</button>
+    </div>
+    <div class="look" role="group" aria-label="{{ $._accentTitle }}">
+        <span class="label">{{ $._accentTitle }}</span>
+        <button class="swatch" type="button" data-accent="theme" aria-label="{{ $._accentTheme }}" aria-pressed="{{ $.accent === 'theme' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+        <button class="swatch" type="button" data-accent="one" aria-label="{{ $._accentTitle + ' 1' }}" aria-pressed="{{ $.accent === 'one' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+        <button class="swatch" type="button" data-accent="two" aria-label="{{ $._accentTitle + ' 2' }}" aria-pressed="{{ $.accent === 'two' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+        <button class="swatch" type="button" data-accent="three" aria-label="{{ $._accentTitle + ' 3' }}" aria-pressed="{{ $.accent === 'three' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+        <button class="swatch" type="button" data-accent="four" aria-label="{{ $._accentTitle + ' 4' }}" aria-pressed="{{ $.accent === 'four' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+        <button class="swatch" type="button" data-accent="five" aria-label="{{ $._accentTitle + ' 5' }}" aria-pressed="{{ $.accent === 'five' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
+    </div>
+</div>

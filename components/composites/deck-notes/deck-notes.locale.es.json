@@ -1,0 +1,13 @@
+{
+    "_title": "Notas",
+    "_empty": "Esta diapositiva no tiene notas.",
+    "_stale": "Cambiado en otro idioma desde entonces",
+    "_narrationTitle": "Narración",
+    "_autoplay": "Reproducir automáticamente",
+    "_noClip": "Sin audio",
+    "_addClip": "Añadir un audio",
+    "_replaceClip": "Reemplazar",
+    "_removeClip": "Quitar el audio",
+    "_uploadingClip": "Subiendo…",
+    "_clipFailed": "El audio no se aceptó: usa mp3, m4a o webm"
+}

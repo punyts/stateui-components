@@ -1,0 +1,9 @@
+<div class="clock" role="group" aria-label="{{ $._label }}">
+    <span class="time" role="timer">{{ $.clock }}</span>
+    <button class="control timing" type="button" aria-label="{{ $.running ? $._pause : $._resume }}" onclick="{{ onTiming }}">
+        <ui-icon size="sm" name="{{ $.running ? 'player-pause' : 'player-play' }}"></ui-icon>
+    </button>
+    <button class="control reset" type="button" aria-label="{{ $._reset }}" onclick="{{ onReset }}">
+        <ui-icon size="sm" name="arrow-back-up"></ui-icon>
+    </button>
+</div>

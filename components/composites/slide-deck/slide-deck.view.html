@@ -1,100 +1,21 @@
 <section class="deck" role="region" aria-roledescription="slide deck" aria-label="{{ $._label }}" data-view="{{ $.view }}" data-direction="{{ $.direction }}" data-accent="{{ $.accent }}">
+    <div class="header" if="{{ $.header }}">
+        <sui-node state=".header"></sui-node>
+    </div>
     <div class="stage" tabindex="-1" onpointerdown="{{ onPointerDown }}" onpointerup="{{ onPointerUp }}" onpointercancel="{{ onPointerCancel }}">
         <div class="frame" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" data-role="{{ roleOf($k, $.shown, $.following, $.preceding) }}">
-            <div class="holder" role="group" aria-roledescription="slide" aria-label="{{ labelOf($.slides, $k) }}" inert="{{ $.view === 'overview' || ($.view === 'presenter' &amp;&amp; $k !== $.shown) }}">
+            <div class="holder" role="group" aria-roledescription="slide" aria-label="{{ labelOf($.slides, $k) }}" inert="{{ $.view !== 'audience' }}">
                 <sui-node state="{{ $v }}"></sui-node>
             </div>
             <button class="pick" type="button" if="{{ $.view === 'overview' }}" data-key="{{ $k }}" aria-label="{{ labelOf($.slides, $k) }}" aria-current="{{ $k === $.shown ? 'true' : null }}" onclick="{{ onPick }}"></button>
         </div>
-        <div class="earlier" if="{{ $.view === 'presenter' }}">
-            <span class="caption">{{ $._previousTitle }}</span>
-        </div>
-        <span class="end first" if="{{ $.view === 'presenter' &amp;&amp; $.preceding === '' }}">{{ $._start }}</span>
-        <div class="upcoming" if="{{ $.view === 'presenter' }}">
-            <span class="caption">{{ $._nextTitle }}</span>
-        </div>
-        <span class="end last" if="{{ $.view === 'presenter' &amp;&amp; $.following === '' }}">{{ $._end }}</span>
-        <span class="room" aria-hidden="true" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}"></span>
-        <div class="place" data-below="{{ $.lookBelow ? '' : null }}" if="{{ $.view === 'presenter' &amp;&amp; $.editableLook }}">
-        <div class="looks" role="group" aria-label="{{ $._lookTitle }}">
-            <h2 class="caption">{{ $._lookTitle }}</h2>
-            <div class="look" role="group" aria-label="{{ $._themeTitle }}" if="{{ hasThemes($.themes) }}">
-                <span class="label">{{ $._themeTitle }}</span>
-                <button class="choice theme" type="button" repeat="{{ $k,$i,$v in $.themes }}" key="{{ $k }}" data-theme="{{ $k }}" aria-pressed="{{ $k === $.themeName ? 'true' : 'false' }}" onclick="{{ onTheme }}">{{ $v._label === '' ? $k : $v._label }}</button>
-            </div>
-            <div class="look" role="group" aria-label="{{ $._modeTitle }}">
-                <span class="label">{{ $._modeTitle }}</span>
-                <button class="choice mode" type="button" data-mode="light" aria-pressed="{{ $.mode === 'light' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._light }}</button>
-                <button class="choice mode" type="button" data-mode="dark" aria-pressed="{{ $.mode === 'dark' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._dark }}</button>
-                <button class="choice mode" type="button" data-mode="contrast" aria-pressed="{{ $.mode === 'contrast' ? 'true' : 'false' }}" onclick="{{ onMode }}">{{ $._contrast }}</button>
-            </div>
-            <div class="look" role="group" aria-label="{{ $._accentTitle }}">
-                <span class="label">{{ $._accentTitle }}</span>
-                <button class="swatch" type="button" data-accent="theme" aria-label="{{ $._accentTheme }}" aria-pressed="{{ $.accent === 'theme' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
-                <button class="swatch" type="button" data-accent="one" aria-label="{{ $._accentTitle + ' 1' }}" aria-pressed="{{ $.accent === 'one' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
-                <button class="swatch" type="button" data-accent="two" aria-label="{{ $._accentTitle + ' 2' }}" aria-pressed="{{ $.accent === 'two' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
-                <button class="swatch" type="button" data-accent="three" aria-label="{{ $._accentTitle + ' 3' }}" aria-pressed="{{ $.accent === 'three' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
-                <button class="swatch" type="button" data-accent="four" aria-label="{{ $._accentTitle + ' 4' }}" aria-pressed="{{ $.accent === 'four' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
-                <button class="swatch" type="button" data-accent="five" aria-label="{{ $._accentTitle + ' 5' }}" aria-pressed="{{ $.accent === 'five' ? 'true' : 'false' }}" onclick="{{ onAccent }}"></button>
-            </div>
-        </div>
-        </div>
-        <div class="notes" if="{{ $.view === 'presenter' }}">
-            <h2 class="caption">{{ $._notesTitle }}</h2>
-            <textarea class="text editor" if="{{ $.editableNotes }}" aria-label="{{ $._notesTitle }}" placeholder="{{ $._noNotes }}" value="{{ $.noteText }}" bind="value" oninput="{{ onNote }}" onchange="{{ onNoteDone }}"></textarea>
-            <p class="text" else="">{{ $.noteText === '' ? $._noNotes : $.noteText }}</p>
-            <p class="stale" if="{{ $.notesStale }}">{{ $._notesStale }}</p>
-            <div class="narration" role="group" aria-label="{{ $._narrationTitle }}" if="{{ $.narratable }}">
-                <span class="caption">{{ $._narrationTitle }}</span>
-                <span class="clip">{{ $.clipState === 'uploading' ? $._uploadingClip : ($.clipName === '' ? $._noClip : $.clipName) }}</span>
-                <input class="picker" type="file" hidden="" accept="{{ clipTypes() }}" onchange="{{ onClip }}" />
-                <button class="control add" type="button" if="{{ $.editableNarration }}" disabled="{{ $.clipState === 'uploading' }}" onclick="{{ onPickClip }}">{{ $.clipName === '' ? $._addClip : $._replaceClip }}</button>
-                <button class="control remove" type="button" if="{{ $.editableNarration &amp;&amp; $.clipName !== '' }}" aria-label="{{ $._removeClip }}" disabled="{{ $.clipState === 'uploading' }}" onclick="{{ onRemoveClip }}">
-                    <ui-icon size="sm" name="trash"></ui-icon>
-                </button>
-                <label class="autoplay" if="{{ $.editableNarration }}">
-                    <input class="check" type="checkbox" checked="{{ $.autoplay }}" bind="checked" onchange="{{ onAutoplay }}" />
-                    <span>{{ $._autoplay }}</span>
-                </label>
-                <p class="stale failed" role="alert" if="{{ $.clipState === 'failed' }}">{{ $._clipFailed }}</p>
-            </div>
-        </div>
-        <div class="clock" role="group" aria-label="{{ $._timer }}" if="{{ $.view === 'presenter' }}">
-            <span class="time" role="timer">{{ $.clock }}</span>
-            <button class="control timing" type="button" aria-label="{{ $.timing ? $._pause : $._resume }}" onclick="{{ onTiming }}">
-                <ui-icon size="sm" name="{{ $.timing ? 'player-pause' : 'player-play' }}"></ui-icon>
-            </button>
-            <button class="control reset" type="button" aria-label="{{ $._reset }}" onclick="{{ onReset }}">
-                <ui-icon size="sm" name="arrow-back-up"></ui-icon>
-            </button>
-            <span class="count">{{ $.counter }}</span>
-        </div>
         <progress class="progress" if="{{ $.view === 'audience' }}" max="{{ $.count &gt; 0 ? $.count : 1 }}" value="{{ $.position }}" aria-hidden="true"></progress>
     </div>
+    <div class="presenter" if="{{ $.view === 'presenter' &amp;&amp; $.presenter }}">
+        <sui-node state=".presenter"></sui-node>
+    </div>
     <span class="announce" aria-live="polite">{{ $.announce }}</span>
-    <div class="bar" role="toolbar" aria-label="{{ $._controls }}" if="{{ $.controls }}">
-        <button class="control previous" type="button" aria-label="{{ $._previous }}" disabled="{{ $.atStart }}" onclick="{{ onPrevious }}">
-            <ui-icon class="arrow" size="sm" name="chevron-left"></ui-icon>
-        </button>
-        <span class="count">{{ $.counter }}</span>
-        <button class="control next" type="button" aria-label="{{ $._next }}" disabled="{{ $.atEnd }}" onclick="{{ onNext }}">
-            <ui-icon class="arrow" size="sm" name="chevron-right"></ui-icon>
-        </button>
-        <span class="sound" if="{{ $.clipReady }}">
-            <button class="control play" type="button" aria-label="{{ $.clipPlaying ? $._pauseClip : $._playClip }}" aria-pressed="{{ $.clipPlaying ? 'true' : 'false' }}" onclick="{{ onToggleClip }}">
-                <ui-icon size="sm" name="{{ $.clipPlaying ? 'player-pause' : 'player-play' }}"></ui-icon>
-            </button>
-            <span class="sound-time">{{ $.clipTime }}</span>
-        </span>
-        <span class="spacer"></span>
-        <button class="control overview" type="button" aria-label="{{ $._overview }}" aria-pressed="{{ $.view === 'overview' ? 'true' : 'false' }}" data-view="overview" onclick="{{ onView }}">
-            <ui-icon size="sm" name="squares"></ui-icon>
-        </button>
-        <button class="control presenter" type="button" aria-label="{{ $._presenter }}" aria-pressed="{{ $.view === 'presenter' ? 'true' : 'false' }}" data-view="presenter" onclick="{{ onView }}">
-            <ui-icon size="sm" name="layout-sidebar-right"></ui-icon>
-        </button>
-        <button class="control fullscreen" type="button" aria-label="{{ $._fullscreen }}" aria-pressed="{{ $.full ? 'true' : 'false' }}" onclick="{{ onFullscreen }}">
-            <ui-icon size="sm" name="{{ $.full ? 'minimize' : 'maximize' }}"></ui-icon>
-        </button>
+    <div class="footer" if="{{ $.footer }}">
+        <sui-node state=".footer"></sui-node>
     </div>
 </section>

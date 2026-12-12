@@ -1,0 +1,20 @@
+<div class="notes" role="group" aria-label="{{ $._title }}">
+    <h2 class="caption">{{ $._title }}</h2>
+    <textarea class="text editor" if="{{ $.editable }}" aria-label="{{ $._title }}" placeholder="{{ $._empty }}" value="{{ $.noteText }}" bind="value" oninput="{{ onNote }}" onchange="{{ onNoteDone }}"></textarea>
+    <p class="text" else="">{{ $.noteText === '' ? $._empty : $.noteText }}</p>
+    <p class="stale" if="{{ $.notesStale }}">{{ $._stale }}</p>
+    <div class="narration" role="group" aria-label="{{ $._narrationTitle }}" if="{{ $.narratable }}">
+        <span class="caption">{{ $._narrationTitle }}</span>
+        <span class="clip">{{ $.clipState === 'uploading' ? $._uploadingClip : ($.clipName === '' ? $._noClip : $.clipName) }}</span>
+        <input class="picker" type="file" hidden="" accept="{{ clipTypes() }}" onchange="{{ onClip }}" />
+        <button class="control add" type="button" if="{{ $.editableNarration }}" disabled="{{ $.clipState === 'uploading' }}" onclick="{{ onPickClip }}">{{ $.clipName === '' ? $._addClip : $._replaceClip }}</button>
+        <button class="control remove" type="button" if="{{ $.editableNarration &amp;&amp; $.clipName !== '' }}" aria-label="{{ $._removeClip }}" disabled="{{ $.clipState === 'uploading' }}" onclick="{{ onRemoveClip }}">
+            <ui-icon size="sm" name="trash"></ui-icon>
+        </button>
+        <label class="autoplay" if="{{ $.editableNarration }}">
+            <input class="check" type="checkbox" checked="{{ $.autoplay }}" bind="checked" onchange="{{ onAutoplay }}" />
+            <span>{{ $._autoplay }}</span>
+        </label>
+        <p class="stale failed" role="alert" if="{{ $.clipState === 'failed' }}">{{ $._clipFailed }}</p>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.clock {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+    color: var(--ui-color-text-base);
+    font-family: var(--ui-text-body-family);
+}
+
+.time {
+    margin-inline-end: var(--ui-space-gap-sm);
+    color: var(--ui-deckclock-time);
+    font-family: var(--ui-text-heading-family);
+    font-size: var(--ui-text-heading-size);
+    font-weight: var(--ui-text-heading-weight);
+    line-height: var(--ui-text-heading-leading);
+    font-variant-numeric: tabular-nums;
+}
+
+.control {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--ui-size-control-sm);
+    block-size: var(--ui-size-control-sm);
+    margin: 0;
+    padding: 0;
+    color: var(--ui-color-text-base);
+    background: var(--ui-color-surface-base);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+    border-radius: var(--ui-radius-full);
+    cursor: pointer;
+    transition: background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+}
+
+.control:hover {
+    background: var(--ui-color-surface-sunken);
+}
+
+.control:focus-visible {
+    outline: var(--ui-focus-width) solid var(--ui-color-focus);
+    outline-offset: var(--ui-focus-offset);
+}

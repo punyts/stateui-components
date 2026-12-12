@@ -12,15 +12,24 @@
   `readImageBitmap` is `@punyts/stateui-2d/drawing/images.js`. The package no longer exports `createBandScale`,
   `createLinearScale`, `extentOf`, `niceTicks`, `stack`, `stackExtent` or `layoutTree`: import them from
   `@punyts/stateui-2d`. The browser tests pre-bundle both packages. Tests: the existing suites, unchanged.
-- **The presenter view has a style panel.** Between the previous and next slides, `slideDeck` offers the themes listed in `themes` (setting `$.theme.active.theme`), the modes light, dark and high contrast (`$.theme.active.mode`) and six accents (`accent`, which syncs: the theme's, or one of its chart colours, applied to the slides only); `editableLook` hides it. The panel is one box that keeps its size: it sits beside the previous slide while it fits there and moves under the slides otherwise (runtime `lookBelow`, measured with a ResizeObserver). On a narrow or portrait stage the notes fall under the current slide, which takes the full width, and the presenter view no longer scrolls sideways. Fix: the slide's `narration` description fits the catalog's 200 characters, and the theme swatch uses the deck token `accent` instead of a tone token. Test: `test/composites/slide-deck.browser.test.ts`. Fix: the bar's narration rules no longer restyle the presenter clock and the notes row. Test: `test/composites/slide-deck.browser.test.ts`.
-- **The deck bar plays the narration.** `slideDeck` shows a play button and the clip's time beside the counter while the shown slide has a clip (`clipReady`, `clipPlaying`, `clipTime`, `_playClip`, `_pauseClip`); `slide` keeps its player mounted but out of sight inside a deck. Tests: `test/composites/slide-deck.browser.test.ts`, `test/composites/slide.browser.test.ts`.
-- **The presenter view lifts the previous and next slides.** They carry `--ui-elevation-overlay-shadow`, a little more than the current slide. Test: none (a look).
+- **slideDeck is composed: its controls are nodes that link to it.** Breaking. The deck draws no bar, timer, notes or
+  style panel of its own. It takes three node slots, `header` over the stage, `footer` under it and `presenter`, shown
+  in place of the stage in the presenter view, and exposes its state (`counter`, `atStart`, `atEnd`, `view`, `full`,
+  `clipPlaying`, `clipMissing`, `playIcon`, `fullIcon` and the rest) for node references; buttons send it the commands `next`, `previous`,
+  `show`, `fullscreen` and the new `play`. `shownSlide`, `precedingSlide` and `followingSlide` are links to slide
+  nodes the deck re-points on each move. Removed: `controls`, `notes`, `editableNotes`, `editableNarration`,
+  `editableLook`, `themes`, their runtime properties and texts, and the tokens `accent` and `pressed`. The library's
+  `universal.slides.deck` composes a header (clock, counter), a presenter column (the shown slide beside the notes and
+  style, then the labelled previous and next slides, every slide fitted to the height there is) and a footer (moves,
+  play, view, full screen). The play command reaches every copy of the shown slide to pause it. Tests: `test/composites/slide-deck.browser.test.ts`
+  ("should show its presenter slot in place of the stage with P, draw the slides linked to it, follow a move, and leave
+  it with Escape", "should fit its header, the slide and its footer into the height it is given").
+- **slideView, deckNotes, deckLook and deckClock: the presenter's parts.** `slideView` draws one slide a link puts in
+  `slide`, as wide as its place or (`fit: box`) as large as fits its width and height, with the shared `elevation`,
+  `bordered` and `preview` (inert); `deckNotes` holds the speaker notes and the narration clip of a slide; `deckLook` sets the theme, mode and
+  accent; `deckClock` counts the time of the talk. Each is in the `extended` package. Tests:
+  `test/composites/deck-parts.browser.test.ts` ("should fit a box as large as its place allows in width and height").
 - **A slide hides its narration player while it has no clip.** `slide` hides the narration box when the node's `file` holds no media record and it has no `src`; the player stays mounted, so a clip uploaded later plays at once. Tests: `test/composites/slide.browser.test.ts`.
-- **Fix: the presenter view keeps the next slide on the right at the first and last slide.** The "Start" and "End" boxes stood in the caption row and pushed the next slide below the stage; they now take the place of the missing slide. Tests: `test/composites/slide-deck.browser.test.ts`.
-- **The presenter turns auto play on and off.** The Narration row of the presenter view has a "Play automatically" checkbox (`_autoplay`, runtime `autoplay`, shown with `editableNarration`): off sets `narration` to `manual`, on sets it back to the last mode that was not, `auto` at first. `narration` syncs, so the audience window follows. Tests: `test/composites/slide-deck.browser.test.ts`.
-- **The presenter view puts the previous and next slides under the current one.** The notes sit beside the current slide at its height (the text area fills them, the panel scrolls past that); the previous slide (`_previousTitle`, `_start` at the first) is under it on the left and the next at the right end of the stage under the notes, each filling the height left (at least 0.4 of the current width, at most the notes column). The runtime `preceding` holds the previous key and its frame has the role `previous`; the current slide shrinks so both fit the stage height. Tests: `test/composites/slide-deck.browser.test.ts`.
-- **The presenter view adds, replaces and removes a slide's clip.** `slideDeck` has `editableNarration` (default true) and the runtime `narratable`, `clipName` and `clipState`: under the notes, a Narration row for the shown slide uploads an mp3, m4a or webm to its narration's `file` (through the link) and Remove empties it; other types are refused with a message. Tests: `test/composites/slide-deck.browser.test.ts`.
-- **The presenter writes speaker notes in the presenter view.** `slideDeck` has `notes` (slide key, language, `{ text, at }`) and `editableNotes` (default true): the presenter view's notes are a text area that writes the note of the shown slide in the current language, never the placement `_notes`; clearing it shows `_notes` again. `notesStale` and `_notesStale` mark a note when the same slide was noted later in another language. Breaking: the runtime `notes` is now `noteText`. Tests: `test/composites/slide-deck.browser.test.ts`.
 - **Slides carry a narration clip.** `slide` has `narration` (a node, usually an audio `mediaPlayer`), the runtime `narrate`, commands `play` and `pause` and event `narrated`; `slideDeck` has `narration` (`auto`, `advance`, `manual`) and sets `narrate` on the shown slide in the audience view only, showing the next slide on `narrated` with `advance`. Tests: `test/composites/slide.browser.test.ts`, `test/composites/slide-deck.browser.test.ts`.
 - **slideDeck fits the height it is given.** Fix: the stage was the window's height less a fixed allowance, so a
   header above the deck pushed the bar below the fold. The deck is now a column that fits the height its placement
@@ -35,7 +44,7 @@
   `backdrop` node dimmed by `dim`, a footer and a slide number; `placement.build` on a direct child reveals it at
   that step. `slideDeck` shows its slide children one at a time on a stage of the deck's `aspect`, steps through
   builds and slides with the arrows, Page Up/Down, Space, Backspace, Home, End and a swipe, and has an overview (O),
-  a presenter view (P: the current and next slide, the speaker notes from `placement._notes`, a timer) and full
+  a presenter view (P) and full
   screen (F). `active` and `step` sync between windows of an app; `view` is per window. Commands `next`,
   `previous`, `select`, `show`; event `change`. Tests: `test/composites/slide.browser.test.ts`,
   `test/composites/slide-deck.browser.test.ts`, `src/shared/slide/build.test.ts`.
