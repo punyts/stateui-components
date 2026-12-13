@@ -67,7 +67,7 @@ export const defaultDecimals = (format: string | undefined): number => (format =
 
 /**
  * A style with a format patch applied. A flag's `toggle` flips the flag of `current` (the active cell's effective
- * style); `decimals` `more` and `less` step from `current`; `null` or `''` removes a key; invalid values are ignored
+ * style); `decimals` `more` and `less` and `size` `larger` and `smaller` step from `current`; `null` or `''` removes a key; invalid values are ignored
  */
 export function patchStyle(style: SheetStyle, patch: Readonly<Record<string, unknown>>, current: SheetStyle): SheetStyle {
     const next: Record<string, unknown> = { ...style };
@@ -86,6 +86,12 @@ export function patchStyle(style: SheetStyle, patch: Readonly<Record<string, unk
             const now = current.decimals ?? defaultDecimals(current.format);
             const wanted = value === 'more' ? now + 1 : value === 'less' ? now - 1 : value;
             if (typeof wanted === 'number' && Number.isInteger(wanted)) next[key] = Math.min(MAX_DECIMALS, Math.max(0, wanted));
+            continue;
+        }
+        if (key === 'size' && (value === 'larger' || value === 'smaller')) {
+            const sizes = STYLE_VALUES['size'] as readonly string[];
+            const now = sizes.indexOf(current.size ?? 'md');
+            next[key] = sizes[Math.min(sizes.length - 1, Math.max(0, now + (value === 'larger' ? 1 : -1)))];
             continue;
         }
         if (typeof value === 'string' && STYLE_VALUES[key]?.includes(value)) next[key] = value;

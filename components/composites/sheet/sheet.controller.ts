@@ -52,6 +52,17 @@ const MIN_WIDTH = 32;
 const MAX_WIDTH = 640;
 const MIN_HEIGHT = 20;
 const MAX_HEIGHT = 320;
+/** The number formats of Ctrl+Shift and a key, as in other spreadsheets */
+const FORMAT_KEYS: Readonly<Record<string, string>> = { Backquote: 'general', Digit1: 'number', Digit3: 'date', Digit4: 'currency', Digit5: 'percent' };
+/** The alignments of Ctrl+Alt+Shift and a letter */
+const ALIGN_KEYS: Readonly<Record<string, Readonly<SheetStyle>>> = {
+    KeyL: { align: 'start' },
+    KeyE: { align: 'center' },
+    KeyR: { align: 'end' },
+    KeyT: { valign: 'top' },
+    KeyM: { valign: 'middle' },
+    KeyB: { valign: 'bottom' }
+};
 /** How many rows Page Up and Page Down move */
 const PAGE = 10;
 /** The style the toolbar sees for a key the cell does not set */
@@ -1539,7 +1550,24 @@ export default function controller({ element, store, basePath }: ControllerConte
         const handled = (): void => event.preventDefault();
         if (command) {
             const lower = key.toLowerCase();
-            if (lower === 'a') {
+            const sized = event.code === 'Period' || event.code === 'Comma';
+            if (event.shiftKey && event.altKey && ALIGN_KEYS[event.code] !== undefined) {
+                handled();
+                formatSelection(ALIGN_KEYS[event.code] as Entry);
+            } else if (event.shiftKey && !event.altKey && FORMAT_KEYS[event.code] !== undefined) {
+                handled();
+                formatSelection({ format: FORMAT_KEYS[event.code] });
+            } else if (sized && !event.altKey) {
+                // Ctrl+Shift+> and < step the text size; Ctrl+. and Ctrl+, the decimals
+                handled();
+                const up = event.code === 'Period';
+                formatSelection(event.shiftKey ? { size: up ? 'larger' : 'smaller' } : { decimals: up ? 'more' : 'less' });
+            } else if (!event.altKey && (lower === 'o' || lower === 's')) {
+                // Ctrl+O imports CSV; Ctrl+S exports a workbook and Ctrl+Shift+S CSV
+                handled();
+                if (lower === 'o') importFile();
+                else exportSheet(event.shiftKey ? 'csv' : 'workbook');
+            } else if (lower === 'a') {
                 handled();
                 select({ kind: 'all', anchor: { column: 0, row: 0 }, focus: { column: columnCount() - 1, row: rowCount() - 1 } }, false);
             } else if (lower === 'z' || lower === 'y') {

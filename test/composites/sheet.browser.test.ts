@@ -333,6 +333,32 @@ describe('sheet in Chromium', () => {
         expect(mounted.store.get('$.app.cells.A3.style')).toBeUndefined();
     });
 
+    it('should set number formats with Ctrl+Shift and a digit, align with Ctrl+Alt+Shift and a letter, and step decimals and text size', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        const ctrl = (name: string, code: string, init: KeyboardEventInit = {}): void => key(grid(mounted.element), name, { ctrlKey: true, code, ...init });
+        commandsOf(mounted.element)['select']!('A3');
+
+        // Act
+        ctrl('%', 'Digit5', { shiftKey: true });
+        ctrl('.', 'Period');
+        ctrl('E', 'KeyE', { shiftKey: true, altKey: true });
+        ctrl('B', 'KeyB', { shiftKey: true, altKey: true });
+        ctrl('>', 'Period', { shiftKey: true });
+        await settle();
+        const style = json(mounted.store.get('$.app.cells.A3.style'));
+        ctrl('~', 'Backquote', { shiftKey: true });
+        ctrl('<', 'Comma', { shiftKey: true });
+        ctrl('<', 'Comma', { shiftKey: true });
+        await settle();
+
+        // Assert
+        expect(style).toEqual({ bold: true, format: 'percent', decimals: 1, align: 'center', valign: 'bottom', size: 'lg' });
+        expect(mounted.store.get('$.app.cells.A3.style.format')).toBe('general');
+        expect(mounted.store.get('$.app.cells.A3.style.size')).toBe('sm');
+    });
+
     it('should keep a viewer from editing or formatting while it still selects', async () => {
         // Arrange
         const mounted = mountComponent('sheet', { ...budget, editable: false });

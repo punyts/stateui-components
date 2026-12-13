@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The sheet's remaining format keys.** Ctrl+Shift+~, 1, 3, 4 and 5 set the general, number, date, currency and
+  percent formats; Ctrl+Alt+Shift+L, E and R align left, centre and right, and T, M and B top, middle and bottom;
+  Ctrl+. and Ctrl+, step the decimals and Ctrl+Shift+> and < the text size (`size` takes `larger` and `smaller` in a
+  format patch); Ctrl+O imports CSV, Ctrl+S exports a workbook and Ctrl+Shift+S CSV. Test:
+  `test/composites/sheet.browser.test.ts` ("should set number formats with Ctrl+Shift and a digit …").
 - **The sheet draws borders by side, over a range.** Breaking: the style key `border` is replaced by `borderTop`,
   `borderRight`, `borderBottom` and `borderLeft` (`thin`, `thick`). The command `border` draws `all`, `outline`,
   `inside`, `top`, `bottom`, `left`, `right`, `thickOutline`, `thickBottom` or `none` over the selection, each line once;
