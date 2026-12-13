@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Ctrl+5 toggles strikethrough in the sheet.** Test: `test/composites/sheet.browser.test.ts` ("… strike with Ctrl+5
+  …").
+- **Every component has an icon.** Each `*.state.json` names an icon of the icon set that stands for the component, which the editor's Blocks modal draws on its card. Test: `test/catalog.test.ts` ("should give every component an icon of the icon set that stands for it").
 - **Buttons and toggle buttons show a shortcut in their tip.** `shortcut` (such as `Ctrl+Z`) is added to an
   icon-only button's tip as `Undo (Ctrl+Z)`; the accessible name stays the title, and the key is not bound. Tests:
   `test/atoms/button.browser.test.ts` ("should show a shortcut after the title …"),

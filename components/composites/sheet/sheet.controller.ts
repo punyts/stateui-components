@@ -1485,6 +1485,10 @@ export default function controller({ element, store, basePath }: ControllerConte
             } else if (lower === 'b' || lower === 'i' || lower === 'u') {
                 handled();
                 formatSelection({ [lower === 'b' ? 'bold' : lower === 'i' ? 'italic' : 'underline']: 'toggle' });
+            } else if (key === '5' && !event.altKey) {
+                // Ctrl+5 toggles strikethrough, as in other spreadsheets
+                handled();
+                formatSelection({ strike: 'toggle' });
             } else if (key === '+' || key === '=') {
                 // Ctrl+= inserts before the selection and Ctrl+Shift+= after it: columns with Alt or when whole columns are
                 // selected, rows otherwise (the numpad + inserts before)
