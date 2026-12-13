@@ -1509,6 +1509,10 @@ export default function controller({ element, store, basePath }: ControllerConte
                 // Ctrl+Alt+Up sorts A to Z and Ctrl+Alt+Down Z to A, by the active column
                 handled();
                 sortArea(key === 'ArrowUp' ? 'ascending' : 'descending');
+            } else if (event.altKey && lower === 'w') {
+                // Ctrl+Alt+W toggles wrapping
+                handled();
+                formatSelection({ wrap: 'toggle' });
             } else if (event.altKey && lower === 'l') {
                 // Ctrl+Alt+L clears the whole filter
                 handled();

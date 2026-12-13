@@ -266,7 +266,7 @@ describe('sheet in Chromium', () => {
         }
     });
 
-    it('should insert before with Ctrl+= and after with Ctrl+Shift+=, delete with Ctrl+-, columns with Alt, toggle a filter with Ctrl+Shift+L, clear it with Ctrl+Alt+L, strike with Ctrl+5 and clear formats with Ctrl+\\', async () => {
+    it('should insert before with Ctrl+= and after with Ctrl+Shift+=, delete with Ctrl+-, columns with Alt, toggle a filter with Ctrl+Shift+L, clear it with Ctrl+Alt+L, strike with Ctrl+5, wrap with Ctrl+Alt+W and clear formats with Ctrl+\\', async () => {
         // Arrange
         const mounted = mountComponent('sheet', budget);
         await settle();
@@ -310,6 +310,9 @@ describe('sheet in Chromium', () => {
         ctrl('5');
         await settle();
         const struck = mounted.store.get('$.app.cells.A3.style.strike');
+        ctrl('w', { altKey: true });
+        await settle();
+        const wrapped = mounted.store.get('$.app.cells.A3.style.wrap');
         ctrl('\\');
         await settle();
 
@@ -326,6 +329,7 @@ describe('sheet in Chromium', () => {
         expect(refiltered).toEqual(['range', 'criteria']);
         expect(cleared).toEqual({});
         expect(struck).toBe(true);
+        expect(wrapped).toBe(true);
         expect(mounted.store.get('$.app.cells.A3.style')).toBeUndefined();
     });
 

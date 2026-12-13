@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Ctrl+Alt+W toggles wrapping in the sheet.** Test: `test/composites/sheet.browser.test.ts` ("… wrap with
+  Ctrl+Alt+W …").
 - **Ctrl+5 toggles strikethrough in the sheet.** Test: `test/composites/sheet.browser.test.ts` ("… strike with Ctrl+5
   …").
 - **Every component has an icon.** Each `*.state.json` names an icon of the icon set that stands for the component, which the editor's Blocks modal draws on its card. Test: `test/catalog.test.ts` ("should give every component an icon of the icon set that stands for it").
