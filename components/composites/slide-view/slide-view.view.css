@@ -52,11 +52,11 @@
 }
 
 /* An accent other than the theme's recolours the slide */
-:host([accent=one]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-1); }
-:host([accent=two]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-2); }
-:host([accent=three]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-3); }
-:host([accent=four]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-4); }
-:host([accent=five]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-6); }
+:host([accent=one]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-1-base); }
+:host([accent=two]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-2-base); }
+:host([accent=three]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-3-base); }
+:host([accent=four]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-4-base); }
+:host([accent=five]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-6-base); }
 
 .empty {
     box-sizing: border-box;

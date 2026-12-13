@@ -316,3 +316,33 @@ describe('recordList in Chromium', () => {
         expect(store.get(`${RUNTIME}.slots`)).toBeUndefined();
     });
 });
+
+describe('recordList categories in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should mark each row with the category of its record and follow an edit of the field', async () => {
+        // Arrange
+        const records = [
+            { id: 'r0', name: 'Ada', title: 'lead' },
+            { id: 'r1', name: 'Bo', title: 'dev' },
+            { id: 'r2', name: 'Cy', title: 'lead' }
+        ];
+        const mounted = await mountList(records, { categoryField: 'title' });
+        const categories = (): (string | null)[] =>
+            slotElements(mounted)
+                .filter((slot) => !slot.hidden)
+                .sort((a, b) => slotPosition(a) - slotPosition(b))
+                .map((slot) => slot.getAttribute('data-category'));
+        const before = categories();
+
+        // Act
+        mounted.store.set('$.data.records.1.title', 'lead');
+        await flush();
+
+        // Assert
+        expect(before).toEqual(['1', '2', '1']);
+        expect(categories()).toEqual(['1', '1', '1']);
+    });
+});

@@ -110,8 +110,8 @@ describe('chart in Chromium', () => {
         };
 
         // Assert
-        expect(fill('revenue')).toBe(token('--ui-color-data-categorical-1'));
-        expect(fill('cost')).toBe(token('--ui-color-data-categorical-2'));
+        expect(fill('revenue')).toBe(token('--ui-color-data-categorical-1-base'));
+        expect(fill('cost')).toBe(token('--ui-color-data-categorical-2-base'));
         expect(fill('revenue')).not.toBe(fill('cost'));
     });
 

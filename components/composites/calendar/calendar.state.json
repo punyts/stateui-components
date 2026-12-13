@@ -23,6 +23,8 @@
         "endField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "end", "description": "The record field holding the end date or date-time of each record; empty makes each record last a day, or a quarter hour in the day views" },
         "titleField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "title", "description": "The record field shown as each record's title" },
         "resourceField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "resource", "description": "The record field naming the resource row a record belongs to in the timeline view" },
+        "categoryField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field whose value picks its category colour, 1 to 8 by first appearance; empty colours none" },
+        "categories": { "type": ["array", "object"], "default": {}, "description": "Fixed category colours: a map from a value to 1 to 8, or the field's closed list of values in order" },
         "resources": { "type": "map", "default": {}, "items": { "_label": { "type": "string", "kind": "content", "default": "" } }, "description": "The timeline's rows in order, keyed by resource with a label; empty uses the resources the day's records name" },
         "records": { "type": ["array", "object"], "description": "The records shown on the calendar, an array or a keyed map" },
         "heading": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the title of the period shown, such as the month and year" },

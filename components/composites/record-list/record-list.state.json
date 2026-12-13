@@ -16,6 +16,8 @@
         "rowHeight": { "type": "string", "values": ["sm", "md", "lg", "xl"], "default": "md", "reflect": true, "description": "The fixed height of every row, from the size tokens; content taller than it is cut off" },
         "overscan": { "type": "integer", "validators": { "range": { "min": 0, "max": 20 } }, "default": 5, "description": "How many rows are drawn beyond each edge of the view so scrolling shows no gaps" },
         "records": { "type": ["array", "object"], "description": "The records the rows show, an array or a map keyed by record key, usually linked to a dataset" },
+        "categoryField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field whose value picks its category colour, 1 to 8 by first appearance; empty colours none" },
+        "categories": { "type": ["array", "object"], "default": {}, "description": "Fixed category colours: a map from a value to 1 to 8, or the field's closed list of values in order" },
         "order": { "type": "array", "description": "The record keys in the order to show them; unset shows the records in their own order" },
         "groups": { "type": "object", "description": "The group rows by group key, shown where order names a group key; set by a table that groups its records" },
         "role": { "type": "string", "values": ["list", "listbox", "table", "rowgroup", "tree"], "default": "list", "reflect": true, "description": "The accessible role of the list and its rows: list, listbox for picking options, table or rowgroup for rows, tree for a tree" },

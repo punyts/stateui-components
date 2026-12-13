@@ -97,3 +97,26 @@ describe('timeline in Chromium', () => {
         expect(part(empty.element, '.empty')?.textContent).toBe('Noch ist nichts passiert');
     });
 });
+
+describe('timeline categories in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should colour each event by its category field, over its own tone', () => {
+        // Act
+        const mounted = mountComponent('timeline', {
+            categoryField: 'title',
+            entries: [
+                { title: 'Shipped', tone: 'success' },
+                { title: 'Opened' },
+                { title: 'Shipped' }
+            ]
+        });
+        const events = Array.from(mounted.element.shadowRoot?.querySelectorAll<HTMLElement>('.event') ?? []);
+
+        // Assert
+        expect(events.map((event) => event.getAttribute('data-category'))).toEqual(['1', '2', '1']);
+        expect(events.map((event) => event.getAttribute('data-tone'))).toEqual([null, null, null]);
+    });
+});

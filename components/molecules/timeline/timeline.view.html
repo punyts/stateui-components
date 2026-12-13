@@ -1,5 +1,5 @@
 <ol class="timeline" aria-label="{{ $._label }}" if="{{ hasRows($.rows) }}">
-    <li class="event" repeat="{{ $k,$i,$v in $.rows }}" key="{{ $k }}" data-tone="{{ $v.tone !== '' ? $v.tone : null }}">
+    <li class="event" repeat="{{ $k,$i,$v in $.rows }}" key="{{ $k }}" data-tone="{{ $v.tone !== '' ? $v.tone : null }}" data-category="{{ $v.category !== '' ? $v.category : null }}">
         <span class="marker" aria-hidden="true" data-icon="{{ $v.icon !== '' ? '' : null }}">
             <ui-icon class="glyph" size="sm" name="{{ $v.icon }}" if="{{ $v.icon !== '' }}"></ui-icon>
         </span>

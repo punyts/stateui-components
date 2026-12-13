@@ -3,7 +3,7 @@
     "category": "content",
     "package": "standard",
     "purposes": ["show who a person is with a photo", "show initials when there is no picture", "mark the author of a message or comment", "show the signed-in user"],
-    "shared": { "size": { "default": "md" }, "corners": { "default": "pill" } },
+    "shared": { "tone": {}, "size": { "default": "md" }, "corners": { "default": "pill" } },
     "properties": {
         "_name": { "type": "string", "kind": "content", "default": "Sample name" },
         "src": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" }, "description": "The address of the picture, https or an SVG data URL; empty or any other address shows the initials" },

@@ -83,8 +83,8 @@
 }
 
 .swatch[data-accent=theme] { --sui-look-swatch: var(--ui-decklook-accent); }
-.swatch[data-accent=one] { --sui-look-swatch: var(--ui-color-data-categorical-1); }
-.swatch[data-accent=two] { --sui-look-swatch: var(--ui-color-data-categorical-2); }
-.swatch[data-accent=three] { --sui-look-swatch: var(--ui-color-data-categorical-3); }
-.swatch[data-accent=four] { --sui-look-swatch: var(--ui-color-data-categorical-4); }
-.swatch[data-accent=five] { --sui-look-swatch: var(--ui-color-data-categorical-6); }
+.swatch[data-accent=one] { --sui-look-swatch: var(--ui-color-data-categorical-1-base); }
+.swatch[data-accent=two] { --sui-look-swatch: var(--ui-color-data-categorical-2-base); }
+.swatch[data-accent=three] { --sui-look-swatch: var(--ui-color-data-categorical-3-base); }
+.swatch[data-accent=four] { --sui-look-swatch: var(--ui-color-data-categorical-4-base); }
+.swatch[data-accent=five] { --sui-look-swatch: var(--ui-color-data-categorical-6-base); }

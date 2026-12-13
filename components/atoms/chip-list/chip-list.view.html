@@ -1,5 +1,5 @@
 <div class="chips scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" role="list" aria-label="{{ $._label !== '' ? $._label : null }}">
-    <span class="chip" role="listitem" repeat="{{ $k,$i,$v in $.items }}" key="{{ $k }}">
+    <span class="chip" role="listitem" repeat="{{ $k,$i,$v in $.chips }}" key="{{ $k }}" data-category="{{ $v.category !== '' ? $v.category : null }}">
         <span class="main">
             <ui-icon class="glyph" size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>
             <span class="text" title="{{ $v.text }}" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}">{{ $v.text }}</span>

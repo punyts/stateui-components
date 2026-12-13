@@ -16,7 +16,7 @@
         <div class="row" role="row" repeat="{{ $rk,$ri,$r in $.weeks }}" key="{{ $rk }}">
             <div class="day" role="gridcell" repeat="{{ $dk,$di,$d in $r.days }}" key="{{ $dk }}" data-date="{{ $d.iso }}" tabindex="{{ $d.tab }}" aria-label="{{ $d.label }}" aria-current="{{ $d.today ? 'date' : null }}" data-outside="{{ $d.outside ? '' : null }}" data-active="{{ $d.active ? '' : null }}" data-today="{{ $d.today ? '' : null }}">
                 <span class="number" aria-hidden="true">{{ $d.number }}</span>
-                <button class="record" type="button" repeat="{{ $ek,$ei,$e in $d.records }}" key="{{ $ek }}" data-record="{{ $e.key }}" tabindex="{{ $d.tab }}" aria-label="{{ $e.label }}">
+                <button class="record" type="button" repeat="{{ $ek,$ei,$e in $d.records }}" key="{{ $ek }}" data-record="{{ $e.key }}" data-category="{{ $e.category }}" tabindex="{{ $d.tab }}" aria-label="{{ $e.label }}">
                     <span class="time" if="{{ $e.time !== '' }}">{{ $e.time }}</span>
                     <span class="name">{{ $e.title }}</span>
                 </button>
@@ -30,7 +30,7 @@
             <div class="dayhead" role="columnheader" repeat="{{ $dk,$di,$d in $.days }}" key="{{ $dk }}" aria-label="{{ $d.label }}" data-today="{{ $d.today ? '' : null }}">
                 <span class="weekday" aria-hidden="true">{{ $d.weekday }}</span>
                 <span class="number" aria-hidden="true">{{ $d.number }}</span>
-                <button class="record allday" type="button" repeat="{{ $ek,$ei,$e in $d.allDay }}" key="{{ $ek }}" data-record="{{ $e.key }}" tabindex="{{ $d.tab }}" aria-label="{{ $e.title }}">
+                <button class="record allday" type="button" repeat="{{ $ek,$ei,$e in $d.allDay }}" key="{{ $ek }}" data-record="{{ $e.key }}" data-category="{{ $e.category }}" tabindex="{{ $d.tab }}" aria-label="{{ $e.title }}">
                     <span class="name">{{ $e.title }}</span>
                 </button>
             </div>
@@ -40,7 +40,7 @@
                 <span class="hour" repeat="{{ $hk,$hi,$h in $.hours }}" key="{{ $hk }}">{{ $h.label }}</span>
             </div>
             <div class="column" role="gridcell" repeat="{{ $ck,$ci,$c in $.days }}" key="{{ $ck }}" data-date="{{ $c.iso }}" tabindex="{{ $c.tab }}" aria-label="{{ $c.label }}" aria-current="{{ $c.today ? 'date' : null }}" data-active="{{ $c.active ? '' : null }}" data-today="{{ $c.today ? '' : null }}">
-                <button class="record timed" type="button" repeat="{{ $rk,$ri,$r in $c.records }}" key="{{ $rk }}" data-record="{{ $r.key }}" tabindex="{{ $c.tab }}" aria-label="{{ $r.label }}" style="--sui-start: {{ $r.start }}; --sui-span: {{ $r.span }}; --sui-column: {{ $r.column }}; --sui-columns: {{ $r.columns }}">
+                <button class="record timed" type="button" repeat="{{ $rk,$ri,$r in $c.records }}" key="{{ $rk }}" data-record="{{ $r.key }}" data-category="{{ $r.category }}" tabindex="{{ $c.tab }}" aria-label="{{ $r.label }}" style="--sui-start: {{ $r.start }}; --sui-span: {{ $r.span }}; --sui-column: {{ $r.column }}; --sui-columns: {{ $r.columns }}">
                     <span class="name">{{ $r.title }}</span>
                     <span class="time" if="{{ $r.time !== '' }}">{{ $r.time }}</span>
                 </button>
@@ -51,7 +51,7 @@
         <p class="empty" if="{{ $.empty }}">{{ $._empty }}</p>
         <section class="agendaday" role="listitem" repeat="{{ $dk,$di,$d in $.agenda }}" key="{{ $dk }}" aria-label="{{ $d.label }}" data-today="{{ $d.today ? '' : null }}" data-active="{{ $d.active ? '' : null }}">
             <button class="dayname" type="button" data-date="{{ $d.iso }}" aria-current="{{ $d.today ? 'date' : null }}">{{ $d.label }}</button>
-            <button class="record" type="button" repeat="{{ $ek,$ei,$e in $d.records }}" key="{{ $ek }}" data-record="{{ $e.key }}" aria-label="{{ $e.label }}">
+            <button class="record" type="button" repeat="{{ $ek,$ei,$e in $d.records }}" key="{{ $ek }}" data-record="{{ $e.key }}" data-category="{{ $e.category }}" aria-label="{{ $e.label }}">
                 <span class="time" if="{{ $e.time !== '' }}">{{ $e.time }}</span>
                 <span class="name">{{ $e.title }}</span>
             </button>
@@ -68,12 +68,12 @@
         <div class="lane" role="row" repeat="{{ $rk,$ri,$r in $.rows }}" key="{{ $rk }}" data-resource="{{ $r.key }}" style="--sui-lanes: {{ $r.lanes }}">
             <div class="resource" role="rowheader">
                 <span class="name">{{ $r.label }}</span>
-                <button class="record allday" type="button" repeat="{{ $ek,$ei,$e in $r.allDay }}" key="{{ $ek }}" data-record="{{ $e.key }}" aria-label="{{ $e.title }}">
+                <button class="record allday" type="button" repeat="{{ $ek,$ei,$e in $r.allDay }}" key="{{ $ek }}" data-record="{{ $e.key }}" data-category="{{ $e.category }}" aria-label="{{ $e.title }}">
                     <span class="name">{{ $e.title }}</span>
                 </button>
             </div>
             <div class="track" role="gridcell" aria-label="{{ $r.label }}">
-                <button class="record placed" type="button" repeat="{{ $ek,$ei,$e in $r.records }}" key="{{ $ek }}" data-record="{{ $e.key }}" aria-label="{{ $e.label }}" style="--sui-start: {{ $e.start }}; --sui-span: {{ $e.span }}; --sui-lane: {{ $e.lane }}; --sui-row-lanes: {{ $e.lanes }}">
+                <button class="record placed" type="button" repeat="{{ $ek,$ei,$e in $r.records }}" key="{{ $ek }}" data-record="{{ $e.key }}" data-category="{{ $e.category }}" aria-label="{{ $e.label }}" style="--sui-start: {{ $e.start }}; --sui-span: {{ $e.span }}; --sui-lane: {{ $e.lane }}; --sui-row-lanes: {{ $e.lanes }}">
                     <span class="name">{{ $e.title }}</span>
                     <span class="time" if="{{ $e.time !== '' }}">{{ $e.time }}</span>
                 </button>

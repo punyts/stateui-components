@@ -163,11 +163,11 @@
 }
 
 /* An accent other than the theme's recolours the slides, not the deck around them */
-.deck[data-accent=one] .holder { --ui-slide-accent: var(--ui-color-data-categorical-1); }
-.deck[data-accent=two] .holder { --ui-slide-accent: var(--ui-color-data-categorical-2); }
-.deck[data-accent=three] .holder { --ui-slide-accent: var(--ui-color-data-categorical-3); }
-.deck[data-accent=four] .holder { --ui-slide-accent: var(--ui-color-data-categorical-4); }
-.deck[data-accent=five] .holder { --ui-slide-accent: var(--ui-color-data-categorical-6); }
+.deck[data-accent=one] .holder { --ui-slide-accent: var(--ui-color-data-categorical-1-base); }
+.deck[data-accent=two] .holder { --ui-slide-accent: var(--ui-color-data-categorical-2-base); }
+.deck[data-accent=three] .holder { --ui-slide-accent: var(--ui-color-data-categorical-3-base); }
+.deck[data-accent=four] .holder { --ui-slide-accent: var(--ui-color-data-categorical-4-base); }
+.deck[data-accent=five] .holder { --ui-slide-accent: var(--ui-color-data-categorical-6-base); }
 
 .deck[data-view=overview] .stage {
     overflow: auto;

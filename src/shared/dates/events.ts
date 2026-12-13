@@ -1,5 +1,6 @@
 import { MINUTES_PER_DAY, parseMoment } from './isoDate.js';
 import type { Moment } from './isoDate.js';
+import { categoryOf, valueOf } from '../category/categoryOf.js';
 
 /** The fields of a record a calendar reads */
 export interface EventFields {
@@ -11,6 +12,10 @@ export interface EventFields {
     readonly titleField: string;
     /** The field that names the resource (a room, a person) a record belongs to, for the timeline view; absent or empty reads none */
     readonly resourceField?: string;
+    /** The field whose value picks a record's category colour; absent or empty colours none */
+    readonly categoryField?: string;
+    /** The categories of values, a keyed map or the field's closed list (`categoryOf`) */
+    readonly categories?: unknown;
 }
 
 /** A record as a calendar shows it: its key, title and the days and minutes it covers */
@@ -19,6 +24,8 @@ export interface CalendarEvent {
     readonly title: string;
     /** The resource the record belongs to, empty when it names none */
     readonly resource: string;
+    /** The record's category, `1` to `8`, or empty for neutral (`categoryOf`) */
+    readonly category: string;
     /** The position of the record in the data, which orders records that start together */
     readonly position: number;
     /** The first day, as a day number (`dayNumber`) */
@@ -60,28 +67,37 @@ export function toEvent(key: string, record: Record<string, unknown>, fields: Ev
     const resource = fields.resourceField ? (keyText(record[fields.resourceField]) ?? '') : '';
     if (allDay) {
         const lastDay = end !== undefined && end.day > start.day ? end.day : start.day;
-        return { key, title: text, resource, position, firstDay: start.day, lastDay, allDay, startMinute: 0, endMinute: (lastDay - start.day + 1) * MINUTES_PER_DAY };
+        return { key, title: text, resource, category: '', position, firstDay: start.day, lastDay, allDay, startMinute: 0, endMinute: (lastDay - start.day + 1) * MINUTES_PER_DAY };
     }
     const begin = start.minute ?? 0;
     const endMinute = end !== undefined && minutesFrom(start.day, end) > begin ? minutesFrom(start.day, end) : begin;
     const lastDay = start.day + Math.floor(Math.max(endMinute - 1, begin) / MINUTES_PER_DAY);
-    return { key, title: text, resource, position, firstDay: start.day, lastDay, allDay, startMinute: begin, endMinute };
+    return { key, title: text, resource, category: '', position, firstDay: start.day, lastDay, allDay, startMinute: begin, endMinute };
 }
 
-/** The records a calendar shows, in data order; records are an array keyed by the `key` field, or a keyed map. A record with no readable start is left out */
+/**
+ * The records a calendar shows, in data order; records are an array keyed by the `key` field, or a keyed map. A record with
+ * no readable start is left out. With `categoryField` each record takes its category among the records shown
+ */
 export function readEvents(records: unknown, fields: EventFields): CalendarEvent[] {
     const found: CalendarEvent[] = [];
+    const values: string[] = [];
+    const field = fields.categoryField ?? '';
     const add = (key: string | undefined, record: unknown): void => {
         if (key === undefined || !isRecord(record)) return;
         const event = toEvent(key, record, fields, found.length);
-        if (event !== undefined) found.push(event);
+        if (event === undefined) return;
+        found.push(event);
+        values.push(valueOf(record, field));
     };
     if (Array.isArray(records)) {
         for (const record of records as unknown[]) add(isRecord(record) ? keyText(record[fields.key]) : undefined, record);
     } else if (isRecord(records)) {
         for (const [key, record] of Object.entries(records)) add(key, record);
     }
-    return found;
+    if (field === '') return found;
+    const pick = categoryOf(values, fields.categories);
+    return found.map((event, index) => ({ ...event, category: pick(values[index] as string) }));
 }
 
 /** The records that fall on a day (a day number): all-day records first, then by start, then in data order */

@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **Records coloured by a field.** `calendar`, `timeline`, `record-list`, `record-grid`, `chip-list` and
+  `avatar-group` take `categoryField` and `categories` (a map of value to category, or the field's closed list of
+  values); each item gets `data-category`, so it draws in that categorical colour. Values the map or list does not
+  name take the free categories in order of first appearance; an empty value is neutral. One function computes it,
+  `src/shared/category/categoryOf.ts`. Test: `categoryOf.test.ts`, and the browser tests of each component.
+- **Fix: category colouring keeps the row divider and ignores empty categories.** `record-list` and `record-grid` draw the
+  category bar beside `--sui-row-divider`; an empty `data-category` colours nothing in those views, `calendar` and
+  `avatar-group`. The record views watch `key`, and a map of pages finds a record by its key field as well as its
+  position; `calendar` builds its category map once per load. `timeline` and `toast-region` take `secondary` and
+  `tertiary` tones. Test: `src/shared/category/categoryOf.test.ts`.
+- **`avatar` takes `tone` and `category`.** Test: `test/content/avatar.browser.test.ts`.
+- **Breaking: charts and slides read `--ui-color-data-categorical-<n>-base`.** Test: the chart browser tests.
 - **A drawing can follow its width at its viewBox's shape.** `fit: "width"` with a viewBox sets the drawing's
   `aspect-ratio` to the viewBox's and its height to auto, in place of the `height` token, so a drawing on a phone has
   no empty bands above and below. Test: `test/composites/drawing-view.browser.test.ts` ("should span its width at its

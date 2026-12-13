@@ -95,3 +95,28 @@ describe('avatarGroup in Chromium', () => {
         expect(more(mounted.element)?.getAttribute('aria-label')).toBe('5 weitere');
     });
 });
+
+describe('avatarGroup categories in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should colour each person by the category their field picks, counted over everyone', () => {
+        // Act
+        const mounted = mountComponent('avatarGroup', { categoryField: 'name', categories: ['Bo Li'], people: [{ name: 'Ada Lovelace' }, { name: 'Bo Li' }, { name: 'Ada Lovelace' }] });
+
+        // Assert
+        expect(avatars(mounted.element).map((avatar) => avatar.getAttribute('data-category'))).toEqual(['2', '1', '2']);
+    });
+
+    it('should fill an avatar with its category colour', () => {
+        // Act
+        const plain = mountComponent('avatar', { _name: 'Ada Lovelace' });
+        const coloured = mountComponent('avatar', { _name: 'Ada Lovelace', category: '3' });
+        const fill = (element: Element): string => getComputedStyle(part<HTMLElement>(element, '.avatar')).backgroundColor;
+
+        // Assert
+        expect(coloured.element.getAttribute('category')).toBe('3');
+        expect(fill(coloured.element)).not.toBe(fill(plain.element));
+    });
+});

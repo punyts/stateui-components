@@ -1,5 +1,5 @@
 <div class="group" role="group" aria-label="{{ $._label }}">
-    <span class="avatar" repeat="{{ $k,$i,$v in $.shown }}" key="{{ $k }}" role="img" aria-label="{{ $v.name }}">
+    <span class="avatar" repeat="{{ $k,$i,$v in $.shown }}" key="{{ $k }}" data-category="{{ $v.category !== '' ? $v.category : null }}" role="img" aria-label="{{ $v.name }}">
         <img if="{{ $v.src }}" src="{{ $v.src }}" alt="" />
         <span else="" class="initials" aria-hidden="true">{{ $v.initials }}</span>
     </span>

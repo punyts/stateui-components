@@ -373,3 +373,30 @@ describe('calendar month view in Chromium', () => {
         expect(getComputedStyle(cellOf(dark, '2026-03-10')).backgroundColor).not.toBe(lightColour);
     });
 });
+
+describe('calendar categories in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should colour each record by its category field and recolour when the categories change', async () => {
+        // Arrange
+        const records = [
+            { id: 'a', title: 'Standup', start: '2026-03-10', kind: 'meeting' },
+            { id: 'b', title: 'Trip', start: '2026-03-12', kind: 'travel' },
+            { id: 'c', title: 'Review', start: '2026-03-20', kind: 'meeting' }
+        ];
+        const mounted = await mountCalendar(records, { categoryField: 'kind' });
+        const byRecord = (): Record<string, string | null> =>
+            Object.fromEntries(Array.from(root(mounted).querySelectorAll<HTMLElement>('.record')).map((record) => [record.dataset['record'], record.getAttribute('data-category')]));
+        const before = byRecord();
+
+        // Act
+        mounted.store.set('$.app.categories', { travel: 4 });
+        await settle();
+
+        // Assert
+        expect(before).toEqual({ a: '1', b: '2', c: '1' });
+        expect(byRecord()).toEqual({ a: '1', b: '4', c: '1' });
+    });
+});

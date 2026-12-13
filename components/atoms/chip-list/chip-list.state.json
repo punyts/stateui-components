@@ -40,6 +40,9 @@
             },
             "description": "The chips, keyed by an id that remove reports; each holds its text and an optional icon"
         },
+        "categoryField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The item field whose value picks its category colour, 1 to 8 by first appearance; empty colours none" },
+        "categories": { "type": ["array", "object"], "default": {}, "description": "Fixed category colours: a map from a value to 1 to 8, or the field's closed list of values in order" },
+        "chips": { "type": "object", "default": {}, "runtime": true, "description": "Set by the controller: the items as drawn, each with its text, icon and category" },
         "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "wrap", "reflect": true, "description": "What happens when the chips do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
         "removable": {
             "type": "boolean",

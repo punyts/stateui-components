@@ -39,6 +39,8 @@ export interface SlotPoolOptions {
      * shows it as `slotOffset`, written on every refresh and by `syncOffsets`. Without it `slotOffset` stays 0
      */
     offset?: (position: number) => number;
+    /** The category colour of the record with that key, `1` to `8` or empty; a slot shows it as `slotCategory` */
+    category?: (key: string) => string;
     /** Called once after a refresh that found the pinned record gone, with the position it had */
     onPinLost?: (position: number) => void;
     /** Called at the end of every refresh, when the slots show their positions */
@@ -74,6 +76,8 @@ export interface SlotPool {
     syncSelection(): void;
     /** Writes `slotOffset` of every slot that shows a position again, for a change of the offsets the `offset` option answers */
     syncOffsets(): void;
+    /** Writes `slotCategory` of every slot again, for a change of the categories the `category` option answers */
+    syncCategories(): void;
     /** The index of the slot that shows a position, or `undefined` */
     slotAt(position: number): number | undefined;
     /** The index of the slot that shows the record with that key, or `undefined` */
@@ -102,6 +106,8 @@ interface Slot {
     pending: boolean;
     /** What was written to `slotOffset` */
     offset: number;
+    /** What was written to `slotCategory` */
+    category: string;
     /** What was written to `slotLevel`, `slotExpanded`, `slotSetsize`, `slotPosinset` and `slotLabel` */
     shown: ShownMeta;
 }
@@ -186,7 +192,7 @@ export function removeLinked(tree: Entry, nodePath: string, links: readonly Link
  * microtask
  */
 export function createSlotPool(options: SlotPoolOptions): SlotPool {
-    const { store, nodePath, rowPath, viewPath, countPath, index, overscan, isSelected, paged, meta, offset, onPinLost, onSettled } = options;
+    const { store, nodePath, rowPath, viewPath, countPath, index, overscan, isSelected, paged, meta, offset, category, onPinLost, onSettled } = options;
     const runtime = runtimePath(nodePath);
     const slotsPath = `${runtime}.slots`;
     const windowPath = `${runtime}.window`;
@@ -231,6 +237,7 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
         tree['slotTab'] = false;
         tree['slotPending'] = false;
         tree['slotOffset'] = 0;
+        tree['slotCategory'] = '';
         tree['slotLevel'] = NO_META.level;
         tree['slotExpanded'] = NO_META.expanded;
         tree['slotSetsize'] = NO_META.setsize;
@@ -245,7 +252,7 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
         for (const error of applyLinks(store, links)) {
             report.error(error.message, { code: error.code, path });
         }
-        return { path, links, position: -1, key: undefined, target: RUNTIME_PATHS.empty, selected: false, tab: false, pending: false, offset: 0, shown: NO_META };
+        return { path, links, position: -1, key: undefined, target: RUNTIME_PATHS.empty, selected: false, tab: false, pending: false, offset: 0, category: '', shown: NO_META };
     };
 
     const createSlot = (i: number): Slot => {
@@ -319,6 +326,14 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
         if (slot.offset === next) return;
         slot.offset = next;
         store.set(`${slot.path}.slotOffset`, next);
+    };
+
+    const markCategory = (slot: Slot): void => {
+        if (category === undefined) return;
+        const next = slot.key !== undefined && slot.position >= 0 ? category(slot.key) : '';
+        if (slot.category === next) return;
+        slot.category = next;
+        store.set(`${slot.path}.slotCategory`, next);
     };
 
     const markMeta = (slot: Slot): void => {
@@ -482,6 +497,7 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
             markPending(held, false);
             mark(held);
             markMeta(held);
+            markCategory(held);
         }
         let recycled = 0;
         for (const { position, slot, read, key: readKey } of assign(ring, start, span, total)) {
@@ -492,6 +508,7 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
                 markPending(slot, false);
                 mark(slot);
                 markMeta(slot);
+                markCategory(slot);
                 continue;
             }
             if (!dirty && slot.position === position) continue;
@@ -509,6 +526,7 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
             markPending(slot, pending);
             mark(slot);
             markMeta(slot);
+            markCategory(slot);
         }
         for (const slot of slots) markOffset(slot);
         markTab(win.first);
@@ -579,6 +597,9 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
         },
         syncOffsets() {
             for (const slot of slots) markOffset(slot);
+        },
+        syncCategories() {
+            for (const slot of slots) markCategory(slot);
         },
         slotAt(position) {
             const at = slots.findIndex((slot) => slot.position === position);

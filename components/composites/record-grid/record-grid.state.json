@@ -17,6 +17,8 @@
         "columns": { "type": "integer", "validators": { "range": { "min": 0, "max": 24 } }, "default": 0, "description": "How many items each row holds; 0 fits as many as the itemmin token allows in the width" },
         "follow": { "type": "boolean", "default": false, "description": "Whether the grid stays scrolled to the end while records are added, as a chat or log does, until the user scrolls up" },
         "records": { "type": ["array", "object"], "description": "The records the items show, an array or a map keyed by record key, usually linked to a dataset" },
+        "categoryField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field whose value picks its category colour, 1 to 8 by first appearance; empty colours none" },
+        "categories": { "type": ["array", "object"], "default": {}, "description": "Fixed category colours: a map from a value to 1 to 8, or the field's closed list of values in order" },
         "order": { "type": "array", "description": "The record keys in the order to show them; unset shows the records in their own order" },
         "where": { "type": "map", "items": "scalar", "default": {}, "description": "Fixed field values by field name: only records whose fields equal them are shown" },
         "row": { "type": "node", "row": true, "description": "The node drawn for each record, whose links to $row read that record's fields" },

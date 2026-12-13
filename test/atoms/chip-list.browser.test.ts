@@ -96,3 +96,33 @@ describe('chipList in Chromium', () => {
         expect(removes(mounted.element)[0]?.getAttribute('aria-label')).toBe('Titel entfernen');
     });
 });
+
+describe('chipList categories in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should colour each chip by the category its value picks, a mapped value first, and follow a change of the map', () => {
+        // Arrange
+        const mounted = mountComponent('chipList', { items: ITEMS, categoryField: 'text', categories: { 'text · title': 5 } });
+        const categories = (): (string | null)[] => all(mounted.element, '.chip').map((chip) => chip.getAttribute('data-category'));
+        const before = categories();
+
+        // Act
+        mounted.store.set('$.app.categories', { 'button · save': 8 });
+
+        // Assert
+        expect(before).toEqual(['1', '2', '5']);
+        expect(categories()).toEqual(['8', '1', '2']);
+        const [first, second] = all<HTMLElement>(mounted.element, '.chip');
+        expect(getComputedStyle(first as HTMLElement).backgroundColor).not.toBe(getComputedStyle(second as HTMLElement).backgroundColor);
+    });
+
+    it('should draw no category without a category field', () => {
+        // Act
+        const mounted = mountComponent('chipList', { items: ITEMS });
+
+        // Assert
+        expect(all(mounted.element, '.chip[data-category]')).toEqual([]);
+    });
+});

@@ -20,7 +20,7 @@
         "messages": {
             "type": "map",
             "items": {
-                "tone": { "type": "string", "values": ["neutral", "accent", "danger", "warning", "success", "info"], "default": "neutral" },
+                "tone": { "type": "string", "values": ["neutral", "accent", "secondary", "tertiary", "danger", "warning", "success", "info"], "default": "neutral" },
                 "_title": { "type": "string", "kind": "content", "default": "" },
                 "_text": { "type": "string", "kind": "content", "default": "" },
                 "action": { "type": "node" }

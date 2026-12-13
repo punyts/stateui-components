@@ -8,6 +8,7 @@ import type { GridViewport } from '../shared/records/gridViewport.js';
 import { createRowLayout, layoutWindow } from '../shared/records/rowLayout.js';
 import { createSlotMeasure } from '../shared/records/slotMeasure.js';
 import type { SlotMeasure } from '../shared/records/slotMeasure.js';
+import { watchCategories } from '../shared/category/watchCategories.js';
 import { createSlotPool } from '../shared/records/slotPool.js';
 import type { SlotPool } from '../shared/records/slotPool.js';
 import type { RecordViewElement } from '../shared/records/recordView.js';
@@ -331,8 +332,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         focusPosition(target);
     }
 
+    const categories = watchCategories(store, basePath, keyPath, () => pool?.syncCategories());
     pool = createSlotPool({
         store,
+        category: (key) => categories.of(key),
         nodePath: basePath,
         rowPath: `${basePath}.row`,
         viewPath: `${basePath}.slots`,
@@ -468,6 +471,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             pool?.pin(undefined);
         },
         dispose: () => {
+            categories.dispose();
             disposed = true;
             store.off(wherePaths, onShownOrder);
             store.off(ownOrderPaths, onShownOrder);

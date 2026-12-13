@@ -426,3 +426,19 @@
 .record.placed:hover {
     background: var(--ui-color-surface-sunken);
 }
+
+/* A record coloured by its category: the category's fill, edged in its colour (`[data-category]` from the shared sheet),
+   after the views' own record rules so it wins over them */
+.record[data-category]:not([data-category=""]),
+.record.timed[data-category]:not([data-category=""]),
+.record.placed[data-category]:not([data-category=""]) {
+    background: var(--tone-soft);
+    border-color: var(--tone);
+}
+
+.record[data-category]:not([data-category=""]):hover,
+.record.timed[data-category]:not([data-category=""]):hover,
+.record.placed[data-category]:not([data-category=""]):hover {
+    background: var(--tone-soft);
+    border-color: var(--ui-color-text-base);
+}

@@ -105,12 +105,12 @@ describe('chart on canvas in Chromium', () => {
         expect(all(mounted, '.plot > svg')).toHaveLength(0);
         const revenue = centreOf(mounted, 'bar:revenue:2');
         const cost = centreOf(mounted, 'bar:cost:1');
-        expect(pixel(mounted, revenue.x, revenue.y)).toEqual(tokenColour(mounted, '--ui-color-data-categorical-1'));
-        expect(pixel(mounted, cost.x, cost.y)).toEqual(tokenColour(mounted, '--ui-color-data-categorical-2'));
+        expect(pixel(mounted, revenue.x, revenue.y)).toEqual(tokenColour(mounted, '--ui-color-data-categorical-1-base'));
+        expect(pixel(mounted, cost.x, cost.y)).toEqual(tokenColour(mounted, '--ui-color-data-categorical-2-base'));
         // Above the shortest bar there is no bar colour
         const box = proxy(mounted, 'bar:revenue:0').style;
         const shortest = centreOf(mounted, 'bar:revenue:0');
-        expect(pixel(mounted, shortest.x, parseFloat(box.top) - 6)).not.toEqual(tokenColour(mounted, '--ui-color-data-categorical-1'));
+        expect(pixel(mounted, shortest.x, parseFloat(box.top) - 6)).not.toEqual(tokenColour(mounted, '--ui-color-data-categorical-1-base'));
         expect(mounted.element.getAttribute('data-render')).toBe('ready');
     });
 
@@ -280,7 +280,7 @@ describe('chart on canvas in Chromium', () => {
         expect(one(mounted, '.entry[data-key="cost"]').getAttribute('aria-pressed')).toBe('false');
         expect(all(mounted, '.proxies > button')).toHaveLength(3);
         const at = centreOf(mounted, 'bar:revenue:2');
-        expect(pixel(mounted, at.x, at.y)).toEqual(tokenColour(mounted, '--ui-color-data-categorical-1'));
+        expect(pixel(mounted, at.x, at.y)).toEqual(tokenColour(mounted, '--ui-color-data-categorical-1-base'));
 
         // Act
         mounted.store.set('$.app.renderer', 'svg' as never);

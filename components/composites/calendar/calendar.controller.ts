@@ -8,7 +8,7 @@ import type { CalendarEvent } from '../shared/dates/events.js';
 import { isIsoDate, todayIso } from '../shared/dates/isoDate.js';
 import { firstDayOf } from '../shared/dates/weekStart.js';
 
-const FIELD_NAMES = ['key', 'startField', 'endField', 'titleField', 'resourceField'] as const;
+const FIELD_NAMES = ['key', 'startField', 'endField', 'titleField', 'resourceField', 'categoryField'] as const;
 const NAVIGATION_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
 
 const fill = (template: unknown, count: number | string): string => (typeof template === 'string' ? template : '').replace('{count}', String(count));
@@ -82,18 +82,28 @@ export default function controller({ element, store, basePath }: ControllerConte
     let disposed = false;
     let scheduled = false;
     let events: CalendarEvent[] | undefined;
+    let categoryOfKey = new Map<string, string>();
     let announced = '';
 
     const loadEvents = (): CalendarEvent[] => {
-        events ??= readEvents(read('records'), { key: text('key', 'id'), startField: text('startField', 'start'), endField: text('endField', ''), titleField: text('titleField', 'title'), resourceField: text('resourceField', '') });
+        if (events === undefined) {
+            events = readEvents(read('records'), { key: text('key', 'id'), startField: text('startField', 'start'), endField: text('endField', ''), titleField: text('titleField', 'title'), resourceField: text('resourceField', ''), categoryField: text('categoryField', ''), categories: read('categories') });
+            categoryOfKey = new Map(events.map((event) => [event.key, event.category]));
+        }
         return events;
+    };
+    /** The category of the record with that key, for its `data-category`; null for none */
+    const categoryFor = (key: string): string | null => {
+        loadEvents();
+        const category = categoryOfKey.get(key) ?? '';
+        return category === '' ? null : category;
     };
 
     /** The cell as the view draws it: the model's fields plus the texts that come from content and the tab stop */
     const cellState = (cell: MonthCell): Record<string, unknown> => {
         const records: Record<string, unknown> = {};
         cell.records.forEach((record, index) => {
-            records[`e${index}`] = { key: record.key, title: record.title, time: record.time, label: record.time === '' ? record.title : `${record.title}, ${record.time}` };
+            records[`e${index}`] = { key: record.key, category: categoryFor(record.key), title: record.title, time: record.time, label: record.time === '' ? record.title : `${record.title}, ${record.time}` };
         });
         return {
             iso: cell.iso,
@@ -114,11 +124,11 @@ export default function controller({ element, store, basePath }: ControllerConte
     const dayState = (day: TimeDay): Record<string, unknown> => {
         const allDay: Record<string, unknown> = {};
         day.allDay.forEach((record, index) => {
-            allDay[`e${index}`] = { key: record.key, title: record.title };
+            allDay[`e${index}`] = { key: record.key, category: categoryFor(record.key), title: record.title };
         });
         const records: Record<string, unknown> = {};
         day.records.forEach((record, index) => {
-            records[`r${index}`] = { key: record.key, title: record.title, time: record.time, label: record.label, start: record.start, span: record.span, column: record.column, columns: record.columns };
+            records[`r${index}`] = { key: record.key, category: categoryFor(record.key), title: record.title, time: record.time, label: record.label, start: record.start, span: record.span, column: record.column, columns: record.columns };
         });
         return { iso: day.iso, number: day.number, weekday: day.weekday, label: day.label, today: day.today, active: day.active, tab: day.active ? 0 : -1, allDay, records };
     };
@@ -181,7 +191,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         model.days.forEach((day, index) => {
             const records: Record<string, unknown> = {};
             day.records.forEach((record, at) => {
-                records[`e${at}`] = { key: record.key, title: record.title, time: record.time, label: record.label };
+                records[`e${at}`] = { key: record.key, category: categoryFor(record.key), title: record.title, time: record.time, label: record.label };
             });
             agenda[`d${index}`] = { iso: day.iso, label: day.label, today: day.today, active: day.active, records };
         });
@@ -213,11 +223,11 @@ export default function controller({ element, store, basePath }: ControllerConte
         model.rows.forEach((row, index) => {
             const records: Record<string, unknown> = {};
             row.records.forEach((record, at) => {
-                records[`e${at}`] = { ...record };
+                records[`e${at}`] = { ...record, category: categoryFor(record.key) };
             });
             const allDay: Record<string, unknown> = {};
             row.allDay.forEach((record, at) => {
-                allDay[`a${at}`] = { ...record };
+                allDay[`a${at}`] = { ...record, category: categoryFor(record.key) };
             });
             rows[`r${index}`] = { key: row.key, label: row.label, lanes: Math.max(1, ...row.records.map((record) => record.lanes)), records, allDay };
         });
@@ -286,6 +296,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     const fieldPaths = FIELD_NAMES.map(path);
     const settingPaths = [path('date'), path('view'), path('scale'), path('_more'), path('_moreLabel'), path('resources'), `${path('resources')}.$all`, '$.locale'];
+    const categoryPaths = [path('categories'), `${path('categories')}.$all`];
+    store.on(categoryPaths, onRecords);
     store.on(watchedRecords, onRecords);
     store.on(fieldPaths, onFields);
     store.on(settingPaths, schedule);
@@ -348,6 +360,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off(watchedRecords, onRecords);
             store.off(fieldPaths, onFields);
             store.off(settingPaths, schedule);
+            store.off(categoryPaths, onRecords);
         }
     };
 }

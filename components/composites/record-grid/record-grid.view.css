@@ -51,3 +51,8 @@
     outline: var(--ui-border-width-thick) solid var(--ui-color-focus);
     outline-offset: calc(var(--ui-border-width-thick) * -1);
 }
+
+/* A row coloured by its category (`categoryField`): a bar in the category's colour at the start edge, which the row's
+   own nodes inherit as `--tone` (`[data-category]` from the shared sheet) */
+.slot[data-category]:not([data-category=""]) { box-shadow: inset var(--ui-border-width-thick) 0 0 0 var(--tone), var(--sui-row-divider, 0 0 transparent); }
+.slot[data-category]:not([data-category=""]):dir(rtl) { box-shadow: inset calc(-1 * var(--ui-border-width-thick)) 0 0 0 var(--tone), var(--sui-row-divider, 0 0 transparent); }

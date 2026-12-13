@@ -4949,21 +4949,21 @@
                         "cx": 30,
                         "cy": 40,
                         "r": 14,
-                        "fill": "{color.data.categorical.1}"
+                        "fill": "{color.data.categorical.1.base}"
                       },
                       "middle": {
                         "component": "circle",
                         "cx": 80,
                         "cy": 40,
                         "r": 22,
-                        "fill": "{color.data.categorical.2}"
+                        "fill": "{color.data.categorical.2.base}"
                       },
                       "large": {
                         "component": "circle",
                         "cx": 160,
                         "cy": 40,
                         "r": 32,
-                        "fill": "{color.data.categorical.3}",
+                        "fill": "{color.data.categorical.3.base}",
                         "interactive": true,
                         "draggable": "both",
                         "_label": "A circle you can drag"

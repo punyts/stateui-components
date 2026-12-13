@@ -47,6 +47,8 @@
 .event[data-tone=warning] { --event: var(--ui-timeline-tones-warning-fill); --event-soft: var(--ui-timeline-tones-warning-soft); }
 .event[data-tone=success] { --event: var(--ui-timeline-tones-success-fill); --event-soft: var(--ui-timeline-tones-success-soft); }
 .event[data-tone=info] { --event: var(--ui-timeline-tones-info-fill); --event-soft: var(--ui-timeline-tones-info-soft); }
+.event[data-tone=secondary] { --event: var(--ui-color-secondary-base); --event-soft: var(--ui-color-secondary-soft); }
+.event[data-tone=tertiary] { --event: var(--ui-color-tertiary-base); --event-soft: var(--ui-color-tertiary-soft); }
 
 /* The line runs from below this event's marker to the next event; the last event has none */
 .event:not(:last-child)::before {

@@ -187,7 +187,7 @@ describe('chart parity with the old SVG scene in Chromium', () => {
                     expect(element.getAttribute('class'), where).toBe(words.filter((word) => word !== series).join(' '));
                     if (series !== undefined) {
                         const paint = PAINTED_BY[words[0] as string] as 'fill' | 'stroke';
-                        expect(element.getAttribute(paint), where).toBe(`var(--ui-color-data-categorical-${series.slice(1)})`);
+                        expect(element.getAttribute(paint), where).toBe(`var(--ui-color-data-categorical-${series.slice(1)}-base)`);
                     }
                 } else if (name === 'dy') {
                     // The one listed difference: `dy` is written as `dominant-baseline`
@@ -217,7 +217,7 @@ describe('chart parity with the old SVG scene in Chromium', () => {
         await frames(1);
 
         // Assert
-        expect(fill).toBe(tokenColour(mounted, '--ui-color-data-categorical-1'));
+        expect(fill).toBe(tokenColour(mounted, '--ui-color-data-categorical-1-base'));
         expect(bar.matches(':focus-visible')).toBe(true);
         expect(getComputedStyle(bar).stroke).toBe(tokenColour(mounted, '--ui-color-focus'));
     });
