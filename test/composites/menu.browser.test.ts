@@ -100,6 +100,20 @@ describe('menu in Chromium', () => {
         for (const key of ['one', 'two', 'three']) expect(itemButton(mounted.element, key).getAttribute('role')).toBe('menuitem');
     });
 
+    it('should separate groups with a divider that the arrow keys pass over', async () => {
+        // Arrange
+        const mounted = mountMenu({ children: { one: item('One'), line: { component: 'divider' }, two: item('Two') } });
+        command(mounted.element, 'open');
+
+        // Act
+        const first = activeKey(mounted.element);
+        await userEvent.keyboard('{ArrowDown}');
+
+        // Assert
+        expect(part(mounted.element, '.popup ui-divider')?.shadowRoot?.querySelector('[role=separator]')).not.toBeNull();
+        expect([first, activeKey(mounted.element)]).toEqual(['one', 'two']);
+    });
+
     it('should place the popup by each anchor next to the trigger', () => {
         // Arrange
         const place = (anchor: string): { popup: DOMRect; trigger: DOMRect } => {

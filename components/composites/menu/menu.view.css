@@ -89,3 +89,8 @@
     margin-block: 0;
     margin-inline: var(--ui-menu-gap);
 }
+
+/* A divider among the items separates groups of them */
+.popup ui-divider {
+    margin-block: var(--ui-menu-gap);
+}
