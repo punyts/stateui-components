@@ -66,7 +66,7 @@ function wildcard(pattern: string): RegExp {
  * The test a criterion of `sumif`, `countif` and the like makes: a number or boolean matches itself; a text matches
  * case-blind with `*` and `?` wildcards, or compares when it starts with `>`, `<`, `>=`, `<=`, `=` or `<>`
  */
-function matcher(criterion: unknown): (value: unknown) => boolean {
+export function matcher(criterion: unknown): (value: unknown) => boolean {
     if (typeof criterion === 'number' || typeof criterion === 'boolean') return (value) => value === criterion;
     const [, operator = '', operand = ''] = CRITERION.exec(lowerText(criterion)) ?? [];
     const trimmed = operand.trim();

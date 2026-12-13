@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased
+- **The sheet sorts and filters.** `sort` (ascending, descending, or `{ column, descending, header }`) sorts the
+  selection or the filled block around the active cell by the active column, moving cells with their styles and
+  formulas with their rows, and keeping a header row in place. `filter` sets a column's criterion (with no value, the
+  active cell's value) in the new `filter` property (`{ range, criteria }`); rows that fail it are hidden, the arrows
+  pass over them and copies leave them out, and runtime `filteredRows` counts them. `clearFilter` removes it. Tests:
+  `src/shared/sheet/sheet.test.ts` ("should sort numbers, then texts …", "should find the block …"),
+  `test/composites/sheet.browser.test.ts` ("should sort the block …", "should hide the rows …").
+- **The sheet freezes rows and columns.** `frozenRows` (up to 20) and `frozenColumns` (up to 10) stay in view while
+  the sheet scrolls; `freeze` freezes at the active cell, `none`, or `{ rows, columns }`. The offsets are sums of
+  the tracks the sheet writes, so nothing is measured. Test: `test/composites/sheet.browser.test.ts` ("should keep
+  frozen rows and columns in view …").
+- **The sheet imports CSV and exports CSV and workbooks.** `import` reads a CSV or tab-separated file (or CSV text
+  as its value) into the sheet from the active cell, keeping a field that starts with `=` as text; `export` saves a
+  CSV of what each cell shows, with formula-like texts guarded, or a workbook through stateui-folio's
+  `writeSpreadsheet` with values, formulas a spreadsheet program reads the same way, styles in the theme's colours,
+  number formats, sizes and frozen panes, named `_exportName`. Events `imported` and `exported`. Tests:
+  `src/shared/sheet/sheet.test.ts` ("should read and write CSV …", "should write formulas and number formats …"),
+  `test/composites/sheet.browser.test.ts` ("should import CSV …").
 - **The sheet copies formulas with relative references and fills.** A paste of what the sheet copied moves each formula's references not fixed by `$` by the distance pasted and takes the cells' own styles; a cut (Ctrl+X) pastes its formulas as they were. The handle at the selection's corner, Ctrl+D and Ctrl+R, and the `fill` command (`down` or `right`) fill an area: inputs repeat, formulas move, and two or more numbers continue as a series. Tests: `src/shared/sheet/sheet.test.ts` ("sheet copies and fills"), `test/composites/sheet.browser.test.ts`.
 - **The sheet undoes and redoes its edits.** Each edit made in the sheet is kept as the entries it changed, so undo leaves edits made elsewhere alone; commands `undoEdit` and `redoEdit`, Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z, and runtime `canUndo` and `canRedo`. Test: `test/composites/sheet.browser.test.ts` ("should undo and redo typing, formatting and inserted rows").
 - **The sheet's conditional, lookup and date functions.** `sumif`, `sumifs`, `countif`, `countifs`, `averageif`, `averageifs` (criteria compare, `<>` negates, `*` and `?` are wildcards), `vlookup`, `xlookup`, `match`, `index` (a range knows its width), and `today`, `date`, `year`, `month`, `day`, `weekday`, `days`, `edate`, `eomonth` over days since 1970 or ISO date texts. A lookup that finds nothing gives the new error `#N/A`. Test: `src/shared/sheet/sheet.test.ts` ("sheet conditional, lookup and date functions").

@@ -341,4 +341,141 @@ describe('sheet in Chromium', () => {
         expect(mounted.store.get('$.app.cells.D6.input')).toBe('note');
         expect(mounted.store.get('$.app.canRedo')).toBe(true);
     });
+
+    it('should sort the block around the active cell by its column, keeping the header row and moving formulas', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', {
+            columnCount: 3,
+            rowCount: 6,
+            cells: {
+                A1: { input: 'Item' },
+                B1: { input: 'Cost' },
+                C1: { input: 'Double' },
+                A2: { input: 'pear' },
+                B2: { input: '30', style: { bold: true } },
+                C2: { input: '=B2 * 2' },
+                A3: { input: 'apple' },
+                B3: { input: '10' },
+                C3: { input: '=B3 * 2' },
+                A4: { input: 'fig' },
+                B4: { input: '20' },
+                C4: { input: '=B4 * 2' }
+            }
+        });
+        await settle();
+        press(cellAt(mounted.element, 1, 2));
+
+        // Act
+        commandsOf(mounted.element)['sort']!('ascending');
+        await settle();
+        const ascending = ['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.cells.${address}.input`));
+        commandsOf(mounted.element)['sort']!({ column: 'A', descending: true });
+        await settle();
+
+        // Assert
+        expect(ascending).toEqual(['apple', 'fig', 'pear']);
+        expect(mounted.store.get('$.app.cells.A1.input')).toBe('Item');
+        expect(['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.cells.${address}.input`))).toEqual(['pear', 'fig', 'apple']);
+        expect(mounted.store.get('$.app.cells.C2.input')).toBe('=B2 * 2');
+        expect(mounted.store.get('$.app.cells.B2.style.bold')).toBe(true);
+        expect(json(mounted.store.get('$.app.values'))).toMatchObject({ C2: 60, C3: 40, C4: 20 });
+    });
+
+    it('should hide the rows a filter criterion fails, skip them with the arrows and show them again when cleared', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', {
+            columnCount: 2,
+            rowCount: 6,
+            cells: { A1: { input: 'Item' }, B1: { input: 'Cost' }, A2: { input: 'rent' }, B2: { input: '1200' }, A3: { input: 'food' }, B3: { input: '300' }, A4: { input: 'car' }, B4: { input: '700' } }
+        });
+        await settle();
+        press(cellAt(mounted.element, 1, 1));
+
+        // Act
+        commandsOf(mounted.element)['filter']!('>500');
+        await settle();
+        const row = (index: number): HTMLElement => cellAt(mounted.element, 0, index).parentElement as HTMLElement;
+        const hidden = [1, 2, 3].map((index) => row(index).hasAttribute('data-filtered'));
+        key(grid(mounted.element), 'ArrowDown');
+        const below = mounted.store.get('$.app.active');
+        commandsOf(mounted.element)['clearFilter']!();
+        await settle();
+        press(cellAt(mounted.element, 0, 2));
+        commandsOf(mounted.element)['filter']!();
+        await settle();
+        const byValue = [1, 2, 3].map((index) => row(index).hasAttribute('data-filtered'));
+        commandsOf(mounted.element)['clearFilter']!();
+        await settle();
+
+        // Assert
+        expect(byValue).toEqual([true, false, true]);
+        expect(hidden).toEqual([false, true, false]);
+        expect(below).toBe('B4');
+        expect(mounted.store.get('$.app.filteredRows')).toBe(0);
+        expect(row(2).hasAttribute('data-filtered')).toBe(false);
+        expect(json(mounted.store.get('$.app.filter'))).toEqual({});
+    });
+
+    it('should keep frozen rows and columns in view while the sheet scrolls', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', { columnCount: 20, rowCount: 80, cells: { A1: { input: 'Head' } } });
+        mounted.element.setAttribute('style', 'display: block; block-size: 200px; inline-size: 320px');
+        await settle();
+        press(cellAt(mounted.element, 1, 1));
+
+        // Act
+        commandsOf(mounted.element)['freeze']!();
+        await settle();
+        const sheet = grid(mounted.element);
+        sheet.scrollTop = 600;
+        sheet.scrollLeft = 600;
+        await settle();
+        const sheetBox = sheet.getBoundingClientRect();
+        const frozen = cellAt(mounted.element, 0, 0).getBoundingClientRect();
+        const loose = cellAt(mounted.element, 1, 1).getBoundingClientRect();
+
+        // Assert
+        expect(mounted.store.get('$.app.frozenRows')).toBe(1);
+        expect(mounted.store.get('$.app.frozenColumns')).toBe(1);
+        expect(frozen.top).toBeGreaterThan(sheetBox.top);
+        expect(frozen.top).toBeLessThan(sheetBox.top + 80);
+        expect(frozen.left).toBeGreaterThan(sheetBox.left);
+        expect(frozen.left).toBeLessThan(sheetBox.left + 120);
+        expect(loose.bottom).toBeLessThan(sheetBox.top);
+    });
+
+    it('should import CSV at the active cell, keeping formulas as text, and export CSV and a workbook', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', { columnCount: 2, rowCount: 2, _exportName: 'Budget' });
+        await settle();
+        const blobs: Blob[] = [];
+        const create = URL.createObjectURL;
+        URL.createObjectURL = (blob: Blob | MediaSource) => {
+            blobs.push(blob as Blob);
+            return create.call(URL, blob);
+        };
+        const exported: unknown[] = [];
+        mounted.element.addEventListener('exported', (event) => exported.push((event as CustomEvent).detail));
+        const imported = new Promise<unknown>((resolve) => mounted.element.addEventListener('imported', (event) => resolve((event as CustomEvent).detail)));
+
+        // Act
+        commandsOf(mounted.element)['import']!('item,cost,note\r\n"Smith, J",12.5,=1+1\r\nLee,3,');
+        const detail = await imported;
+        await settle();
+        commandsOf(mounted.element)['export']!('csv');
+        commandsOf(mounted.element)['export']!();
+        URL.createObjectURL = create;
+        const csv = await blobs[0]!.text();
+        const workbook = new Uint8Array(await blobs[1]!.arrayBuffer()).slice(0, 2);
+
+        // Assert
+        expect(detail).toEqual({ ok: true, rows: 3, columns: 3 });
+        expect(mounted.store.get('$.app.rowCount')).toBe(3);
+        expect(mounted.store.get('$.app.columnCount')).toBe(3);
+        expect(mounted.store.get('$.app.cells.A2.input')).toBe('Smith, J');
+        expect(mounted.store.get('$.app.cells.C2.input')).toBe("'=1+1");
+        expect(csv.replace(/^\uFEFF/, '')).toBe('item,cost,note\r\n"Smith, J",12.5,\'=1+1\r\nLee,3,\r\n');
+        expect(exported).toEqual([{ ok: true, name: 'Budget.csv', format: 'csv' }, { ok: true, name: 'Budget.xlsx', format: 'workbook' }]);
+        expect(Array.from(workbook)).toEqual([0x50, 0x4b]);
+    });
 });

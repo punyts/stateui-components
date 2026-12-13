@@ -2,9 +2,9 @@
     "summary": "A spreadsheet of numbers, text and expression formulas, with styled cells, rows and columns, selection and editing",
     "category": "data",
     "package": "extended",
-    "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid"],
-    "events": ["change"],
-    "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "focus"],
+    "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid", "sort and filter rows of a sheet", "import a CSV file and export a workbook"],
+    "events": ["change", "exported", "imported"],
+    "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus"],
     "commandNeeds": { "select": "value", "format": "value", "fill": "value" },
     "tokenGroup": "sheet",
     "tokens": {
@@ -52,6 +52,13 @@
         "editable": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the user may type into cells and format them; false makes a viewer that still selects and copies" },
         "gridlines": { "type": "boolean", "default": true, "reflect": true, "description": "Whether lines are drawn between the cells" },
         "headers": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the column letters and row numbers are shown" },
+        "frozenRows": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "How many rows at the top stay in view while the sheet scrolls" },
+        "frozenColumns": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "How many columns at the start stay in view while the sheet scrolls" },
+        "filter": {
+            "type": "object",
+            "default": {},
+            "description": "The filter as { range: A1:G20, criteria: { B: '>600' } }: rows below the range's first row whose value fails a column's criterion are hidden"
+        },
         "currency": { "type": "string", "default": "USD", "validators": { "pattern": "^[A-Z]{3}$" }, "description": "The ISO currency code the currency format shows" },
         "active": { "type": "string", "default": "A1", "runtime": true, "exposed": true, "description": "Set by the component: the address of the active cell" },
         "range": { "type": "string", "default": "A1", "runtime": true, "exposed": true, "description": "Set by the component: the selection as B3, A1:C4, B:D (columns) or 2:5 (rows)" },
@@ -61,7 +68,9 @@
         "style": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "The active cell's effective style; writing one of its keys (#sheet.style.bold) formats the whole selection" },
         "canUndo": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when there is an edit to undo" },
         "canRedo": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when there is an undone edit to redo" },
+        "filteredRows": { "type": "integer", "default": 0, "runtime": true, "exposed": true, "description": "Set by the component: how many rows the filter hides" },
         "values": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each cell's computed value by address, errors as #ERROR, #REF, #CYCLE, #NUM, #VALUE or #N/A" },
-        "_label": { "type": "string", "kind": "content", "default": "Spreadsheet" }
+        "_label": { "type": "string", "kind": "content", "default": "Spreadsheet" },
+        "_exportName": { "type": "string", "kind": "content", "default": "Spreadsheet" }
     }
 }

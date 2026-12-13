@@ -2,14 +2,19 @@ import type { ControllerContext } from '@punyts/stateui';
 import { runtimePath } from '@punyts/stateui-app/core';
 import { MAX_COLUMNS, MAX_ROWS, addressOf, areaOf, columnName, parseAddress, parseRange, rangeText, rowKey, rowOfKey } from '../shared/sheet/address.js';
 import type { Area, Cell, SelectionKind } from '../shared/sheet/address.js';
-import { computeSheet } from '../shared/sheet/calc.js';
+import { computeSheet, matcher } from '../shared/sheet/calc.js';
 import type { CellValue, Computed, SheetCell } from '../shared/sheet/calc.js';
+import { parseCsv, writeCsv } from '../shared/sheet/csv.js';
 import { displayOf } from '../shared/sheet/display.js';
 import { fillLine } from '../shared/sheet/fill.js';
-import { moveFormula } from '../shared/sheet/formula.js';
+import { isFormula, moveFormula } from '../shared/sheet/formula.js';
+import { OFFICE_EPOCH_DAYS, OFFICE_ERRORS, hexOfColor, officeFormula, officeNumberFormat } from '../shared/sheet/office.js';
 import { reshape } from '../shared/sheet/shape.js';
 import { cleanStyle, defaultDecimals, effectiveStyle, patchStyle, patchedKeys } from '../shared/sheet/style.js';
 import type { SheetStyle } from '../shared/sheet/style.js';
+import { currentRegion, sortOrder } from '../shared/sheet/table.js';
+import { writeSpreadsheet } from '@punyts/stateui-folio';
+import type { FolioSheetCell, FolioSheetStyle } from '@punyts/stateui-folio';
 
 type Entry = Record<string, unknown>;
 
@@ -18,7 +23,14 @@ interface CommandHost {
 }
 
 /** The runtime properties other nodes link to by node reference (`#sheet.input`) */
-const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo'] as const;
+const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows'] as const;
+/** The most rows and columns that may be frozen */
+const MAX_FROZEN_ROWS = 20;
+const MAX_FROZEN_COLUMNS = 10;
+/** The largest file `import` reads */
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+/** The points of each text size in an exported workbook */
+const POINTS: Readonly<Record<string, number>> = { sm: 9, md: 11, lg: 14 };
 /** How many edits undo can take back */
 const HISTORY = 100;
 const MAPS = ['cells', 'columns', 'rows'] as const;
@@ -351,10 +363,18 @@ export default function controller({ element, store, basePath }: ControllerConte
         container.toggleAttribute('data-headers', headers);
         built = { columns, rows, headers, root: container };
         marked = [];
+        stuck = [];
+        stuckFor = '';
         return true;
     };
 
-    /** The grid tracks and row heights from the columns' widths and the rows' heights */
+    const frozenRows = (): number => clamp(Math.trunc(Number(read('frozenRows')) || 0), 0, Math.min(MAX_FROZEN_ROWS, rowCount() - 1));
+    const frozenColumns = (): number => clamp(Math.trunc(Number(read('frozenColumns')) || 0), 0, Math.min(MAX_FROZEN_COLUMNS, columnCount() - 1));
+    /** The elements made sticky for the frozen rows and columns, and what they were made sticky for */
+    let stuck: HTMLElement[] = [];
+    let stuckFor = '';
+
+    /** The grid tracks and row heights from the columns' widths and the rows' heights, and the frozen rows' and columns' places */
     const sizeTracks = (override?: { column?: number; row?: number; size: number }): void => {
         const container = root();
         if (container === null || built === undefined) return;
@@ -364,10 +384,99 @@ export default function controller({ element, store, basePath }: ControllerConte
             tracks.push(Number.isFinite(width) && width > 0 ? `${clamp(width, MIN_WIDTH, MAX_WIDTH)}px` : 'var(--sheet-column-width)');
         }
         container.style.setProperty('--sheet-columns', tracks.join(' '));
+        const heights: string[] = [];
         rowElements.forEach((line, row) => {
             const height = override?.row === row ? override.size : Number(entryOf('rows', rowKey(row))['height']);
-            if (Number.isFinite(height) && height > 0) line.style.setProperty('--sheet-row-height', `${clamp(height, MIN_HEIGHT, MAX_HEIGHT)}px`);
+            const fixed = Number.isFinite(height) && height > 0;
+            if (fixed) line.style.setProperty('--sheet-row-height', `${clamp(height, MIN_HEIGHT, MAX_HEIGHT)}px`);
             else line.style.removeProperty('--sheet-row-height');
+            if (row < MAX_FROZEN_ROWS) heights.push(fixed ? `${clamp(height, MIN_HEIGHT, MAX_HEIGHT)}px` : 'var(--sheet-row-default)');
+        });
+        freeze(container, tracks.slice(built.headers ? 1 : 0), heights);
+    };
+
+    /**
+     * Makes the frozen rows and columns sticky: each frozen row sticks below the header and the frozen rows above it,
+     * each frozen column's cells after the row numbers and the frozen columns before it, both as sums of the tracks
+     */
+    const freeze = (container: HTMLElement, widths: string[], heights: string[]): void => {
+        if (built === undefined) return;
+        const rows = frozenRows();
+        const columns = frozenColumns();
+        const signature = JSON.stringify([rows, columns, widths.slice(0, columns), heights.slice(0, rows), built.headers, rowElements.length]);
+        if (signature === stuckFor) return;
+        stuckFor = signature;
+        for (const item of stuck) {
+            item.removeAttribute('data-frozen');
+            item.removeAttribute('data-frozen-edge');
+            item.style.removeProperty('--sheet-frozen-top');
+            item.style.removeProperty('--sheet-frozen-start');
+        }
+        stuck = [];
+        const sum = (start: string, parts: string[]): string => `calc(${[start, ...parts].join(' + ')})`;
+        const top = built.headers ? 'var(--sheet-row-default)' : '0px';
+        const start = built.headers ? 'var(--sheet-index-width)' : '0px';
+        for (let row = 0; row < rows; row++) {
+            const line = rowElements[row] as HTMLElement;
+            line.setAttribute('data-frozen', '');
+            line.toggleAttribute('data-frozen-edge', row === rows - 1);
+            line.style.setProperty('--sheet-frozen-top', sum(top, heights.slice(0, row)));
+            stuck.push(line);
+        }
+        for (let column = 0; column < columns; column++) {
+            const offset = sum(start, widths.slice(0, column));
+            const edge = column === columns - 1;
+            for (const item of [columnHeads[column], ...cellElements.map((line) => line[column])]) {
+                if (item === undefined) continue;
+                item.setAttribute('data-frozen', '');
+                item.toggleAttribute('data-frozen-edge', edge);
+                item.style.setProperty('--sheet-frozen-start', offset);
+                stuck.push(item);
+            }
+        }
+        if (rows > 0) container.style.setProperty('--sheet-frozen-block', sum(top, heights.slice(0, rows)));
+        else container.style.removeProperty('--sheet-frozen-block');
+        if (columns > 0) container.style.setProperty('--sheet-frozen-inline', sum(start, widths.slice(0, columns)));
+        else container.style.removeProperty('--sheet-frozen-inline');
+    };
+
+    // ---- filter: rows of the filter's range, below its header row, whose values fail a column's criterion are hidden
+    interface Filter {
+        area: Area;
+        criteria: Record<string, string>;
+    }
+    const filterOf = (): Filter | undefined => {
+        const value = read('filter');
+        if (!isEntry(value)) return undefined;
+        const range = parseRange(inputText(value['range']), columnCount(), rowCount());
+        if (range === undefined || range.kind !== 'cells') return undefined;
+        const criteria: Record<string, string> = {};
+        if (isEntry(value['criteria'])) {
+            for (const [column, criterion] of Object.entries(value['criteria'])) if (typeof criterion === 'string' && criterion !== '') criteria[column] = criterion;
+        }
+        return { area: areaOf(range.from, range.to), criteria };
+    };
+    let hiddenRows = new Set<number>();
+    const filterRows = (): void => {
+        const filter = filterOf();
+        const hidden = new Set<number>();
+        if (filter !== undefined) {
+            const tests = Object.entries(filter.criteria)
+                .map(([letters, criterion]) => ({ column: parseAddress(`${letters}1`)?.column, test: matcher(criterion) }))
+                .filter((item): item is { column: number; test: (value: unknown) => boolean } => item.column !== undefined && item.column >= filter.area.left && item.column <= filter.area.right);
+            for (let row = filter.area.top + 1; row <= filter.area.bottom; row++) {
+                if (tests.some(({ column, test }) => !test(computed.values[addressOf({ column, row })] ?? null))) hidden.add(row);
+            }
+        }
+        hiddenRows = hidden;
+        write('filteredRows', hidden.size);
+    };
+    const paintFilter = (): void => {
+        rowElements.forEach((line, row) => line.toggleAttribute('data-filtered', hiddenRows.has(row)));
+        const filter = filterOf();
+        columnHeads.forEach((head, column) => {
+            const filtered = filter !== undefined && filter.criteria[columnName(column)] !== undefined;
+            head.toggleAttribute('data-filter', filtered);
         });
     };
 
@@ -493,8 +602,10 @@ export default function controller({ element, store, basePath }: ControllerConte
             return;
         }
         recompute();
+        filterRows();
         publishHistory();
         sizeTracks();
+        paintFilter();
         paintCells();
         paintSelection();
         publishActive();
@@ -567,8 +678,15 @@ export default function controller({ element, store, basePath }: ControllerConte
             select({ kind, anchor, focus: next });
             return;
         }
-        const next = fit({ column: anchor.column + columns, row: anchor.row + rows });
-        select({ kind: 'cells', anchor: next, focus: next });
+        select({ kind: 'cells', anchor: visible(anchor, columns, rows), focus: visible(anchor, columns, rows) });
+    };
+    /** The cell `rows` down and `columns` across from `from`, passing over rows the filter hides */
+    const visible = (from: Cell, columns: number, rows: number): Cell => {
+        const next = fit({ column: from.column + columns, row: from.row + rows });
+        if (rows === 0 || !hiddenRows.has(next.row)) return next;
+        const direction = Math.sign(rows);
+        for (let row = next.row; row >= 0 && row < rowCount(); row += direction) if (!hiddenRows.has(row)) return { ...next, row };
+        return from;
     };
 
     // ---- formatting and content commands
@@ -726,6 +844,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         const lines: string[] = [];
         const styles: unknown[][] = [];
         for (let row = box.top; row <= lastRow; row++) {
+            // rows the filter hides are left out, as they are of what the reader sees
+            if (hiddenRows.has(row) && box.top !== box.bottom) continue;
             const items: string[] = [];
             const line: unknown[] = [];
             for (let column = box.left; column <= lastColumn; column++) {
@@ -873,6 +993,314 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (target === undefined || (target.top === box.top && target.bottom === box.bottom && target.left === box.left && target.right === box.right)) return;
         fillArea(box, target);
         select({ kind: 'cells', anchor: { column: target.left, row: target.top }, focus: { column: target.right, row: target.bottom } }, false);
+    };
+
+    // ---- sort and filter: both work on the selection, or on the block of filled cells around the active cell
+    const filled = (cell: Cell): boolean => inputText(cellOf(addressOf(cell))['input']) !== '';
+    /** The area a sort or filter works on, and whether it was found around the active cell rather than selected */
+    const tableArea = (): { box: Area; found: boolean } => {
+        const box = area();
+        if (kind === 'cells' && (box.top !== box.bottom || box.left !== box.right)) return { box, found: false };
+        if (kind === 'columns' || kind === 'all') return { box: { ...box, bottom: maxUsed('row', box) }, found: true };
+        return { box: currentRegion(filled, anchor, columnCount(), rowCount()), found: true };
+    };
+    /** A found block's first row is a header when it holds only texts and the row below it a number or a boolean */
+    const looksLikeHeader = (box: Area): boolean => {
+        let texts = 0;
+        let below = false;
+        for (let column = box.left; column <= box.right; column++) {
+            const first = computed.values[addressOf({ column, row: box.top })] ?? null;
+            const second = computed.values[addressOf({ column, row: box.top + 1 })] ?? null;
+            if (first !== null && first !== '' && typeof first !== 'string') return false;
+            if (typeof first === 'string' && first !== '') texts += 1;
+            if (typeof second === 'number' || typeof second === 'boolean') below = true;
+        }
+        return texts > 0 && below;
+    };
+    const sortArea = (value: unknown): void => {
+        if (!editable()) return;
+        closeEditor(true);
+        enterDirty();
+        const options = isEntry(value) ? value : { descending: value === 'descending' };
+        const { box, found } = tableArea();
+        const named = typeof options['column'] === 'string' ? parseAddress(`${options['column']}1`)?.column : undefined;
+        const column = named !== undefined && named >= box.left && named <= box.right ? named : anchor.column;
+        const filter = filterOf();
+        const header =
+            typeof options['header'] === 'boolean'
+                ? options['header']
+                : (filter !== undefined && filter.area.top === box.top && filter.area.left === box.left) || (found && looksLikeHeader(box));
+        const top = box.top + (header ? 1 : 0);
+        if (top >= box.bottom) return;
+        const values: CellValue[] = [];
+        for (let row = top; row <= box.bottom; row++) values.push(computed.values[addressOf({ column, row })] ?? null);
+        const order = sortOrder(values, options['descending'] === true, locale());
+        if (order.every((source, index) => source === index)) return;
+        const before = cells();
+        const next: Record<string, unknown> = {};
+        for (const [address, cell] of Object.entries(before)) {
+            const place = parseAddress(address);
+            if (place !== undefined && place.row >= top && place.row <= box.bottom && place.column >= box.left && place.column <= box.right) continue;
+            next[address] = plain(cell);
+        }
+        order.forEach((sourceIndex, index) => {
+            const from = top + sourceIndex;
+            const to = top + index;
+            for (let column = box.left; column <= box.right; column++) {
+                const cell = before[addressOf({ column, row: from })];
+                if (!isEntry(cell)) continue;
+                const moved = plain(cell);
+                const input = inputText(moved['input']);
+                if (isFormula(input)) moved['input'] = moveFormula(input, 0, to - from);
+                next[addressOf({ column, row: to })] = moved;
+            }
+        });
+        checkpoint();
+        store.set(`${basePath}.cells`, next);
+        queueRefresh();
+    };
+    /**
+     * Sets one column's criterion (an empty one removes it); the first criterion sets the filter's range. With no value it
+     * keeps the rows whose value in the active column equals the active cell's
+     */
+    const filterBy = (value: unknown): void => {
+        const here = computed.values[activeAddress()] ?? null;
+        const equal = here === null || here === '' ? '' : typeof here === 'string' ? `=${here}` : String(here);
+        const options = isEntry(value) ? value : { criterion: value === undefined || value === null ? equal : value };
+        const criterion = typeof options['criterion'] === 'string' ? options['criterion'].trim() : '';
+        const named = typeof options['column'] === 'string' ? parseAddress(`${options['column']}1`)?.column : undefined;
+        const current = filterOf();
+        const box = current?.area ?? tableArea().box;
+        const column = named ?? anchor.column;
+        if (column < box.left || column > box.right) return;
+        const criteria = { ...(current?.criteria ?? {}) };
+        if (criterion === '') delete criteria[columnName(column)];
+        else criteria[columnName(column)] = criterion;
+        if (Object.keys(criteria).length === 0) {
+            store.set(`${basePath}.filter`, {});
+            return;
+        }
+        store.set(`${basePath}.filter`, { range: rangeText('cells', box), criteria });
+    };
+
+    /** Freezes the rows above and the columns before the active cell, nothing (`none`), or `{ rows, columns }` */
+    const freezeAt = (value: unknown): void => {
+        const rows = isEntry(value) ? Number(value['rows']) || 0 : value === 'none' ? 0 : anchor.row;
+        const columns = isEntry(value) ? Number(value['columns']) || 0 : value === 'none' ? 0 : anchor.column;
+        store.set(`${basePath}.frozenRows`, clamp(Math.trunc(rows), 0, MAX_FROZEN_ROWS));
+        store.set(`${basePath}.frozenColumns`, clamp(Math.trunc(columns), 0, MAX_FROZEN_COLUMNS));
+    };
+
+    // ---- import and export
+    /** The last row and column holding an input or a value */
+    const usedArea = (): Area | undefined => {
+        let bottom = -1;
+        let right = -1;
+        for (const [address, cell] of Object.entries(cells())) {
+            const place = parseAddress(address);
+            if (place === undefined || !isEntry(cell) || inputText(cell['input']) === '') continue;
+            bottom = Math.max(bottom, place.row);
+            right = Math.max(right, place.column);
+        }
+        return bottom < 0 ? undefined : { top: 0, left: 0, bottom, right };
+    };
+    const exportName = (value: unknown, extension: string): string => {
+        const wanted = isEntry(value) && typeof value['name'] === 'string' && value['name'].trim() !== '' ? value['name'].trim() : inputText(read('_exportName')) || 'Spreadsheet';
+        return `${wanted.replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 96).trim() || 'Spreadsheet'}.${extension}`;
+    };
+    const save = (bytes: BlobPart, type: string, name: string): void => {
+        const url = URL.createObjectURL(new Blob([bytes], { type }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        link.hidden = true;
+        element.shadowRoot?.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    /** What each cell shows, as CSV rows: numbers in the general format stay numbers, everything else is its text */
+    const csvRows = (box: Area): (string | number | boolean | null)[][] => {
+        const where = locale();
+        const currency = inputText(read('currency')) || 'USD';
+        const rows: (string | number | boolean | null)[][] = [];
+        for (let row = box.top; row <= box.bottom; row++) {
+            const line: (string | number | boolean | null)[] = [];
+            for (let column = box.left; column <= box.right; column++) {
+                const place = { column, row };
+                const address = addressOf(place);
+                const value = computed.values[address] ?? null;
+                const style = styleAt(place);
+                if (computed.errors.has(address)) line.push(String(value));
+                else if (typeof value === 'number' && (style.format ?? 'general') === 'general' && style.decimals === undefined) line.push(value);
+                else line.push(displayOf(value, style, where, currency));
+            }
+            rows.push(line);
+        }
+        return rows;
+    };
+    /** The theme colour of a fill or text tone, as a cell of the sheet draws it, read from a probe cell */
+    const toneColors = (): ((key: 'color' | 'fill', tone: string) => string | undefined) => {
+        const container = root();
+        const found = new Map<string, string | undefined>();
+        const surface = container === null ? '#ffffff' : (hexOfColor(getComputedStyle(container).backgroundColor) ?? '#ffffff');
+        return (key, tone) => {
+            const name = `${key}:${tone}`;
+            if (found.has(name)) return found.get(name);
+            let color: string | undefined;
+            if (container !== null) {
+                const probe = container.ownerDocument.createElement('div');
+                probe.className = 'cell';
+                probe.hidden = true;
+                probe.dataset[key] = tone;
+                container.append(probe);
+                const style = getComputedStyle(probe);
+                color = hexOfColor(key === 'fill' ? style.backgroundColor : style.color, surface);
+                probe.remove();
+            }
+            found.set(name, color);
+            return color;
+        };
+    };
+    const workbookCells = (box: Area): FolioSheetCell[] => {
+        const tone = toneColors();
+        const currencySymbol = (() => {
+            try {
+                const code = inputText(read('currency')) || 'USD';
+                return new Intl.NumberFormat(locale(), { style: 'currency', currency: code }).formatToParts(0).find((part) => part.type === 'currency')?.value ?? code;
+            } catch {
+                return '$';
+            }
+        })();
+        const result: FolioSheetCell[] = [];
+        for (let row = box.top; row <= box.bottom; row++) {
+            for (let column = box.left; column <= box.right; column++) {
+                const place = { column, row };
+                const address = addressOf(place);
+                const input = inputText(cellOf(address)['input']);
+                const style = styleAt(place);
+                const value = computed.values[address] ?? null;
+                if (input === '' && Object.keys(style).length === 0) continue;
+                const shown: FolioSheetStyle = {};
+                for (const flag of ['bold', 'italic', 'underline', 'strike', 'wrap'] as const) if (style[flag] === true) shown[flag] = true;
+                if (style.align === 'start' || style.align === 'center' || style.align === 'end') shown.align = style.align;
+                if (style.valign === 'top' || style.valign === 'middle' || style.valign === 'bottom') shown.valign = style.valign;
+                if (style.size !== undefined && POINTS[style.size] !== undefined) shown.size = POINTS[style.size];
+                if (style.color !== undefined && style.color !== 'default') shown.color = tone('color', style.color);
+                if (style.fill !== undefined && style.fill !== 'none') shown.fill = tone('fill', style.fill);
+                if (style.border === 'box' || style.border === 'top' || style.border === 'bottom') shown.border = style.border;
+                const numberFormat = officeNumberFormat(style, currencySymbol);
+                if (numberFormat !== undefined) shown.numberFormat = numberFormat;
+                const cell: FolioSheetCell = { column, row, value: null, style: shown };
+                if (computed.errors.has(address)) cell.error = OFFICE_ERRORS[String(value)] ?? '#VALUE!';
+                else cell.value = typeof value === 'number' && style.format === 'date' ? value + OFFICE_EPOCH_DAYS : value;
+                const formula = officeFormula(input);
+                if (formula !== undefined) cell.formula = formula;
+                result.push(cell);
+            }
+        }
+        return result;
+    };
+    const exportSheet = (value: unknown): void => {
+        const format = isEntry(value) ? value['format'] : value;
+        const finish = (detail: Record<string, unknown>): void => {
+            element.dispatchEvent(new CustomEvent('exported', { detail, bubbles: true, composed: true }));
+        };
+        try {
+            closeEditor(true);
+            enterDirty();
+            refresh();
+            const box = usedArea() ?? { top: 0, left: 0, bottom: 0, right: 0 };
+            if (format === 'csv') {
+                const name = exportName(value, 'csv');
+                save(`﻿${writeCsv(csvRows(box))}`, 'text/csv;charset=utf-8', name);
+                finish({ ok: true, name, format: 'csv' });
+                return;
+            }
+            const name = exportName(value, 'xlsx');
+            const widths: Record<number, number> = {};
+            const heights: Record<number, number> = {};
+            for (let column = 0; column <= box.right; column++) {
+                const width = Number(entryOf('columns', columnName(column))['width']);
+                if (Number.isFinite(width) && width > 0) widths[column] = width;
+            }
+            for (let row = 0; row <= box.bottom; row++) {
+                const height = Number(entryOf('rows', rowKey(row))['height']);
+                if (Number.isFinite(height) && height > 0) heights[row] = height;
+            }
+            const bytes = writeSpreadsheet({
+                name: inputText(read('_exportName')) || 'Sheet1',
+                cells: workbookCells(box),
+                widths,
+                heights,
+                frozen: { rows: frozenRows(), columns: frozenColumns() },
+                font: getComputedStyle(element).getPropertyValue('--ui-text-body-family').trim()
+            });
+            save(bytes as BlobPart, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', name);
+            finish({ ok: true, name, format: 'workbook' });
+        } catch {
+            finish({ ok: false, code: 'internal' });
+        }
+    };
+
+    /**
+     * Writes CSV text into the sheet from the active cell, growing it to fit up to its limits. Every field is entered
+     * as typed, except that one starting with `=` is kept as text: a file's formulas are not run
+     */
+    const importText = (text: string): void => {
+        const finish = (detail: Record<string, unknown>): void => {
+            element.dispatchEvent(new CustomEvent('imported', { detail, bubbles: true, composed: true }));
+        };
+        if (!editable()) return;
+        const rows = parseCsv(text);
+        if (rows.length === 0) {
+            finish({ ok: false, code: 'empty' });
+            return;
+        }
+        closeEditor(true);
+        enterDirty();
+        const width = Math.max(...rows.map((row) => row.length));
+        const neededRows = clamp(anchor.row + rows.length, 1, MAX_ROWS);
+        const neededColumns = clamp(anchor.column + width, 1, MAX_COLUMNS);
+        checkpoint();
+        if (neededRows > rowCount()) store.set(`${basePath}.rowCount`, neededRows);
+        if (neededColumns > columnCount()) store.set(`${basePath}.columnCount`, neededColumns);
+        rows.forEach((line, rowOffset) => {
+            line.forEach((field, columnOffset) => {
+                const place = { column: anchor.column + columnOffset, row: anchor.row + rowOffset };
+                if (place.column >= MAX_COLUMNS || place.row >= MAX_ROWS) return;
+                writeInput(addressOf(place), field.startsWith('=') ? `'${field}` : field);
+            });
+        });
+        queueRefresh();
+        const last = fit({ column: anchor.column + width - 1, row: anchor.row + rows.length - 1 });
+        select({ kind: 'cells', anchor, focus: last }, false);
+        finish({ ok: true, rows: rows.length, columns: width });
+    };
+    /** Asks for a CSV file and imports it */
+    const importFile = (): void => {
+        if (!editable()) return;
+        const picker = document.createElement('input');
+        picker.type = 'file';
+        picker.accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain';
+        picker.hidden = true;
+        picker.addEventListener('change', () => {
+            const file = picker.files?.[0];
+            picker.remove();
+            if (file === undefined) return;
+            if (file.size > MAX_IMPORT_BYTES) {
+                element.dispatchEvent(new CustomEvent('imported', { detail: { ok: false, code: 'tooLarge' }, bubbles: true, composed: true }));
+                return;
+            }
+            void file.text().then(
+                (text) => {
+                    if (!disposed) importText(text);
+                },
+                () => element.dispatchEvent(new CustomEvent('imported', { detail: { ok: false, code: 'unreadable' }, bubbles: true, composed: true }))
+            );
+        });
+        element.shadowRoot?.append(picker);
+        picker.click();
     };
 
     // ---- pointer
@@ -1129,7 +1557,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (!editable()) queueRefresh();
     };
     const content = [`${basePath}.cells`, `${basePath}.cells.$all`, `${basePath}.columns`, `${basePath}.columns.$all`, `${basePath}.rows`, `${basePath}.rows.$all`];
-    const shape = [`${basePath}.columnCount`, `${basePath}.rowCount`, `${basePath}.headers`, `${basePath}.currency`];
+    const shape = [`${basePath}.columnCount`, `${basePath}.rowCount`, `${basePath}.headers`, `${basePath}.currency`, `${basePath}.frozenRows`, `${basePath}.frozenColumns`, `${basePath}.filter`, `${basePath}.filter.$all`];
     store.on(content, queueRefresh);
     store.on(shape, queueRefresh);
     store.on([`${basePath}.input`], onInput);
@@ -1174,6 +1602,15 @@ export default function controller({ element, store, basePath }: ControllerConte
         redoEdit: () => travel(false),
         fill: (value) => {
             if (value === 'down' || value === 'right') fillFrom(value);
+        },
+        sort: sortArea,
+        filter: filterBy,
+        clearFilter: () => store.set(`${basePath}.filter`, {}),
+        freeze: freezeAt,
+        export: exportSheet,
+        import: (value) => {
+            if (typeof value === 'string') importText(value);
+            else importFile();
         },
         focus: () => root()?.focus()
     };

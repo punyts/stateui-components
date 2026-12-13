@@ -1,0 +1,114 @@
+import { isFormula } from './formula.js';
+import type { SheetStyle } from './style.js';
+import { defaultDecimals } from './style.js';
+
+/**
+ * The sheet functions a spreadsheet program has by the same name and arguments. A formula calling any other is
+ * exported as its value alone
+ */
+const OFFICE_FUNCTIONS = new Set([
+    'sum', 'min', 'max', 'average', 'median', 'product', 'count', 'counta', 'if', 'and', 'or', 'not', 'concat', 'mod', 'power',
+    'sumif', 'sumifs', 'countif', 'countifs', 'averageif', 'averageifs', 'match', 'index', 'vlookup', 'xlookup',
+    'today', 'date', 'year', 'month', 'day', 'weekday', 'days', 'edate', 'eomonth', 'abs', 'sqrt', 'sin', 'cos', 'lower', 'upper', 'trim'
+]);
+
+/** A text in single or double quotes, an operator the translation rewrites, a name, a number, or any other character */
+const TOKEN = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|==|!=|<>|<=|>=|\*\*|[A-Za-z_$][A-Za-z0-9_$]*|\d+(?:\.\d+)?(?:e[-+]?\d+)?|\s+|./gi;
+/** The characters a formula may hold outside quotes and still be read the same by a spreadsheet program */
+const SAFE = /^[-+*/(),:<>=\s]$/;
+
+/**
+ * A formula of the sheet as a spreadsheet program writes it (`SUM(B2:B9)/$E$8`, without the `=`), or undefined when it
+ * holds anything the two read differently: a function the program lacks, a path, a list, `?`, `!`, `%`, `&&` or `||`.
+ * `==` becomes `=`, `!=` becomes `<>`, `**` becomes `^`, texts move to double quotes and names to capitals
+ */
+export function officeFormula(input: string): string | undefined {
+    if (!isFormula(input)) return undefined;
+    let result = '';
+    const tokens = input.slice(1).match(TOKEN) ?? [];
+    for (let index = 0; index < tokens.length; index++) {
+        const token = tokens[index] as string;
+        if (token.startsWith("'") || token.startsWith('"')) {
+            const inner = token.slice(1, -1).replace(/\\(.)/g, '$1');
+            result += `"${inner.replace(/"/g, '""')}"`;
+        } else if (token === '==') result += '=';
+        else if (token === '!=' || token === '<>') result += '<>';
+        else if (token === '**') result += '^';
+        else if (token === '<=' || token === '>=') result += token;
+        else if (/^[A-Za-z_$]/.test(token)) {
+            const lower = token.toLowerCase();
+            const next = tokens.slice(index + 1).find((item) => item.trim() !== '');
+            if (next === '(') {
+                if (!OFFICE_FUNCTIONS.has(lower)) return undefined;
+                result += token.toUpperCase();
+            } else if (lower === 'true' || lower === 'false') result += token.toUpperCase();
+            else if (/^\$?[A-Za-z]{1,2}\$?\d{1,4}$/.test(token)) result += token.toUpperCase();
+            else return undefined;
+        } else if (/^\d/.test(token)) result += token;
+        else if (SAFE.test(token) || /^\s+$/.test(token)) result += token;
+        else return undefined;
+    }
+    return result.trim() === '' ? undefined : result.trim();
+}
+
+/** The sheet's errors as a spreadsheet program writes them */
+export const OFFICE_ERRORS: Readonly<Record<string, string>> = {
+    '#ERROR': '#VALUE!',
+    '#REF': '#REF!',
+    '#CYCLE': '#REF!',
+    '#NUM': '#NUM!',
+    '#VALUE': '#VALUE!',
+    '#N/A': '#N/A'
+};
+
+/** The days between the spreadsheet programs' day zero (30 December 1899) and 1 January 1970 */
+export const OFFICE_EPOCH_DAYS = 25569;
+
+/**
+ * The number format code of a style for a spreadsheet program: `#,##0.00` for number, the currency's symbol in quotes
+ * before it for currency, `0.0%` for percent, `yyyy-mm-dd` for date, `@` for text; general with set decimals gives
+ * `0.000`. Undefined for general without decimals
+ */
+export function officeNumberFormat(style: SheetStyle, currencySymbol: string): string | undefined {
+    const format = style.format ?? 'general';
+    const decimals = style.decimals ?? defaultDecimals(format);
+    const fraction = decimals > 0 ? `.${'0'.repeat(decimals)}` : '';
+    if (format === 'text') return '@';
+    if (format === 'date') return 'yyyy-mm-dd';
+    if (format === 'number') return `#,##0${fraction}`;
+    if (format === 'percent') return `0${fraction}%`;
+    if (format === 'currency') return `"${currencySymbol.replace(/"/g, '')}"#,##0${fraction}`;
+    return style.decimals === undefined ? undefined : `0${fraction}`;
+}
+
+/**
+ * A computed CSS colour as six hex digits after `#`: `#rgb`, `#rrggbb`, `rgb()`/`rgba()` and `color(srgb …)` are read,
+ * a colour with transparency is laid over `under`. Undefined for anything else
+ */
+export function hexOfColor(text: string, under = '#ffffff'): string | undefined {
+    const value = text.trim().toLowerCase();
+    const hex = (parts: number[]): string => `#${parts.map((part) => Math.round(Math.min(255, Math.max(0, part))).toString(16).padStart(2, '0')).join('')}`;
+    let rgb: number[] | undefined;
+    let alpha = 1;
+    const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(value);
+    const long = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(value);
+    const functional = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(value);
+    const srgb = /^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(value);
+    const alphaOf = (part: string | undefined): number => (part === undefined ? 1 : part.endsWith('%') ? Number(part.slice(0, -1)) / 100 : Number(part));
+    if (short !== null) rgb = short.slice(1, 4).map((part) => parseInt(`${part}${part}`, 16));
+    else if (long !== null) rgb = long.slice(1, 4).map((part) => parseInt(part, 16));
+    else if (functional !== null) {
+        rgb = functional.slice(1, 4).map(Number);
+        alpha = alphaOf(functional[4]);
+    } else if (srgb !== null) {
+        rgb = srgb.slice(1, 4).map((part) => Number(part) * 255);
+        alpha = alphaOf(srgb[4]);
+    }
+    if (rgb === undefined || rgb.some((part) => !Number.isFinite(part))) return undefined;
+    if (alpha < 1) {
+        const base = hexOfColor(under) ?? '#ffffff';
+        const back = [1, 3, 5].map((at) => parseInt(base.slice(at, at + 2), 16));
+        rgb = rgb.map((part, index) => part * alpha + (back[index] as number) * (1 - alpha));
+    }
+    return hex(rgb);
+}

@@ -18,14 +18,15 @@
     border-radius: var(--ui-radius-md);
     user-select: none;
     -webkit-user-select: none;
-    scroll-padding-block-start: var(--ui-sheet-row-height);
+    scroll-padding-block-start: var(--sheet-frozen-block, var(--ui-sheet-row-height));
     /* the tracks the controller writes into --sheet-columns read these, so the tokens keep their defaults */
     --sheet-index-width: var(--ui-sheet-index-width);
     --sheet-column-width: var(--ui-sheet-column-width);
+    --sheet-row-default: var(--ui-sheet-row-height);
 }
 
 .sheet[data-headers] {
-    scroll-padding-inline-start: var(--ui-sheet-index-width);
+    scroll-padding-inline-start: var(--sheet-frozen-inline, var(--ui-sheet-index-width));
 }
 
 .row {
@@ -71,6 +72,46 @@
     position: sticky;
     inset-inline-start: 0;
     z-index: 1;
+}
+
+/* Frozen rows stick below the header, frozen columns after the row numbers; the controller writes where each sticks */
+.row[data-frozen] {
+    position: sticky;
+    inset-block-start: var(--sheet-frozen-top);
+    z-index: 1;
+    content-visibility: visible;
+}
+
+.cell[data-frozen],
+.colhead[data-frozen] {
+    position: sticky;
+    inset-inline-start: var(--sheet-frozen-start);
+    z-index: 1;
+}
+
+:where(.row[data-frozen]) > .cell,
+.cell:where([data-frozen]) {
+    background-color: var(--ui-color-surface-base);
+}
+
+.row[data-frozen-edge] > * {
+    border-block-end-color: var(--ui-color-border-strong);
+}
+
+.cell[data-frozen-edge],
+.colhead[data-frozen-edge] {
+    border-inline-end-color: var(--ui-color-border-strong);
+}
+
+/* Rows the filter hides, and the columns it filters by */
+.row[data-filtered] {
+    display: none;
+}
+
+.colhead[data-filter] {
+    color: var(--ui-sheet-selection-color);
+    font-weight: bold;
+    text-decoration-line: underline;
 }
 
 .colhead[data-selected],
@@ -234,5 +275,5 @@
 
 @media print {
     .sheet { overflow: visible; block-size: auto; border: none; }
-    .row.head, .rowhead, .corner { position: static; }
+    .row.head, .rowhead, .corner, .row[data-frozen], .cell[data-frozen], .colhead[data-frozen] { position: static; }
 }

@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { columnIndex, columnName, parseRange, rangeText } from './address.js';
 import { computeSheet, literalOf } from './calc.js';
+import { parseCsv, writeCsv } from './csv.js';
 import { displayOf } from './display.js';
 import { fillLine } from './fill.js';
 import { moveFormula, shiftFormula } from './formula.js';
+import { hexOfColor, officeFormula, officeNumberFormat } from './office.js';
 import { reshape } from './shape.js';
 import { effectiveStyle, patchStyle } from './style.js';
+import { currentRegion, sortOrder } from './table.js';
 
 const sheet = (inputs: Record<string, string>) => Object.fromEntries(Object.entries(inputs).map(([address, input]) => [address, { input }]));
 
@@ -310,5 +313,66 @@ describe('sheet conditional, lookup and date functions', () => {
         expect(values).toMatchObject({ A1: 20484, A2: 28, A3: 202601, A4: 28, A5: 28, A6: 1, A7: true, A8: '#VALUE' });
         expect([...errors]).toEqual(['A8']);
         expect(displayOf(20484, { format: 'date' }, 'en', 'USD')).toBe('Jan 31, 2026');
+    });
+});
+
+describe('sheet sort, CSV and workbook export', () => {
+    it('should sort numbers, then texts, then booleans, keeping ties in order and empties last', () => {
+        // Arrange
+        const values = ['pear', 10, null, 'Apple', 2, true, 'apple', '', 2];
+
+        // Act
+        const ascending = sortOrder(values, false, 'en');
+        const descending = sortOrder(values, true, 'en');
+
+        // Assert
+        expect(ascending.map((index) => values[index])).toEqual([2, 2, 10, 'Apple', 'apple', 'pear', true, null, '']);
+        expect(ascending.slice(0, 2)).toEqual([4, 8]);
+        expect(descending.map((index) => values[index])).toEqual([true, 'pear', 'Apple', 'apple', 10, 2, 2, null, '']);
+    });
+
+    it('should find the block of filled cells around a cell', () => {
+        // Arrange
+        const filled = new Set(['1,1', '2,1', '1,2', '3,2', '3,3', '6,6']);
+
+        // Act
+        const region = currentRegion((cell) => filled.has(`${cell.column},${cell.row}`), { column: 1, row: 1 }, 10, 10);
+
+        // Assert
+        expect(region).toEqual({ top: 1, left: 1, bottom: 3, right: 3 });
+    });
+
+    it('should read and write CSV with quotes, line breaks and other delimiters', () => {
+        // Arrange
+        const text = '\uFEFFname,note,amount\r\n"Smith, J","said ""hi""\nthen left",12.5\r\nLee,,3\n';
+        const semicolons = 'a;b;c\n1;2,5;3';
+
+        // Act
+        const rows = parseCsv(text);
+        const written = writeCsv([['Smith, J', 'said "hi"', 12.5, true, null], ['=SUM(A1)', '-3', '+x', '@me']]);
+
+        // Assert
+        expect(rows).toEqual([['name', 'note', 'amount'], ['Smith, J', 'said "hi"\nthen left', '12.5'], ['Lee', '', '3']]);
+        expect(parseCsv(semicolons)).toEqual([['a', 'b', 'c'], ['1', '2,5', '3']]);
+        expect(written).toBe('"Smith, J","said ""hi""",12.5,TRUE,\r\n\'=SUM(A1),-3,\'+x,\'@me\r\n');
+    });
+
+    it('should write formulas and number formats as a workbook reads them, and refuse what it would read otherwise', () => {
+        // Arrange
+        const formulas = ["=SUM(b2:b7) / $E$8", "=IF(a1 == 'yes', 1, 0)", '=A1 ** 2 != 4', "=COUNTIF(B2:D7, '>600')", '=a1 ? 1 : 2', '=FOO(A1)', '=A1.name', '42'];
+
+        // Act
+        const written = formulas.map((input) => officeFormula(input));
+
+        // Assert
+        expect(written).toEqual(['SUM(B2:B7) / $E$8', 'IF(A1 = "yes", 1, 0)', 'A1 ^ 2 <> 4', 'COUNTIF(B2:D7, ">600")', undefined, undefined, undefined, undefined]);
+        expect(officeNumberFormat({ format: 'currency' }, '$')).toBe('"$"#,##0.00');
+        expect(officeNumberFormat({ format: 'percent', decimals: 1 }, '$')).toBe('0.0%');
+        expect(officeNumberFormat({ format: 'date' }, '$')).toBe('yyyy-mm-dd');
+        expect(officeNumberFormat({}, '$')).toBeUndefined();
+        expect(hexOfColor('rgb(255, 0, 128)')).toBe('#ff0080');
+        expect(hexOfColor('color(srgb 1 0.5 0)')).toBe('#ff8000');
+        expect(hexOfColor('rgba(0, 0, 0, 0.5)', '#ffffff')).toBe('#808080');
+        expect(hexOfColor('oklch(0.5 0.1 200)')).toBeUndefined();
     });
 });
