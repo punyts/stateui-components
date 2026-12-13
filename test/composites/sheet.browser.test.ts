@@ -359,6 +359,33 @@ describe('sheet in Chromium', () => {
         expect(mounted.store.get('$.app.cells.A3.style.size')).toBe('sm');
     });
 
+    it('should draw borders, step colours and size rows and columns with Ctrl+Alt+Shift and a key', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        const shifted = (name: string, code: string): void => key(grid(mounted.element), name, { ctrlKey: true, altKey: true, shiftKey: true, code });
+        commandsOf(mounted.element)['select']!('B2:C3');
+
+        // Act
+        shifted('A', 'KeyA');
+        shifted('C', 'KeyC');
+        shifted('F', 'KeyF');
+        shifted('F', 'KeyF');
+        shifted('!', 'Digit1');
+        shifted('4', 'Digit4');
+        await settle();
+        const sized = [mounted.store.get('$.app.rows.r2.height'), mounted.store.get('$.app.columns.C.width')];
+        shifted('0', 'Digit0');
+        shifted('ArrowDown', 'ArrowDown');
+        await settle();
+
+        // Assert
+        expect(json(mounted.store.get('$.app.cells.C3.style'))).toMatchObject({ borderTop: 'thin', borderLeft: 'thin', borderRight: 'thin', borderBottom: 'thin', color: 'muted', fill: 'accent' });
+        expect(sized).toEqual([24, 64]);
+        expect(mounted.store.get('$.app.columns.C.width')).toBeUndefined();
+        expect(mounted.store.get('$.app.cells.B3.style.borderBottom')).toBe('thin');
+    });
+
     it('should keep a viewer from editing or formatting while it still selects', async () => {
         // Arrange
         const mounted = mountComponent('sheet', { ...budget, editable: false });

@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Ctrl+Alt+Shift keys for borders, colours and sizes in the sheet.** A all borders, I inside, 7 thick outline, U
+  thick bottom and the arrows each side; C the next text colour and F the next fill (`next` in a format patch takes the
+  value after the active cell's); 1, 2 and 3 small, medium and large rows and 9 their default height, 4, 5 and 6
+  narrow, medium and wide columns and 0 their default width. Test: `test/composites/sheet.browser.test.ts` ("should
+  draw borders, step colours and size rows and columns with Ctrl+Alt+Shift and a key").
 - **The sheet's remaining format keys.** Ctrl+Shift+~, 1, 3, 4 and 5 set the general, number, date, currency and
   percent formats; Ctrl+Alt+Shift+L, E and R align left, centre and right, and T, M and B top, middle and bottom;
   Ctrl+. and Ctrl+, step the decimals and Ctrl+Shift+> and < the text size (`size` takes `larger` and `smaller` in a

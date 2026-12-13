@@ -54,14 +54,33 @@ const MIN_HEIGHT = 20;
 const MAX_HEIGHT = 320;
 /** The number formats of Ctrl+Shift and a key, as in other spreadsheets */
 const FORMAT_KEYS: Readonly<Record<string, string>> = { Backquote: 'general', Digit1: 'number', Digit3: 'date', Digit4: 'currency', Digit5: 'percent' };
-/** The alignments of Ctrl+Alt+Shift and a letter */
-const ALIGN_KEYS: Readonly<Record<string, Readonly<SheetStyle>>> = {
-    KeyL: { align: 'start' },
-    KeyE: { align: 'center' },
-    KeyR: { align: 'end' },
-    KeyT: { valign: 'top' },
-    KeyM: { valign: 'middle' },
-    KeyB: { valign: 'bottom' }
+/** What Ctrl+Alt+Shift and a key does: a format patch, a border command, or a size of the selection's rows or columns */
+type ShiftedKey = { format: Readonly<Record<string, unknown>> } | { border: BorderCommand } | { size: 'rows' | 'columns'; to: number | 'reset' };
+const SHIFTED_KEYS: Readonly<Record<string, ShiftedKey>> = {
+    KeyL: { format: { align: 'start' } },
+    KeyE: { format: { align: 'center' } },
+    KeyR: { format: { align: 'end' } },
+    KeyT: { format: { valign: 'top' } },
+    KeyM: { format: { valign: 'middle' } },
+    KeyB: { format: { valign: 'bottom' } },
+    KeyC: { format: { color: 'next' } },
+    KeyF: { format: { fill: 'next' } },
+    KeyA: { border: 'all' },
+    KeyI: { border: 'inside' },
+    Digit7: { border: 'thickOutline' },
+    KeyU: { border: 'thickBottom' },
+    ArrowUp: { border: 'top' },
+    ArrowDown: { border: 'bottom' },
+    ArrowLeft: { border: 'left' },
+    ArrowRight: { border: 'right' },
+    Digit1: { size: 'rows', to: 24 },
+    Digit2: { size: 'rows', to: 36 },
+    Digit3: { size: 'rows', to: 56 },
+    Digit9: { size: 'rows', to: 'reset' },
+    Digit4: { size: 'columns', to: 64 },
+    Digit5: { size: 'columns', to: 120 },
+    Digit6: { size: 'columns', to: 200 },
+    Digit0: { size: 'columns', to: 'reset' }
 };
 /** How many rows Page Up and Page Down move */
 const PAGE = 10;
@@ -1551,9 +1570,12 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (command) {
             const lower = key.toLowerCase();
             const sized = event.code === 'Period' || event.code === 'Comma';
-            if (event.shiftKey && event.altKey && ALIGN_KEYS[event.code] !== undefined) {
+            const shifted = event.shiftKey && event.altKey ? SHIFTED_KEYS[event.code] : undefined;
+            if (shifted !== undefined) {
                 handled();
-                formatSelection(ALIGN_KEYS[event.code] as Entry);
+                if ('format' in shifted) formatSelection(shifted.format);
+                else if ('border' in shifted) borderSelection(shifted.border);
+                else sizeSelection(shifted.size, shifted.to);
             } else if (event.shiftKey && !event.altKey && FORMAT_KEYS[event.code] !== undefined) {
                 handled();
                 formatSelection({ format: FORMAT_KEYS[event.code] });
