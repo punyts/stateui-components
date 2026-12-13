@@ -1485,6 +1485,21 @@ export default function controller({ element, store, basePath }: ControllerConte
             } else if (lower === 'b' || lower === 'i' || lower === 'u') {
                 handled();
                 formatSelection({ [lower === 'b' ? 'bold' : lower === 'i' ? 'italic' : 'underline']: 'toggle' });
+            } else if (key === '+' || key === '=') {
+                // Ctrl++ inserts before the selection: columns when whole columns are selected, rows otherwise
+                handled();
+                change(kind === 'columns' ? 'columns' : 'rows', true);
+            } else if (key === '-') {
+                handled();
+                change(kind === 'columns' ? 'columns' : 'rows', false);
+            } else if (lower === 'l' && event.shiftKey) {
+                // Ctrl+Shift+L filters the active column by the active cell's value, or removes its criterion
+                handled();
+                const criteria = filterOf()?.criteria ?? {};
+                filterBy(criteria[columnName(anchor.column)] === undefined ? undefined : { criterion: '' });
+            } else if (key === '\\') {
+                handled();
+                clearFormat();
             } else if (key === 'Home') {
                 handled();
                 select({ kind: 'cells', anchor: { column: 0, row: 0 }, focus: { column: 0, row: 0 } });

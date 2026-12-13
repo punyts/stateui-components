@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The sheet takes keys for its context menu's actions.** Ctrl++ (or Ctrl+=) inserts and Ctrl+- deletes rows,
+  or columns when whole columns are selected; Ctrl+Shift+L filters the active column by the active cell's value, or
+  removes that column's criterion; Ctrl+\ clears formatting. Test: `test/composites/sheet.browser.test.ts`
+  ("should insert and delete with Ctrl++ and Ctrl+- …").
 - **Menus take dividers.** A `divider` among a menu's children separates groups of items, with the menu's gap
   above and below; the arrow keys pass over it. Test: `test/composites/menu.browser.test.ts` ("should separate
   groups with a divider …").

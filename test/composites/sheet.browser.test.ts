@@ -266,6 +266,42 @@ describe('sheet in Chromium', () => {
         }
     });
 
+    it('should insert and delete with Ctrl++ and Ctrl+-, toggle a filter with Ctrl+Shift+L and clear formats with Ctrl+\\', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        const commands = commandsOf(mounted.element);
+        const ctrl = (name: string, init: KeyboardEventInit = {}): void => key(grid(mounted.element), name, { ctrlKey: true, ...init });
+
+        // Act
+        commands['select']!('A2');
+        ctrl('+', { shiftKey: true });
+        const rowAdded = [mounted.store.get('$.app.rowCount'), mounted.store.get('$.app.cells.A3.input')];
+        ctrl('-');
+        const rowGone = [mounted.store.get('$.app.cells.A2.input'), mounted.store.get('$.app.cells.A3.input')];
+        commands['select']!('B:B');
+        ctrl('=');
+        const columnAdded = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.C1.input')];
+        commands['select']!('A1');
+        ctrl('L', { shiftKey: true });
+        await settle();
+        const filtered = json(mounted.store.get('$.app.filter'));
+        ctrl('L', { shiftKey: true });
+        await settle();
+        const unfiltered = json(mounted.store.get('$.app.filter'));
+        commands['select']!('A3');
+        ctrl('\\');
+        await settle();
+
+        // Assert
+        expect(rowAdded).toEqual([7, 'Food']);
+        expect(rowGone).toEqual(['Food', 'Total']);
+        expect(columnAdded).toEqual([5, '1200']);
+        expect(filtered).toEqual({ range: 'A1:A3', criteria: { A: '=Rent' } });
+        expect(unfiltered).toEqual({});
+        expect(mounted.store.get('$.app.cells.A3.style')).toBeUndefined();
+    });
+
     it('should keep a viewer from editing or formatting while it still selects', async () => {
         // Arrange
         const mounted = mountComponent('sheet', { ...budget, editable: false });
