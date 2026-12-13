@@ -1,0 +1,64 @@
+{
+    "summary": "A spreadsheet of numbers, text and expression formulas, with styled cells, rows and columns, selection and editing",
+    "category": "data",
+    "package": "extended",
+    "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid"],
+    "events": ["change"],
+    "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "focus"],
+    "commandNeeds": { "select": "value", "format": "value" },
+    "tokenGroup": "sheet",
+    "tokens": {
+        "header": { "fill": "{color.surface.sunken}", "color": "{color.text.muted}" },
+        "grid": "{color.border.base}",
+        "selection": { "fill": "{color.accent.soft}", "edge": "{color.accent.base}", "color": "{color.accent.base}", "on": "{color.accent.on}" },
+        "tone": { "accent": "{color.accent.base}", "danger": "{color.danger.base}", "success": "{color.success.base}", "warning": "{color.warning.base}", "info": "{color.info.base}" },
+        "error": "{color.danger.base}",
+        "cell": { "padding": "{space.inset.sm}" },
+        "column": { "width": "calc({size.control.md} * 3)" },
+        "row": { "height": "{size.control.sm}" },
+        "index": { "width": "calc({size.control.md} * 1.25)" }
+    },
+    "properties": {
+        "cells": {
+            "type": "map",
+            "default": {},
+            "items": {
+                "input": { "type": "string", "default": "", "description": "What was typed: a number, a text, or = and an expression; a leading ' keeps the rest as text" },
+                "style": { "type": "object", "description": "The cell's own style" }
+            },
+            "description": "The cells by address (A1, B12), each { input, style }; a style sets bold, italic, underline, strike, wrap, align, valign, size, color, fill, format, decimals and border"
+        },
+        "columns": {
+            "type": "map",
+            "default": {},
+            "items": {
+                "width": { "type": "integer", "validators": { "range": { "min": 32, "max": 640 } } },
+                "style": { "type": "object", "description": "The style of every cell in the column" }
+            },
+            "description": "The columns by letters (A, AB), each { width in pixels, style }"
+        },
+        "rows": {
+            "type": "map",
+            "default": {},
+            "items": {
+                "height": { "type": "integer", "validators": { "range": { "min": 20, "max": 320 } } },
+                "style": { "type": "object", "description": "The style of every cell in the row" }
+            },
+            "description": "The rows by r and their number (r1, r12), each { height in pixels, style }"
+        },
+        "columnCount": { "type": "integer", "default": 12, "validators": { "range": { "min": 1, "max": 52 } }, "description": "How many columns the sheet has, A onwards, at most 52 (AZ)" },
+        "rowCount": { "type": "integer", "default": 50, "validators": { "range": { "min": 1, "max": 500 } }, "description": "How many rows the sheet has, at most 500" },
+        "editable": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the user may type into cells and format them; false makes a viewer that still selects and copies" },
+        "gridlines": { "type": "boolean", "default": true, "reflect": true, "description": "Whether lines are drawn between the cells" },
+        "headers": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the column letters and row numbers are shown" },
+        "currency": { "type": "string", "default": "USD", "validators": { "pattern": "^[A-Z]{3}$" }, "description": "The ISO currency code the currency format shows" },
+        "active": { "type": "string", "default": "A1", "runtime": true, "exposed": true, "description": "Set by the component: the address of the active cell" },
+        "range": { "type": "string", "default": "A1", "runtime": true, "exposed": true, "description": "Set by the component: the selection as B3, A1:C4, B:D (columns) or 2:5 (rows)" },
+        "selection": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: the selection as { kind: cells, rows, columns or all, from, to }" },
+        "editing": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while a cell is being edited in place" },
+        "input": { "type": "string", "default": "", "runtime": true, "exposed": true, "description": "The active cell's input; a field linked to it edits the cell, which takes it on enter or when the selection moves" },
+        "style": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "The active cell's effective style; writing one of its keys (#sheet.style.bold) formats the whole selection" },
+        "values": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each cell's computed value by address, errors as #ERROR, #REF, #CYCLE, #NUM or #VALUE" },
+        "_label": { "type": "string", "kind": "content", "default": "Spreadsheet" }
+    }
+}

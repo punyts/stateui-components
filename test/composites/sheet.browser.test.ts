@@ -1,0 +1,231 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { mountComponent } from '../harness/mountComponent.js';
+
+type Commands = Record<string, (value?: unknown) => void>;
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const commandsOf = (element: Element): Commands => (element as Element & { commands: Commands }).commands;
+const grid = (element: Element): HTMLElement => element.shadowRoot?.querySelector<HTMLElement>('.sheet') as HTMLElement;
+const cellAt = (element: Element, column: number, row: number): HTMLElement =>
+    element.shadowRoot?.querySelector<HTMLElement>(`[data-cell="${column},${row}"]`) as HTMLElement;
+const press = (target: Element, init: PointerEventInit = {}): void => {
+    target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0, buttons: 1, ...init }));
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+};
+const key = (target: Element, key: string, init: KeyboardEventInit = {}): void => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true, ...init }));
+};
+const json = (value: unknown): unknown => JSON.parse(JSON.stringify(value ?? null));
+
+const budget = {
+    columnCount: 4,
+    rowCount: 6,
+    cells: {
+        A1: { input: 'Rent' },
+        B1: { input: '1200', style: { format: 'currency' } },
+        A2: { input: 'Food' },
+        B2: { input: '450.5', style: { format: 'currency' } },
+        A3: { input: 'Total', style: { bold: true } },
+        B3: { input: '=SUM(B1:B2)', style: { format: 'currency', bold: true } },
+        C3: { input: '=B3 / 0' }
+    }
+};
+
+describe('sheet in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should compute its formulas and show each value in its format', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+
+        // Act
+        await settle();
+
+        // Assert
+        expect(cellAt(mounted.element, 1, 2).textContent).toBe('$1,650.50');
+        expect(cellAt(mounted.element, 1, 2).hasAttribute('data-bold')).toBe(true);
+        expect(cellAt(mounted.element, 1, 2).dataset['align']).toBe('end');
+        expect(cellAt(mounted.element, 2, 2).textContent).toBe('#NUM');
+        expect(cellAt(mounted.element, 2, 2).hasAttribute('data-error')).toBe(true);
+        expect(json(mounted.store.get('$.app.values'))).toMatchObject({ B3: 1650.5, C3: '#NUM' });
+    });
+
+    it('should select a cell, then a range with shift, and expose the active input and style', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+
+        // Act
+        press(cellAt(mounted.element, 1, 2));
+        const input = mounted.store.get('$.app.input');
+        const bold = mounted.store.get('$.app.style.bold');
+        press(cellAt(mounted.element, 0, 0), { shiftKey: true });
+        await settle();
+
+        // Assert
+        expect(input).toBe('=SUM(B1:B2)');
+        expect(bold).toBe(true);
+        expect(mounted.store.get('$.app.active')).toBe('B3');
+        expect(mounted.store.get('$.app.range')).toBe('A1:B3');
+        expect(cellAt(mounted.element, 0, 1).hasAttribute('data-selected')).toBe(true);
+    });
+
+    it('should edit a cell in place from typing and recalculate on Enter', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        press(cellAt(mounted.element, 1, 1));
+
+        // Act
+        key(grid(mounted.element), '5');
+        const editor = mounted.element.shadowRoot?.querySelector<HTMLInputElement>('.editor') as HTMLInputElement;
+        editor.value = '500';
+        editor.dispatchEvent(new Event('input', { bubbles: true }));
+        key(editor, 'Enter');
+        await settle();
+
+        // Assert
+        expect(mounted.store.get('$.app.cells.B2.input')).toBe('500');
+        expect(cellAt(mounted.element, 1, 2).textContent).toBe('$1,700.00');
+        expect(mounted.store.get('$.app.active')).toBe('B3');
+        expect(mounted.store.get('$.app.editing')).toBe(false);
+    });
+
+    it('should take an input written from outside on enter, as a formula bar does', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        commandsOf(mounted.element)['select']!('D1');
+
+        // Act
+        mounted.store.set('$.app.input', '=B3 * 2');
+        commandsOf(mounted.element)['enter']!();
+        await settle();
+
+        // Assert
+        expect(mounted.store.get('$.app.cells.D1.input')).toBe('=B3 * 2');
+        expect(mounted.store.get('$.app.values.D1')).toBe(3301);
+    });
+
+    it('should format the selected cells when a style key is written', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        commandsOf(mounted.element)['select']!('A1:A2');
+
+        // Act
+        mounted.store.set('$.app.style.italic', true);
+        mounted.store.set('$.app.style.fill', 'data3');
+        await settle();
+
+        // Assert
+        expect(json(mounted.store.get('$.app.cells.A2.style'))).toEqual({ italic: true, fill: 'data3' });
+        expect(cellAt(mounted.element, 0, 1).dataset['fill']).toBe('data3');
+        expect(cellAt(mounted.element, 0, 2).hasAttribute('data-italic')).toBe(false);
+    });
+
+    it('should select and format a whole column from its header and a whole row with format', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        const header = mounted.element.shadowRoot?.querySelector<HTMLElement>('[data-column="1"]') as HTMLElement;
+
+        // Act
+        press(header);
+        const range = mounted.store.get('$.app.range');
+        commandsOf(mounted.element)['format']!({ bold: 'toggle', align: 'center' });
+        commandsOf(mounted.element)['select']!('2:2');
+        commandsOf(mounted.element)['format']!({ color: 'danger' });
+        await settle();
+
+        // Assert
+        expect(range).toBe('B:B');
+        expect(json(mounted.store.get('$.app.columns.B.style'))).toEqual({ bold: true, align: 'center' });
+        expect(json(mounted.store.get('$.app.cells.B3.style'))).toEqual({ format: 'currency' });
+        expect(json(mounted.store.get('$.app.rows.r2.style'))).toEqual({ color: 'danger' });
+        expect(cellAt(mounted.element, 1, 4).dataset['align']).toBe('center');
+        expect(cellAt(mounted.element, 3, 1).dataset['color']).toBe('danger');
+    });
+
+    it('should insert and delete rows and move every formula reference with them', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        commandsOf(mounted.element)['select']!('A2');
+
+        // Act
+        commandsOf(mounted.element)['insertRows']!();
+        await settle();
+        const inserted = mounted.store.get('$.app.cells.B4.input');
+        commandsOf(mounted.element)['select']!('1:1');
+        commandsOf(mounted.element)['deleteRows']!();
+        await settle();
+
+        // Assert
+        expect(inserted).toBe('=SUM(B1:B3)');
+        expect(mounted.store.get('$.app.rowCount')).toBe(7);
+        expect(mounted.store.get('$.app.cells.B3.input')).toBe('=SUM(B1:B2)');
+        expect(mounted.store.get('$.app.values.B3')).toBe(450.5);
+    });
+
+    it('should copy the selected inputs as tab-separated text and paste them back', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        commandsOf(mounted.element)['select']!('A1:B2');
+        const copied = new DataTransfer();
+
+        // Act
+        grid(mounted.element).dispatchEvent(new ClipboardEvent('copy', { clipboardData: copied, bubbles: true, composed: true, cancelable: true }));
+        commandsOf(mounted.element)['select']!('C5');
+        const pasted = new DataTransfer();
+        pasted.setData('text/plain', copied.getData('text/plain'));
+        grid(mounted.element).dispatchEvent(new ClipboardEvent('paste', { clipboardData: pasted, bubbles: true, composed: true, cancelable: true }));
+        await settle();
+
+        // Assert
+        expect(copied.getData('text/plain')).toBe('Rent\t1200\nFood\t450.5');
+        expect(mounted.store.get('$.app.cells.D6.input')).toBe('450.5');
+        expect(mounted.store.get('$.app.range')).toBe('C5:D6');
+    });
+
+    it('should keep a viewer from editing or formatting while it still selects', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', { ...budget, editable: false });
+        await settle();
+        press(cellAt(mounted.element, 0, 0));
+
+        // Act
+        key(grid(mounted.element), 'x');
+        mounted.store.set('$.app.style.bold', true);
+        key(grid(mounted.element), 'Delete');
+        await settle();
+
+        // Assert
+        expect(mounted.element.shadowRoot?.querySelector('.editor')).toBeNull();
+        expect(mounted.store.get('$.app.cells.A1.input')).toBe('Rent');
+        expect(mounted.store.get('$.app.cells.A1.style')).toBeUndefined();
+        expect(mounted.store.get('$.app.active')).toBe('A1');
+    });
+    it('should format a column over a styled row in the cells where they cross, and refuse an insert into a full sheet', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', { ...budget, columnCount: 52, rows: { r2: { style: { fill: 'accent' } } } });
+        await settle();
+        const commands = commandsOf(mounted.element);
+
+        // Act
+        commands['select']!('B:B');
+        commands['format']!({ fill: 'none' });
+        commands['insertColumns']!();
+        await settle();
+
+        // Assert
+        expect(json(mounted.store.get('$.app.cells.B2.style'))).toEqual({ format: 'currency', fill: 'none' });
+        expect(cellAt(mounted.element, 1, 1).dataset['fill']).toBe('none');
+        expect(cellAt(mounted.element, 0, 1).dataset['fill']).toBe('accent');
+        expect(mounted.store.get('$.app.columnCount')).toBe(52);
+        expect(mounted.store.get('$.app.cells.B1.input')).toBe('1200');
+    });
+});

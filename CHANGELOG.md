@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The `sheet` component** (docs/design/spreadsheets.md). A spreadsheet: cells keyed by address with an input and a style, columns and rows with a width or height and a style, formulas run by `@punyts/expression` with `BASIC_FUNCTIONS` and the sheet functions (comparisons written as spreadsheets write them, `=` and `<>` included), errors that pass on, display formats, and a style per column, row and cell. It selects cells, ranges, whole columns and rows; edits in place; formats the selection; inserts and deletes rows and columns, moving formulas; copies and pastes tab-separated text; and resizes from its headers. It exposes `active`, `range`, `selection`, `editing`, `input`, `style` and `values`, so a toolbar and formula bar compose from nodes linked to it. The shared code is `src/shared/sheet/`. Depends on `@punyts/expression` ^1.6.0. The bundle measure is now 426,428 bytes. Test: `src/shared/sheet/sheet.test.ts`, `test/composites/sheet.browser.test.ts`, `test/catalog.test.ts`, `test/bundleSize.test.ts`.
 - **Breaking. Four roots became compositions** (docs/design/root-compositions.md). `drawer` is gone: `modal` takes
   `side` (`center` default, `end`, `start`, `bottom`), and at a side it is the drawer it was. `toast` is gone:
   `toastRegion` writes `alert` nodes (overlay elevation, dismissible, the message's `action` as `actions`) and takes
