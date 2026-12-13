@@ -38,14 +38,17 @@ const counts = (element: Element): { open: number; close: number } => {
 const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 600));
 
-describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
+describe.each([
+    ['centred', 'center'],
+    ['as a drawer', 'end']
+])('modal %s in Chromium', (_name, side) => {
     afterEach(() => {
         mountComponent.unmountAll();
     });
 
     it('should stay closed with its slots in the DOM until opened, and open and close by command with one event each', () => {
         // Arrange
-        const mounted = mountComponent(name, { _title: 'Edit', body: text('Body'), footer: text('Foot') });
+        const mounted = mountComponent('modal', { side, _title: 'Edit', body: text('Body'), footer: text('Foot') });
         const seen = counts(mounted.element);
 
         // Assert
@@ -73,7 +76,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should toggle by command', () => {
         // Arrange
-        const mounted = mountComponent(name, { body: text('Body') });
+        const mounted = mountComponent('modal', { side, body: text('Body') });
 
         // Act
         command(mounted.element, 'toggle');
@@ -87,7 +90,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should follow a state write to open and raise one event per transition', () => {
         // Arrange
-        const mounted = mountComponent(name, { body: text('Body') });
+        const mounted = mountComponent('modal', { side, body: text('Body') });
         const seen = counts(mounted.element);
 
         // Act
@@ -104,7 +107,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should be open at load without raising an event', async () => {
         // Arrange
-        const mounted = mountComponent(name, { open: true, body: text('Body') });
+        const mounted = mountComponent('modal', { side, open: true, body: text('Body') });
         await frame();
         const seen = counts(mounted.element);
 
@@ -115,7 +118,8 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should raise events that reach on wiring whichever path changed open', () => {
         // Arrange
-        const mounted = mountComponent(name, {
+        const mounted = mountComponent('modal', {
+            side,
             body: text('Body'),
             on: {
                 open: { command: 'set', target: '$.data.opened', value: true },
@@ -142,10 +146,10 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
         const mounted = mountComponent('panel', {
             children: {
                 opener: { component: 'button', _title: 'Open', on: { press: { command: 'open', target: '$.app.children.dlg' } } },
-                dlg: { component: name, body: text('Body') }
+                dlg: { component: 'modal', side, body: text('Body') }
             }
         });
-        const dialog = findByTag(root(mounted.element), `ui-${name}`) as Element;
+        const dialog = findByTag(root(mounted.element), 'ui-modal') as Element;
         // The native button, not the host: the panel body stacks its children as a column, which stretches the
         // button's host across the panel while the button keeps its own width
         const button = part<HTMLButtonElement>(findByTag(root(mounted.element), 'ui-button') as Element, 'button');
@@ -161,7 +165,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should close on Escape when dismissible', async () => {
         // Arrange
-        const mounted = mountComponent(name, { open: true, body: text('Body') });
+        const mounted = mountComponent('modal', { side, open: true, body: text('Body') });
         await frame();
         const seen = counts(mounted.element);
 
@@ -176,7 +180,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should ignore Escape, even repeated, when not dismissible', async () => {
         // Arrange
-        const mounted = mountComponent(name, { open: true, dismissible: false, body: text('Body') });
+        const mounted = mountComponent('modal', { side, open: true, dismissible: false, body: text('Body') });
         await frame();
         const seen = counts(mounted.element);
 
@@ -197,8 +201,8 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
             dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
             dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
         };
-        const dismissible = mountComponent(name, { open: true, body: text('Body') });
-        const fixed = mountComponent(name, { open: true, dismissible: false, body: text('Body') });
+        const dismissible = mountComponent('modal', { side, open: true, body: text('Body') });
+        const fixed = mountComponent('modal', { side, open: true, dismissible: false, body: text('Body') });
         await frame();
         const seen = counts(dismissible.element);
 
@@ -214,7 +218,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should not close when a press starts inside the dialog or lands on its content', async () => {
         // Arrange
-        const mounted = mountComponent(name, { open: true, body: text('Body') });
+        const mounted = mountComponent('modal', { side, open: true, body: text('Body') });
         await frame();
         const dialog = dialogOf(mounted.element);
 
@@ -229,11 +233,11 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should close from the close button, which is absent when not dismissible', async () => {
         // Arrange
-        const fixed = mountComponent(name, { open: true, dismissible: false, body: text('Body') });
+        const fixed = mountComponent('modal', { side, open: true, dismissible: false, body: text('Body') });
         await frame();
         const closed = part(fixed.element, '.close');
         fixed.dispose();
-        const mounted = mountComponent(name, { open: true, body: text('Body') });
+        const mounted = mountComponent('modal', { side, open: true, body: text('Body') });
         await frame();
 
         // Act
@@ -249,7 +253,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
         const outside = document.createElement('button');
         outside.textContent = 'Outside';
         document.body.append(outside);
-        const mounted = mountComponent(name, { _title: 'Edit', body: text('Body') });
+        const mounted = mountComponent('modal', { side, _title: 'Edit', body: text('Body') });
         outside.focus();
 
         // Act
@@ -274,7 +278,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should keep slot state across close and reopen', () => {
         // Arrange
-        const mounted = mountComponent(name, { body: { component: 'input', value: 'typed' } });
+        const mounted = mountComponent('modal', { side, body: { component: 'input', value: 'typed' } });
         command(mounted.element, 'open');
         const before = findByTag(root(mounted.element), 'ui-input');
 
@@ -291,7 +295,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should let a panel in the footer fill the footer instead of collapsing to nothing', async () => {
         // Arrange
-        const mounted = mountComponent(name, { _title: 'Cart', footer: { component: 'panel', children: { total: text('Subtotal (2 items): $40.00') } } });
+        const mounted = mountComponent('modal', { side, _title: 'Cart', footer: { component: 'panel', children: { total: text('Subtotal (2 items): $40.00') } } });
 
         // Act
         command(mounted.element, 'open');
@@ -306,7 +310,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should render a header slot in place of the title', () => {
         // Arrange
-        const mounted = mountComponent(name, { _title: 'Plain', header: text('Custom'), body: text('Body') });
+        const mounted = mountComponent('modal', { side, _title: 'Plain', header: text('Custom'), body: text('Body') });
 
         // Assert
         expect(part(mounted.element, '.title')).toBeNull();
@@ -315,7 +319,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should name the dialog by its title', () => {
         // Arrange
-        const mounted = mountComponent(name, { _title: 'Edit order' });
+        const mounted = mountComponent('modal', { side, _title: 'Edit order' });
 
         // Assert
         expect(dialogOf(mounted.element).getAttribute('aria-labelledby')).toBe('title');
@@ -324,7 +328,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should show the German close label and a translated title', () => {
         // Arrange
-        const mounted = mountComponent(name, { _title: 'Edit' });
+        const mounted = mountComponent('modal', { side, _title: 'Edit' });
 
         // Act
         mounted.setLocale('de');
@@ -335,7 +339,7 @@ describe.each(['modal', 'drawer'])('%s in Chromium', (name) => {
 
     it('should default to the overlay elevation', async () => {
         // Arrange
-        const mounted = mountComponent(name, { open: true });
+        const mounted = mountComponent('modal', { side, open: true });
         await frame();
 
         // Assert
@@ -387,7 +391,7 @@ describe('modal widths in Chromium', () => {
     });
 });
 
-describe('drawer widths in Chromium', () => {
+describe('modal widths as a drawer in Chromium', () => {
     afterEach(async () => {
         mountComponent.unmountAll();
         await page.viewport(414, 896);
@@ -397,7 +401,7 @@ describe('drawer widths in Chromium', () => {
         // Arrange
         await page.viewport(1400, 900);
         const width = async (value: string): Promise<number> => {
-            const mounted = mountComponent('drawer', { open: true, width: value, body: text('Body') });
+            const mounted = mountComponent('modal', { side: 'end', open: true, width: value, body: text('Body') });
             await frame();
             return dialogOf(mounted.element).getBoundingClientRect().width;
         };
@@ -406,28 +410,28 @@ describe('drawer widths in Chromium', () => {
         const [sm, md, lg, fill] = [await width('sm'), await width('md'), await width('lg'), await width('fill')];
 
         // Assert
-        expect(mountComponent('drawer', {}).element.getAttribute('width')).toBe('md');
+        expect(mountComponent('modal', { side: 'end' }).element.getAttribute('width')).toBe('md');
         expect(sm).toBeLessThan(md);
         expect(md).toBeLessThan(lg);
         expect(fill).toBe(1400);
     });
 });
 
-describe('drawer sides in Chromium', () => {
+describe('modal sides in Chromium', () => {
     afterEach(() => {
         mountComponent.unmountAll();
     });
 
     const settledRect = async (side: string): Promise<DOMRect> => {
-        const mounted = mountComponent('drawer', { open: true, side, body: text('Body') });
+        const mounted = mountComponent('modal', { open: true, side, body: text('Body') });
         await frame();
         await settle();
         return dialogOf(mounted.element).getBoundingClientRect();
     };
 
-    it('should default to the end side', () => {
+    it('should default to the centre', () => {
         // Assert
-        expect(mountComponent('drawer', {}).element.getAttribute('side')).toBe('end');
+        expect(mountComponent('modal', {}).element.getAttribute('side')).toBe('center');
     });
 
     it('should sit at the inline end, the inline start and the bottom edge', async () => {
@@ -445,7 +449,7 @@ describe('drawer sides in Chromium', () => {
 
     it('should slide with a transition on translate', async () => {
         // Arrange
-        const mounted = mountComponent('drawer', { open: true });
+        const mounted = mountComponent('modal', { side: 'end', open: true });
         await frame();
 
         // Assert

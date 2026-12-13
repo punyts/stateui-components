@@ -30,17 +30,17 @@
       "feedback": {
         "id": "feedback",
         "label": "Feedback",
-        "count": 8
+        "count": 6
       },
       "overlays": {
         "id": "overlays",
         "label": "Overlays",
-        "count": 8
+        "count": 7
       },
       "content": {
         "id": "content",
         "label": "Content",
-        "count": 25
+        "count": 24
       },
       "conversation": {
         "id": "conversation",

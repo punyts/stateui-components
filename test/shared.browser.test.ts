@@ -95,18 +95,16 @@ describe('shared settings in Chromium', () => {
         expect(Number.parseFloat(style(part(pill.element, '.chip')).borderTopLeftRadius)).toBeGreaterThan(8);
     });
 
-    it('should fill a toast by variant solid, lift it and an alert by elevation, and leave them flat without one', async () => {
+    it('should fill an alert by variant solid, lift it by elevation, and leave it flat without one', async () => {
         // Arrange
-        const plain = mountComponent('toast', { _text: 'Saved', tone: 'success' });
-        const solid = mountComponent('toast', { _text: 'Saved', tone: 'success', variant: 'solid', elevation: 'overlay' });
-        const alert = mountComponent('alert', { _text: 'Heads up', elevation: 'raised' });
+        const plain = mountComponent('alert', { _text: 'Saved', tone: 'success' });
+        const solid = mountComponent('alert', { _text: 'Saved', tone: 'success', variant: 'solid', elevation: 'overlay' });
         await frame();
 
         // Assert
-        expect(style(part(solid.element, '.toast')).backgroundColor).not.toBe(style(part(plain.element, '.toast')).backgroundColor);
-        expect(style(part(plain.element, '.toast')).boxShadow).toBe('none');
-        expect(style(part(solid.element, '.toast')).boxShadow).not.toBe('none');
-        expect(style(part(alert.element, '.alert')).boxShadow).not.toBe('none');
+        expect(style(part(solid.element, '.alert')).backgroundColor).not.toBe(style(part(plain.element, '.alert')).backgroundColor);
+        expect(style(part(plain.element, '.alert')).boxShadow).toBe('none');
+        expect(style(part(solid.element, '.alert')).boxShadow).not.toBe('none');
     });
 
     it('should stand a toolbar on a surface with elevation and draw a card soft or ghost by variant', async () => {

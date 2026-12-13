@@ -127,7 +127,7 @@ export function registerOverlayMixin(): void {
 }
 
 /**
- * The controller of `modal` and `drawer`: the commands `open`, `close` and `toggle` and the close button's handler
+ * The controller of `modal`: the commands `open`, `close` and `toggle` and the close button's handler
  * `onClose`, all of which only write `open`. Showing the dialog and raising `open` and `close` is the `overlay`
  * directive's job, so every path converges on one write
  */

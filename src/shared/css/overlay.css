@@ -1,4 +1,4 @@
-/* The parts of a dialog-based overlay (`modal`, `drawer`). The including view.css sets --pad, --gap and --radius on .dialog and the placement and size of .dialog itself */
+/* The parts of a dialog-based overlay (`modal`, centred or at an edge). The including view.css sets --pad, --gap and --radius on .dialog and the placement and size of .dialog itself */
 :host {
     display: contents;
 }

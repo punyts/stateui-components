@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Breaking. Four roots became compositions** (docs/design/root-compositions.md). `drawer` is gone: `modal` takes
+  `side` (`center` default, `end`, `start`, `bottom`), and at a side it is the drawer it was. `toast` is gone:
+  `toastRegion` writes `alert` nodes (overlay elevation, dismissible, the message's `action` as `actions`) and takes
+  toast's purposes. `emptyState` is gone: the library part `universal.composed.emptyState` replaces it. `deckLook` is
+  gone: the deck pattern's style panel is a composition of `segmented` controls. Tests: `test/composites/modal.browser.test.ts`,
+  `test/composites/toast-region.browser.test.ts`, `test/catalog.test.ts`.
+- **`segmented` option swatches.** An option's `swatch` (`accent` or a chart colour `1` to `8`) draws a colour dot
+  before its label; `iconOnly` shows the dot alone and names the segment by its label. Test:
+  `test/atoms/segmented.browser.test.ts`.
+- **`slideDeck` exposes `themeName` and `mode`.** They follow `$.theme.active.theme` and `.mode`, and a write of
+  either sets the app's; an empty theme or unknown mode is put back. Test: `test/composites/slide-deck.browser.test.ts`.
 - **Records coloured by a field.** `calendar`, `timeline`, `record-list`, `record-grid`, `chip-list` and
   `avatar-group` take `categoryField` and `categories` (a map of value to category, or the field's closed list of
   values); each item gets `data-category`, so it draws in that categorical colour. Values the map or list does not

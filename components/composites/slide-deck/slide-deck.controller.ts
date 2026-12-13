@@ -23,9 +23,13 @@ const SLIDE_LINKS = { shownSlide: 'shown', precedingSlide: 'preceding', followin
 type SlideLink = keyof typeof SLIDE_LINKS;
 const LINK_NAMES = Object.keys(SLIDE_LINKS) as SlideLink[];
 /** The runtime properties other nodes may link to by node reference: each is linked from the deck's runtime branch */
-const EXPOSED = ['view', 'shown', 'following', 'preceding', 'position', 'count', 'counter', 'clipReady', 'clipPlaying', 'clipTime', 'clipMissing', 'atStart', 'atEnd', 'full', 'playIcon', 'fullIcon'] as const;
+const EXPOSED = ['view', 'themeName', 'mode', 'shown', 'following', 'preceding', 'position', 'count', 'counter', 'clipReady', 'clipPlaying', 'clipTime', 'clipMissing', 'atStart', 'atEnd', 'full', 'playIcon', 'fullIcon'] as const;
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+/** Where the app keeps the theme and mode it shows */
+const ACTIVE_THEME = '$.theme.active';
+const MODES: readonly string[] = ['light', 'dark', 'contrast', 'system'];
 const narrationOf = (value: unknown): Narration => (typeof value === 'string' && (NARRATIONS as readonly string[]).includes(value) ? (value as Narration) : 'auto');
 const isView = (value: unknown): value is View => typeof value === 'string' && (VIEWS as readonly string[]).includes(value);
 const fill = (template: unknown, index: number, count: number): string =>
@@ -50,7 +54,8 @@ const fill = (template: unknown, index: number, count: number): string =>
  * `narration` decides what a slide's clip does: the deck writes `narrate` on the shown slide while this window shows
  * the audience view and narration is not `manual`, and with `advance` it shows the next slide when that slide raises
  * `narrated`. `clipReady`, `clipMissing`, `clipPlaying` and `clipTime` describe the shown slide's clip and the `play`
- * command plays or pauses it. `accent` recolours the slides with one of the theme's chart colours.
+ * command plays or pauses it. `accent` recolours the slides with one of the theme's chart colours. `themeName` and `mode`
+ * follow the app's active theme and mode, and a write of either (a style control linked to them) sets the app's.
  *
  * `view` is per window: audience, presenter or overview (every slide; choosing one shows it in the audience view).
  * Keys work while focus is in the deck, or nowhere in particular when the deck is the only one mounted, not in a text
@@ -235,6 +240,27 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     if (!isView(read('view'))) store.set(`${basePath}.view`, 'audience');
+    /** The app's active theme and mode onto themeName and mode, which a style panel's controls link to */
+    const copyLook = (): void => {
+        const theme = text(store.get<unknown>(`${ACTIVE_THEME}.theme`));
+        const mode = text(store.get<unknown>(`${ACTIVE_THEME}.mode`));
+        if (read('themeName') !== theme) store.set(`${basePath}.themeName`, theme);
+        if (read('mode') !== mode) store.set(`${basePath}.mode`, mode);
+    };
+    /** A themeName or mode written by a control becomes the app's active theme or mode; an empty theme or unknown mode is put back */
+    const applyLook = (): void => {
+        const theme = text(read('themeName'));
+        const mode = text(read('mode'));
+        if (theme !== '' && store.get<unknown>(`${ACTIVE_THEME}.theme`) !== theme) store.set(`${ACTIVE_THEME}.theme`, theme);
+        if (MODES.includes(mode) && store.get<unknown>(`${ACTIVE_THEME}.mode`) !== mode) store.set(`${ACTIVE_THEME}.mode`, mode);
+        //a value the app cannot show goes back to the active one
+        copyLook();
+    };
+    copyLook();
+    const activeLook = [`${ACTIVE_THEME}.theme`, `${ACTIVE_THEME}.mode`];
+    const ownLook = [`${basePath}.themeName`, `${basePath}.mode`];
+    store.on(activeLook, copyLook);
+    store.on(ownLook, applyLook);
     sync();
     last = text(read('shown'));
     /**
@@ -414,6 +440,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             disposed = true;
             store.off(watched, sync);
             store.off(played, copyClip);
+            store.off(activeLook, copyLook);
+            store.off(ownLook, applyLook);
             for (const name of [...LINK_NAMES, ...EXPOSED]) store.unlink(`${runtime}.${name}`);
             element.removeEventListener('narrated', onNarrated);
             document.removeEventListener('keydown', onKey);

@@ -174,31 +174,6 @@ describe('deckNotes in Chromium', () => {
     });
 });
 
-describe('deckLook in Chromium', () => {
-    afterEach(() => {
-        mountComponent.unmountAll();
-    });
-
-    it('should set the theme, the mode and the accent', () => {
-        // Arrange
-        const mounted = mountComponent('deckLook', { themes: { sea: { _label: 'Sea' }, sand: { _label: 'Sand' } } });
-        const pressed = (selector: string): string[] => all(mounted.element, selector).filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.textContent?.trim() || (button.dataset['accent'] ?? ''));
-
-        // Act
-        part(mounted.element, '.theme[data-theme=sand]').click();
-        part(mounted.element, '.mode[data-mode=dark]').click();
-        part(mounted.element, '.swatch[data-accent=three]').click();
-
-        // Assert
-        expect(all(mounted.element, '.theme').map((button) => button.textContent?.trim())).toEqual(['Sea', 'Sand']);
-        expect(mounted.store.get('$.theme.active.theme')).toBe('sand');
-        expect(mounted.store.get('$.theme.active.mode')).toBe('dark');
-        expect(pressed('.mode')).toEqual(['Dark']);
-        expect(mounted.store.get('$.app.accent')).toBe('three');
-        expect(pressed('.swatch')).toEqual(['three']);
-    });
-});
-
 describe('deckClock in Chromium', () => {
     afterEach(() => {
         vi.useRealTimers();

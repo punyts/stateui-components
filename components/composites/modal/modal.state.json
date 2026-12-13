@@ -1,8 +1,15 @@
 {
-    "summary": "A modal dialog on a native dialog element, with header, body and footer slots, that keeps its content while closed",
+    "summary": "A dialog, centred or sliding in from an edge as a drawer, with header, body and footer slots kept while closed",
     "category": "overlays",
     "package": "core",
-    "purposes": ["ask for input in a dialog over the page", "block the page until the user answers", "show a focused task in a window"],
+    "purposes": [
+        "ask for input in a dialog over the page",
+        "block the page until the user answers",
+        "show a focused task in a window",
+        "slide a panel in from the side of the screen",
+        "show a cart or details without leaving the page",
+        "open a side sheet of filters"
+    ],
     "shared": { "elevation": { "default": "overlay" }, "density": {}, "corners": {} },
     "events": ["open", "close"],
     "commands": ["open", "close", "toggle"],
@@ -14,7 +21,8 @@
     },
     "properties": {
         "open": { "type": "boolean", "default": false, "description": "Whether the dialog is shown" },
-        "width": { "type": "string", "values": ["sm", "md", "lg", "fill"], "default": "md", "reflect": true, "description": "How wide the dialog is: sm, md and lg read the width tokens of the same names, fill takes the whole window" },
+        "side": { "type": "string", "values": ["center", "end", "start", "bottom"], "default": "center", "reflect": true, "description": "Where the dialog shows: center in the middle of the window, or end, start or bottom as a drawer that slides in from that edge, full height (full width at the bottom)" },
+        "width": { "type": "string", "values": ["sm", "md", "lg", "fill"], "default": "md", "reflect": true, "description": "How wide the dialog is, a start or end drawer too: sm, md and lg read the width tokens of the same names, fill takes the whole window" },
         "dismissible": { "type": "boolean", "default": true, "description": "Shows the close button and lets Escape and a press on the backdrop close the dialog" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },

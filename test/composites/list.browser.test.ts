@@ -32,7 +32,7 @@ const shown = (mounted: MountedComponent, count: number): string[] => {
 };
 const emptyText = (mounted: MountedComponent): string | undefined =>
     mounted.element.shadowRoot?.querySelector('.empty .text')?.textContent?.trim();
-const emptyNode = (mounted: MountedComponent): Element | null => mounted.element.shadowRoot?.querySelector('.empty ui-empty-state') ?? null;
+const emptyNode = (mounted: MountedComponent): Element | null => mounted.element.shadowRoot?.querySelector('.empty ui-alert') ?? null;
 
 const mountList = async (
     items: unknown,
@@ -274,7 +274,7 @@ describe('list in Chromium', () => {
 
     it('should show the empty node instead of _empty when the empty slot is set', async () => {
         // Arrange and Act
-        const mounted = await mountList([], { empty: { component: 'emptyState', _title: 'No order lines' } });
+        const mounted = await mountList([], { empty: { component: 'alert', _title: 'No order lines' } });
 
         // Assert
         expect(emptyText(mounted)).toBeUndefined();

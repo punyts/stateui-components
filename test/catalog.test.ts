@@ -21,15 +21,15 @@ const SPEC_ATOMS = [
     'input', 'textarea', 'select', 'checkbox', 'switch', 'tooltip', 'skeleton'
 ] as const;
 
-/** The 16 molecules of the first library, as the component spec names them */
+/** The 14 molecules of the first library, as the component spec names them, less emptyState and toast, which became compositions */
 const SPEC_MOLECULES = [
     'textField', 'textareaField', 'selectField', 'checkField', 'switchField', 'radioField', 'dateField', 'card',
-    'alert', 'stat', 'emptyState', 'avatar', 'searchBox', 'menuItem', 'descriptionList', 'toast'
+    'alert', 'stat', 'avatar', 'searchBox', 'menuItem', 'descriptionList'
 ] as const;
 
-/** The 13 composites of Epic 5 (the Epic 8 composites, such as recordGrid, accordion and wizard, are not in this set) */
+/** The 12 composites of Epic 5, less drawer, which became modal's side (the Epic 8 composites, such as recordGrid, accordion and wizard, are not in this set) */
 const SPEC_COMPOSITES = [
-    'panel', 'toolbar', 'app', 'nav', 'form', 'recordList', 'list', 'modal', 'drawer', 'tabs', 'table', 'menu', 'toastRegion'
+    'panel', 'toolbar', 'app', 'nav', 'form', 'recordList', 'list', 'modal', 'tabs', 'table', 'menu', 'toastRegion'
 ] as const;
 
 /** Root components that are parts of another component, not placed by a minion: the row `table` builds per record */
@@ -50,10 +50,10 @@ const difference = (found: readonly string[], spec: readonly string[]): { missin
     extra: found.filter((name) => !spec.includes(name))
 });
 
-/** Components that joined the library after the first set (Epic 8, plus popover, numberField, segmented, chip, timeField, rating, colorField, avatarGroup, codeBlock, toggleButton, timeline, pinField, carousel, commandPalette, richText, richTextField, actionBar, sources, steps, actionConfirm, composer, codeEditor, slide, slideDeck, slideView, deckClock, deckNotes, deckLook, document, page, figure and heading); the Epic 4 and 5 counts below stay as the spec fixed them */
+/** Components that joined the library after the first set (Epic 8, plus popover, numberField, segmented, chip, timeField, rating, colorField, avatarGroup, codeBlock, toggleButton, timeline, pinField, carousel, commandPalette, richText, richTextField, actionBar, sources, steps, actionConfirm, composer, codeEditor, slide, slideDeck, slideView, deckClock, deckNotes, document, page, figure and heading); the Epic 4 and 5 counts below stay as the spec fixed them */
 const LATER_ATOMS: readonly string[] = ['segmented', 'markdown', 'chip', 'chipList', 'codeBlock', 'toggleButton', 'richText', 'meter', 'sparkline', 'infoTip', 'qrCode', 'codeEditor', 'heading'];
 const LATER_MOLECULES: readonly string[] = ['buttonGroup', 'treeSelectField', 'editableText', 'mediaPlayer', 'numberField', 'comboboxField', 'multiSelectField', 'breadcrumb', 'pagination', 'sliderField', 'disclosure', 'stepper', 'dateRangeField', 'fileField', 'paintField', 'timeField', 'rating', 'colorField', 'avatarGroup', 'timeline', 'pinField', 'richTextField', 'actionBar', 'sources', 'steps', 'actionConfirm', 'composer', 'dateTimeField'];
-const LATER_COMPOSITES: readonly string[] = ['popover', 'tour', 'lightbox', 'map', 'accordion', 'splitPane', 'tree', 'chart', 'board', 'calendar', 'recordGrid', 'messageList', 'drawing', 'scene3d', 'window', 'carousel', 'commandPalette', 'treeDiagram', 'viewport', 'embeddedApp', 'appFrame', 'slide', 'slideDeck', 'slideView', 'deckClock', 'deckNotes', 'deckLook', 'document', 'page', 'figure'];
+const LATER_COMPOSITES: readonly string[] = ['popover', 'tour', 'lightbox', 'map', 'accordion', 'splitPane', 'tree', 'chart', 'board', 'calendar', 'recordGrid', 'messageList', 'drawing', 'scene3d', 'window', 'carousel', 'commandPalette', 'treeDiagram', 'viewport', 'embeddedApp', 'appFrame', 'slide', 'slideDeck', 'slideView', 'deckClock', 'deckNotes', 'document', 'page', 'figure'];
 
 /** Every component Epic 8 adds; all are built, so none is skipped */
 const EPIC_8_COMPONENTS = [
@@ -115,7 +115,7 @@ describe('the component catalog holds the first library', () => {
         expect(found).toHaveLength(16 + LATER_ATOMS.length);
     });
 
-    it('should hold exactly the molecules the component spec names (16 and the later ones), each of size molecule', () => {
+    it('should hold exactly the molecules the component spec names (14 and the later ones), each of size molecule', () => {
         // Arrange
         const found = elements.filter((entry) => entry.size === 'molecule').map((entry) => entry.name);
 
@@ -124,7 +124,7 @@ describe('the component catalog holds the first library', () => {
             missing: [],
             extra: []
         });
-        expect(found).toHaveLength(16 + LATER_MOLECULES.length);
+        expect(found).toHaveLength(14 + LATER_MOLECULES.length);
     });
 
     it('should hold exactly the 2D shapes as shape components, with no tag and no German overlay', () => {
@@ -185,24 +185,24 @@ describe('the component catalog holds the first library', () => {
 });
 
 describe('the component catalog holds the whole Epic 5 set', () => {
-    it('should hold exactly the 13 composites of Epic 5 and the later ones as root composites, besides the parts of other components', () => {
+    it('should hold exactly the 12 composites of Epic 5 and the later ones as root composites, besides the parts of other components', () => {
         // Arrange
         const found = roots.filter((entry) => entry.size === 'composite').map((entry) => entry.name);
         const placeable = found.filter((name) => !(PART_COMPONENTS as readonly string[]).includes(name));
 
         // Assert
         expect(difference(placeable, [...SPEC_COMPOSITES, ...LATER_COMPOSITES])).toEqual({ missing: [], extra: [] });
-        expect(placeable).toHaveLength(13 + LATER_COMPOSITES.length);
+        expect(placeable).toHaveLength(12 + LATER_COMPOSITES.length);
         expect(found.filter((name) => (PART_COMPONENTS as readonly string[]).includes(name))).toEqual([...PART_COMPONENTS]);
     });
 
-    it('should hold 45 root components of the first library besides the parts, and the later ones', () => {
+    it('should hold 42 root components of the first library besides the parts, and the later ones', () => {
         // Arrange
         const placeable = roots.filter((entry) => !(PART_COMPONENTS as readonly string[]).includes(entry.name));
 
         // Assert
         expect(difference(placeable.map((entry) => entry.name), [...SPEC_ATOMS, ...SPEC_MOLECULES, ...SPEC_COMPOSITES, ...LATER_ATOMS, ...LATER_MOLECULES, ...LATER_COMPOSITES])).toEqual({ missing: [], extra: [] });
-        expect(placeable).toHaveLength(45 + LATER_ATOMS.length + LATER_MOLECULES.length + LATER_COMPOSITES.length);
+        expect(placeable).toHaveLength(42 + LATER_ATOMS.length + LATER_MOLECULES.length + LATER_COMPOSITES.length);
     });
 
     it('should hold no composed component: they are parts of the library owner', () => {
@@ -607,7 +607,7 @@ describe('the search keys of the molecules', () => {
         expect(FIELDS.filter((name) => categoryOf(name) !== 'forms')).toEqual([]);
         expect(['breadcrumb', 'pagination', 'stepper', 'menuItem'].map(categoryOf)).toEqual(['navigation', 'navigation', 'navigation', 'navigation']);
         expect(['stat', 'descriptionList'].map(categoryOf)).toEqual(['data', 'data']);
-        expect(['alert', 'toast', 'emptyState'].map(categoryOf)).toEqual(['feedback', 'feedback', 'feedback']);
+        expect(categoryOf('alert')).toBe('feedback');
         expect(['card', 'avatar'].map(categoryOf)).toEqual(['content', 'content']);
     });
 

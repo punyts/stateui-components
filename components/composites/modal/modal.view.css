@@ -41,3 +41,77 @@
         translate: 0 var(--ui-space-gap-md);
     }
 }
+
+/* A side other than center slides the dialog in from that edge of the window, full height (or full width at the bottom) */
+:host([side=start]) .dialog,
+:host([side=end]) .dialog,
+:host([side=bottom]) .dialog {
+    --radius: 0px;
+    --flip: 1;
+    position: fixed;
+    margin: 0;
+    inset-block: 0;
+    inset-inline: auto 0;
+    inline-size: min(var(--ui-modal-width-md), 100%);
+    block-size: 100dvb;
+    max-inline-size: 100%;
+    max-block-size: none;
+    opacity: 1;
+    translate: calc(100% * var(--flip)) 0;
+}
+
+:host([side]) .dialog:dir(rtl) {
+    --flip: -1;
+}
+
+:host([side=start][width=sm]) .dialog,
+:host([side=end][width=sm]) .dialog {
+    inline-size: min(var(--ui-modal-width-sm), 100%);
+}
+
+:host([side=start][width=lg]) .dialog,
+:host([side=end][width=lg]) .dialog {
+    inline-size: min(var(--ui-modal-width-lg), 100%);
+}
+
+:host([side=start][width=fill]) .dialog,
+:host([side=end][width=fill]) .dialog {
+    inline-size: 100%;
+}
+
+:host([side=start]) .dialog {
+    inset-inline: 0 auto;
+    translate: calc(-100% * var(--flip)) 0;
+}
+
+:host([side=bottom]) .dialog {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 80dvb;
+    translate: 0 100%;
+}
+
+:host([side=start]) .dialog[open],
+:host([side=end]) .dialog[open],
+:host([side=bottom]) .dialog[open] {
+    translate: 0 0;
+}
+
+@starting-style {
+    :host([side=end]) .dialog[open] {
+        opacity: 1;
+        translate: calc(100% * var(--flip)) 0;
+    }
+
+    :host([side=start]) .dialog[open] {
+        opacity: 1;
+        translate: calc(-100% * var(--flip)) 0;
+    }
+
+    :host([side=bottom]) .dialog[open] {
+        opacity: 1;
+        translate: 0 100%;
+    }
+}

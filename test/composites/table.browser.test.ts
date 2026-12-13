@@ -288,12 +288,12 @@ describe('table columns, cells and rows in Chromium', () => {
         mountComponent.unmountAll();
 
         // Act
-        const slotted = await mountTable({ empty: { component: 'emptyState', _title: 'Nothing yet' } }, { orders: [] });
+        const slotted = await mountTable({ empty: { component: 'alert', _title: 'Nothing yet' } }, { orders: [] });
 
         // Assert
         expect(plainText).toBe('No records');
         expect(emptyText(slotted)).toBeUndefined();
-        expect(shadow(slotted).querySelector('.empty ui-empty-state')).not.toBeNull();
+        expect(shadow(slotted).querySelector('.empty ui-alert')).not.toBeNull();
     });
 
     it('should hide the empty text once an item is added', async () => {

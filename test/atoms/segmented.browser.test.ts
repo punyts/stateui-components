@@ -242,6 +242,23 @@ describe('segmented in Chromium', () => {
         expect(tips[1]?.matches(':popover-open')).toBe(false);
     });
 
+    it('should draw a swatch per option, name the segments by label and draw no label text when iconOnly is on', async () => {
+        // Arrange
+        const swatches = { theme: { _label: 'Theme accent', swatch: 'accent' }, one: { _label: 'Accent 1', swatch: '1' }, plain: { _label: 'Plain' } };
+
+        // Act
+        const mounted = mountComponent('segmented', { options: swatches, iconOnly: true, value: 'one' });
+        await flush();
+        const dots = Array.from(mounted.element.shadowRoot?.querySelectorAll<HTMLElement>('.swatch') ?? []);
+
+        // Assert
+        expect(dots.map((dot) => dot.dataset['swatch'])).toEqual(['accent', '1']);
+        expect(getComputedStyle(dots[1] as HTMLElement).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+        expect(segments(mounted.element).map((segment) => segment.getAttribute('aria-label'))).toEqual(['Theme accent', 'Accent 1', null]);
+        expect(labels(mounted.element)).toEqual(['', '', 'Plain']);
+        expect(checked(mounted.element)).toEqual(['one']);
+    });
+
     it('should place each tip by its own segment', async () => {
         // Arrange
         const mounted = mountComponent('segmented', { options, iconOnly: true, value: 'list' });

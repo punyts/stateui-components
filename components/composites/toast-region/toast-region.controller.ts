@@ -23,13 +23,13 @@ const isEntry = (value: unknown): value is Entry => value !== null && typeof val
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 /**
- * Shows the toasts of `messages`. `show` (the value is a message key) writes a `toast` node at
+ * Shows the toasts of `messages`. `show` (the value is a message key) writes an `alert` node (with the `overlay` elevation, dismissible, the message's `action` as its `actions`) at
  * `$.runtime.nodes.<path>.items.<id>`, never into `$.app`; `items` is an alias of that runtime object for the view.
  * Besides `messages` it knows the sync notices (`SYNC_NOTICES`): a refused change, from `_unsavedText` and
  * `_rejectedText`, and a change kept as a request for the owner, from `_requestedText`, which the runtime shows when the
  * app has no `sync.rejected` or `sync.requested` entry; a message of the same key wins.
  * The locale step treats a node that appears under `$.app` as one written later and translates it, and it would replace a
- * toast written whole, so the node is written as an empty object, then property by property, with `component` last
+ * node written whole, so the node is written as an empty object, then property by property, with `component` last
  * (the content is already in the current language). At most `max` toasts are on screen, later ones wait in a queue and appear as room is made. A toast leaves after
  * `duration` ms (`danger` stays until closed when `duration` is not set; 0 is sticky); the time stops while the pointer
  * is over the toast or focus is inside it, and starts again when both have left. Every removed toast raises `close`
@@ -107,6 +107,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         const tone = text(message['tone']) || 'neutral';
         const node: Entry = {
             tone,
+            elevation: 'overlay',
+            open: true,
             icon: '',
             dismissible: true,
             glyph: '',
@@ -115,7 +117,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             _text: text(message['_text']),
             _closeLabel: text(read(`${basePath}._closeLabel`))
         };
-        if (isEntry(message['action'])) node['action'] = message['action'];
+        if (isEntry(message['action'])) node['actions'] = message['action'];
         counter += 1;
         const id = `t${counter}`;
         const toast: Shown = { key, duration: durationOf(tone), timer: undefined, hover: false, focus: false };
@@ -124,7 +126,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         const path = `${itemsPath}.${id}`;
         store.set(path, {});
         for (const [name, value] of Object.entries(node)) if (name !== 'component') store.set(`${path}.${name}`, value);
-        store.set(`${path}.component`, 'toast');
+        store.set(`${path}.component`, 'alert');
         start(id, toast);
     };
 

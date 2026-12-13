@@ -98,9 +98,6 @@
     },
     "modal": {
       "radius": "14px"
-    },
-    "drawer": {
-      "radius": "12px"
     }
   },
   "overlays": {

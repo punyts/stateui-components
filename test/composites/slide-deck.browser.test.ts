@@ -40,6 +40,25 @@ describe('slideDeck in Chromium', () => {
         expect(mounted.store.get('$.app.atStart')).toBe(true);
     });
 
+    it('should keep themeName and mode in step with the active theme both ways', () => {
+        // Arrange
+        const mounted = mountComponent('slideDeck', { children: deck });
+        mounted.store.set('$.theme.active.theme', 'sea');
+        mounted.store.set('$.theme.active.mode', 'light');
+        const copied = [mounted.store.get('$.app.themeName'), mounted.store.get('$.app.mode')];
+
+        // Act
+        mounted.store.set('$.app.themeName', 'sand');
+        mounted.store.set('$.app.mode', 'dark');
+        mounted.store.set('$.app.mode', 'sepia');
+
+        // Assert
+        expect(copied).toEqual(['sea', 'light']);
+        expect(mounted.store.get('$.theme.active.theme')).toBe('sand');
+        expect(mounted.store.get('$.theme.active.mode')).toBe('dark');
+        expect(mounted.store.get('$.app.mode')).toBe('dark');
+    });
+
     it('should show each build before the next slide and every build again when it goes back', async () => {
         // Arrange
         const mounted = mountComponent('slideDeck', { children: deck });

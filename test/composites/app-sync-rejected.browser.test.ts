@@ -28,7 +28,7 @@ const settle = async (): Promise<void> => {
 
 /** The texts of the toasts on screen */
 const toastTexts = (host: HTMLElement): string[] =>
-    deep(host, 'ui-toast').map((toast) => toast.shadowRoot?.querySelector('.text')?.textContent?.trim() ?? '');
+    deep(host, 'ui-alert').map((toast) => toast.shadowRoot?.querySelector('.text')?.textContent?.trim() ?? '');
 
 async function mount(app: Record<string, unknown>): Promise<{ host: HTMLElement; app: Mounted }> {
     if (!registered) {

@@ -156,3 +156,23 @@
     color: var(--tone-on);
     background: var(--tone);
 }
+
+/* A colour swatch: the accent or one of the theme's chart colours */
+.swatch {
+    flex: none;
+    inline-size: var(--ui-size-icon-md);
+    block-size: var(--ui-size-icon-md);
+    background: var(--swatch);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+    border-radius: var(--ui-radius-full);
+}
+
+.swatch[data-swatch=accent] { --swatch: var(--ui-segmented-swatch-accent); }
+.swatch[data-swatch="1"] { --swatch: var(--ui-color-data-categorical-1-base); }
+.swatch[data-swatch="2"] { --swatch: var(--ui-color-data-categorical-2-base); }
+.swatch[data-swatch="3"] { --swatch: var(--ui-color-data-categorical-3-base); }
+.swatch[data-swatch="4"] { --swatch: var(--ui-color-data-categorical-4-base); }
+.swatch[data-swatch="5"] { --swatch: var(--ui-color-data-categorical-5-base); }
+.swatch[data-swatch="6"] { --swatch: var(--ui-color-data-categorical-6-base); }
+.swatch[data-swatch="7"] { --swatch: var(--ui-color-data-categorical-7-base); }
+.swatch[data-swatch="8"] { --swatch: var(--ui-color-data-categorical-8-base); }

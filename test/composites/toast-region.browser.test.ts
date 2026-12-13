@@ -185,7 +185,7 @@ describe('toastRegion in Chromium', () => {
         const mounted = mountComponent('toastRegion', { messages }, { data: { undone: false } });
         await flush();
         command(mounted.element, 'show', 'undo');
-        const action = toastPart(items(mounted.element)[0] as HTMLElement, '.action sui-node') as HTMLElement;
+        const action = toastPart(items(mounted.element)[0] as HTMLElement, '.actions sui-node') as HTMLElement;
         const button = (action.firstElementChild as Element).shadowRoot?.querySelector('button') as HTMLButtonElement;
 
         // Act
