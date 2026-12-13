@@ -501,6 +501,33 @@ describe('sheet in Chromium', () => {
         expect(json(mounted.store.get('$.app.values'))).toMatchObject({ C2: 60, C3: 40, C4: 20 });
     });
 
+    it('should sort with Ctrl+Alt+Up and Ctrl+Alt+Down and freeze with Ctrl+Alt+F', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', {
+            columnCount: 2,
+            rowCount: 5,
+            cells: { A1: { input: 'Item' }, B1: { input: 'Cost' }, A2: { input: 'pear' }, B2: { input: '3' }, A3: { input: 'apple' }, B3: { input: '1' }, A4: { input: 'fig' }, B4: { input: '2' } }
+        });
+        await settle();
+        press(cellAt(mounted.element, 0, 1));
+        const items = (): unknown[] => ['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.cells.${address}.input`));
+
+        // Act
+        key(grid(mounted.element), 'ArrowUp', { ctrlKey: true, altKey: true });
+        await settle();
+        const ascending = items();
+        key(grid(mounted.element), 'ArrowDown', { ctrlKey: true, altKey: true });
+        await settle();
+        const descending = items();
+        key(grid(mounted.element), 'f', { ctrlKey: true, altKey: true });
+        await settle();
+
+        // Assert
+        expect(ascending).toEqual(['apple', 'fig', 'pear']);
+        expect(descending).toEqual(['pear', 'fig', 'apple']);
+        expect([mounted.store.get('$.app.frozenRows'), mounted.store.get('$.app.frozenColumns')]).toEqual([1, 0]);
+    });
+
     it('should hide the rows a filter criterion fails, skip them with the arrows and show them again when cleared', async () => {
         // Arrange
         const mounted = mountComponent('sheet', {

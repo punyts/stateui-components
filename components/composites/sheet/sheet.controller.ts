@@ -1501,6 +1501,14 @@ export default function controller({ element, store, basePath }: ControllerConte
             } else if (key === '\\') {
                 handled();
                 clearFormat();
+            } else if (event.altKey && (key === 'ArrowUp' || key === 'ArrowDown')) {
+                // Ctrl+Alt+Up sorts A to Z and Ctrl+Alt+Down Z to A, by the active column
+                handled();
+                sortArea(key === 'ArrowUp' ? 'ascending' : 'descending');
+            } else if (event.altKey && lower === 'f') {
+                // Ctrl+Alt+F freezes the rows above and the columns before the active cell
+                handled();
+                freezeAt(undefined);
             } else if (key === 'Home') {
                 handled();
                 select({ kind: 'cells', anchor: { column: 0, row: 0 }, focus: { column: 0, row: 0 } });

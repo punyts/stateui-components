@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Ctrl+Alt+Up and Ctrl+Alt+Down sort, Ctrl+Alt+F freezes.** The sort is A to Z or Z to A by the active column, the
+  freeze is up to the active cell. Test: `test/composites/sheet.browser.test.ts` ("should sort with Ctrl+Alt+Up and
+  Ctrl+Alt+Down and freeze with Ctrl+Alt+F").
 - **Ctrl+Shift+= inserts after the selection.** Ctrl+= (and the numpad +) inserts before; with Alt both take
   columns. Breaking: Ctrl+Shift+= used to insert before. Test: `test/composites/sheet.browser.test.ts` ("should insert
   before with Ctrl+= and after with Ctrl+Shift+= …").
