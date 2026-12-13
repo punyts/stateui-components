@@ -1505,6 +1505,10 @@ export default function controller({ element, store, basePath }: ControllerConte
                 // Ctrl+Alt+Up sorts A to Z and Ctrl+Alt+Down Z to A, by the active column
                 handled();
                 sortArea(key === 'ArrowUp' ? 'ascending' : 'descending');
+            } else if (event.altKey && lower === 'l') {
+                // Ctrl+Alt+L clears the whole filter
+                handled();
+                store.set(`${basePath}.filter`, {});
             } else if (event.altKey && lower === 'f') {
                 // Ctrl+Alt+F freezes the rows above and the columns before the active cell
                 handled();

@@ -266,7 +266,7 @@ describe('sheet in Chromium', () => {
         }
     });
 
-    it('should insert before with Ctrl+= and after with Ctrl+Shift+=, delete with Ctrl+-, columns with Alt, toggle a filter with Ctrl+Shift+L and clear formats with Ctrl+\\', async () => {
+    it('should insert before with Ctrl+= and after with Ctrl+Shift+=, delete with Ctrl+-, columns with Alt, toggle a filter with Ctrl+Shift+L, clear it with Ctrl+Alt+L and clear formats with Ctrl+\\', async () => {
         // Arrange
         const mounted = mountComponent('sheet', budget);
         await settle();
@@ -300,6 +300,12 @@ describe('sheet in Chromium', () => {
         ctrl('L', { shiftKey: true });
         await settle();
         const unfiltered = json(mounted.store.get('$.app.filter'));
+        ctrl('L', { shiftKey: true });
+        await settle();
+        const refiltered = Object.keys(json(mounted.store.get('$.app.filter')) as object);
+        ctrl('l', { altKey: true });
+        await settle();
+        const cleared = json(mounted.store.get('$.app.filter'));
         commands['select']!('A3');
         ctrl('\\');
         await settle();
@@ -314,6 +320,8 @@ describe('sheet in Chromium', () => {
         expect(columnGone[1]).toBe('Rent');
         expect(filtered).toEqual({ range: 'A1:A3', criteria: { A: '=Rent' } });
         expect(unfiltered).toEqual({});
+        expect(refiltered).toEqual(['range', 'criteria']);
+        expect(cleared).toEqual({});
         expect(mounted.store.get('$.app.cells.A3.style')).toBeUndefined();
     });
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Ctrl+Alt+L clears the whole filter.** Test: `test/composites/sheet.browser.test.ts` ("… clear it with
+  Ctrl+Alt+L …").
 - **Ctrl+Alt+Up and Ctrl+Alt+Down sort, Ctrl+Alt+F freezes.** The sort is A to Z or Z to A by the active column, the
   freeze is up to the active cell. Test: `test/composites/sheet.browser.test.ts` ("should sort with Ctrl+Alt+Up and
   Ctrl+Alt+Down and freeze with Ctrl+Alt+F").
