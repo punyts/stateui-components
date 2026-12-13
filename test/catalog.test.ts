@@ -669,7 +669,7 @@ describe('what commands need', () => {
             map: { lookAt: 'place' },
             recordGrid: { scrollTo: 'value' },
             recordList: { scrollTo: 'value' },
-            sheet: { select: 'value', format: 'value', fill: 'value' },
+            sheet: { select: 'value', format: 'value', fill: 'value', border: 'value', rowHeight: 'value', columnWidth: 'value' },
             stepper: { complete: 'value' },
             table: { delete: 'row' },
             tabs: { select: 'value' },

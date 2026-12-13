@@ -2470,7 +2470,7 @@
                         "style": {
                           "format": "currency",
                           "bold": true,
-                          "border": "top"
+                          "borderTop": "thick"
                         }
                       },
                       "A6": {

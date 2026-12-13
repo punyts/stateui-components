@@ -10,6 +10,8 @@ import { fillLine } from '../shared/sheet/fill.js';
 import { isFormula, moveFormula } from '../shared/sheet/formula.js';
 import { OFFICE_EPOCH_DAYS, OFFICE_ERRORS, hexOfColor, officeFormula, officeNumberFormat } from '../shared/sheet/office.js';
 import { reshape } from '../shared/sheet/shape.js';
+import { BORDER_COMMANDS, BORDER_SIDES, borderWrites } from '../shared/sheet/border.js';
+import type { BorderCommand } from '../shared/sheet/border.js';
 import { cleanStyle, defaultDecimals, effectiveStyle, patchStyle, patchedKeys } from '../shared/sheet/style.js';
 import type { SheetStyle } from '../shared/sheet/style.js';
 import { currentRegion, sortOrder } from '../shared/sheet/table.js';
@@ -64,8 +66,7 @@ const SHOWN_DEFAULTS: Readonly<SheetStyle> = {
     size: 'md',
     color: 'default',
     fill: 'none',
-    format: 'general',
-    border: 'none'
+    format: 'general'
 };
 
 const isEntry = (value: unknown): value is Entry => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -519,7 +520,10 @@ export default function controller({ element, store, basePath }: ControllerConte
                 set('size', style.size);
                 set('color', style.color);
                 set('fill', style.fill);
-                set('border', style.border);
+                set('borderTop', style.borderTop);
+                set('borderRight', style.borderRight);
+                set('borderBottom', style.borderBottom);
+                set('borderLeft', style.borderLeft);
                 cell.toggleAttribute('data-error', error);
             }
         }
@@ -787,6 +791,68 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (place !== undefined && place.row >= box.top && place.row <= box.bottom && place.column >= box.left && place.column <= box.right && isEntry(cell)) {
                 setStyle(`${basePath}.cells.${address}`, cell, {});
             }
+        }
+        queueRefresh();
+    };
+
+    /** Draws or removes the lines of a border command over the selection; see borderWrites */
+    const borderSelection = (value: unknown): void => {
+        if (!editable() || typeof value !== 'string' || !(BORDER_COMMANDS as readonly string[]).includes(value)) return;
+        const command = value as BorderCommand;
+        const box = area();
+        const writes = borderWrites(command, kind, box, { columns: columnCount(), rows: rowCount() });
+        for (const [key, patch] of writes.cells) {
+            const [column, row] = key.split(',').map(Number) as [number, number];
+            const address = addressOf({ column, row });
+            const cell = cellOf(address);
+            setStyle(`${basePath}.cells.${address}`, cell, patchStyle(cleanStyle(cell['style']), patch, {}) as Entry);
+        }
+        for (const [map, entries] of [['rows', writes.rows], ['columns', writes.columns]] as const) {
+            for (const [index, patch] of entries) {
+                const key = map === 'rows' ? rowKey(index) : columnName(index);
+                const entry = entryOf(map, key);
+                setStyle(`${basePath}.${map}.${key}`, entry, patchStyle(cleanStyle(entry['style']), patch, {}) as Entry);
+            }
+        }
+        if (command === 'none' && kind !== 'cells') {
+            // whole rows or columns lose the lines their cells draw too
+            for (const [address, cell] of Object.entries(cells())) {
+                const place = parseAddress(address);
+                if (place === undefined || place.row < box.top || place.row > box.bottom || place.column < box.left || place.column > box.right) continue;
+                if (!isEntry(cell) || !isEntry(cell['style'])) continue;
+                const style: Entry = { ...cleanStyle(cell['style']) };
+                for (const side of BORDER_SIDES) delete style[side];
+                setStyle(`${basePath}.cells.${address}`, cell, style);
+            }
+        }
+        queueRefresh();
+    };
+
+    /** Sets the height of the selection's rows or the width of its columns in pixels; reset removes it */
+    const sizeSelection = (map: 'rows' | 'columns', value: unknown): void => {
+        if (!editable()) return;
+        const name = map === 'rows' ? 'height' : 'width';
+        const [low, high] = map === 'rows' ? [MIN_HEIGHT, MAX_HEIGHT] : [MIN_WIDTH, MAX_WIDTH];
+        const reset = value === 'reset';
+        if (!reset && (typeof value !== 'number' || !Number.isInteger(value))) return;
+        const box = area();
+        const [from, to] = map === 'rows' ? [box.top, box.bottom] : [box.left, box.right];
+        for (let index = from; index <= to; index++) {
+            const key = map === 'rows' ? rowKey(index) : columnName(index);
+            const entry = entryOf(map, key);
+            const path = `${basePath}.${map}.${key}`;
+            if (reset) {
+                if (!(name in entry)) continue;
+                checkpoint();
+                if (Object.keys(entry).length === 1) store.delete(path);
+                else store.delete(`${path}.${name}`);
+                continue;
+            }
+            const size = clamp(value as number, low, high);
+            if (entry[name] === size) continue;
+            checkpoint();
+            if (Object.keys(entry).length === 0) store.set(path, { [name]: size });
+            else store.set(`${path}.${name}`, size);
         }
         queueRefresh();
     };
@@ -1191,7 +1257,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                 if (style.size !== undefined && POINTS[style.size] !== undefined) shown.size = POINTS[style.size];
                 if (style.color !== undefined && style.color !== 'default') shown.color = tone('color', style.color);
                 if (style.fill !== undefined && style.fill !== 'none') shown.fill = tone('fill', style.fill);
-                if (style.border === 'box' || style.border === 'top' || style.border === 'bottom') shown.border = style.border;
+                for (const side of BORDER_SIDES) if (style[side] === 'thin' || style[side] === 'thick') shown[side] = style[side];
                 const numberFormat = officeNumberFormat(style, currencySymbol);
                 if (numberFormat !== undefined) shown.numberFormat = numberFormat;
                 const cell: FolioSheetCell = { column, row, value: null, style: shown };
@@ -1485,6 +1551,10 @@ export default function controller({ element, store, basePath }: ControllerConte
             } else if (lower === 'b' || lower === 'i' || lower === 'u') {
                 handled();
                 formatSelection({ [lower === 'b' ? 'bold' : lower === 'i' ? 'italic' : 'underline']: 'toggle' });
+            } else if (event.shiftKey && !event.altKey && (event.code === 'Digit7' || event.code === 'Minus')) {
+                // Ctrl+Shift+7 draws the outline, Ctrl+Shift+- removes the borders, as in other spreadsheets
+                handled();
+                borderSelection(event.code === 'Digit7' ? 'outline' : 'none');
             } else if (key === '5' && !event.altKey) {
                 // Ctrl+5 toggles strikethrough, as in other spreadsheets
                 handled();
@@ -1675,6 +1745,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (isEntry(value)) formatSelection(value);
         },
         clearFormat,
+        border: borderSelection,
+        rowHeight: (value) => sizeSelection('rows', value),
+        columnWidth: (value) => sizeSelection('columns', value),
         clear: clearInputs,
         insertRows: (value) => change('rows', true, value === 'after'),
         deleteRows: () => change('rows', false),

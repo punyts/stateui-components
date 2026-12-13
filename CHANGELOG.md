@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **The sheet draws borders by side, over a range.** Breaking: the style key `border` is replaced by `borderTop`,
+  `borderRight`, `borderBottom` and `borderLeft` (`thin`, `thick`). The command `border` draws `all`, `outline`,
+  `inside`, `top`, `bottom`, `left`, `right`, `thickOutline`, `thickBottom` or `none` over the selection, each line once;
+  Ctrl+Shift+7 draws an outline and Ctrl+Shift+- removes borders. `rowHeight` and `columnWidth` size the selection's
+  rows or columns, or reset them. Tests: `src/shared/sheet/sheet.test.ts` ("sheet borders"),
+  `test/composites/sheet.browser.test.ts` ("should draw one outline around a range …").
 - **Ctrl+Alt+W toggles wrapping in the sheet.** Test: `test/composites/sheet.browser.test.ts` ("… wrap with
   Ctrl+Alt+W …").
 - **Ctrl+5 toggles strikethrough in the sheet.** Test: `test/composites/sheet.browser.test.ts` ("… strike with Ctrl+5

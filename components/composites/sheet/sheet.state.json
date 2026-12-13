@@ -5,8 +5,8 @@
     "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid", "sort and filter rows of a sheet", "import a CSV file and export a workbook"],
     "icon": "table-spark",
     "events": ["change", "exported", "imported"],
-    "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus"],
-    "commandNeeds": { "select": "value", "format": "value", "fill": "value" },
+    "commands": ["enter", "cancel", "select", "format", "clearFormat", "border", "rowHeight", "columnWidth", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus"],
+    "commandNeeds": { "select": "value", "format": "value", "fill": "value", "border": "value", "rowHeight": "value", "columnWidth": "value" },
     "tokenGroup": "sheet",
     "tokens": {
         "header": { "fill": "{color.surface.sunken}", "color": "{color.text.muted}" },
@@ -28,7 +28,7 @@
                 "input": { "type": "string", "default": "", "description": "What was typed: a number, a text, or = and an expression; a leading ' keeps the rest as text" },
                 "style": { "type": "object", "description": "The cell's own style" }
             },
-            "description": "The cells by address (A1, B12), each { input, style }; a style sets bold, italic, underline, strike, wrap, align, valign, size, color, fill, format, decimals and border"
+            "description": "The cells by address (A1, B12), each { input, style }; a style sets bold, italic, underline, strike, wrap, align, valign, size, color, fill, format, decimals and the four border sides"
         },
         "columns": {
             "type": "map",

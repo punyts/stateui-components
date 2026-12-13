@@ -216,9 +216,22 @@
 .cell[data-fill=data7] { --sheet-tint: var(--ui-color-data-categorical-7-base); }
 .cell[data-fill=data8] { --sheet-tint: var(--ui-color-data-categorical-8-base); }
 
-.cell[data-border=box] { box-shadow: inset 0 0 0 var(--ui-border-width-thin) var(--ui-color-border-strong); }
-.cell[data-border=top] { box-shadow: inset 0 var(--ui-border-width-thick) 0 0 var(--ui-color-border-strong); }
-.cell[data-border=bottom] { box-shadow: inset 0 calc(var(--ui-border-width-thick) * -1) 0 0 var(--ui-color-border-strong); }
+/* each side of a cell's border is drawn inside the cell, over its fill */
+.cell:is([data-border-top], [data-border-right], [data-border-bottom], [data-border-left])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 0 solid var(--ui-color-text-base);
+    pointer-events: none;
+}
+.cell[data-border-top=thin]::before { border-block-start-width: var(--ui-border-width-thin); }
+.cell[data-border-top=thick]::before { border-block-start-width: var(--ui-border-width-thick); }
+.cell[data-border-right=thin]::before { border-inline-end-width: var(--ui-border-width-thin); }
+.cell[data-border-right=thick]::before { border-inline-end-width: var(--ui-border-width-thick); }
+.cell[data-border-bottom=thin]::before { border-block-end-width: var(--ui-border-width-thin); }
+.cell[data-border-bottom=thick]::before { border-block-end-width: var(--ui-border-width-thick); }
+.cell[data-border-left=thin]::before { border-inline-start-width: var(--ui-border-width-thin); }
+.cell[data-border-left=thick]::before { border-inline-start-width: var(--ui-border-width-thick); }
 
 .cell[data-error] { color: var(--ui-sheet-error); }
 

@@ -12,7 +12,10 @@ export interface SheetStyle {
     fill?: string;
     format?: string;
     decimals?: number;
-    border?: string;
+    borderTop?: string;
+    borderRight?: string;
+    borderBottom?: string;
+    borderLeft?: string;
 }
 
 const TONES = ['accent', 'danger', 'success', 'warning', 'info', 'data1', 'data2', 'data3', 'data4', 'data5', 'data6', 'data7', 'data8'];
@@ -25,7 +28,10 @@ export const STYLE_VALUES: Readonly<Record<string, readonly string[]>> = {
     color: ['default', 'muted', ...TONES],
     fill: ['none', 'neutral', ...TONES],
     format: ['general', 'number', 'currency', 'percent', 'date', 'text'],
-    border: ['none', 'box', 'top', 'bottom']
+    borderTop: ['thin', 'thick'],
+    borderRight: ['thin', 'thick'],
+    borderBottom: ['thin', 'thick'],
+    borderLeft: ['thin', 'thick']
 };
 
 /** The boolean style keys */

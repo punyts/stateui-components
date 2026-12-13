@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { borderWrites } from './border.js';
 import { columnIndex, columnName, parseRange, rangeText } from './address.js';
 import { computeSheet, literalOf } from './calc.js';
 import { parseCsv, writeCsv } from './csv.js';
@@ -374,5 +375,79 @@ describe('sheet sort, CSV and workbook export', () => {
         expect(hexOfColor('color(srgb 1 0.5 0)')).toBe('#ff8000');
         expect(hexOfColor('rgba(0, 0, 0, 0.5)', '#ffffff')).toBe('#808080');
         expect(hexOfColor('oklch(0.5 0.1 200)')).toBeUndefined();
+    });
+});
+
+describe('sheet borders', () => {
+    const size = { columns: 10, rows: 20 };
+    const plain = (map: Map<string | number, unknown>) => Object.fromEntries(map);
+
+    it('should draw one outline around a range and clear the facing sides outside it', () => {
+        // Arrange
+        const box = { left: 1, right: 2, top: 1, bottom: 2 };
+
+        // Act
+        const writes = borderWrites('outline', 'cells', box, size);
+
+        // Assert
+        expect(plain(writes.cells)).toEqual({
+            '1,1': { borderTop: 'thin', borderLeft: 'thin' },
+            '2,1': { borderTop: 'thin', borderRight: 'thin' },
+            '1,2': { borderBottom: 'thin', borderLeft: 'thin' },
+            '2,2': { borderBottom: 'thin', borderRight: 'thin' },
+            '1,0': { borderBottom: null },
+            '2,0': { borderBottom: null },
+            '1,3': { borderTop: null },
+            '2,3': { borderTop: null },
+            '0,1': { borderRight: null },
+            '0,2': { borderRight: null },
+            '3,1': { borderLeft: null },
+            '3,2': { borderLeft: null }
+        });
+    });
+
+    it('should draw each inside line once, by the lower or later cell', () => {
+        // Arrange
+        const box = { left: 0, right: 1, top: 0, bottom: 1 };
+
+        // Act
+        const writes = borderWrites('inside', 'cells', box, size);
+
+        // Assert
+        expect(plain(writes.cells)).toEqual({
+            '0,0': { borderBottom: null, borderRight: null },
+            '1,0': { borderBottom: null, borderLeft: 'thin' },
+            '0,1': { borderTop: 'thin', borderRight: null },
+            '1,1': { borderTop: 'thin', borderLeft: 'thin' }
+        });
+    });
+
+    it('should give whole rows their lines as row styles and only the outline across them to the edge cells', () => {
+        // Arrange
+        const box = { left: 0, right: 9, top: 2, bottom: 3 };
+
+        // Act
+        const writes = borderWrites('thickOutline', 'rows', box, size);
+        const all = borderWrites('all', 'rows', box, size);
+
+        // Assert
+        expect(plain(writes.rows)).toEqual({ 2: { borderTop: 'thick' }, 1: { borderBottom: null }, 3: { borderBottom: 'thick' }, 4: { borderTop: null } });
+        expect(writes.cells.get('0,2')).toEqual({ borderLeft: 'thick' });
+        expect(writes.cells.get('9,3')).toEqual({ borderRight: 'thick' });
+        expect(all.rows.get(3)).toEqual({ borderTop: 'thin', borderBottom: 'thin', borderLeft: 'thin', borderRight: null });
+        expect(all.columns.size).toBe(0);
+    });
+
+    it('should give whole columns their vertical lines as column styles and remove every line with none', () => {
+        // Arrange
+        const box = { left: 1, right: 1, top: 0, bottom: 19 };
+
+        // Act
+        const writes = borderWrites('none', 'columns', box, size);
+
+        // Assert
+        expect(plain(writes.columns)).toEqual({ 1: { borderLeft: null, borderRight: null, borderTop: null, borderBottom: null }, 0: { borderRight: null }, 2: { borderLeft: null } });
+        expect(writes.cells.get('1,0')).toEqual({ borderTop: null });
+        expect(writes.rows.size).toBe(0);
     });
 });

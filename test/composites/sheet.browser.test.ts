@@ -370,6 +370,40 @@ describe('sheet in Chromium', () => {
         expect(mounted.store.get('$.app.columnCount')).toBe(52);
         expect(mounted.store.get('$.app.cells.B1.input')).toBe('1200');
     });
+    it('should draw one outline around a range, remove it with Ctrl+Shift+-, and size rows and columns by command', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        const commands = commandsOf(mounted.element);
+
+        // Act
+        commands['select']!('A1:B2');
+        commands['border']!('outline');
+        await settle();
+        const outlined = [cellAt(mounted.element, 0, 0), cellAt(mounted.element, 1, 1)].map((cell) => [cell.dataset['borderTop'], cell.dataset['borderLeft'], cell.dataset['borderRight'], cell.dataset['borderBottom']]);
+        const drawn = getComputedStyle(cellAt(mounted.element, 0, 0), '::before').borderTopWidth;
+        key(grid(mounted.element), '_', { ctrlKey: true, shiftKey: true, code: 'Minus' });
+        await settle();
+        const removed = cellAt(mounted.element, 0, 0).dataset['borderTop'];
+        commands['select']!('2:3');
+        commands['rowHeight']!(56);
+        commands['select']!('B1');
+        commands['columnWidth']!(200);
+        commands['columnWidth']!('reset');
+        await settle();
+
+        // Assert
+        expect(outlined).toEqual([
+            ['thin', 'thin', undefined, undefined],
+            [undefined, undefined, 'thin', 'thin']
+        ]);
+        expect(drawn).not.toBe('0px');
+        expect(removed).toBeUndefined();
+        expect(mounted.store.get('$.app.rows.r2.height')).toBe(56);
+        expect(mounted.store.get('$.app.rows.r3.height')).toBe(56);
+        expect(mounted.store.get('$.app.columns.B')).toBeUndefined();
+    });
+
     it('should lay out every row as a grid of its columns, wider where a column has a width', async () => {
         // Arrange
         const mounted = mountComponent('sheet', { columnCount: 3, rowCount: 2, columns: { A: { width: 140 } } });
