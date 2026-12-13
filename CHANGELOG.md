@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **`drawText` takes a `box` and a `place`.** With both set, the text sits centred on the box (`center`) or just outside its `top`, `bottom`, `left` or `right` edge, at that edge's middle, in place of its `x`, `y`, `anchor` and `baseline`; the shapes org's text slots use it. Test: `test/catalog.test.ts`, stateui-2d `src/drawing/geometry.test.ts`.
 - **The sheet works with a context menu.** A right press selects the cell, row or column it is on, unless it is
   inside the selection, so a `menu` with `anchor: pointer` around the sheet acts on it. Runtime `wholeRows` and
   `wholeColumns` say whole rows or columns are selected, for a `menuItem`'s `hidden`. New commands `copy`, `cut` and

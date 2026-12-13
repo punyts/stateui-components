@@ -2,7 +2,7 @@
     "summary": "A text label placed in a drawing at x, y, with anchor and baseline",
     "category": "graphics",
     "package": "graphics",
-    "purposes": ["write a label inside a drawing", "name a part of a diagram", "put a number next to a shape"],
+    "purposes": ["write a label inside a drawing", "name a part of a diagram", "put a number next to a shape", "caption a part of a shape above, below or beside it"],
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
         "_text": { "type": "string", "kind": "content", "default": "" },
@@ -10,6 +10,8 @@
         "y": { "type": "number", "default": 0, "description": "The y coordinate of the text's baseline" },
         "anchor": { "type": "string", "values": ["start", "middle", "end"], "default": "start", "description": "Which part of the text sits at x: its start, middle or end" },
         "baseline": { "type": "string", "values": ["alphabetic", "middle", "hanging"], "default": "alphabetic", "description": "Which line of the text sits at y: alphabetic is the usual baseline, middle centres the text on it, hanging hangs it below" },
+        "box": { "type": "array", "validators": { "points": true, "length": { "min": 2, "max": 2 } }, "description": "Two opposite corners, as [[x1, y1], [x2, y2]], of the box the text is placed on; with place, it sets x, y, anchor and baseline" },
+        "place": { "type": "string", "values": ["center", "top", "bottom", "left", "right"], "description": "Where the text sits on its box: centred in it, or just outside its top, bottom, left or right edge" },
         "font": { "type": "string", "validators": { "pattern": "^\\{[a-z][a-z0-9]*(\\.[a-z0-9]+)+\\}$" }, "description": "The font family, as a reference to a theme font token in braces; unset keeps the drawing's font" },
         "fontSize": { "type": "number", "validators": { "range": { "min": 0 } }, "description": "The font size in drawing units" },
         "weight": { "type": "integer", "validators": { "range": { "min": 100, "max": 900 } }, "description": "The font weight, from 100 (thin) to 900 (black)" }
