@@ -359,4 +359,36 @@ describe('menu anchor sides in Chromium', () => {
         expect(isOpen(mounted.element)).toBe(false);
         expect(selects).toEqual(['deep']);
     });
+
+    it('should open a submenu on the start side when the end side has no room', async () => {
+        // Arrange
+        const mounted = mountMenu({
+            anchor: 'bottomEnd',
+            children: {
+                one: item('One'),
+                more: { component: 'menu', anchor: 'end', _label: 'More', trigger: item('More'), children: { deep: item('Deeper still'), deeper: item('Deeper') } }
+            }
+        });
+        const host = mounted.element as HTMLElement;
+        host.style.position = 'fixed';
+        host.style.insetInlineEnd = '4px';
+        host.style.insetBlockStart = '40px';
+        command(mounted.element, 'open');
+        const sub = part(mounted.element, '.popup sui-node[state$=".children.more"]')?.firstElementChild as Element;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        // Act
+        buttonIn(sub, '.trigger > sui-node').focus();
+        await userEvent.keyboard('{ArrowRight}');
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const opener = buttonIn(sub, '.trigger > sui-node').getBoundingClientRect();
+        const inner = sub.shadowRoot!.querySelector('.popup')!.getBoundingClientRect();
+
+        // Assert
+        expect(isOpen(sub)).toBe(true);
+        expect(inner.width).toBeGreaterThan(0);
+        expect(inner.right).toBeLessThanOrEqual(window.innerWidth);
+        expect(inner.left).toBeGreaterThanOrEqual(0);
+        expect(inner.right).toBeLessThanOrEqual(opener.left);
+    });
 });
