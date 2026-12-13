@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Ctrl+Alt+= and Ctrl+Alt+- insert and delete columns on any selection.** Ctrl++ and Ctrl+- still take rows, or
+  columns when whole columns are selected. Test: `test/composites/sheet.browser.test.ts` ("should insert and delete
+  with Ctrl++ and Ctrl+-, columns with Ctrl+Alt+= …").
 - **The sheet takes keys for its context menu's actions.** Ctrl++ (or Ctrl+=) inserts and Ctrl+- deletes rows,
   or columns when whole columns are selected; Ctrl+Shift+L filters the active column by the active cell's value, or
   removes that column's criterion; Ctrl+\ clears formatting. Test: `test/composites/sheet.browser.test.ts`

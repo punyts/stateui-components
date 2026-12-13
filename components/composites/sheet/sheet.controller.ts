@@ -1486,12 +1486,12 @@ export default function controller({ element, store, basePath }: ControllerConte
                 handled();
                 formatSelection({ [lower === 'b' ? 'bold' : lower === 'i' ? 'italic' : 'underline']: 'toggle' });
             } else if (key === '+' || key === '=') {
-                // Ctrl++ inserts before the selection: columns when whole columns are selected, rows otherwise
+                // Ctrl++ inserts before the selection: columns when whole columns are selected, rows otherwise; Ctrl+Alt+= columns always
                 handled();
-                change(kind === 'columns' ? 'columns' : 'rows', true);
+                change(event.altKey || kind === 'columns' ? 'columns' : 'rows', true);
             } else if (key === '-') {
                 handled();
-                change(kind === 'columns' ? 'columns' : 'rows', false);
+                change(event.altKey || kind === 'columns' ? 'columns' : 'rows', false);
             } else if (lower === 'l' && event.shiftKey) {
                 // Ctrl+Shift+L filters the active column by the active cell's value, or removes its criterion
                 handled();

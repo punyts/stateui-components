@@ -266,7 +266,7 @@ describe('sheet in Chromium', () => {
         }
     });
 
-    it('should insert and delete with Ctrl++ and Ctrl+-, toggle a filter with Ctrl+Shift+L and clear formats with Ctrl+\\', async () => {
+    it('should insert and delete with Ctrl++ and Ctrl+-, columns with Ctrl+Alt+= and Ctrl+Alt+-, toggle a filter with Ctrl+Shift+L and clear formats with Ctrl+\\', async () => {
         // Arrange
         const mounted = mountComponent('sheet', budget);
         await settle();
@@ -282,6 +282,11 @@ describe('sheet in Chromium', () => {
         commands['select']!('B:B');
         ctrl('=');
         const columnAdded = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.C1.input')];
+        commands['select']!('A2');
+        ctrl('=', { altKey: true });
+        const columnFromCell = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.B1.input')];
+        ctrl('-', { altKey: true });
+        const columnGone = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.A1.input')];
         commands['select']!('A1');
         ctrl('L', { shiftKey: true });
         await settle();
@@ -297,6 +302,8 @@ describe('sheet in Chromium', () => {
         expect(rowAdded).toEqual([7, 'Food']);
         expect(rowGone).toEqual(['Food', 'Total']);
         expect(columnAdded).toEqual([5, '1200']);
+        expect(columnFromCell).toEqual([6, 'Rent']);
+        expect(columnGone[1]).toBe('Rent');
         expect(filtered).toEqual({ range: 'A1:A3', criteria: { A: '=Rent' } });
         expect(unfiltered).toEqual({});
         expect(mounted.store.get('$.app.cells.A3.style')).toBeUndefined();
