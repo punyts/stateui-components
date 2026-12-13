@@ -197,6 +197,75 @@ describe('sheet in Chromium', () => {
         expect(mounted.store.get('$.app.range')).toBe('C5:D6');
     });
 
+    it('should select what a right press is on unless it is inside the selection, for a context menu around it', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        const rightPress = (target: Element): void => {
+            target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true, button: 2 }));
+        };
+        const rowHead = mounted.element.shadowRoot?.querySelector('[data-row="1"]') as Element;
+        const columnHead = mounted.element.shadowRoot?.querySelector('[data-column="2"]') as Element;
+
+        // Act
+        rightPress(cellAt(mounted.element, 2, 3));
+        const cell = [mounted.store.get('$.app.range'), mounted.store.get('$.app.wholeRows')];
+        rightPress(rowHead);
+        const row = [mounted.store.get('$.app.range'), mounted.store.get('$.app.wholeRows'), mounted.store.get('$.app.wholeColumns')];
+        rightPress(cellAt(mounted.element, 3, 1));
+        const kept = mounted.store.get('$.app.range');
+        rightPress(columnHead);
+        const column = [mounted.store.get('$.app.range'), mounted.store.get('$.app.wholeColumns')];
+
+        // Assert
+        expect(cell).toEqual(['C4', false]);
+        expect(row).toEqual(['2:2', true, false]);
+        expect(kept).toBe('2:2');
+        expect(column).toEqual(['C:C', true]);
+    });
+
+    it('should copy, cut and paste by command through the clipboard, and insert rows and columns after the selection', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        let held = '';
+        const real = Object.getOwnPropertyDescriptor(Navigator.prototype, 'clipboard');
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (text: string) => void (held = text), readText: async () => held }
+        });
+        const commands = commandsOf(mounted.element);
+
+        try {
+            // Act
+            commands['select']!('A1:B1');
+            commands['copy']!();
+            commands['select']!('C5');
+            commands['paste']!();
+            await settle();
+            const pasted = [held, mounted.store.get('$.app.cells.D5.input')];
+            commands['select']!('A2');
+            commands['cut']!();
+            const cut = [held, mounted.store.get('$.app.cells.A2.input') ?? ''];
+            commands['select']!('A1');
+            commands['insertRows']!('after');
+            commands['insertColumns']!('after');
+            await settle();
+
+            // Assert
+            expect(pasted).toEqual(['Rent\t1200', '1200']);
+            expect(cut).toEqual(['Food', '']);
+            expect(mounted.store.get('$.app.cells.A1.input')).toBe('Rent');
+            expect(mounted.store.get('$.app.cells.C1.input')).toBe('1200');
+            expect(mounted.store.get('$.app.cells.C4.input')).toBe('=SUM(C1:C3)');
+            expect(mounted.store.get('$.app.rowCount')).toBe(7);
+            expect(mounted.store.get('$.app.columnCount')).toBe(5);
+        } finally {
+            delete (navigator as { clipboard?: unknown }).clipboard;
+            if (real === undefined) throw new Error('no clipboard');
+        }
+    });
+
     it('should keep a viewer from editing or formatting while it still selects', async () => {
         // Arrange
         const mounted = mountComponent('sheet', { ...budget, editable: false });

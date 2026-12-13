@@ -749,7 +749,7 @@
               "menu": {
                 "component": "card",
                 "_title": "menu",
-                "_subtitle": "A popup list of menu items that a trigger opens, or a context menu at the pointer, closed by a choice or Escape",
+                "_subtitle": "A popup list of menu items and submenus that a trigger opens, or a context menu at the pointer",
                 "children": {
                   "example": {
                     "component": "menu",

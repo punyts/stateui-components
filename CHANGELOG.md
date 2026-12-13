@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **The sheet works with a context menu.** A right press selects the cell, row or column it is on, unless it is
+  inside the selection, so a `menu` with `anchor: pointer` around the sheet acts on it. Runtime `wholeRows` and
+  `wholeColumns` say whole rows or columns are selected, for a `menuItem`'s `hidden`. New commands `copy`, `cut` and
+  `paste` use the system clipboard (paste falls back to the sheet's own copy); `insertRows` and `insertColumns` take
+  `after`. Test: `test/composites/sheet.browser.test.ts` ("should select what a right press is on …", "should copy,
+  cut and paste by command …").
+- **Menus take submenus.** A `menu` among a menu's children is a submenu: its trigger `menuItem` ends in a chevron
+  and is one of the outer menu's items for the arrow keys; it opens on hover, a press or ArrowRight, closes on
+  ArrowLeft or when another item is hovered, and a choice in it closes every menu around it, its `select` bubbling
+  out with the chosen key. Test: `test/composites/menu.browser.test.ts` ("should open a submenu on hover …").
+- **A context menu's trigger fills the menu.** With `anchor: pointer` the trigger takes the menu's height, so a
+  region inside it (a sheet, a canvas) is sized by the menu's placement. Checked in the spreadsheet app; no test.
 - **The sheet sorts and filters.** `sort` (ascending, descending, or `{ column, descending, header }`) sorts the
   selection or the filled block around the active cell by the active column, moving cells with their styles and
   formulas with their rows, and keeping a header row in place. `filter` sets a column's criterion (with no value, the

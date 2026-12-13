@@ -10,6 +10,8 @@ const itemButton = (menu: Element, key: string): HTMLButtonElement => {
     const node = root(menu).querySelector(`sui-node[state$=".children.${key}"]`) as Element;
     return node.firstElementChild?.shadowRoot?.querySelector('button') as HTMLButtonElement;
 };
+const buttonIn = (menu: Element, selector: string): HTMLButtonElement =>
+    (root(menu).querySelector(selector) as Element).firstElementChild?.shadowRoot?.querySelector('button') as HTMLButtonElement;
 const triggerButton = (menu: Element): HTMLButtonElement =>
     part(menu, '.trigger ui-button')?.shadowRoot?.querySelector('button') as HTMLButtonElement;
 const isOpen = (menu: Element): boolean => (part(menu, '.popup') as HTMLElement).matches(':popover-open');
@@ -301,5 +303,46 @@ describe('menu anchor sides in Chromium', () => {
         // Assert
         expect(isOpen(mounted.element)).toBe(true);
         expect(box(part(mounted.element, '.popup') as HTMLElement).left).toBeGreaterThanOrEqual(box(triggerButton(mounted.element)).right - 1);
+    });
+
+    it('should open a submenu on hover and ArrowRight, close it on ArrowLeft, and close every menu on a choice in it', async () => {
+        // Arrange
+        const mounted = mountMenu({
+            children: {
+                one: item('One'),
+                more: { component: 'menu', anchor: 'end', _label: 'More', trigger: item('More'), children: { deep: item('Deep'), deeper: item('Deeper') } },
+                three: item('Three')
+            }
+        });
+        const selects = events(mounted.element, 'select');
+        command(mounted.element, 'open');
+        const sub = part(mounted.element, '.popup sui-node[state$=".children.more"]')?.firstElementChild as Element;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const subTrigger = buttonIn(sub, '.trigger > sui-node');
+        const deep = buttonIn(sub, '.popup sui-node[state$=".children.deep"]');
+
+        // Act
+        await userEvent.hover(subTrigger);
+        const hovered = [isOpen(sub), sub.hasAttribute('data-nested')];
+        await userEvent.hover(itemButton(mounted.element, 'three'));
+        const left = isOpen(sub);
+        subTrigger.focus();
+        await userEvent.keyboard('{ArrowRight}');
+        const opened = [isOpen(sub), (deep.getRootNode() as ShadowRoot).activeElement === deep, isOpen(mounted.element)];
+        await userEvent.keyboard('{ArrowLeft}');
+        const closed = [isOpen(sub), isOpen(mounted.element)];
+        await userEvent.click(subTrigger);
+        const pressed = [isOpen(sub), isOpen(mounted.element), [...selects]];
+        await userEvent.click(deep);
+
+        // Assert
+        expect(hovered).toEqual([true, true]);
+        expect(left).toBe(false);
+        expect(opened).toEqual([true, true, true]);
+        expect(closed).toEqual([false, true]);
+        expect(pressed).toEqual([true, true, []]);
+        expect(isOpen(sub)).toBe(false);
+        expect(isOpen(mounted.element)).toBe(false);
+        expect(selects).toEqual(['deep']);
     });
 });

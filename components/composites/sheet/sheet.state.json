@@ -4,7 +4,7 @@
     "package": "extended",
     "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid", "sort and filter rows of a sheet", "import a CSV file and export a workbook"],
     "events": ["change", "exported", "imported"],
-    "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus"],
+    "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus"],
     "commandNeeds": { "select": "value", "format": "value", "fill": "value" },
     "tokenGroup": "sheet",
     "tokens": {
@@ -69,6 +69,8 @@
         "canUndo": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when there is an edit to undo" },
         "canRedo": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when there is an undone edit to redo" },
         "filteredRows": { "type": "integer", "default": 0, "runtime": true, "exposed": true, "description": "Set by the component: how many rows the filter hides" },
+        "wholeRows": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while whole rows are selected, to show only a row's actions in a context menu" },
+        "wholeColumns": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while whole columns are selected, to show only a column's actions in a context menu" },
         "values": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each cell's computed value by address, errors as #ERROR, #REF, #CYCLE, #NUM, #VALUE or #N/A" },
         "_label": { "type": "string", "kind": "content", "default": "Spreadsheet" },
         "_exportName": { "type": "string", "kind": "content", "default": "Spreadsheet" }

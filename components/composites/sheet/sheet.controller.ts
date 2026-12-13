@@ -23,7 +23,7 @@ interface CommandHost {
 }
 
 /** The runtime properties other nodes link to by node reference (`#sheet.input`) */
-const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows'] as const;
+const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows', 'wholeRows', 'wholeColumns'] as const;
 /** The most rows and columns that may be frozen */
 const MAX_FROZEN_ROWS = 20;
 const MAX_FROZEN_COLUMNS = 10;
@@ -581,6 +581,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             from: addressOf({ column: box.left, row: box.top }),
             to: addressOf({ column: box.right, row: box.bottom })
         });
+        write('wholeRows', kind === 'rows');
+        write('wholeColumns', kind === 'columns');
         if (!dirty) write('input', inputText(cellOf(activeAddress())['input']));
         const style = styleAt(anchor);
         shownStyle = { ...SHOWN_DEFAULTS, ...style, decimals: style.decimals ?? defaultDecimals(style.format) };
@@ -800,12 +802,13 @@ export default function controller({ element, store, basePath }: ControllerConte
         dirty = false;
     };
 
-    const change = (axis: 'rows' | 'columns', insert: boolean): void => {
+    /** Inserts or deletes as many rows or columns as the selection spans; an insert goes before it, or after it with `after` */
+    const change = (axis: 'rows' | 'columns', insert: boolean, after = false): void => {
         if (!editable()) return;
         closeEditor(true);
         enterDirty();
         const box = area();
-        const at = axis === 'rows' ? box.top : box.left;
+        const at = axis === 'rows' ? (insert && after ? box.bottom + 1 : box.top) : insert && after ? box.right + 1 : box.left;
         const count = axis === 'rows' ? box.bottom - box.top + 1 : box.right - box.left + 1;
         const limit = axis === 'rows' ? MAX_ROWS : MAX_COLUMNS;
         const countName = axis === 'rows' ? 'rowCount' : 'columnCount';
@@ -1401,6 +1404,28 @@ export default function controller({ element, store, basePath }: ControllerConte
         dragging = place.kind;
     };
 
+    /**
+     * A right press selects what it is on, unless that is inside the selection already, so a context menu around the
+     * sheet acts on the cell, row or column under the pointer. The menu's own default is left to the menu
+     */
+    const onContextMenu = (event: MouseEvent): void => {
+        if (editor !== undefined && event.target === editor) return;
+        const place = placeOf(event.target);
+        if (place === undefined || place.kind === 'corner') return;
+        root()?.focus({ preventScroll: true });
+        const box = area();
+        const { column, row } = place.cell;
+        const inRows = row >= box.top && row <= box.bottom;
+        const inColumns = column >= box.left && column <= box.right;
+        if (place.kind === 'cells' && inRows && inColumns) return;
+        if (place.kind === 'rows' && (kind === 'rows' || kind === 'all') && inRows) return;
+        if (place.kind === 'columns' && (kind === 'columns' || kind === 'all') && inColumns) return;
+        closeEditor(true);
+        if (place.kind === 'cells') select({ kind: 'cells', anchor: place.cell, focus: place.cell }, false);
+        else if (place.kind === 'columns') select({ kind: 'columns', anchor: { column, row: 0 }, focus: { column, row: 0 } }, false);
+        else select({ kind: 'rows', anchor: { column: 0, row }, focus: { column: 0, row } }, false);
+    };
+
     const onPointerOver = (event: PointerEvent): void => {
         if (filling && (event.buttons & 1) !== 0) {
             const place = placeOf(event.target);
@@ -1522,9 +1547,15 @@ export default function controller({ element, store, basePath }: ControllerConte
     const onCut = (event: ClipboardEvent): void => {
         if (editor !== undefined && event.target === editor) return;
         event.preventDefault();
-        clip = copyArea(editable());
-        event.clipboardData?.setData('text/plain', clip.text);
-        if (!editable()) return;
+        event.clipboardData?.setData('text/plain', cutArea().text);
+    };
+    /** Copies the selection as a cut and clears its inputs and cell styles; a sheet that is not editable only copies */
+    const cutArea = (): Clip => {
+        closeEditor(true);
+        enterDirty();
+        const taken = copyArea(editable());
+        clip = taken;
+        if (!editable()) return taken;
         clearInputs();
         const box = area();
         for (const [address, cell] of Object.entries(cells())) {
@@ -1533,6 +1564,21 @@ export default function controller({ element, store, basePath }: ControllerConte
             setStyle(`${basePath}.cells.${address}`, cell, {});
         }
         queueRefresh();
+        return taken;
+    };
+    /** The clipboard as the menu's copy, cut and paste reach it: the system clipboard where the page may use it, else what this sheet copied */
+    const toClipboard = (taken: Clip): void => {
+        navigator.clipboard?.writeText(taken.text).catch(() => undefined);
+    };
+    const fromClipboard = (): void => {
+        const own = clip?.text;
+        const fallback = (): void => {
+            if (!disposed && own !== undefined) paste(own);
+        };
+        if (navigator.clipboard?.readText === undefined) return fallback();
+        navigator.clipboard.readText().then((text) => {
+            if (!disposed) paste(text);
+        }, fallback);
     };
     const onPaste = (event: ClipboardEvent): void => {
         if (editor !== undefined && event.target === editor) return;
@@ -1594,10 +1640,16 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         clearFormat,
         clear: clearInputs,
-        insertRows: () => change('rows', true),
+        insertRows: (value) => change('rows', true, value === 'after'),
         deleteRows: () => change('rows', false),
-        insertColumns: () => change('columns', true),
+        insertColumns: (value) => change('columns', true, value === 'after'),
         deleteColumns: () => change('columns', false),
+        copy: () => {
+            clip = copyArea(false);
+            toClipboard(clip);
+        },
+        cut: () => toClipboard(cutArea()),
+        paste: fromClipboard,
         undoEdit: () => travel(true),
         redoEdit: () => travel(false),
         fill: (value) => {
@@ -1617,6 +1669,7 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     return {
         onPointerDown,
+        onContextMenu,
         onPointerOver,
         onDoubleClick,
         onKeyDown,

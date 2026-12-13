@@ -27,6 +27,10 @@ const DEFAULT_ANCHOR: AnyPlacement = 'bottomStart';
  * menu is suppressed), on a touch or pen held still for half a second, and at the trigger on Shift+F10 or the
  * ContextMenu key. The point is written as `--sui-x` and `--sui-y` on a fixed box of no size that the popup is
  * anchored to, so it flips to stay on screen; no layout is read
+ *
+ * A menu among the children of another menu is a submenu: its trigger (a menuItem) is one of the outer menu's items,
+ * it opens on hover, a press or ArrowRight and closes on ArrowLeft, hovering another item of the outer menu closes it,
+ * and a choice in it closes every menu around it; its select, with the chosen key, bubbles out through them
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const host = element as Element & CommandHost;
@@ -48,10 +52,42 @@ export default function controller({ element, store, basePath }: ControllerConte
         const control = content ? describedElement(content) : null;
         return control instanceof HTMLElement ? control : null;
     };
+    /** The button of an item, or of a submenu's trigger item */
+    const buttonOf = (content: Element | null | undefined): HTMLButtonElement | null => {
+        if (content?.localName === 'ui-menu') return buttonOf(content.shadowRoot?.querySelector('.trigger > sui-node')?.firstElementChild);
+        return content?.shadowRoot?.querySelector('button') ?? null;
+    };
     const itemButtons = (): HTMLButtonElement[] =>
-        Array.from(part('.popup')?.querySelectorAll('sui-node') ?? [])
-            .map((node) => node.firstElementChild?.shadowRoot?.querySelector('button') ?? null)
-            .filter((button): button is HTMLButtonElement => button !== null && !button.disabled);
+        Array.from(part('.popup')?.querySelectorAll(':scope > sui-node') ?? [])
+            .map((node) => buttonOf(node.firstElementChild))
+            .filter((button): button is HTMLButtonElement => button !== null && !button.disabled && button.checkVisibility());
+    /** True when this menu sits in the popup of another menu, as a submenu */
+    const nested = (): boolean => {
+        let node: Node | null = element;
+        while (node !== null) {
+            node = node instanceof ShadowRoot ? node.host : node.parentNode;
+            if (node instanceof HTMLElement && node.classList.contains('popup')) {
+                const owner = node.getRootNode();
+                if (owner instanceof ShadowRoot && owner.host.localName === 'ui-menu') return true;
+            }
+        }
+        return false;
+    };
+    let inner = false;
+    const markNested = (): void => {
+        inner = nested();
+        element.toggleAttribute('data-nested', inner);
+        if (inner) triggerControl()?.setAttribute('aria-haspopup', 'menu');
+    };
+    /** Closes the open submenus among the children, but the one named */
+    const closeSubmenus = (except?: string): void => {
+        const items = store.get<unknown>(childrenPath);
+        if (items === null || typeof items !== 'object') return;
+        for (const [key, child] of Object.entries(items as Record<string, unknown>)) {
+            if (key === except || child === null || typeof child !== 'object') continue;
+            if ((child as Record<string, unknown>)['component'] === 'menu' && (child as Record<string, unknown>)['open'] === true) store.set(`${childrenPath}.${key}.open`, false);
+        }
+    };
     const focusItem = (index: number): void => itemButtons()[index]?.focus();
     const syncTrigger = (): void => {
         const control = triggerControl();
@@ -101,6 +137,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             return;
         }
         popover?.close();
+        closeSubmenus();
         pointed = false;
         if (restoreFocus) triggerControl()?.focus();
         restoreFocus = true;
@@ -110,7 +147,10 @@ export default function controller({ element, store, basePath }: ControllerConte
     const watched = [openPath, childrenPath, `${childrenPath}.$all`];
     store.on(watched, sync);
     store.on([anchorPath], syncPlacement);
-    queueMicrotask(sync);
+    queueMicrotask(() => {
+        markNested();
+        sync();
+    });
 
     const setOpen = (open: boolean): void => store.set(openPath, open);
     /** Opens the menu at a point of the viewport; an open one moves there */
@@ -161,6 +201,10 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     return {
         onTriggerClick: (event: MouseEvent) => {
+            if (inner) {
+                setOpen(true);
+                return;
+            }
             if (!atPointer()) {
                 setOpen(!isOpen());
                 return;
@@ -195,6 +239,13 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         onPointerEnd: () => endPress(),
         onTriggerKeyDown: (event: KeyboardEvent) => {
+            if (inner) {
+                if (event.key !== 'ArrowRight') return;
+                event.preventDefault();
+                event.stopPropagation();
+                setOpen(true);
+                return;
+            }
             if (atPointer()) {
                 if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) return;
                 event.preventDefault();
@@ -206,16 +257,35 @@ export default function controller({ element, store, basePath }: ControllerConte
             event.preventDefault();
             setOpen(true);
         },
+        /** A press of a submenu's trigger item opens it, and is not a choice of the menu around it */
+        onTriggerPress: (event: Event) => {
+            if (inner) event.stopPropagation();
+        },
+        onTriggerEnter: () => {
+            if (inner && !isOpen()) setOpen(true);
+        },
+        onItemOver: (event: Event) => {
+            const key = itemKeyOf(event);
+            if (key !== undefined) closeSubmenus(key);
+        },
         onKeyDown: (event: KeyboardEvent) => {
+            if (inner && event.key === 'ArrowLeft') {
+                event.preventDefault();
+                event.stopPropagation();
+                setOpen(false);
+                return;
+            }
             const next = target(itemButtons(), event.key);
             if (next === undefined) return;
             event.preventDefault();
+            event.stopPropagation();
             focusItem(next);
         },
         onPress: (event: Event) => {
             const key = itemKeyOf(event);
             if (key === undefined) return;
-            element.dispatchEvent(new CustomEvent('select', { detail: key, bubbles: true, composed: true }));
+            // a choice in a submenu raised its own select, which bubbles out through this menu
+            if (store.get<unknown>(`${childrenPath}.${key}.component`) !== 'menu') element.dispatchEvent(new CustomEvent('select', { detail: key, bubbles: true, composed: true }));
             setOpen(false);
         },
         dispose: () => {

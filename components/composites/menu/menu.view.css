@@ -47,11 +47,45 @@
     pointer-events: none;
 }
 
+/* A context menu's trigger is the region it belongs to: it fills the menu, so the menu's placement sizes it */
 :host([anchor="pointer"]) .trigger {
     display: block;
+    block-size: 100%;
     -webkit-touch-callout: none;
 }
 
 :host([anchor="pointer"]) {
     display: block;
+}
+
+/* A submenu: its trigger item fills the line of the menu around it and ends in a chevron */
+:host([data-nested]) {
+    display: block;
+}
+
+:host([data-nested]) .trigger {
+    display: block;
+    position: relative;
+}
+
+:host([data-nested]) .trigger::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--ui-menu-padding);
+    inset-block-start: 50%;
+    inline-size: calc(var(--ui-menu-gap) * 1.5);
+    block-size: calc(var(--ui-menu-gap) * 1.5);
+    border-inline-end: var(--ui-border-width-thin) solid currentColor;
+    border-block-end: var(--ui-border-width-thin) solid currentColor;
+    transform: translateY(-50%) rotate(-45deg);
+    pointer-events: none;
+}
+
+:host([data-nested]:dir(rtl)) .trigger::after {
+    transform: translateY(-50%) rotate(135deg);
+}
+
+:host([data-nested]) .popup {
+    margin-block: 0;
+    margin-inline: var(--ui-menu-gap);
 }
