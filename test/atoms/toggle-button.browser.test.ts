@@ -79,6 +79,15 @@ describe('toggleButton in Chromium', () => {
         expect(button(mounted.element).querySelector('.label')).toBeNull();
     });
 
+    it('should add a shortcut to the tip of an icon-only toggle, not to its name', () => {
+        // Arrange and Act
+        const mounted = mountComponent('toggleButton', { icon: 'bold', iconPosition: 'only', _text: 'Bold', shortcut: 'Ctrl+B' });
+
+        // Assert
+        expect(button(mounted.element).getAttribute('title')).toBe('Bold (Ctrl+B)');
+        expect(button(mounted.element).getAttribute('aria-label')).toBe('Bold');
+    });
+
     it('should take focus through the focus command', () => {
         // Arrange
         const mounted = mountComponent('toggleButton', {});

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **Buttons and toggle buttons show a shortcut in their tip.** `shortcut` (such as `Ctrl+Z`) is added to an
+  icon-only button's tip as `Undo (Ctrl+Z)`; the accessible name stays the title, and the key is not bound. Tests:
+  `test/atoms/button.browser.test.ts` ("should show a shortcut after the title …"),
+  `test/atoms/toggle-button.browser.test.ts` ("should add a shortcut to the tip …").
 - **Ctrl+Alt+L clears the whole filter.** Test: `test/composites/sheet.browser.test.ts` ("… clear it with
   Ctrl+Alt+L …").
 - **Ctrl+Alt+Up and Ctrl+Alt+Down sort, Ctrl+Alt+F freezes.** The sort is A to Z or Z to A by the active column, the

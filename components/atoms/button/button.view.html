@@ -5,4 +5,4 @@
         <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}" if="{{ $.iconPosition !== 'only' }}">{{ $._title }}</span>
     </span>
 </button>
-<div class="tip" tip="iconOnly" aria-hidden="true">{{ $._title }}</div>
+<div class="tip" tip="iconOnly" aria-hidden="true">{{ $.shortcut !== '' ? $._title + ' (' + $.shortcut + ')' : $._title }}</div>

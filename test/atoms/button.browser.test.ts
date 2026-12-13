@@ -271,6 +271,21 @@ describe('button in Chromium', () => {
         expect(button.querySelector('svg')).not.toBeNull();
     });
 
+    it('should show a shortcut after the title in an icon-only button\'s tip, and keep it out of the name', () => {
+        // Arrange
+        const mounted = mountComponent('button', { icon: 'arrow-back-up', iconPosition: 'only', _title: 'Undo', shortcut: 'Ctrl+Z' });
+        const tip = (): Element => mounted.element.shadowRoot?.querySelector('.tip') as Element;
+        const withKeys = tip().textContent;
+
+        // Act
+        mounted.store.set('$.app.shortcut', '');
+
+        // Assert
+        expect(withKeys).toBe('Undo (Ctrl+Z)');
+        expect(native(mounted.element).getAttribute('aria-label')).toBe('Undo');
+        expect(tip().textContent).toBe('Undo');
+    });
+
     it('should draw the icon before the label by default and after it with iconPosition end', () => {
         // Arrange
         const mounted = mountComponent('button', { icon: 'plus', _title: 'Add' });
