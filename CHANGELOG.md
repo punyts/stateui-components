@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Ctrl+Shift+= inserts after the selection.** Ctrl+= (and the numpad +) inserts before; with Alt both take
+  columns. Breaking: Ctrl+Shift+= used to insert before. Test: `test/composites/sheet.browser.test.ts` ("should insert
+  before with Ctrl+= and after with Ctrl+Shift+= …").
 - **Ctrl+Alt+= and Ctrl+Alt+- insert and delete columns on any selection.** Ctrl++ and Ctrl+- still take rows, or
   columns when whole columns are selected. Test: `test/composites/sheet.browser.test.ts` ("should insert and delete
   with Ctrl++ and Ctrl+-, columns with Ctrl+Alt+= …").

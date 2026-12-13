@@ -1486,9 +1486,10 @@ export default function controller({ element, store, basePath }: ControllerConte
                 handled();
                 formatSelection({ [lower === 'b' ? 'bold' : lower === 'i' ? 'italic' : 'underline']: 'toggle' });
             } else if (key === '+' || key === '=') {
-                // Ctrl++ inserts before the selection: columns when whole columns are selected, rows otherwise; Ctrl+Alt+= columns always
+                // Ctrl+= inserts before the selection and Ctrl+Shift+= after it: columns with Alt or when whole columns are
+                // selected, rows otherwise (the numpad + inserts before)
                 handled();
-                change(event.altKey || kind === 'columns' ? 'columns' : 'rows', true);
+                change(event.altKey || kind === 'columns' ? 'columns' : 'rows', true, key === '+' && event.shiftKey);
             } else if (key === '-') {
                 handled();
                 change(event.altKey || kind === 'columns' ? 'columns' : 'rows', false);

@@ -266,7 +266,7 @@ describe('sheet in Chromium', () => {
         }
     });
 
-    it('should insert and delete with Ctrl++ and Ctrl+-, columns with Ctrl+Alt+= and Ctrl+Alt+-, toggle a filter with Ctrl+Shift+L and clear formats with Ctrl+\\', async () => {
+    it('should insert before with Ctrl+= and after with Ctrl+Shift+=, delete with Ctrl+-, columns with Alt, toggle a filter with Ctrl+Shift+L and clear formats with Ctrl+\\', async () => {
         // Arrange
         const mounted = mountComponent('sheet', budget);
         await settle();
@@ -275,8 +275,11 @@ describe('sheet in Chromium', () => {
 
         // Act
         commands['select']!('A2');
-        ctrl('+', { shiftKey: true });
+        ctrl('=');
         const rowAdded = [mounted.store.get('$.app.rowCount'), mounted.store.get('$.app.cells.A3.input')];
+        ctrl('+', { shiftKey: true });
+        const rowBelow = [mounted.store.get('$.app.rowCount'), mounted.store.get('$.app.cells.A2.input'), mounted.store.get('$.app.cells.A3.input')];
+        ctrl('-');
         ctrl('-');
         const rowGone = [mounted.store.get('$.app.cells.A2.input'), mounted.store.get('$.app.cells.A3.input')];
         commands['select']!('B:B');
@@ -285,6 +288,9 @@ describe('sheet in Chromium', () => {
         commands['select']!('A2');
         ctrl('=', { altKey: true });
         const columnFromCell = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.B1.input')];
+        ctrl('+', { altKey: true, shiftKey: true });
+        const columnRight = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.B1.input'), mounted.store.get('$.app.cells.C1.input')];
+        ctrl('-', { altKey: true });
         ctrl('-', { altKey: true });
         const columnGone = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.A1.input')];
         commands['select']!('A1');
@@ -300,9 +306,11 @@ describe('sheet in Chromium', () => {
 
         // Assert
         expect(rowAdded).toEqual([7, 'Food']);
+        expect(rowBelow).toEqual([8, undefined, undefined]);
         expect(rowGone).toEqual(['Food', 'Total']);
         expect(columnAdded).toEqual([5, '1200']);
         expect(columnFromCell).toEqual([6, 'Rent']);
+        expect(columnRight).toEqual([7, undefined, 'Rent']);
         expect(columnGone[1]).toBe('Rent');
         expect(filtered).toEqual({ range: 'A1:A3', criteria: { A: '=Rent' } });
         expect(unfiltered).toEqual({});
