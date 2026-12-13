@@ -9,7 +9,7 @@ import { isFormula, translateFormula } from './formula.js';
 export type CellValue = number | string | boolean | null;
 
 /** The errors a cell can show */
-export const SHEET_ERRORS = ['#ERROR', '#REF', '#CYCLE', '#NUM', '#VALUE'] as const;
+export const SHEET_ERRORS = ['#ERROR', '#REF', '#CYCLE', '#NUM', '#VALUE', '#N/A'] as const;
 export type SheetError = (typeof SHEET_ERRORS)[number];
 
 /** What a sheet holds at one address */
@@ -30,6 +30,135 @@ function numbersOf(args: readonly unknown[]): number[] {
 }
 const flat = (args: readonly unknown[]): unknown[] => args.flatMap((item) => (Array.isArray(item) ? item : [item]));
 const truthy = (value: unknown): boolean => (Array.isArray(value) ? value.some(Boolean) : Boolean(value));
+
+const NUMBER = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i;
+
+/** Thrown by a sheet function to give its formula an error, such as `#N/A` for a lookup that finds nothing */
+class SheetFailure extends Error {
+    constructor(readonly code: SheetError) {
+        super(code);
+    }
+}
+
+/** How many columns each range value of the formula being run spans, for the lookups that read it as a table */
+const widths = new WeakMap<readonly unknown[], number>();
+const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : [value]);
+const widthOf = (value: unknown): number => (Array.isArray(value) ? (widths.get(value) ?? 1) : 1);
+
+const CRITERION = /^(>=|<=|<>|=|<|>)?([\s\S]*)$/;
+const lowerText = (value: unknown): string => (value === null || value === undefined ? '' : String(value).toLowerCase());
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, (char) => `\\${char}`);
+
+/** A text pattern with `*` (any run) and `?` (any one character), `~` escaping either, as one case-blind regular expression */
+function wildcard(pattern: string): RegExp {
+    let source = '';
+    for (let index = 0; index < pattern.length; index++) {
+        const char = pattern[index] as string;
+        if (char === '~' && index + 1 < pattern.length) source += escapeRegExp(pattern[++index] as string);
+        else if (char === '*') source += '[\\s\\S]*';
+        else if (char === '?') source += '[\\s\\S]';
+        else source += escapeRegExp(char);
+    }
+    return new RegExp(`^${source}$`, 'i');
+}
+
+/**
+ * The test a criterion of `sumif`, `countif` and the like makes: a number or boolean matches itself; a text matches
+ * case-blind with `*` and `?` wildcards, or compares when it starts with `>`, `<`, `>=`, `<=`, `=` or `<>`
+ */
+function matcher(criterion: unknown): (value: unknown) => boolean {
+    if (typeof criterion === 'number' || typeof criterion === 'boolean') return (value) => value === criterion;
+    const [, operator = '', operand = ''] = CRITERION.exec(lowerText(criterion)) ?? [];
+    const trimmed = operand.trim();
+    if (NUMBER.test(trimmed)) {
+        const target = Number(trimmed);
+        const compare: Record<string, (value: number) => boolean> = {
+            '': (value) => value === target,
+            '=': (value) => value === target,
+            '<>': (value) => value !== target,
+            '<': (value) => value < target,
+            '<=': (value) => value <= target,
+            '>': (value) => value > target,
+            '>=': (value) => value >= target
+        };
+        const test = compare[operator] as (value: number) => boolean;
+        return (value) => (typeof value === 'number' ? test(value) : operator === '<>');
+    }
+    if (operator === '<' || operator === '<=' || operator === '>' || operator === '>=') {
+        return (value) => {
+            if (typeof value !== 'string') return false;
+            const order = value.toLowerCase().localeCompare(operand);
+            return operator === '<' ? order < 0 : operator === '<=' ? order <= 0 : operator === '>' ? order > 0 : order >= 0;
+        };
+    }
+    const pattern = wildcard(operand);
+    const matches = (value: unknown): boolean => (operand === '' ? value === null || value === undefined || value === '' : pattern.test(lowerText(value)));
+    return operator === '<>' ? (value) => !matches(value) : matches;
+}
+
+/** The values of `target` at the places where every range of `pairs` (a range, then its criterion) meets its criterion */
+function picked(target: unknown, pairs: readonly unknown[]): unknown[] {
+    const values = listOf(target);
+    const tests: { items: unknown[]; test: (value: unknown) => boolean }[] = [];
+    for (let index = 0; index + 1 < pairs.length; index += 2) tests.push({ items: listOf(pairs[index]), test: matcher(pairs[index + 1]) });
+    if (tests.some(({ items }) => items.length !== values.length)) throw new SheetFailure('#VALUE');
+    return values.filter((_value, index) => tests.every(({ items, test }) => test(items[index])));
+}
+
+const total = (items: readonly number[]): number => items.reduce((sum, item) => sum + item, 0);
+const mean = (items: readonly number[]): number => (items.length === 0 ? NaN : total(items) / items.length);
+
+/** Whether two cell values are the same for a lookup: numbers and booleans exactly, texts case-blind */
+const sameValue = (a: unknown, b: unknown): boolean => (typeof a === 'string' && typeof b === 'string' ? a.toLowerCase() === b.toLowerCase() : a === b);
+/** The order of two cell values of one kind for an approximate lookup; undefined when they are not comparable */
+function order(a: unknown, b: unknown): number | undefined {
+    if (typeof a === 'number' && typeof b === 'number') return a - b;
+    if (typeof a === 'string' && typeof b === 'string') return a.toLowerCase().localeCompare(b.toLowerCase());
+    return undefined;
+}
+
+/**
+ * The 1-based place of `value` in `items`: the first equal one (type 0), the last at or below it in ascending items
+ * (1), or the last at or above it in descending items (-1); `#N/A` when there is none
+ */
+function placeOf(value: unknown, items: readonly unknown[], type: number): number {
+    if (type === 0) {
+        const found = items.findIndex((item) => sameValue(item, value));
+        if (found < 0) throw new SheetFailure('#N/A');
+        return found + 1;
+    }
+    let best = -1;
+    for (let index = 0; index < items.length; index++) {
+        const compared = order(items[index], value);
+        if (compared === undefined) continue;
+        if (type > 0 ? compared > 0 : compared < 0) break;
+        best = index;
+    }
+    if (best < 0) throw new SheetFailure('#N/A');
+    return best + 1;
+}
+
+const DAY_MS = 86_400_000;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
+/** A date as a whole number of days since 1970-01-01, from such a number or an ISO date text */
+function dayOf(value: unknown): number {
+    if (typeof value === 'number' && Number.isFinite(value)) return Math.floor(value);
+    if (typeof value === 'string' && ISO_DAY.test(value)) {
+        const time = Date.parse(value.length === 10 ? `${value}T00:00:00Z` : value);
+        if (Number.isFinite(time)) return Math.floor(time / DAY_MS);
+    }
+    throw new SheetFailure('#VALUE');
+}
+const dateOf = (value: unknown): Date => new Date(dayOf(value) * DAY_MS);
+const dayFrom = (year: number, month: number, day: number): number => Math.floor(Date.UTC(year, month, day) / DAY_MS);
+/** A date moved by whole months, keeping its day or, past the new month's end, taking the last day */
+function addMonths(value: unknown, months: unknown): Date {
+    const date = dateOf(value);
+    const target = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + Math.trunc(Number(months)), 1));
+    const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    target.setUTCDate(Math.min(date.getUTCDate(), last));
+    return target;
+}
 
 /**
  * The functions a formula calls beyond the logic library's: the familiar spreadsheet ones. `sum`, `min` and `max`
@@ -62,15 +191,60 @@ export const SHEET_FUNCTIONS: Readonly<Record<string, (...args: unknown[]) => un
         const b = Number(divisor);
         return a - b * Math.floor(a / b);
     },
-    power: (value, exponent) => Number(value) ** Number(exponent)
+    power: (value, exponent) => Number(value) ** Number(exponent),
+    sumif: (range, criterion, sumRange) => total(numbersOf(picked(sumRange ?? range, [range, criterion]))),
+    sumifs: (sumRange, ...pairs) => total(numbersOf(picked(sumRange, pairs))),
+    countif: (range, criterion) => picked(range, [range, criterion]).length,
+    countifs: (...pairs) => picked(pairs[0], pairs).length,
+    averageif: (range, criterion, averageRange) => mean(numbersOf(picked(averageRange ?? range, [range, criterion]))),
+    averageifs: (averageRange, ...pairs) => mean(numbersOf(picked(averageRange, pairs))),
+    match: (value, range, type) => placeOf(value, listOf(range), type === undefined ? 1 : Math.sign(Number(type))),
+    index: (range, row, column) => {
+        const items = listOf(range);
+        const width = widthOf(range);
+        // a range one row high takes its only number as the column, as a spreadsheet does
+        const [down, across] = column === undefined && width > 1 && items.length === width ? [1, Number(row)] : [Number(row), column === undefined ? 1 : Number(column)];
+        if (!Number.isInteger(down) || !Number.isInteger(across) || down < 1 || across < 1 || across > width || (down - 1) * width + across > items.length) {
+            throw new SheetFailure('#REF');
+        }
+        return items[(down - 1) * width + across - 1];
+    },
+    vlookup: (value, table, column, approximate) => {
+        const items = listOf(table);
+        const width = widthOf(table);
+        const which = Number(column);
+        if (!Number.isInteger(which) || which < 1 || which > width) throw new SheetFailure('#REF');
+        const keys = items.filter((_item, index) => index % width === 0);
+        const row = placeOf(value, keys, approximate === false || approximate === 0 ? 0 : 1);
+        return items[(row - 1) * width + which - 1];
+    },
+    xlookup: (value, lookupRange, returnRange, notFound) => {
+        const keys = listOf(lookupRange);
+        const results = listOf(returnRange);
+        if (results.length !== keys.length) throw new SheetFailure('#VALUE');
+        const found = keys.findIndex((item) => sameValue(item, value));
+        if (found >= 0) return results[found];
+        if (notFound === undefined) throw new SheetFailure('#N/A');
+        return notFound;
+    },
+    today: () => Math.floor(Date.now() / DAY_MS),
+    date: (year, month, day) => dayFrom(Number(year), Number(month) - 1, Number(day)),
+    year: (value) => dateOf(value).getUTCFullYear(),
+    month: (value) => dateOf(value).getUTCMonth() + 1,
+    day: (value) => dateOf(value).getUTCDate(),
+    weekday: (value) => dateOf(value).getUTCDay() + 1,
+    days: (end, start) => dayOf(end) - dayOf(start),
+    edate: (value, months) => Math.floor(addMonths(value, months).getTime() / DAY_MS),
+    eomonth: (value, months) => {
+        const date = addMonths(value, months);
+        return dayFrom(date.getUTCFullYear(), date.getUTCMonth() + 1, 0);
+    }
 };
 
 const FUNCTIONS: Readonly<Record<string, (...args: unknown[]) => unknown>> = { ...BASIC_FUNCTIONS, ...SHEET_FUNCTIONS };
 
 /** The names a formula may call, in their own case */
 export const SHEET_FUNCTION_NAMES: ReadonlySet<string> = new Set(Object.keys(FUNCTIONS));
-
-const NUMBER = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i;
 
 /** The value of an input that is not a formula: a number, a boolean (`TRUE`, `FALSE`), else its text; `'` keeps text */
 export function literalOf(input: string): CellValue {
@@ -169,12 +343,13 @@ export function computeSheet(cells: Readonly<Record<string, SheetCell>>, columns
                     list.push(value);
                 }
             }
+            widths.set(list, area.right - area.left + 1);
             context[reference.name] = list;
         }
         try {
             return resultOf(compile(translated.text).execute(context, { quiet: true }));
-        } catch {
-            return failed('#ERROR');
+        } catch (error) {
+            return failed(error instanceof SheetFailure ? error.code : '#ERROR');
         }
     };
 

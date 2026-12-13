@@ -191,6 +191,24 @@
     z-index: 0;
 }
 
+/* The fill handle at the selection's corner; a drag from it marks the cells it will fill */
+.handle {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    inline-size: var(--ui-sheet-handle-size);
+    block-size: var(--ui-sheet-handle-size);
+    background: var(--ui-sheet-selection-edge);
+    box-shadow: 0 0 0 var(--ui-border-width-thin) var(--ui-color-surface-base);
+    cursor: crosshair;
+    z-index: 1;
+}
+
+.cell[data-fill-target] {
+    outline: var(--ui-border-width-thin) dashed var(--ui-sheet-selection-edge);
+    outline-offset: calc(var(--ui-border-width-thin) * -1);
+}
+
 /* The in-place editor covers its cell and may grow past it */
 .editor {
     position: absolute;
@@ -211,6 +229,7 @@
 @media (forced-colors: active) {
     .cell[data-active] { outline-color: Highlight; }
     .cell[data-selected] { background: Highlight; color: HighlightText; }
+    .handle { background: Highlight; }
 }
 
 @media print {

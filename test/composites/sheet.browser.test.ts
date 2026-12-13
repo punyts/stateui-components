@@ -15,6 +15,12 @@ const press = (target: Element, init: PointerEventInit = {}): void => {
 const key = (target: Element, key: string, init: KeyboardEventInit = {}): void => {
     target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true, ...init }));
 };
+const clipboard = (element: Element, type: 'copy' | 'cut' | 'paste', text?: string): DataTransfer => {
+    const data = new DataTransfer();
+    if (text !== undefined) data.setData('text/plain', text);
+    grid(element).dispatchEvent(new ClipboardEvent(type, { clipboardData: data, bubbles: true, composed: true, cancelable: true }));
+    return data;
+};
 const json = (value: unknown): unknown => JSON.parse(JSON.stringify(value ?? null));
 
 const budget = {
@@ -241,5 +247,98 @@ describe('sheet in Chromium', () => {
         expect(tracks).toHaveLength(4);
         expect(tracks[1]).toBe('140px');
         expect(parseFloat(tracks[2] as string)).toBeGreaterThan(0);
+    });
+    it('should paste a copied formula with its relative references moved and its style, and a cut one as it was', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', { ...budget, columnCount: 6 });
+        await settle();
+        const commands = commandsOf(mounted.element);
+        commands['select']!('B3');
+
+        // Act
+        const copied = clipboard(mounted.element, 'copy').getData('text/plain');
+        commands['select']!('C3');
+        clipboard(mounted.element, 'paste', copied);
+        commands['select']!('A3');
+        const cut = clipboard(mounted.element, 'cut').getData('text/plain');
+        commands['select']!('A5');
+        clipboard(mounted.element, 'paste', cut);
+        await settle();
+
+        // Assert
+        expect(mounted.store.get('$.app.cells.C3.input')).toBe('=SUM(C1:C2)');
+        expect(json(mounted.store.get('$.app.cells.C3.style'))).toEqual({ format: 'currency', bold: true });
+        expect(mounted.store.get('$.app.cells.A3')).toBeUndefined();
+        expect(json(mounted.store.get('$.app.cells.A5'))).toEqual({ input: 'Total', style: { bold: true } });
+    });
+
+    it('should fill down with moved formulas and a series, by command and from the fill handle', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', {
+            columnCount: 4,
+            rowCount: 8,
+            cells: { A1: { input: '1' }, A2: { input: '2' }, B1: { input: '=A1 * 10' }, C1: { input: 'x', style: { italic: true } } }
+        });
+        await settle();
+        const commands = commandsOf(mounted.element);
+
+        // Act
+        commands['select']!('B1:B4');
+        commands['fill']!('down');
+        commands['select']!('A1:A2');
+        await settle();
+        const handle = mounted.element.shadowRoot?.querySelector('[data-fill-handle]') as HTMLElement;
+        handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0, buttons: 1 }));
+        cellAt(mounted.element, 0, 4).dispatchEvent(new PointerEvent('pointerover', { bubbles: true, composed: true, buttons: 1 }));
+        const marked = cellAt(mounted.element, 0, 3).hasAttribute('data-fill-target');
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+        commands['select']!('C1:C2');
+        commands['fill']!('down');
+        await settle();
+
+        // Assert
+        expect(handle.parentElement).not.toBeNull();
+        expect(marked).toBe(true);
+        expect(mounted.store.get('$.app.cells.B4.input')).toBe('=A4 * 10');
+        expect(['A3', 'A4', 'A5'].map((address) => mounted.store.get(`$.app.cells.${address}.input`))).toEqual(['3', '4', '5']);
+        expect(json(mounted.store.get('$.app.values'))).toMatchObject({ B4: 40 });
+        expect(json(mounted.store.get('$.app.cells.C2'))).toEqual({ input: 'x', style: { italic: true } });
+    });
+
+    it('should undo and redo typing, formatting and inserted rows, and leave edits made elsewhere alone', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        const commands = commandsOf(mounted.element);
+        commands['select']!('B1');
+        mounted.store.set('$.app.input', '1500');
+        commands['enter']!();
+        await settle();
+        commands['format']!({ italic: 'toggle' });
+        await settle();
+        commands['insertRows']!();
+        await settle();
+        mounted.store.set('$.app.cells.D6', { input: 'note' });
+        await settle();
+
+        // Act
+        const before = mounted.store.get('$.app.canUndo');
+        commands['undoEdit']!();
+        commands['undoEdit']!();
+        await settle();
+        const afterTwo = { b1: mounted.store.get('$.app.cells.B1.input'), italic: mounted.store.get('$.app.cells.B1.style.italic'), rows: mounted.store.get('$.app.rowCount') };
+        key(grid(mounted.element), 'z', { ctrlKey: true });
+        await settle();
+        const undone = mounted.store.get('$.app.cells.B1.input');
+        key(grid(mounted.element), 'y', { ctrlKey: true });
+        await settle();
+
+        // Assert
+        expect(before).toBe(true);
+        expect(afterTwo).toEqual({ b1: '1500', italic: undefined, rows: 6 });
+        expect(undone).toBe('1200');
+        expect(mounted.store.get('$.app.cells.B1.input')).toBe('1500');
+        expect(mounted.store.get('$.app.cells.D6.input')).toBe('note');
+        expect(mounted.store.get('$.app.canRedo')).toBe(true);
     });
 });

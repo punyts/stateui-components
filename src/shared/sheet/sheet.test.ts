@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { columnIndex, columnName, parseRange, rangeText } from './address.js';
 import { computeSheet, literalOf } from './calc.js';
 import { displayOf } from './display.js';
-import { shiftFormula } from './formula.js';
+import { fillLine } from './fill.js';
+import { moveFormula, shiftFormula } from './formula.js';
 import { reshape } from './shape.js';
 import { effectiveStyle, patchStyle } from './style.js';
 
@@ -196,5 +197,118 @@ describe('sheet formulas as spreadsheets write them', () => {
         // Assert
         expect(shown).toBe(String(huge));
         expect(malformed).toBe('Jan 1, 1970');
+    });
+});
+
+describe('sheet copies and fills', () => {
+    it('should move relative references and keep fixed ones when a formula is copied', () => {
+        // Arrange
+        const formula = "=SUM(B2:D2) / $E$8 + A$1 + $A1 + 'B2'";
+
+        // Act
+        const down = moveFormula(formula, 0, 2);
+        const across = moveFormula(formula, 1, 0);
+        const off = moveFormula('=A1 + B2', 0, -1);
+
+        // Assert
+        expect(down).toBe("=SUM(B4:D4) / $E$8 + A$1 + $A3 + 'B2'");
+        expect(across).toBe("=SUM(C2:E2) / $E$8 + B$1 + $A1 + 'B2'");
+        expect(off).toBe('=#REF! + B1');
+    });
+
+    it('should repeat inputs, move formulas and continue a run of numbers as a series', () => {
+        // Arrange
+        const move = (input: string, distance: number) => moveFormula(input, 0, distance);
+
+        // Act
+        const repeated = fillLine(['a', '=A5'], [2, 3, -1], move);
+        const series = fillLine(['1', '3'], [2, 3, -1], move);
+        const single = fillLine(['5'], [1, 2], move);
+        const tenths = fillLine(['0.1', '0.2'], [2, 3], move);
+
+        // Assert
+        expect(repeated).toEqual(['a', '=A7', '=A3']);
+        expect(series).toEqual(['5', '7', '-1']);
+        expect(single).toEqual(['5', '5']);
+        expect(tenths).toEqual(['0.3', '0.4']);
+    });
+});
+
+describe('sheet conditional, lookup and date functions', () => {
+    const table = sheet({
+        A1: 'Rent', B1: '1800', C1: 'home',
+        A2: 'Groceries', B2: '620', C2: 'food',
+        A3: 'Dining', B3: '300', C3: 'food',
+        A4: 'Gym', B4: '45', C4: 'health'
+    });
+
+    it('should sum, count and average where a criterion holds', () => {
+        // Arrange
+        const cells = {
+            ...table,
+            ...sheet({
+                E1: "=SUMIF(C1:C4, 'food', B1:B4)",
+                E2: "=countif(B1:B4, '>300')",
+                E3: "=countif(A1:A4, 'g*')",
+                E4: "=averageif(C1:C4, '<>food', B1:B4)",
+                E5: "=sumifs(B1:B4, C1:C4, 'food', B1:B4, '>=300')",
+                E6: '=countifs(B1:B4, 300)',
+                E7: "=countif(C1:C3, 'f?od')"
+            })
+        };
+
+        // Act
+        const { values, errors } = computeSheet(cells, 6, 8);
+
+        // Assert
+        expect(values).toMatchObject({ E1: 920, E2: 2, E3: 2, E4: 922.5, E5: 920, E6: 1, E7: 2 });
+        expect(errors.size).toBe(0);
+    });
+
+    it('should look values up in a table, exactly or in sorted order, and give #N/A when nothing matches', () => {
+        // Arrange
+        const cells = {
+            ...table,
+            ...sheet({
+                G1: '0', H1: 'low', G2: '100', H2: 'mid', G3: '1000', H3: 'high',
+                E1: "=VLOOKUP('dining', A1:C4, 2, false)",
+                E2: '=vlookup(450, G1:H3, 2)',
+                E3: "=xlookup('Gym', A1:A4, C1:C4)",
+                E4: "=xlookup('Pets', A1:A4, B1:B4, 0)",
+                E5: "=xlookup('Pets', A1:A4, B1:B4)",
+                E6: "=match('Dining', A1:A4, 0)",
+                E7: '=index(A1:C4, 2, 3)',
+                E8: '=index(B1:B4, 4)'
+            })
+        };
+
+        // Act
+        const { values, errors } = computeSheet(cells, 8, 8);
+
+        // Assert
+        expect(values).toMatchObject({ E1: 300, E2: 'mid', E3: 'health', E4: 0, E5: '#N/A', E6: 3, E7: 'food', E8: 45 });
+        expect([...errors]).toEqual(['E5']);
+    });
+
+    it('should work with dates as days since 1970 and ISO date texts', () => {
+        // Arrange
+        const cells = sheet({
+            A1: '=date(2026, 1, 31)',
+            A2: "=days('2026-03-01', '2026-02-01')",
+            A3: '=year(A1) * 100 + month(A1)',
+            A4: '=day(edate(A1, 1))',
+            A5: '=day(eomonth(A1, 1))',
+            A6: "=weekday('2026-12-13')",
+            A7: '=today() > A1',
+            A8: "=year('soon')"
+        });
+
+        // Act
+        const { values, errors } = computeSheet(cells, 2, 8);
+
+        // Assert
+        expect(values).toMatchObject({ A1: 20484, A2: 28, A3: 202601, A4: 28, A5: 28, A6: 1, A7: true, A8: '#VALUE' });
+        expect([...errors]).toEqual(['A8']);
+        expect(displayOf(20484, { format: 'date' }, 'en', 'USD')).toBe('Jan 31, 2026');
     });
 });

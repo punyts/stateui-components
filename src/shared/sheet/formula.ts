@@ -1,4 +1,4 @@
-import { columnIndex, columnName } from './address.js';
+import { MAX_COLUMNS, MAX_ROWS, columnIndex, columnName } from './address.js';
 import type { Area } from './address.js';
 
 /** The text a reference to a deleted row or column becomes; a formula holding it is `#REF` */
@@ -144,6 +144,32 @@ export function shiftFormula(input: string, axis: 'rows' | 'columns', at: number
             }
             const [first2, second2] = indexOf(from) <= indexOf(to) ? [from, to] : [to, from];
             return `${write(first2, start as number)}:${write(second2, end as number)}`;
+        })
+    );
+    return `=${body}`;
+}
+
+/**
+ * A formula copied `columns` across and `rows` down, as a paste or a fill writes it: each column or row of a
+ * reference without `$` moves by that much; a reference moved off the sheet becomes `#REF!`
+ */
+export function moveFormula(input: string, columns: number, rows: number): string {
+    if (!isFormula(input) || (columns === 0 && rows === 0)) return input;
+    const write = (part: Part): string | undefined => {
+        const column = part.columnFixed === '' ? part.column + columns : part.column;
+        const row = part.rowFixed === '' ? part.row + rows : part.row;
+        if (column < 0 || row < 0 || column >= MAX_COLUMNS || row >= MAX_ROWS) return undefined;
+        return `${part.columnFixed}${columnName(column)}${part.rowFixed}${row + 1}`;
+    };
+    const body = outsideQuotes(input.slice(1), (part) =>
+        part.replace(REFERENCE, (whole, first: string, second: string | undefined) => {
+            const from = partOf(first);
+            const to = second === undefined ? undefined : partOf(second);
+            if (from === undefined || (second !== undefined && to === undefined)) return whole;
+            const start = write(from);
+            const end = to === undefined ? '' : write(to);
+            if (start === undefined || end === undefined) return DELETED_REFERENCE;
+            return to === undefined ? start : `${start}:${end}`;
         })
     );
     return `=${body}`;

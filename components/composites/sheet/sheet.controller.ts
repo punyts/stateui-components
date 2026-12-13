@@ -5,6 +5,8 @@ import type { Area, Cell, SelectionKind } from '../shared/sheet/address.js';
 import { computeSheet } from '../shared/sheet/calc.js';
 import type { CellValue, Computed, SheetCell } from '../shared/sheet/calc.js';
 import { displayOf } from '../shared/sheet/display.js';
+import { fillLine } from '../shared/sheet/fill.js';
+import { moveFormula } from '../shared/sheet/formula.js';
 import { reshape } from '../shared/sheet/shape.js';
 import { cleanStyle, defaultDecimals, effectiveStyle, patchStyle, patchedKeys } from '../shared/sheet/style.js';
 import type { SheetStyle } from '../shared/sheet/style.js';
@@ -16,7 +18,22 @@ interface CommandHost {
 }
 
 /** The runtime properties other nodes link to by node reference (`#sheet.input`) */
-const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values'] as const;
+const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo'] as const;
+/** How many edits undo can take back */
+const HISTORY = 100;
+const MAPS = ['cells', 'columns', 'rows'] as const;
+const COUNTS = ['columnCount', 'rowCount'] as const;
+
+/** What the history keeps of the sheet's content: its three maps and its size */
+interface Content {
+    maps: Record<(typeof MAPS)[number], Record<string, unknown>>;
+    counts: Record<(typeof COUNTS)[number], unknown>;
+}
+/** One edit as the entries it changed, before and after; an entry that did not exist is null */
+interface Step {
+    before: Content;
+    after: Content;
+}
 const MIN_WIDTH = 32;
 const MAX_WIDTH = 640;
 const MIN_HEIGHT = 20;
@@ -135,11 +152,101 @@ export default function controller({ element, store, basePath }: ControllerConte
         element.dispatchEvent(new CustomEvent('change', { detail: { address }, bubbles: true, composed: true }));
     };
 
+    // ---- history: each edit made here, as the entries it changed, so undo leaves edits made elsewhere alone
+    const undoSteps: Step[] = [];
+    const redoSteps: Step[] = [];
+    /** The content before the edit under way, taken at its first write; the edit is recorded once its writes are done */
+    let pending: Content | undefined;
+    /** True while undo or redo writes, so the writes are not recorded as an edit */
+    let restoring = false;
+    const contentNow = (): Content => ({
+        maps: {
+            cells: isEntry(read('cells')) ? plain(read('cells') as Entry) : {},
+            columns: isEntry(read('columns')) ? plain(read('columns') as Entry) : {},
+            rows: isEntry(read('rows')) ? plain(read('rows') as Entry) : {}
+        },
+        counts: { columnCount: read('columnCount'), rowCount: read('rowCount') }
+    });
+    const publishHistory = (): void => {
+        write('canUndo', undoSteps.length > 0);
+        write('canRedo', redoSteps.length > 0);
+    };
+    const difference = (from: Content, to: Content): Step | undefined => {
+        const empty = (): Content => ({ maps: { cells: {}, columns: {}, rows: {} }, counts: { columnCount: undefined, rowCount: undefined } });
+        const before = empty();
+        const after = empty();
+        let changed = false;
+        for (const map of MAPS) {
+            for (const key of new Set([...Object.keys(from.maps[map]), ...Object.keys(to.maps[map])])) {
+                if (same(from.maps[map][key], to.maps[map][key])) continue;
+                before.maps[map][key] = from.maps[map][key] ?? null;
+                after.maps[map][key] = to.maps[map][key] ?? null;
+                changed = true;
+            }
+        }
+        for (const count of COUNTS) {
+            if (same(from.counts[count], to.counts[count])) continue;
+            before.counts[count] = from.counts[count] ?? null;
+            after.counts[count] = to.counts[count] ?? null;
+            changed = true;
+        }
+        return changed ? { before, after } : undefined;
+    };
+    /** Records the edit under way, if it changed anything */
+    const settle = (): void => {
+        if (pending === undefined) return;
+        const step = difference(pending, contentNow());
+        pending = undefined;
+        if (step === undefined) return;
+        undoSteps.push(step);
+        if (undoSteps.length > HISTORY) undoSteps.shift();
+        redoSteps.length = 0;
+        publishHistory();
+    };
+    /** Called before every write of content: the first write of an edit takes the content as it was */
+    const checkpoint = (): void => {
+        if (restoring || pending !== undefined) return;
+        pending = contentNow();
+        queueMicrotask(settle);
+    };
+    const apply = (content: Content): void => {
+        restoring = true;
+        try {
+            for (const map of MAPS) {
+                for (const [key, value] of Object.entries(content.maps[map])) {
+                    if (value === null) store.delete(`${basePath}.${map}.${key}`);
+                    else store.set(`${basePath}.${map}.${key}`, plain(value));
+                }
+            }
+            for (const count of COUNTS) {
+                const value = content.counts[count];
+                if (value === null) store.delete(`${basePath}.${count}`);
+                else if (value !== undefined) store.set(`${basePath}.${count}`, value);
+            }
+        } finally {
+            restoring = false;
+        }
+    };
+    /** Takes back the last edit (or puts back the last one taken back); what the cell editor holds is dropped first */
+    const travel = (back: boolean): void => {
+        if (!editable()) return;
+        dirty = false;
+        closeEditor(false);
+        settle();
+        const step = (back ? undoSteps : redoSteps).pop();
+        if (step === undefined) return;
+        apply(back ? step.before : step.after);
+        (back ? redoSteps : undoSteps).push(step);
+        publishHistory();
+        queueRefresh();
+    };
+
     /** Writes a cell's input; an empty input on a cell with no style removes the cell */
     const writeInput = (address: string, input: string): void => {
         if (!editable()) return;
         const cell = cellOf(address);
         if (inputText(cell['input']) === input) return;
+        checkpoint();
         if (input === '' && !isEntry(cell['style'])) store.delete(`${basePath}.cells.${address}`);
         else if (Object.keys(cell).length === 0) store.set(`${basePath}.cells.${address}`, { input });
         else store.set(`${basePath}.cells.${address}.input`, input);
@@ -347,6 +454,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             active.setAttribute('aria-selected', 'true');
             marked.push(active);
         }
+        placeFillHandle(box);
     };
 
     const reveal = (cell: Cell): void => {
@@ -385,6 +493,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             return;
         }
         recompute();
+        publishHistory();
         sizeTracks();
         paintCells();
         paintSelection();
@@ -529,6 +638,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     function setStyle(path: string, entry: Entry, style: Entry): void {
         const empty = Object.keys(style).length === 0;
         if (empty && !isEntry(entry['style'])) return;
+        checkpoint();
         const rest = Object.keys(entry).filter((key) => key !== 'style');
         const meaningful = rest.some((key) => !(key === 'input' && entry[key] === ''));
         if (empty && !meaningful) {
@@ -591,6 +701,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             rows: plain(isEntry(read('rows')) ? (read('rows') as Record<string, Entry>) : {})
         };
         const next = reshape(content, axis, at, insert ? count : -count, insert ? size + count : size);
+        checkpoint();
         store.set(`${basePath}.cells`, next.cells);
         store.set(`${basePath}.columns`, next.columns);
         store.set(`${basePath}.rows`, next.rows);
@@ -598,18 +709,34 @@ export default function controller({ element, store, basePath }: ControllerConte
         queueRefresh();
     };
 
-    // ---- copy and paste: the selection's inputs as tab-separated text
-    const copyText = (): string => {
+    // ---- copy and paste: the selection's inputs as tab-separated text. A paste of what this sheet copied also takes
+    // the cells' own styles and moves each formula's relative references by the distance pasted
+    interface Clip {
+        text: string;
+        origin: Cell;
+        styles: unknown[][];
+        /** True for a cut: its formulas are pasted as they were, pointing at the same cells */
+        cut: boolean;
+    }
+    let clip: Clip | undefined;
+    const copyArea = (cut: boolean): Clip => {
         const box = area();
         const lastRow = Math.min(box.bottom, maxUsed('row', box));
         const lastColumn = Math.min(box.right, maxUsed('column', box));
         const lines: string[] = [];
+        const styles: unknown[][] = [];
         for (let row = box.top; row <= lastRow; row++) {
             const items: string[] = [];
-            for (let column = box.left; column <= lastColumn; column++) items.push(inputText(cellOf(addressOf({ column, row }))['input']).replace(/[\t\n\r]/g, ' '));
+            const line: unknown[] = [];
+            for (let column = box.left; column <= lastColumn; column++) {
+                const cell = cellOf(addressOf({ column, row }));
+                items.push(inputText(cell['input']).replace(/[\t\n\r]/g, ' '));
+                line.push(plain(cell['style']));
+            }
             lines.push(items.join('\t'));
+            styles.push(line);
         }
-        return lines.join('\n');
+        return { text: lines.join('\n'), origin: { column: box.left, row: box.top }, styles, cut };
     };
     /** The last row or column holding an input inside the area, so copying whole columns copies only what is used */
     const maxUsed = (axis: 'row' | 'column', box: Area): number => {
@@ -626,15 +753,126 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (!editable()) return;
         // a value typed in a formula bar is entered before the paste, so it cannot write over a pasted cell
         enterDirty();
-        const lines = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
+        const normal = text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
+        const copied = clip !== undefined && clip.text === normal ? clip : undefined;
+        const lines = normal.split('\n');
         lines.forEach((line, rowOffset) => {
             line.split('\t').forEach((item, columnOffset) => {
                 const place = { column: anchor.column + columnOffset, row: anchor.row + rowOffset };
-                if (place.column < columnCount() && place.row < rowCount()) writeInput(addressOf(place), item);
+                if (place.column >= columnCount() || place.row >= rowCount()) return;
+                const address = addressOf(place);
+                if (copied === undefined) {
+                    writeInput(address, item);
+                    return;
+                }
+                writeInput(address, copied.cut ? item : moveFormula(item, anchor.column - copied.origin.column, anchor.row - copied.origin.row));
+                const style = copied.styles[rowOffset]?.[columnOffset];
+                setStyle(`${basePath}.cells.${address}`, cellOf(address), isEntry(style) ? (plain(style) as Entry) : {});
             });
         });
+        if (copied !== undefined) queueRefresh();
         const last = fit({ column: anchor.column + Math.max(...lines.map((line) => line.split('\t').length)) - 1, row: anchor.row + lines.length - 1 });
         select({ kind: 'cells', anchor, focus: last }, false);
+    };
+
+    // ---- fill: the selection's inputs and cell styles carried over a larger area, formulas moved, numbers continued
+    const fillArea = (source: Area, target: Area): void => {
+        if (!editable()) return;
+        closeEditor(true);
+        enterDirty();
+        const down = target.top < source.top || target.bottom > source.bottom;
+        const start = down ? source.top : source.left;
+        const end = down ? source.bottom : source.right;
+        for (let line = down ? source.left : source.top; line <= (down ? source.right : source.bottom); line++) {
+            const at = (index: number): Cell => (down ? { column: line, row: index } : { column: index, row: line });
+            const inputs: string[] = [];
+            const styles: unknown[] = [];
+            for (let index = start; index <= end; index++) {
+                const cell = cellOf(addressOf(at(index)));
+                inputs.push(inputText(cell['input']));
+                styles.push(plain(cell['style']));
+            }
+            const positions: number[] = [];
+            for (let index = down ? target.top : target.left; index <= (down ? target.bottom : target.right); index++) {
+                if (index < start || index > end) positions.push(index - start);
+            }
+            const filled = fillLine(inputs, positions, (input, distance) => moveFormula(input, down ? 0 : distance, down ? distance : 0));
+            positions.forEach((position, index) => {
+                const address = addressOf(at(start + position));
+                writeInput(address, filled[index] as string);
+                const style = styles[((position % inputs.length) + inputs.length) % inputs.length];
+                setStyle(`${basePath}.cells.${address}`, cellOf(address), isEntry(style) ? (plain(style) as Entry) : {});
+            });
+        }
+        queueRefresh();
+    };
+    /** Fills the selection down (or right) from its first row (column); a selection one row high fills from the row above */
+    const fillFrom = (direction: 'down' | 'right'): void => {
+        const box = area();
+        if (direction === 'down') {
+            if (box.top === box.bottom && box.top === 0) return;
+            const from = box.top === box.bottom ? box.top - 1 : box.top;
+            fillArea({ ...box, top: from, bottom: from }, { ...box, top: from });
+        } else {
+            if (box.left === box.right && box.left === 0) return;
+            const from = box.left === box.right ? box.left - 1 : box.left;
+            fillArea({ ...box, left: from, right: from }, { ...box, left: from });
+        }
+    };
+
+    // the fill handle at the selection's corner: a drag past the selection fills along the side it went furthest
+    let filling = false;
+    let fillTarget: Area | undefined;
+    let fillHandle: HTMLElement | undefined;
+    let previewed: HTMLElement[] = [];
+    const fillTargetFor = (cell: Cell): Area => {
+        const box = area();
+        const below = cell.row - box.bottom;
+        const above = box.top - cell.row;
+        const after = cell.column - box.right;
+        const before = box.left - cell.column;
+        const vertical = Math.max(below, above, 0);
+        const horizontal = Math.max(after, before, 0);
+        if (vertical === 0 && horizontal === 0) return box;
+        if (vertical >= horizontal) return below > 0 ? { ...box, bottom: cell.row } : { ...box, top: cell.row };
+        return after > 0 ? { ...box, right: cell.column } : { ...box, left: cell.column };
+    };
+    const paintFillTarget = (target: Area | undefined): void => {
+        for (const item of previewed) item.removeAttribute('data-fill-target');
+        previewed = [];
+        if (target === undefined) return;
+        for (let row = target.top; row <= target.bottom; row++) {
+            for (let column = target.left; column <= target.right; column++) {
+                const cell = cellElements[row]?.[column];
+                if (cell === undefined) continue;
+                cell.setAttribute('data-fill-target', '');
+                previewed.push(cell);
+            }
+        }
+    };
+    const placeFillHandle = (box: Area): void => {
+        fillHandle?.remove();
+        if (!editable() || kind !== 'cells') return;
+        const corner = cellElements[box.bottom]?.[box.right];
+        if (corner === undefined) return;
+        if (fillHandle === undefined) {
+            fillHandle = corner.ownerDocument.createElement('span');
+            fillHandle.className = 'handle';
+            fillHandle.dataset['fillHandle'] = '';
+            fillHandle.setAttribute('aria-hidden', 'true');
+        }
+        corner.append(fillHandle);
+    };
+    const endFill = (): void => {
+        if (!filling) return;
+        filling = false;
+        const target = fillTarget;
+        fillTarget = undefined;
+        paintFillTarget(undefined);
+        const box = area();
+        if (target === undefined || (target.top === box.top && target.bottom === box.bottom && target.left === box.left && target.right === box.right)) return;
+        fillArea(box, target);
+        select({ kind: 'cells', anchor: { column: target.left, row: target.top }, focus: { column: target.right, row: target.bottom } }, false);
     };
 
     // ---- pointer
@@ -673,6 +911,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             handle.removeEventListener('pointerup', end);
             handle.removeEventListener('pointercancel', end);
             if (size === start) return;
+            checkpoint();
             if (column !== undefined) {
                 const key = columnName(Number(column));
                 const entry = entryOf('columns', key);
@@ -692,6 +931,7 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     const onPointerUp = (): void => {
         dragging = undefined;
+        endFill();
     };
     window.addEventListener('pointerup', onPointerUp);
 
@@ -699,6 +939,14 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (event.button !== 0) return;
         const target = event.target as Element | null;
         if (target === editor) return;
+        if (target instanceof HTMLElement && target.dataset['fillHandle'] !== undefined) {
+            event.preventDefault();
+            closeEditor(true);
+            enterDirty();
+            filling = true;
+            fillTarget = area();
+            return;
+        }
         if (target instanceof HTMLElement && target.classList.contains('resize')) {
             event.preventDefault();
             startResize(target, event);
@@ -726,6 +974,13 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     const onPointerOver = (event: PointerEvent): void => {
+        if (filling && (event.buttons & 1) !== 0) {
+            const place = placeOf(event.target);
+            if (place?.kind !== 'cells') return;
+            fillTarget = fillTargetFor(place.cell);
+            paintFillTarget(fillTarget);
+            return;
+        }
         if (dragging === undefined || (event.buttons & 1) === 0) return;
         const place = placeOf(event.target);
         if (place === undefined || place.kind !== dragging) return;
@@ -768,6 +1023,12 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (lower === 'a') {
                 handled();
                 select({ kind: 'all', anchor: { column: 0, row: 0 }, focus: { column: columnCount() - 1, row: rowCount() - 1 } }, false);
+            } else if (lower === 'z' || lower === 'y') {
+                handled();
+                travel(lower === 'z' && !event.shiftKey);
+            } else if (lower === 'd' || lower === 'r') {
+                handled();
+                fillFrom(lower === 'd' ? 'down' : 'right');
             } else if (lower === 'b' || lower === 'i' || lower === 'u') {
                 handled();
                 formatSelection({ [lower === 'b' ? 'bold' : lower === 'i' ? 'italic' : 'underline']: 'toggle' });
@@ -827,7 +1088,23 @@ export default function controller({ element, store, basePath }: ControllerConte
     const onCopy = (event: ClipboardEvent): void => {
         if (editor !== undefined && event.target === editor) return;
         event.preventDefault();
-        event.clipboardData?.setData('text/plain', copyText());
+        clip = copyArea(false);
+        event.clipboardData?.setData('text/plain', clip.text);
+    };
+    const onCut = (event: ClipboardEvent): void => {
+        if (editor !== undefined && event.target === editor) return;
+        event.preventDefault();
+        clip = copyArea(editable());
+        event.clipboardData?.setData('text/plain', clip.text);
+        if (!editable()) return;
+        clearInputs();
+        const box = area();
+        for (const [address, cell] of Object.entries(cells())) {
+            const place = parseAddress(address);
+            if (place === undefined || !isEntry(cell) || place.row < box.top || place.row > box.bottom || place.column < box.left || place.column > box.right) continue;
+            setStyle(`${basePath}.cells.${address}`, cell, {});
+        }
+        queueRefresh();
     };
     const onPaste = (event: ClipboardEvent): void => {
         if (editor !== undefined && event.target === editor) return;
@@ -893,6 +1170,11 @@ export default function controller({ element, store, basePath }: ControllerConte
         deleteRows: () => change('rows', false),
         insertColumns: () => change('columns', true),
         deleteColumns: () => change('columns', false),
+        undoEdit: () => travel(true),
+        redoEdit: () => travel(false),
+        fill: (value) => {
+            if (value === 'down' || value === 'right') fillFrom(value);
+        },
         focus: () => root()?.focus()
     };
 
@@ -902,6 +1184,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         onDoubleClick,
         onKeyDown,
         onCopy,
+        onCut,
         onPaste,
         dispose: () => {
             disposed = true;

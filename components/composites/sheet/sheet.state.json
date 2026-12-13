@@ -4,8 +4,8 @@
     "package": "extended",
     "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid"],
     "events": ["change"],
-    "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "focus"],
-    "commandNeeds": { "select": "value", "format": "value" },
+    "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "focus"],
+    "commandNeeds": { "select": "value", "format": "value", "fill": "value" },
     "tokenGroup": "sheet",
     "tokens": {
         "header": { "fill": "{color.surface.sunken}", "color": "{color.text.muted}" },
@@ -16,7 +16,8 @@
         "cell": { "padding": "{space.inset.sm}" },
         "column": { "width": "calc({size.control.md} * 3)" },
         "row": { "height": "{size.control.sm}" },
-        "index": { "width": "calc({size.control.md} * 1.25)" }
+        "index": { "width": "calc({size.control.md} * 1.25)" },
+        "handle": { "size": "calc({size.control.sm} / 4)" }
     },
     "properties": {
         "cells": {
@@ -58,7 +59,9 @@
         "editing": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while a cell is being edited in place" },
         "input": { "type": "string", "default": "", "runtime": true, "exposed": true, "description": "The active cell's input; a field linked to it edits the cell, which takes it on enter or when the selection moves" },
         "style": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "The active cell's effective style; writing one of its keys (#sheet.style.bold) formats the whole selection" },
-        "values": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each cell's computed value by address, errors as #ERROR, #REF, #CYCLE, #NUM or #VALUE" },
+        "canUndo": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when there is an edit to undo" },
+        "canRedo": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when there is an undone edit to redo" },
+        "values": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each cell's computed value by address, errors as #ERROR, #REF, #CYCLE, #NUM, #VALUE or #N/A" },
         "_label": { "type": "string", "kind": "content", "default": "Spreadsheet" }
     }
 }
