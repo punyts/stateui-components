@@ -3,6 +3,7 @@
     "category": "content",
     "package": "standard",
     "purposes": ["show a removable filter or tag", "toggle a filter on and off", "label a record with a short keyword", "show a chosen value as a compact pill", "pick categories as toggles"],
+    "icon": "tag",
     "events": ["change", "remove"],
     "commands": ["focus"],
     "tokens": {

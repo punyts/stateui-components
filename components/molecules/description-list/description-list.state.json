@@ -3,6 +3,7 @@
     "category": "data",
     "package": "standard",
     "purposes": ["show read-only labels and values", "review the details of one record", "summarize an order before it is placed", "list properties of an item as terms"],
+    "icon": "list-details",
     "shared": { "density": {} },
     "tokenGroup": "description",
     "tokens": {

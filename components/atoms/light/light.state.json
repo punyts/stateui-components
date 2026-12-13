@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["light a 3D scene", "add a spotlight or sun to a 3D scene", "cast shadows in a 3D scene"],
+    "icon": "bulb",
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
         "kind": { "type": "string", "values": ["ambient", "directional", "point", "spot"], "default": "directional", "description": "The kind of light: ambient lights everything evenly, directional shines one way like the sun, point shines out from a place, spot shines a cone at a target" },

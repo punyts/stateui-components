@@ -3,6 +3,7 @@
     "category": "data",
     "package": "standard",
     "purposes": ["draw the cells of one table record", "hold the cells a table builds per row", "render a single line of tabular data"],
+    "icon": "table-row",
     "properties": {
         "cells": {
             "type": "map",

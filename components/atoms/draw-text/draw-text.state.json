@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["write a label inside a drawing", "name a part of a diagram", "put a number next to a shape", "caption a part of a shape above, below or beside it"],
+    "icon": "typography",
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
         "_text": { "type": "string", "kind": "content", "default": "" },

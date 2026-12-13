@@ -3,6 +3,7 @@
     "category": "overlays",
     "package": "extended",
     "purposes": ["view photos full screen", "enlarge a product picture", "page through a photo gallery at full size", "zoom into a picture to see detail"],
+    "icon": "maximize",
     "events": ["open", "close", "change"],
     "commands": ["open", "close", "next", "previous"],
     "tokenGroup": "lightbox",

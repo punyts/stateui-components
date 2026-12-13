@@ -3,6 +3,7 @@
     "category": "feedback",
     "package": "core",
     "purposes": ["warn inside the page that a limit is exceeded", "show an inline warning or error message", "explain a problem above a form", "announce a notice the user can dismiss"],
+    "icon": "alert-triangle",
     "events": ["close"],
     "commands": ["open", "close"],
     "shared": { "tone": { "default": "info" }, "variant": { "default": "soft" }, "corners": {}, "elevation": {} },

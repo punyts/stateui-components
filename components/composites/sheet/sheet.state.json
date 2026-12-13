@@ -3,6 +3,7 @@
     "category": "data",
     "package": "extended",
     "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid", "sort and filter rows of a sheet", "import a CSV file and export a workbook"],
+    "icon": "table-spark",
     "events": ["change", "exported", "imported"],
     "commands": ["enter", "cancel", "select", "format", "clearFormat", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus"],
     "commandNeeds": { "select": "value", "format": "value", "fill": "value" },

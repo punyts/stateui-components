@@ -4,6 +4,7 @@
     "includes": ["strip"],
     "package": "standard",
     "purposes": ["act on the selected rows at once", "delete or export several selected records", "show how many records are selected", "clear a selection of records"],
+    "icon": "layout-bottombar",
     "events": ["action", "clear"],
     "tokenGroup": "actionbar",
     "tokens": {

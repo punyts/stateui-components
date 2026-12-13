@@ -3,6 +3,7 @@
     "category": "content",
     "package": "standard",
     "purposes": ["show who is assigned to a task", "show the members of a team", "show who is viewing a document", "show participants of a meeting or chat"],
+    "icon": "users-group",
     "shared": { "size": { "default": "md" }, "corners": { "default": "pill" } },
     "properties": {
         "people": {

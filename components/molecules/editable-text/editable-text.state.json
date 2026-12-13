@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "standard",
     "purposes": ["rename a title in place", "edit a board column name inline", "change a label without opening a form", "click to edit a heading"],
+    "icon": "pencil",
     "events": ["change"],
     "commands": ["edit", "cancel"],
     "tokenGroup": "editable",

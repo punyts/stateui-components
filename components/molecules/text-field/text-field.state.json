@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "core",
     "purposes": ["enter a name or email", "type a single line of text in a form", "collect an address or phone number", "enter a password or code", "show how strong a new password is"],
+    "icon": "forms",
     "events": ["change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",

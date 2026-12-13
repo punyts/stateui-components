@@ -5,6 +5,7 @@
     "includes": ["strip"],
     "package": "standard",
     "purposes": ["step through a process", "show progress through steps", "show which step of a booking or checkout the user is on"],
+    "icon": "stairs",
     "events": ["select"],
     "commands": ["complete"],
     "commandNeeds": { "complete": "value" },

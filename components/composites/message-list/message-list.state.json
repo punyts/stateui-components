@@ -3,6 +3,7 @@
     "category": "conversation",
     "package": "extended",
     "purposes": ["show a chat history", "stay at the newest message as replies arrive", "scroll back through a conversation"],
+    "icon": "messages",
     "commands": [
         "scrollToEnd"
     ],

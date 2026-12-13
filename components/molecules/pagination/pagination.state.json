@@ -5,6 +5,7 @@
     "includes": ["strip"],
     "package": "standard",
     "purposes": ["page through server results", "go to the next or previous page", "choose how many rows per page"],
+    "icon": "dots",
     "events": ["change"],
     "tokens": {
         "selected": { "fill": "{color.accent.base}", "on": "{color.accent.on}" },

@@ -3,6 +3,7 @@
     "category": "content",
     "package": "extended",
     "purposes": ["show notes a user wrote in the rich-text editor", "display a saved rich-text value read-only", "show a formatted article or description from data", "show a checklist written as rich text"],
+    "icon": "text-size",
     "events": ["press"],
     "tokenGroup": "richtext",
     "tokens": {

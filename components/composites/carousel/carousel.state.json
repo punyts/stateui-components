@@ -3,6 +3,7 @@
     "category": "content",
     "package": "extended",
     "purposes": ["show featured items one at a time", "page through product photos", "rotate announcements or banners", "walk through onboarding slides", "show testimonials in turn"],
+    "icon": "carousel-horizontal",
     "events": ["change"],
     "commands": ["select", "next", "previous"],
     "commandNeeds": { "select": "value" },

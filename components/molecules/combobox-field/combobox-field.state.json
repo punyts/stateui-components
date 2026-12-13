@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "standard",
     "purposes": ["search a long list of options while typing", "pick a country or city by typing its name", "suggest matches from the server as you type", "pick an option or keep typed text"],
+    "icon": "list-search",
     "events": ["change", "invalid", "valid", "query"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",

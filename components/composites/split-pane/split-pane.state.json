@@ -3,6 +3,7 @@
     "category": "layout",
     "package": "extended",
     "purposes": ["place two panes side by side", "resize a sidebar by dragging a divider", "fold a side pane away"],
+    "icon": "layout-columns",
     "tokenGroup": "splitpane",
     "events": ["resize"],
     "tokens": {

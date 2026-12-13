@@ -4,6 +4,7 @@
     "package": "extended",
     "tokenGroup": "deck",
     "purposes": ["present a slide deck", "show a presentation full screen", "step through a pitch one slide at a time", "see every slide of a talk at a glance"],
+    "icon": "presentation",
     "events": ["change"],
     "commands": ["select", "next", "previous", "show", "fullscreen", "play"],
     "commandNeeds": { "select": "value", "show": "value" },

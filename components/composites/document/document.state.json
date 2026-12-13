@@ -4,6 +4,7 @@
     "childComponents": ["page"],
     "package": "extended",
     "purposes": ["write a report or paper as pages", "print a document one page per sheet", "export a document to Word", "number the headings, figures and tables of a document", "lay out a letter or memo on paper"],
+    "icon": "file-text",
     "events": ["exported"],
     "commands": ["print", "export"],
     "tokens": {

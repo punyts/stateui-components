@@ -3,6 +3,7 @@
     "category": "overlays",
     "package": "standard",
     "purposes": ["explain a field or heading in more detail", "show a note when an info icon is pressed", "define a term beside its label", "give a toggletip that works on touch"],
+    "icon": "info-circle",
     "events": ["open", "close"],
     "commands": ["open", "close", "toggle"],
     "tokenGroup": "infotip",

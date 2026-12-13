@@ -8,6 +8,7 @@
         "offer suggested prompts to start a chat",
         "stop a reply while it streams"
     ],
+    "icon": "message-plus",
     "events": [
         "send",
         "stop"

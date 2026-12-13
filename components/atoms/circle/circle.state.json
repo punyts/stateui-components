@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["draw a circle or dot", "mark a point on a map or plot", "draw a round marker or badge shape"],
+    "icon": "circle",
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
         "cx": { "type": "number", "default": 0, "description": "The x coordinate of the centre, in drawing units" },

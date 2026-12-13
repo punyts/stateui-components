@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["draw a box or sphere in 3D", "place a primitive 3D object", "draw a floor or plane in a 3D scene", "make a pressable 3D hotspot", "model a custom 3D shape from vertices and faces", "pose a character by its bones", "sculpt a 3D shape with a brush", "turn a character's head toward the viewer"],
+    "icon": "cube",
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
         "geometry": {

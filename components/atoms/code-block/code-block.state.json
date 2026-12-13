@@ -3,6 +3,7 @@
     "category": "content",
     "package": "extended",
     "purposes": ["show a code sample", "show a command to copy and paste", "show a configuration file", "show JSON or log output", "let a reader copy a snippet"],
+    "icon": "code",
     "events": ["copy"],
     "commands": ["copy"],
     "tokenGroup": "codeblock",

@@ -3,6 +3,7 @@
     "category": "content",
     "package": "graphics",
     "purposes": ["play a video", "play an audio clip or podcast", "show a recorded talk with captions", "embed a product demo video"],
+    "icon": "player-play",
     "events": ["play", "pause", "ended"],
     "commands": ["play", "pause", "toggle"],
     "tokenGroup": "media",

@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["place a picture inside a drawing", "use a map or plan image as a backdrop", "put a photo behind shapes"],
+    "icon": "photo",
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
         "src": { "type": "object", "validators": { "media": { "types": ["image/png", "image/jpeg", "image/gif", "image/webp"] } }, "description": "A stored PNG, JPEG, GIF or WebP file to draw, by its media record; used when raster is unset" },

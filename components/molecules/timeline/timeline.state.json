@@ -3,6 +3,7 @@
     "category": "data",
     "package": "extended",
     "purposes": ["show the history of an order or ticket", "list recent activity on a record", "show the milestones of a project", "show an audit trail of changes", "track the steps of a delivery"],
+    "icon": "timeline",
     "shared": { "tone": { "default": "neutral" }, "size": { "default": "md" }, "density": {} },
     "tokens": {
         "gap": "{space.gap.md}",

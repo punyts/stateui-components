@@ -5,6 +5,7 @@
     "includes": ["strip"],
     "package": "core",
     "purposes": ["switch between views under tabs", "split a page into tabbed sections", "show one of several panels at a time"],
+    "icon": "folders",
     "events": ["change"],
     "commands": ["select"],
     "commandNeeds": { "select": "value" },

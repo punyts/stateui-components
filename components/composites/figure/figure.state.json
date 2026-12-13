@@ -3,6 +3,7 @@
     "category": "content",
     "package": "extended",
     "purposes": ["number and caption a figure in a document", "wrap text around a picture", "caption a table as Table 1", "float a chart beside a paragraph"],
+    "icon": "photo-scan",
     "tokens": {
         "caption": "{color.text.muted}"
     },

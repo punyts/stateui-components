@@ -4,6 +4,7 @@
     "tokenGroup": "decknotes",
     "package": "extended",
     "purposes": ["give a talk with speaker notes", "write notes for the slide shown", "add a narration clip to a slide", "read a presenter's notes in another language"],
+    "icon": "notes",
     "tokens": {
         "panel": "{color.surface.base}"
     },

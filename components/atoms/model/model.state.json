@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["show an uploaded GLB model", "display a product model in 3D", "play an animation clip of a 3D model"],
+    "icon": "box",
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
         "src": { "type": "object", "validators": { "media": { "types": ["model/gltf-binary"] } }, "description": "The stored GLB file to show, by its media record" },

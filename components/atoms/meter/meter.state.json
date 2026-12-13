@@ -3,6 +3,7 @@
     "category": "data",
     "package": "standard",
     "purposes": ["show a measurement against its good and bad ranges", "show a score or level as a gauge", "warn when a level is too high or too low", "show a battery, disk or capacity level"],
+    "icon": "gauge",
     "tokenGroup": "meter",
     "tokens": {
         "track": "{color.surface.sunken}",

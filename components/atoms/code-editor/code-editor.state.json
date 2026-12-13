@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "extended",
     "purposes": ["edit JSON configuration by hand", "edit a document as code with highlighting", "show which line of a document has a problem", "follow the path of the value at the cursor"],
+    "icon": "terminal-2",
     "tokenGroup": "codeeditor",
     "tokens": {
         "fill": "{color.surface.sunken}",

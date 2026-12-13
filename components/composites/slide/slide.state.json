@@ -3,6 +3,7 @@
     "category": "content",
     "package": "extended",
     "purposes": ["lay out one slide of a presentation", "make a title or section slide on a coloured background", "put a picture behind a slide's text", "reveal a slide's points one at a time", "narrate a slide with a recorded clip"],
+    "icon": "slideshow",
     "events": ["narrated"],
     "commands": ["play", "pause"],
     "layout": true,

@@ -3,6 +3,7 @@
     "category": "feedback",
     "package": "core",
     "purposes": ["hold the place of content while it loads", "show a grey outline before data arrives", "avoid a layout jump while loading"],
+    "icon": "loader",
     "tokens": { "radius": "{radius.sm}" },
     "properties": {
         "shape": { "type": "string", "values": ["text", "rect", "circle"], "default": "text", "reflect": true, "description": "The placeholder form: text is lines of text, rect a block, circle a round avatar" },

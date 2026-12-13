@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["draw an ellipse or oval", "draw an oval area on a plan", "draw a stretched round shape"],
+    "icon": "oval",
     "includes": ["paint", "transform", "interaction", "motion"],
     "properties": {
         "cx": { "type": "number", "default": 0, "description": "The x coordinate of the centre, in drawing units" },

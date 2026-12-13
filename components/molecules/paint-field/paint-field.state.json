@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "graphics",
     "purposes": ["capture a handwritten signature", "sketch a drawing by hand", "mark up a picture with a brush", "draw freehand with a pen or finger", "paint a quick doodle to attach"],
+    "icon": "paint",
     "events": ["changed", "change", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "undo", "redo", "clear"],
     "tokenGroup": "paintfield",

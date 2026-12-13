@@ -3,6 +3,7 @@
     "category": "data",
     "package": "core",
     "purposes": ["show records one per row", "pick one record from a list", "sort a simple list of items"],
+    "icon": "list",
     "events": ["select", "activate", "sort"],
     "commands": ["clearSelection", "selectAll"],
     "shared": { "density": {} },

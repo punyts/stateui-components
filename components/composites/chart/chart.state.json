@@ -3,6 +3,7 @@
     "category": "data",
     "package": "graphics",
     "purposes": ["draw how a total splits across categories", "plot a trend over time", "compare values as bars or a donut", "plot how two measures relate as a scatter", "compare profiles across several measures on a radar", "show intensity across a grid as a heatmap"],
+    "icon": "chart-bar",
     "events": ["press"],
     "tokenGroup": "chart",
     "tokens": {

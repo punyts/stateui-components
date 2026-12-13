@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "standard",
     "purposes": ["type a word to find items by name", "filter a list as you type", "search records with a clear button"],
+    "icon": "search",
     "tokenGroup": "control",
     "tokens": {
         "selected": { "fill": "{color.accent.base}", "on": "{color.accent.on}" },

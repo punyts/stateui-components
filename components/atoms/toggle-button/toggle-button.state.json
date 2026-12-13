@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "standard",
     "purposes": ["turn a setting on and off with one button", "toggle bold or italic in an editor", "mute or unmute sound", "switch a view option such as a grid", "mark an item as a favourite"],
+    "icon": "toggle-left",
     "events": ["change"],
     "commands": ["focus"],
     "shared": { "corners": {}, "tone": { "default": "accent" }, "variant": { "default": "outline" }, "size": { "default": "md" } },

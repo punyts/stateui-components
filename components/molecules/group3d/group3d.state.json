@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["group 3D objects to move them together", "build an assembly of 3D parts", "turn several 3D objects as one", "attach 3D objects to a bone of a character"],
+    "icon": "box-multiple",
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
         "bone": {

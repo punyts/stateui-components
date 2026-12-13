@@ -3,6 +3,7 @@
     "category": "navigation",
     "package": "core",
     "purposes": ["go to another screen from text", "open a record from its name", "jump to a page inside a sentence", "show a clickable text reference"],
+    "icon": "link",
     "events": ["press"],
     "shared": { "tone": { "default": "accent" } },
     "properties": {

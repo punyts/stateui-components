@@ -3,6 +3,7 @@
     "category": "content",
     "package": "extended",
     "purposes": ["lay out one page of a document", "put a running header and footer on a page", "lay a DRAFT watermark behind a page", "wrap text around a figure on a page"],
+    "icon": "file",
     "layout": true,
     "tokens": {
         "paper": "{color.surface.base}",

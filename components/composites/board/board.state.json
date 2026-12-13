@@ -7,6 +7,7 @@
         "move cards between stages by dragging",
         "run a kanban workflow"
     ],
+    "icon": "layout-kanban",
     "tokenGroup": "board",
     "events": [
         "move"

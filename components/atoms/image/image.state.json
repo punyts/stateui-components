@@ -4,6 +4,7 @@
     "shared": { "corners": { "default": "square" } },
     "package": "core",
     "purposes": ["show a picture or photo", "display a product photo", "show a thumbnail with a fixed aspect ratio", "crop a picture to fit a frame", "make a logo or a picture a button"],
+    "icon": "photo",
     "events": ["press"],
     "tokens": { "radius": "{radius.md}", "fill": "{color.surface.sunken}" },
     "properties": {

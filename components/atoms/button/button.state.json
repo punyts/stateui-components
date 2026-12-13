@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "core",
     "purposes": ["submit a form", "start an action", "save or cancel changes", "open a dialog or menu on press", "show a busy state while work runs", "let server logic react to a press"],
+    "icon": "hand-click",
     "events": ["press"],
     "commands": ["focus"],
     "shared": { "corners": {}, "tone": { "default": "accent" }, "variant": { "default": "solid" }, "size": { "default": "md" } },

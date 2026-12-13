@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "core",
     "purposes": ["write a comment or description in a form", "type a chat message to send", "collect feedback on several lines"],
+    "icon": "align-justified",
     "events": ["change", "invalid", "valid", "send"],
     "commands": ["validate", "reset", "focus", "clear", "send"],
     "tokenGroup": "field",

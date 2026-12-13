@@ -7,6 +7,7 @@
         "confirm a tool call before it runs",
         "record whether a proposed action was approved"
     ],
+    "icon": "circle-check",
     "events": [
         "approve",
         "reject"

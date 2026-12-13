@@ -5,6 +5,7 @@
     "shared": { "elevation": { "default": "raised" } },
     "package": "extended",
     "purposes": ["show the next slide of a deck beside the current one", "preview the previous slide in a presenter view", "draw the shown slide of a deck in a layout of its own", "show the start or end of a deck where there is no slide"],
+    "icon": "presentation-analytics",
     "tokens": {
         "empty": "{color.surface.base}",
         "ink": "{color.text.muted}",

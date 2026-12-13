@@ -3,6 +3,7 @@
     "category": "content",
     "package": "graphics",
     "purposes": ["show a QR code for a link", "put a scannable code on a ticket or booking", "let a phone open a page by scanning", "share wifi or contact details as a QR code"],
+    "icon": "qrcode",
     "shared": { "size": { "default": "md" } },
     "tokenGroup": "qrcode",
     "tokens": {

@@ -7,6 +7,7 @@
         "list numbered references with links",
         "show where a reply took its facts from"
     ],
+    "icon": "quote",
     "tokenGroup": "sources",
     "tokens": {
         "gap": "{space.gap.sm}",

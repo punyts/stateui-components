@@ -3,6 +3,7 @@
     "category": "content",
     "package": "core",
     "purposes": ["show a symbol beside text", "draw a pictogram for an action", "mark a state with a glyph", "decorate a heading or list item"],
+    "icon": "icons",
     "shared": { "tone": {}, "size": { "default": "md" } },
     "properties": {
         "name": { "type": "icon", "default": "", "description": "The icon to draw, by its name in the icon set or the app's own icons; empty draws nothing" },

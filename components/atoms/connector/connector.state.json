@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["join two shapes with an arrow that follows them", "draw the edges of a flowchart or graph", "route a line round other shapes at right angles", "label the link between two boxes"],
+    "icon": "route",
     "includes": ["paint", "interaction"],
     "events": ["connect"],
     "properties": {

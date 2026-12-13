@@ -3,6 +3,7 @@
     "category": "layout",
     "package": "standard",
     "purposes": ["hide advanced settings until asked", "expand a section to see more", "collapse optional details", "show a summary while a section is closed"],
+    "icon": "chevron-down",
     "layout": true,
     "events": ["toggle"],
     "commands": ["open", "close", "toggle"],

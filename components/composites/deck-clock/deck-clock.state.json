@@ -4,6 +4,7 @@
     "tokenGroup": "deckclock",
     "package": "extended",
     "purposes": ["time a talk from its start", "pause and reset a presentation timer", "show how long a presenter has spoken"],
+    "icon": "clock",
     "tokens": {
         "time": "{color.text.base}"
     },

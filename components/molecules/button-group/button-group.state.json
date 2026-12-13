@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "core",
     "purposes": ["join related action buttons", "offer a main action with alternatives in a split button", "group save and save as", "show a primary action with a menu of variants"],
+    "icon": "layout-distribute-vertical",
     "events": ["action"],
     "shared": { "tone": { "default": "accent" }, "variant": { "default": "outline", "values": ["solid", "soft", "outline", "ghost"] }, "size": { "default": "md" }, "corners": {} },
     "tokenGroup": "buttongroup",

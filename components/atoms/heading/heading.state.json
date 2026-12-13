@@ -3,6 +3,7 @@
     "category": "content",
     "package": "extended",
     "purposes": ["number the chapters and sections of a document", "write a chapter title in a report", "start a section that a table of contents lists"],
+    "icon": "heading",
     "tokens": {
         "accent": "{color.accent.base}"
     },

@@ -10,6 +10,7 @@
         "show a cart or details without leaving the page",
         "open a side sheet of filters"
     ],
+    "icon": "app-window",
     "shared": { "elevation": { "default": "overlay" }, "density": {}, "corners": {} },
     "events": ["open", "close"],
     "commands": ["open", "close", "toggle"],

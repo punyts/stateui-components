@@ -3,6 +3,7 @@
     "category": "feedback",
     "package": "core",
     "purposes": ["stack notifications in a corner", "queue short messages for the user", "raise a named notice with one command", "confirm briefly that an action went through", "show a message that goes away by itself", "offer undo after an action"],
+    "icon": "bell",
     "tokenGroup": "toastregion",
     "tokens": {
         "gap": "{space.gap.sm}",

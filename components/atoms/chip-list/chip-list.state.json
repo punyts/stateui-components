@@ -9,6 +9,7 @@
         "list chosen tags from data with a way to drop one",
         "show a short set of labels from data in one wrapping row"
     ],
+    "icon": "tags",
     "events": [
         "remove"
     ],

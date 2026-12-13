@@ -3,6 +3,7 @@
     "category": "data",
     "package": "standard",
     "purposes": ["show a big headline figure with a label", "show a balance or total with its change", "show a key metric with a trend", "display a money amount on a dashboard"],
+    "icon": "chart-arrows-vertical",
     "shared": { "tone": {}, "size": { "default": "md" } },
     "properties": {
         "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },

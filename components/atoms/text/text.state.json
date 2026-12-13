@@ -3,6 +3,7 @@
     "category": "content",
     "package": "core",
     "purposes": ["show a heading or title", "write a paragraph of text", "show a caption or hint", "cut long text with an ellipsis", "fill named values into a translated text", "choose the plural form of a text by a count"],
+    "icon": "letter-case",
     "shared": { "tone": {}, "textRole": { "default": "body" } },
     "tokenGroup": "caps",
     "tokens": { "tracking": "calc({text.caption.size} * 0.05)" },

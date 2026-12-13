@@ -3,6 +3,7 @@
     "category": "layout",
     "package": "standard",
     "purposes": ["answer frequently asked questions", "stack collapsible sections", "group settings into folding sections"],
+    "icon": "layout-rows",
     "shared": { "density": {} },
     "childComponents": ["disclosure"],
     "events": ["change"],

@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "standard",
     "purposes": ["choose several options as chips", "tag a record with many labels", "pick a few people or categories", "enter free tags as removable chips"],
+    "icon": "list-check",
     "events": ["change", "invalid", "valid", "query"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",

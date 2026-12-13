@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["draw a diagram from shapes", "show a seat map or floor plan", "draw custom graphics and icons in the page", "place pressable shapes on a picture"],
+    "icon": "brush",
     "events": ["connect"],
     "commands": ["arrange"],
     "commandNeeds": { "arrange": "value" },

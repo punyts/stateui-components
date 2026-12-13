@@ -3,6 +3,7 @@
     "category": "graphics",
     "package": "graphics",
     "purposes": ["group shapes to move them together", "clip shapes to an outline", "build a reusable symbol from shapes", "arrange shapes as a diagram from their connectors"],
+    "icon": "triangle-square-circle",
     "includes": ["paint", "transform", "interaction", "motion"],
     "childComponents": ["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "drawText", "drawImage", "drawGroup", "drawRepeat", "connector"],
     "properties": {

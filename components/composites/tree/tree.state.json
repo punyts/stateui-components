@@ -3,6 +3,7 @@
     "category": "data",
     "package": "extended",
     "purposes": ["browse folders and nested items", "expand and collapse a hierarchy", "show an outline indented by level"],
+    "icon": "list-tree",
     "events": ["select", "activate", "expand"],
     "commands": ["expand", "collapse", "expandAll", "collapseAll"],
     "commandNeeds": { "expand": "value", "collapse": "value" },

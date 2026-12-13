@@ -441,6 +441,17 @@ describe('component tokens and icon defaults', () => {
         expect(groups.size).toBeGreaterThan(5);
     });
 
+    it('should give every component an icon of the icon set that stands for it', () => {
+        // Arrange
+        const offenders: string[] = [];
+
+        // Act
+        for (const entry of catalog.components) if (entry.icon === undefined || !iconNames.has(entry.icon)) offenders.push(`${entry.name} = ${String(entry.icon)}`);
+
+        // Assert
+        expect(offenders).toEqual([]);
+    });
+
     it('should default every icon property to a core icon or to empty', () => {
         // Arrange
         const core = new Set(CORE_ICON_NAMES);

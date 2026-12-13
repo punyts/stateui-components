@@ -3,6 +3,7 @@
     "category": "feedback",
     "package": "core",
     "purposes": ["show a count next to a link or icon", "show the number of items in a cart", "mark a status with a small pill", "flag new or unread items", "tag a record with a short label"],
+    "icon": "badge",
     "tokens": {
         "edge": "{color.border.base}",
         "padding": { "block": "calc({space.inset.sm} * 0)", "inline": "{space.inset.sm}" }

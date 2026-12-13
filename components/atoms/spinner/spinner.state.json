@@ -3,6 +3,7 @@
     "category": "feedback",
     "package": "core",
     "purposes": ["show that work is in progress", "show a loading indicator", "wait for a server reply", "show that a reply is being typed"],
+    "icon": "loader-2",
     "shared": { "tone": {}, "size": { "default": "md" } },
     "properties": {
         "_label": { "type": "string", "kind": "content", "default": "Loading" },

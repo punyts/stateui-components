@@ -3,6 +3,7 @@
     "category": "data",
     "package": "standard",
     "purposes": ["show products for sale as a grid of cards", "browse a gallery of items with pictures", "scroll a large catalogue of tiles"],
+    "icon": "layout-cards",
     "commands": ["scrollTo", "scrollToEnd"],
     "commandNeeds": { "scrollTo": "value" },
     "tokenGroup": "recordgrid",

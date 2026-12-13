@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "core",
     "purposes": ["collect and check details before going on", "submit several fields together", "validate input and show errors", "reset or save a group of fields"],
+    "icon": "forms",
     "shared": { "density": {} },
     "layout": true,
     "events": ["invalid", "changed", "submitted"],

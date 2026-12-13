@@ -4,6 +4,7 @@
     "shared": { "tone": {}, "size": {} },
     "package": "core",
     "purposes": ["list an action in a menu with its shortcut", "show one entry of a side navigation", "describe a choice in a dropdown list"],
+    "icon": "point",
     "events": ["press"],
     "tokenGroup": "menuitem",
     "tokens": {

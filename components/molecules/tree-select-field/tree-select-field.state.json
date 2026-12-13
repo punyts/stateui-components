@@ -3,6 +3,7 @@
     "category": "forms",
     "package": "extended",
     "purposes": ["pick a category from a nested list", "choose a folder or department in a hierarchy", "select a region within a country", "pick one item from an outline of groups"],
+    "icon": "binary-tree",
     "events": ["change", "invalid", "valid", "expand"],
     "commands": ["validate", "reset", "focus", "clear", "open", "close"],
     "tokenGroup": "field",

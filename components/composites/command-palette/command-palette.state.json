@@ -3,6 +3,7 @@
     "category": "overlays",
     "package": "extended",
     "purposes": ["run an action by typing its name", "search the actions of an app", "jump to a page or setting by name", "offer keyboard users every command in one place", "show commands with their shortcuts"],
+    "icon": "command",
     "shared": { "elevation": { "default": "overlay" }, "density": {} },
     "events": ["run", "open", "close"],
     "commands": ["open", "close", "toggle"],
