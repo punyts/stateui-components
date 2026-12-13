@@ -251,10 +251,10 @@ export default function controller({ element, store, basePath }: ControllerConte
     const sizeTracks = (override?: { column?: number; row?: number; size: number }): void => {
         const container = root();
         if (container === null || built === undefined) return;
-        const tracks: string[] = built.headers ? ['var(--ui-sheet-index-width)'] : [];
+        const tracks: string[] = built.headers ? ['var(--sheet-index-width)'] : [];
         for (let column = 0; column < built.columns; column++) {
             const width = override?.column === column ? override.size : Number(entryOf('columns', columnName(column))['width']);
-            tracks.push(Number.isFinite(width) && width > 0 ? `${clamp(width, MIN_WIDTH, MAX_WIDTH)}px` : 'var(--ui-sheet-column-width)');
+            tracks.push(Number.isFinite(width) && width > 0 ? `${clamp(width, MIN_WIDTH, MAX_WIDTH)}px` : 'var(--sheet-column-width)');
         }
         container.style.setProperty('--sheet-columns', tracks.join(' '));
         rowElements.forEach((line, row) => {

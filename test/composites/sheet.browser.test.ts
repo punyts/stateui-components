@@ -228,4 +228,18 @@ describe('sheet in Chromium', () => {
         expect(mounted.store.get('$.app.columnCount')).toBe(52);
         expect(mounted.store.get('$.app.cells.B1.input')).toBe('1200');
     });
+    it('should lay out every row as a grid of its columns, wider where a column has a width', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', { columnCount: 3, rowCount: 2, columns: { A: { width: 140 } } });
+        await settle();
+
+        // Act
+        const head = grid(mounted.element).firstElementChild as HTMLElement;
+        const tracks = getComputedStyle(head).gridTemplateColumns.split(' ');
+
+        // Assert
+        expect(tracks).toHaveLength(4);
+        expect(tracks[1]).toBe('140px');
+        expect(parseFloat(tracks[2] as string)).toBeGreaterThan(0);
+    });
 });

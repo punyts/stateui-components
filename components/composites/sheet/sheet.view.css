@@ -19,6 +19,9 @@
     user-select: none;
     -webkit-user-select: none;
     scroll-padding-block-start: var(--ui-sheet-row-height);
+    /* the tracks the controller writes into --sheet-columns read these, so the tokens keep their defaults */
+    --sheet-index-width: var(--ui-sheet-index-width);
+    --sheet-column-width: var(--ui-sheet-column-width);
 }
 
 .sheet[data-headers] {
