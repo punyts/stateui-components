@@ -33,7 +33,8 @@ const hasInteractive = (shapes: readonly ShapeTree[]): boolean =>
 /**
  * The drawing (G1.5 of the graphics epic 1). The view holds the host (`role="img"`, labelled by `_title` and described
  * by `_description` when there is one) and a surface marked with `data-renderer`. The controller reads the shape nodes
- * of `children` into the plain shape tree (`readShapeTree`, links followed through the store) and hands it to the
+ * of `children` into the plain shape tree (`readShapeTree`: the map as the store holds it, `peek`, with only its aliases read
+ * through the store) and hands it to the
  * renderer `renderer` names (`createDrawingRenderer`; the SVG renderer is `stateui-2d/src/drawing/svgRenderer.ts`), again
  * on every change at or below `children`, `paints`, `viewBox`, `fit` or `colors`, at most once per microtask. A node that is not a
  * 2D shape, a shape the renderer cannot draw and a colour that resolves to no paint are reported once each
@@ -294,10 +295,12 @@ export default function controller({ element, store, basePath }: ControllerConte
         // With no renderer the drawing is ready after the next frame; a renderer says itself (one frame for all canvases)
         let shown: Promise<void> | undefined;
         if (renderer !== undefined) {
-            const { shapes, unknown } = readShapeTree(store.get<JsonValue | undefined>(childrenPath), childrenPath, {
-                read: (path) => store.get<JsonValue | undefined>(path) ?? undefined,
-                properties: shapeProperties
-            });
+            // The map as the store holds it, with its aliases read through the store, unless the map itself lies under a link
+            const stored = store.resolve(childrenPath) === childrenPath;
+            const read = (path: string): JsonValue | undefined => store.get<JsonValue | undefined>(path) ?? undefined;
+            const { shapes, unknown } = stored
+                ? readShapeTree(store.peek<JsonValue | undefined>(childrenPath), childrenPath, { read, properties: shapeProperties, aliases: store.aliases(childrenPath) })
+                : readShapeTree(store.get<JsonValue | undefined>(childrenPath), childrenPath, { read, properties: shapeProperties });
             for (const node of unknown) {
                 const key = `${node.path}\u0000${node.component}`;
                 if (reported.has(key)) continue;
