@@ -233,6 +233,24 @@ export function highlightsOf(
 }
 
 /**
+ * A range moved by lines inserted (`count` > 0) or deleted (< 0) at `at` along an axis: null when every line of it was
+ * deleted, undefined when the text is not a range; a range that ends before a deleted block, or starts in it, keeps
+ * what is left
+ */
+export function shiftRange(text: string, axis: 'rows' | 'columns', at: number, count: number, columns: number, rows: number): string | null | undefined {
+    const range = parseRange(text, columns, rows);
+    if (range === undefined) return undefined;
+    const move = (index: number): number => (index < at ? index : count > 0 ? index + count : Math.max(at, index + count));
+    const area = areaOf(range.from, range.to);
+    const [first, last] = axis === 'rows' ? [area.top, area.bottom] : [area.left, area.right];
+    if (count < 0 && first >= at && last < at - count) return null;
+    const from = count < 0 && first >= at && first < at - count ? at : move(first);
+    const to = count < 0 && last >= at && last < at - count ? at - 1 : move(last);
+    const moved: Area = axis === 'rows' ? { ...area, top: from, bottom: Math.max(from, to) } : { ...area, left: from, right: Math.max(from, to) };
+    return rangeText(range.kind, moved);
+}
+
+/**
  * A sheet's formats after rows or columns are inserted (a positive `count`) or deleted at `at`: each range moves or
  * shrinks with them, and a format whose whole range is deleted goes; a formula format's formula moves too
  */
@@ -245,7 +263,6 @@ export function shiftFormats(
     rows: number
 ): Record<string, unknown> {
     const next: Record<string, unknown> = {};
-    const move = (index: number): number => (index < at ? index : count > 0 ? index + count : Math.max(at, index + count));
     for (const [key, value] of Object.entries(formats)) {
         const format = formatOf(value);
         const range = format === undefined ? undefined : parseRange(format.range, columns, rows);
@@ -253,14 +270,9 @@ export function shiftFormats(
             next[key] = value;
             continue;
         }
-        const area = areaOf(range.from, range.to);
-        const [first, last] = axis === 'rows' ? [area.top, area.bottom] : [area.left, area.right];
-        if (count < 0 && first >= at && last < at - count) continue;
-        // a range that ends before a deleted block, or starts in it, keeps what is left
-        const from = count < 0 && first >= at && first < at - count ? at : move(first);
-        const to = count < 0 && last >= at && last < at - count ? at - 1 : move(last);
-        const moved: Area = axis === 'rows' ? { ...area, top: from, bottom: Math.max(from, to) } : { ...area, left: from, right: Math.max(from, to) };
-        const kept: Record<string, unknown> = { ...(value as Record<string, unknown>), range: rangeText(range.kind, moved) };
+        const shifted = shiftRange(format.range, axis, at, count, columns, rows);
+        if (shifted === null) continue;
+        const kept: Record<string, unknown> = { ...(value as Record<string, unknown>), range: shifted ?? format.range };
         if (format.kind === 'formula') kept['formula'] = shiftFormula(format.formula as string, axis, at, count);
         next[key] = kept;
     }

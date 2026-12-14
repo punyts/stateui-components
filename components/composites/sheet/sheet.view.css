@@ -288,6 +288,7 @@
 .cell[data-border-left=thick]::before { border-inline-start-width: var(--ui-border-width-thick); }
 
 .cell[data-error] { color: var(--ui-sheet-error); }
+.cell[data-locked]:not([data-fill]) { background-color: var(--ui-sheet-locked); }
 
 .cell[data-selected] {
     background-image: linear-gradient(var(--ui-sheet-selection-fill), var(--ui-sheet-selection-fill));

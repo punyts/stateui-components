@@ -4,7 +4,8 @@ import { MAX_COLUMNS, MAX_ROWS, addressOf, areaOf, columnName, parseAddress, par
 import type { Area, Cell, SelectionKind } from '../shared/sheet/address.js';
 import { computeWorkbook, matcher } from '../shared/sheet/calc.js';
 import type { CellValue, Computed, SheetCell, WorkbookPage } from '../shared/sheet/calc.js';
-import { VALUE_TESTS, formatOf, formulaChecks, highlightsOf, shiftFormats } from '../shared/sheet/conditional.js';
+import { ACCESS_PATH, mayWrite } from '../shared/access.js';
+import { VALUE_TESTS, formatOf, formulaChecks, highlightsOf, shiftFormats, shiftRange } from '../shared/sheet/conditional.js';
 import type { Highlight } from '../shared/sheet/conditional.js';
 import { parseCsv, writeCsv } from '../shared/sheet/csv.js';
 import { displayOf } from '../shared/sheet/display.js';
@@ -29,7 +30,7 @@ interface CommandHost {
 }
 
 /** The runtime properties other nodes link to by node reference (`#sheet.input`) */
-const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows', 'wholeRows', 'wholeColumns', 'sheetTabs', 'sheetName', 'sheetCount', 'shownSheet', 'singleSheet', 'rangeRecords', 'rangeSeries', 'rangeX'] as const;
+const EXPOSED = ['canEdit', 'viewOnly', 'locked', 'active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows', 'wholeRows', 'wholeColumns', 'sheetTabs', 'sheetName', 'sheetCount', 'shownSheet', 'singleSheet', 'rangeRecords', 'rangeSeries', 'rangeX'] as const;
 /** The start of a sheet's key (`s1`), so no sheet key is integer-like */
 const SHEET_KEY_PREFIX = 's';
 /** The most rows and columns that may be frozen */
@@ -201,7 +202,47 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     const columnCount = (): number => clamp(Math.trunc(Number(page('columnCount')) || 12), 1, MAX_COLUMNS);
     const rowCount = (): number => rowsAt(activeKey());
-    const editable = (): boolean => read('editable') !== false;
+    /** True when the person may write the path, links followed (`$.runtime.access`; the authority still checks) */
+    const writable = (path: string): boolean => mayWrite(store.get<unknown>(ACCESS_PATH), store.resolve(path));
+    /** The person may write the workbook, whether or not this sheet takes edits (a viewer's Edit link) */
+    const mayEditBook = (): boolean => writable(`${basePath}.sheets`);
+    /** The sheet takes edits: its `editable` is not false and the person may write its workbook */
+    const editable = (): boolean => read('editable') !== false && mayEditBook();
+    /** The shown sheet's protected ranges by key: `{ range }` each */
+    const protections = (): Record<string, unknown> => (isEntry(page('protectedRanges')) ? (plain(page('protectedRanges')) as Record<string, unknown>) : {});
+    /** The person may protect and unprotect ranges of the shown sheet; a protected cell takes no edit even from them until unprotected */
+    const mayProtect = (): boolean => editable() && writable(`${pagePath()}.protectedRanges`);
+    const protectedAreas = (): Area[] =>
+        Object.values(protections()).flatMap((entry) => {
+            const range = isEntry(entry) ? parseRange(inputText(entry['range']), columnCount(), rowCount()) : undefined;
+            return range === undefined ? [] : [areaOf(range.from, range.to)];
+        });
+    const overlaps = (a: Area, b: Area): boolean => a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;
+    /**
+     * True when the cell at an address of the shown sheet takes no edit: the sheet takes none, a protected range holds it,
+     * or on a sourced page the person may not write the record field it shows
+     */
+    const locker = (): ((address: string) => boolean) => {
+        if (!editable()) return () => true;
+        const areas = protectedAreas();
+        const source = sourceAt();
+        const keys = source === undefined ? [] : overlayFor(activeKey()).keys;
+        const fresh = source === undefined ? '' : freeRecordKey(recordsOf(source) ?? {});
+        return (address) => {
+            const place = parseAddress(address);
+            if (place === undefined) return false;
+            const box = { left: place.column, right: place.column, top: place.row, bottom: place.row };
+            if (areas.some((over) => overlaps(over, box))) return true;
+            if (source === undefined) return false;
+            const spot = sourcedPlace(source, keys, place.column, place.row);
+            if (spot === undefined || spot.kind === 'header') return false;
+            const base = `${basePath}.sources.${source.records}`;
+            return !writable(spot.kind === 'field' ? `${base}.${spot.key}.${spot.field}` : `${base}.${fresh}.${spot.field}`);
+        };
+    };
+    const lockedAt = (address: string): boolean => locker()(address);
+    /** True when any cell of the area is in a protected range */
+    const protectedIn = (box: Area): boolean => protectedAreas().some((over) => overlaps(over, box));
     const cells = (): Record<string, Entry> => (isEntry(page('cells')) ? (page('cells') as Record<string, Entry>) : {});
     /** The shown sheet's conditional formats by key, in priority order */
     const formats = (): Record<string, unknown> => (isEntry(page('conditionalFormats')) ? (plain(page('conditionalFormats')) as Record<string, unknown>) : {});
@@ -428,7 +469,7 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     /** Writes a cell's input; an empty input on a cell with no style removes the cell */
     const writeInput = (address: string, input: string): void => {
-        if (!editable()) return;
+        if (lockedAt(address)) return;
         const source = sourceAt();
         const place = source === undefined ? undefined : parseAddress(address);
         const spot = source === undefined || place === undefined ? undefined : sourcedPlace(source, overlayFor(activeKey()).keys, place.column, place.row);
@@ -673,6 +714,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (built === undefined) return;
         const where = locale();
         const currency = inputText(read('currency')) || 'USD';
+        // a sheet that takes no edit at all is not marked cell by cell
+        const lockOf = editable() ? locker() : (): boolean => false;
         for (let row = 0; row < built.rows; row++) {
             for (let column = 0; column < built.columns; column++) {
                 const place = { column, row };
@@ -683,7 +726,8 @@ export default function controller({ element, store, basePath }: ControllerConte
                 const error = computed.errors.has(address);
                 const shown = error ? String(value) : displayOf(value, style, where, currency);
                 const looks = highlight === undefined ? '' : JSON.stringify([highlight.scale, highlight.bar]);
-                const signature = `${shown}\u0000${JSON.stringify(style)}\u0000${error ? 1 : 0}\u0000${typeof value}\u0000${looks}`;
+                const locked = lockOf(address);
+                const signature = `${shown}\u0000${JSON.stringify(style)}\u0000${error ? 1 : 0}\u0000${typeof value}\u0000${looks}\u0000${locked ? 1 : 0}`;
                 const rowPainted = painted[row] as string[];
                 if (rowPainted[column] === signature) continue;
                 const cell = (cellElements[row] as HTMLElement[])[column] as HTMLElement;
@@ -706,6 +750,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                 set('borderBottom', style.borderBottom);
                 set('borderLeft', style.borderLeft);
                 cell.toggleAttribute('data-error', error);
+                cell.toggleAttribute('data-locked', locked);
                 // a colour scale's tint and a data bar's length are custom properties the theme's tones are mixed by
                 set('scaleFrom', highlight?.scale?.from);
                 set('scaleTo', highlight?.scale?.to);
@@ -768,6 +813,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     const publishActive = (): void => {
         const box = area();
         write('active', activeAddress());
+        write('canEdit', mayEditBook());
+        write('viewOnly', !mayEditBook());
+        write('locked', lockedAt(activeAddress()));
         write('range', rangeText(kind, box));
         write('selection', {
             kind,
@@ -1092,6 +1140,7 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     /** Writes an entry's style; an entry left empty is removed */
     function setStyle(path: string, entry: Entry, style: Entry): void {
+        if (lockedAt(path.slice(path.lastIndexOf('.') + 1))) return;
         const empty = Object.keys(style).length === 0;
         if (empty && !isEntry(entry['style'])) return;
         checkpoint();
@@ -1212,6 +1261,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         const countName = axis === 'rows' ? 'rowCount' : 'columnCount';
         const size = axis === 'rows' ? rowCount() : columnCount();
         if (!insert && count >= size) return;
+        // protected cells are not deleted with their lines
+        if (!insert && protectedIn(axis === 'rows' ? { left: 0, right: MAX_COLUMNS, top: box.top, bottom: box.bottom } : { left: box.left, right: box.right, top: 0, bottom: MAX_ROWS })) return;
         // a full sheet takes no more: inserting would push cells past its last row or column
         if (insert && size + count > limit) return;
         const source = sourceAt();
@@ -1246,6 +1297,16 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (Object.keys(formats()).length > 0) {
             store.set(`${pagePath()}.conditionalFormats`, shiftFormats(formats(), axis, at, count, columnCount(), rowCount()));
         }
+        const ranges = protections();
+        if (Object.keys(ranges).length > 0) {
+            const moved: Record<string, unknown> = {};
+            for (const [key, entry] of Object.entries(ranges)) {
+                const shifted = isEntry(entry) ? shiftRange(inputText(entry['range']), axis, at, count, columnCount(), rowCount()) : undefined;
+                if (shifted !== null) moved[key] = shifted === undefined ? entry : { ...(entry as Entry), range: shifted };
+            }
+            store.delete(`${pagePath()}.protectedRanges`);
+            store.set(`${pagePath()}.protectedRanges`, moved);
+        }
         if (count > 0) store.set(`${pagePath()}.${countName}`, grown);
     };
     /**
@@ -1274,6 +1335,36 @@ export default function controller({ element, store, basePath }: ControllerConte
         reconcile(activeKey());
         queueRefresh();
         return true;
+    };
+
+    // ---- protected ranges: cells nobody edits until the range is unprotected, by whoever may change the ranges
+    /** Protects the selection */
+    const protect = (): void => {
+        if (!mayProtect()) return;
+        closeEditor(true);
+        enterDirty();
+        const existing = protections();
+        let number = 1;
+        while (`p${number}` in existing) number += 1;
+        checkpoint();
+        store.set(`${pagePath()}.protectedRanges`, { ...existing, [`p${number}`]: { range: rangeText(kind, area()) } });
+        queueRefresh();
+    };
+    /** Unprotects the protected ranges over any of the selection, or with `all` every one of the shown sheet */
+    const unprotect = (value: unknown): void => {
+        if (!mayProtect()) return;
+        const box = area();
+        const existing = protections();
+        const kept: Record<string, unknown> = {};
+        for (const [key, entry] of Object.entries(existing)) {
+            const range = isEntry(entry) ? parseRange(inputText(entry['range']), columnCount(), rowCount()) : undefined;
+            if (value !== 'all' && !(range !== undefined && overlaps(areaOf(range.from, range.to), box))) kept[key] = entry;
+        }
+        if (Object.keys(kept).length === Object.keys(existing).length) return;
+        checkpoint();
+        store.delete(`${pagePath()}.protectedRanges`);
+        store.set(`${pagePath()}.protectedRanges`, kept);
+        queueRefresh();
     };
 
     // ---- conditional formats: each over a range, the newest first, so it wins where formats overlap
@@ -1611,6 +1702,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         enterDirty();
         const options = isEntry(value) ? value : { descending: value === 'descending' };
         const { box, found } = tableArea();
+        if (protectedIn(box)) return;
         const named = typeof options['column'] === 'string' ? parseAddress(`${options['column']}1`)?.column : undefined;
         const column = named !== undefined && named >= box.left && named <= box.right ? named : anchor.column;
         const filter = filterOf();
@@ -2287,6 +2379,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         queueRefresh();
     };
     store.on([`${basePath}.sources`, `${basePath}.sources.$all`], onSources);
+    /** What the person may write changed: the sheet may take edits now, or no more */
+    store.on([ACCESS_PATH, `${ACCESS_PATH}.$all`], queueRefresh);
     for (const key of Object.keys(sheets())) reconcile(key);
     store.on(shape, queueRefresh);
     store.on([`${basePath}.sheetName`], onSheetName);
@@ -2305,6 +2399,8 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     host.commands = {
         highlight: (value) => highlight(value),
+        protect,
+        unprotect: (value) => unprotect(value),
         clearHighlights: (value) => clearHighlights(value),
         enter: () => {
             if (editor !== undefined && editor.parentElement !== null) closeEditor(true);
@@ -2374,6 +2470,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             disposed = true;
             store.off(content, onSheets);
             store.off(shape, queueRefresh);
+            store.off([ACCESS_PATH, `${ACCESS_PATH}.$all`], queueRefresh);
+            store.off([`${basePath}.sources`, `${basePath}.sources.$all`], onSources);
             store.off([`${basePath}.sheetName`], onSheetName);
             store.off([`${basePath}.shownSheet`], onShownSheet);
             store.off([`${basePath}.input`], onInput);

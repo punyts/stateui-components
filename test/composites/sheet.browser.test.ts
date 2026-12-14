@@ -880,6 +880,63 @@ describe('sheet in Chromium', () => {
         expect(restored).toEqual({ o2: { customer: 'Bo', amount: 20 }, first: ['Bo', 40] });
     });
 
+    it('should follow what the person may write: lock fields they may not write, protect ranges, and take no edit without the workbook', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', {
+            '<-sheets': '$.data.workbooks.book.sheets',
+            sources: { '<-orders': '$.data.orders' }
+        }, {
+            data: {
+                workbooks: { book: { sheets: { s1: { name: 'Orders', columnCount: 4, rowCount: 8, source: { records: 'orders', columns: { A: 'customer', B: 'amount' } }, cells: { D1: { input: 'note' } } } } } },
+                orders: { o1: { customer: 'Ann', amount: 10 } }
+            }
+        });
+        mounted.store.set('$.runtime.access', { write: ['$.data.workbooks.book', '$.data.orders.*.customer'] });
+        await settle();
+        const commands = commandsOf(mounted.element);
+        const type = (address: string, input: string): void => {
+            commands['select']!(address);
+            mounted.store.set('$.app.input', input);
+            commands['enter']!();
+        };
+
+        // Act
+        type('A2', 'Bea');
+        type('B2', '99');
+        await settle();
+        const fields = { customer: mounted.store.get('$.data.orders.o1.customer'), amount: mounted.store.get('$.data.orders.o1.amount'), canEdit: mounted.store.get('$.app.canEdit') };
+        commands['select']!('B2');
+        await settle();
+        const marked = { locked: mounted.store.get('$.app.locked'), amount: cellAt(mounted.element, 1, 1).hasAttribute('data-locked'), customer: cellAt(mounted.element, 0, 1).hasAttribute('data-locked') };
+        commands['select']!('D1:D2');
+        commands['protect']!();
+        type('D1', 'changed');
+        await settle();
+        const protectedNote = { input: mounted.store.get('$.data.workbooks.book.sheets.s1.cells.D1.input'), ranges: json(mounted.store.get('$.data.workbooks.book.sheets.s1.protectedRanges')) };
+        commands['select']!('1:1');
+        commands['insertRows']!();
+        await settle();
+        const moved = json(mounted.store.get('$.data.workbooks.book.sheets.s1.protectedRanges'));
+        commands['select']!('E3');
+        commands['unprotect']!('all');
+        type('D2', 'free');
+        await settle();
+        const unprotected = mounted.store.get('$.data.workbooks.book.sheets.s1.cells.D2.input');
+        mounted.store.set('$.runtime.access', { write: [] });
+        await settle();
+        type('D3', 'refused');
+        await settle();
+        const reader = { canEdit: mounted.store.get('$.app.canEdit'), input: mounted.store.get('$.data.workbooks.book.sheets.s1.cells.D3'), readonly: grid(mounted.element).getAttribute('aria-readonly') };
+
+        // Assert
+        expect(fields).toEqual({ customer: 'Bea', amount: 10, canEdit: true });
+        expect(marked).toEqual({ locked: true, amount: true, customer: false });
+        expect(protectedNote).toEqual({ input: 'note', ranges: { p1: { range: 'D1:D2' } } });
+        expect(moved).toEqual({ p1: { range: 'D2:D3' } });
+        expect(unprotected).toBe('free');
+        expect(reader).toEqual({ canEdit: false, input: undefined, readonly: 'true' });
+    });
+
     it('should add, show, rename and delete sheets, read another sheet in a formula, rewrite references on a rename and undo a new sheet', async () => {
         // Arrange
         const mounted = mountComponent('sheet', book(budget));

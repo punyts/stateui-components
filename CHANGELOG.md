@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **A sheet follows what the person may write, and protects ranges.** The sheet checks its linked workbook and
+  record fields against `$.runtime.access` (`src/shared/access.ts`): it takes edits only when the person may write the
+  workbook, exposes `canEdit`, `viewOnly` and `locked`, and locks (and marks) cells of record fields they may not
+  write. A page's `protectedRanges` (`{ p1: { range } }`) take no input or style, keep their lines from deletion and
+  refuse a sort; they move with inserted and deleted lines (`shiftRange`, shared with conditional formats). The
+  commands `protect` and `unprotect` need the right to write the ranges. The sheet now stops listening to its
+  sources when disposed. Covered by `src/shared/access.test.ts`, `src/shared/sheet/sheet.test.ts` and
+  `test/composites/sheet.browser.test.ts` ("should follow what the person may write …").
 - **A sheet page can show a dataset's records.** `sources` links datasets, and a page's `source` maps columns to fields:
   a record per row, edits written to the record, a new record from the row below, rows inserted or deleted as records,
   undo of record writes. `recordKeys` keeps each row with its record as records come and go, moving formulas,

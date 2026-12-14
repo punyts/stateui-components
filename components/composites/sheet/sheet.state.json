@@ -5,7 +5,7 @@
     "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "highlight cells by a rule, colour scale or data bar", "sort and filter rows of a sheet", "import a CSV file and export a workbook", "keep several sheets of a workbook in tabs"],
     "icon": "table-spark",
     "events": ["change", "exported", "imported"],
-    "commands": ["enter", "cancel", "select", "format", "clearFormat", "border", "rowHeight", "columnWidth", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus", "addSheet", "deleteSheet", "renameSheet", "showSheet", "highlight", "clearHighlights"],
+    "commands": ["enter", "cancel", "select", "format", "clearFormat", "border", "rowHeight", "columnWidth", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus", "addSheet", "deleteSheet", "renameSheet", "showSheet", "highlight", "clearHighlights", "protect", "unprotect"],
     "commandNeeds": { "select": "value", "format": "value", "fill": "value", "border": "value", "rowHeight": "value", "columnWidth": "value", "renameSheet": "value", "showSheet": "value", "highlight": "value" },
     "tokenGroup": "sheet",
     "tokens": {
@@ -14,6 +14,7 @@
         "selection": { "fill": "{color.accent.soft}", "edge": "{color.accent.base}", "color": "{color.accent.base}", "on": "{color.accent.on}" },
         "tone": { "accent": "{color.accent.base}", "danger": "{color.danger.base}", "success": "{color.success.base}", "warning": "{color.warning.base}", "info": "{color.info.base}" },
         "error": "{color.danger.base}",
+        "locked": "{color.surface.sunken}",
         "cell": { "padding": "{space.inset.sm}" },
         "column": { "width": "calc({size.control.md} * 3)" },
         "row": { "height": "{size.control.sm}" },
@@ -39,6 +40,7 @@
                 "filter": { "type": "object", "default": {}, "description": "The filter as { range: A1:G20, criteria: { B: '>600' } }: rows below the range's first row whose value fails a column's criterion are hidden" },
                 "source": { "type": "object", "default": {}, "description": "Rows over a dataset: { records: a name in sources, columns: { A: field }, header, labels }; each record a row, edits write its fields" },
                 "recordKeys": { "type": "array", "default": [], "description": "Set by the sheet on a sourced page: the record shown on each row, so a row stays with its record as others come and go" },
+                "protectedRanges": { "type": "object", "default": {}, "description": "Ranges by key (p1, p2) as { range }: their cells take no edit until unprotected, by whoever may write this map" },
                 "conditionalFormats": { "type": "object", "default": {}, "description": "Conditional formats by key (f1, f2), first wins: { range, kind: compare (test, value, to, style), formula (formula, style), scale (colors) or bar (color) }" }
             },
             "description": "The workbook: its sheets by key (s1, s2) in tab order, each a page { name, cells, columns, rows, counts, frozen panes, filter }; link it to a workbook record to share it"
@@ -48,6 +50,9 @@
         "gridlines": { "type": "boolean", "default": true, "reflect": true, "description": "Whether lines are drawn between the cells" },
         "headers": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the column letters and row numbers are shown" },
         "currency": { "type": "string", "default": "USD", "validators": { "pattern": "^[A-Z]{3}$" }, "description": "The ISO currency code the currency format shows" },
+        "canEdit": { "type": "boolean", "default": true, "runtime": true, "exposed": true, "description": "Set by the component: true when the person may write the workbook ($.runtime.access), even where editable is false" },
+        "viewOnly": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when the person may not write the workbook, to hide an Edit link (<-hidden)" },
+        "locked": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true when the active cell takes no edit: read-only, protected, or a record field the person may not write" },
         "active": { "type": "string", "default": "A1", "runtime": true, "exposed": true, "description": "Set by the component: the address of the active cell" },
         "range": { "type": "string", "default": "A1", "runtime": true, "exposed": true, "description": "Set by the component: the selection as B3, A1:C4, B:D (columns) or 2:5 (rows)" },
         "selection": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: the selection as { kind: cells, rows, columns or all, from, to }" },

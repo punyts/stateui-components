@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { borderWrites } from './border.js';
 import { columnIndex, columnName, parseRange, rangeText } from './address.js';
 import { computeSheet, computeWorkbook, literalOf } from './calc.js';
-import { formulaChecks, highlightsOf, shiftFormats } from './conditional.js';
+import { formulaChecks, highlightsOf, shiftFormats, shiftRange } from './conditional.js';
 import { parseCsv, writeCsv } from './csv.js';
 import { freeRecordKey, keyChanges, shiftSourceColumns, shownKeys, sourceOf, sourcedInputs, sourcedPlace, valueOfInput } from './source.js';
 import { displayOf } from './display.js';
@@ -745,5 +745,18 @@ describe('sheet pages over a dataset', () => {
         // Assert
         expect(grown).toBe('=SUM(B2:B4) + B3 + B5');
         expect(plainInsert).toBe('=SUM(B2:B3) + B3 + B5');
+    });
+});
+
+describe('sheet ranges moved by lines', () => {
+    it('should move, grow, shrink and drop a range as lines are inserted and deleted', () => {
+        // Arrange
+        const shift = (text: string, axis: 'rows' | 'columns', at: number, count: number) => shiftRange(text, axis, at, count, 26, 100);
+
+        // Act
+        const moved = [shift('B3:C5', 'rows', 0, 2), shift('B3:C5', 'rows', 3, 1), shift('B3:C5', 'columns', 2, -1), shift('B3:C5', 'rows', 2, -3), shift('2:4', 'rows', 0, -1), shift('x', 'rows', 0, 1)];
+
+        // Assert
+        expect(moved).toEqual(['B5:C7', 'B3:C6', 'B3:B5', null, '1:3', undefined]);
     });
 });
