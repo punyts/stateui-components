@@ -371,19 +371,22 @@ describe('sheet in Chromium', () => {
         shifted('C', 'KeyC');
         shifted('F', 'KeyF');
         shifted('F', 'KeyF');
+        shifted('G', 'KeyG');
         shifted('!', 'Digit1');
         shifted('4', 'Digit4');
         await settle();
-        const sized = [mounted.store.get('$.app.rows.r2.height'), mounted.store.get('$.app.columns.C.width')];
+        const sized = [mounted.store.get('$.app.rows.r2.height'), mounted.store.get('$.app.columns.C.width'), mounted.store.get('$.app.cells.C3.style.size')];
         shifted('0', 'Digit0');
         shifted('ArrowDown', 'ArrowDown');
+        shifted('S', 'KeyS');
         await settle();
 
         // Assert
         expect(json(mounted.store.get('$.app.cells.C3.style'))).toMatchObject({ borderTop: 'thin', borderLeft: 'thin', borderRight: 'thin', borderBottom: 'thin', color: 'muted', fill: 'accent' });
-        expect(sized).toEqual([24, 64]);
+        expect(sized).toEqual([24, 64, 'lg']);
         expect(mounted.store.get('$.app.columns.C.width')).toBeUndefined();
         expect(mounted.store.get('$.app.cells.B3.style.borderBottom')).toBe('thin');
+        expect(mounted.store.get('$.app.cells.B3.style.size')).toBe('sm');
     });
 
     it('should read a punctuation key from its character when the event carries no code', async () => {

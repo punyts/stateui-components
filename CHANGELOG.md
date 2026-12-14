@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Keys for the sheet's text sizes.** Ctrl+Alt+Shift+S, N and G set small, medium and large text. Test:
+  `test/composites/sheet.browser.test.ts` ("should draw borders, step colours and size rows and columns …").
 - **A segmented option takes a key hint.** `shortcut` on an option adds the key to its icon-only tip, as on button
   ("Centre (Ctrl+Alt+Shift+E)"). Test: `test/atoms/segmented.browser.test.ts` ("should add an option's key hint to its
   tip").
