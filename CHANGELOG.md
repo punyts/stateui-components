@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **A table column shows dates in the locale.** Fix: a column with `format: 'date'` or `'dateTime'` showed the ISO text, because
+  the table passed only the number formats to its cells; it now passes every format of the shared formatter.
+  Test: `test/composites/table.browser.test.ts` ("should show each format through the shared formatter for the locale").
 - **A drawing reads its shapes from the store's own tree.** The controller passes the `children` map as the store holds it (`peek`) and the map's aliases (`aliases`) to `readShapeTree`, unless the map itself lies under a link. Fix: a style change on the shapes showcase board (841 shapes) took about a second to paint and now takes about 90 ms. Covered by the drawing browser tests.
 - **A stacked table's labels start at the card's edge.** Fix: a column aligned to the end or the centre also aligned
   its title in each card, so the titles of number columns sat in the middle of the card; the title now starts at the

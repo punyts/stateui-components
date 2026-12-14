@@ -157,12 +157,14 @@ describe('table columns, cells and rows in Chromium', () => {
 
     it('should show each format through the shared formatter for the locale', async () => {
         // Arrange
-        const row = { id: 'a', amount: 1234.5, ratio: 0.256, price: 99.5, seconds: 3725 };
+        const row = { id: 'a', amount: 1234.5, ratio: 0.256, price: 99.5, seconds: 3725, due: '2026-11-28', at: '2026-11-28T18:15' };
         const columns = {
             amount: { _title: 'Amount', field: 'amount', format: 'number' },
             ratio: { _title: 'Ratio', field: 'ratio', format: 'percent' },
             price: { _title: 'Price', field: 'price', format: 'currency', currency: 'EUR' },
-            seconds: { _title: 'Time', field: 'seconds', format: 'duration' }
+            seconds: { _title: 'Time', field: 'seconds', format: 'duration' },
+            due: { _title: 'Due', field: 'due', format: 'date' },
+            at: { _title: 'At', field: 'at', format: 'dateTime' }
         };
 
         // Act
@@ -176,15 +178,20 @@ describe('table columns, cells and rows in Chromium', () => {
             formatValue(1234.5, { format: 'number', locale: 'en' }),
             formatValue(0.256, { format: 'percent', locale: 'en' }),
             formatValue(99.5, { format: 'currency', currency: 'EUR', locale: 'en' }),
-            '1:02:05'
+            '1:02:05',
+            formatValue('2026-11-28', { format: 'date', locale: 'en' }),
+            formatValue('2026-11-28T18:15', { format: 'dateTime', locale: 'en' })
         ]);
+        expect(english[4]).toBe('Nov 28, 2026');
         expect(english[0]).toBe('1,234.5');
         expect(english[1]).toBe('25.6%');
         expect(cells(rows(mounted)[0] as HTMLElement).map(cellText)).toEqual([
             formatValue(1234.5, { format: 'number', locale: 'de' }),
             formatValue(0.256, { format: 'percent', locale: 'de' }),
             formatValue(99.5, { format: 'currency', currency: 'EUR', locale: 'de' }),
-            '1:02:05'
+            '1:02:05',
+            formatValue('2026-11-28', { format: 'date', locale: 'de' }),
+            formatValue('2026-11-28T18:15', { format: 'dateTime', locale: 'de' })
         ]);
     });
 

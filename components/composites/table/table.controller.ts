@@ -11,6 +11,7 @@ import { arrangeView, fillGroupText, GROUP_FIELD, hiddenColumns, optionLabels, p
 import type { GroupRow } from '../shared/records/tableView.js';
 import { groupId, isGroupKey } from '../shared/records/placeholder.js';
 import { createStack } from '../shared/stack/stack.js';
+import { VALUE_FORMATS } from '../shared/format/format.js';
 
 type Entry = Record<string, unknown>;
 
@@ -19,7 +20,7 @@ interface CommandHost {
 }
 
 const ALIGNS = new Set(['start', 'center', 'end']);
-const FORMATS = new Set(['number', 'percent', 'currency', 'duration']);
+const FORMATS = new Set<string>(VALUE_FORMATS);
 const WIDTH = /^(auto|(0|[1-9][0-9]*)(\.[0-9]+)?(fr|px|rem|ch|%))$/;
 const FIELD = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
 
