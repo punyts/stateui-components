@@ -23,9 +23,10 @@
             "items": {
                 "_label": { "type": "string", "kind": "content" },
                 "icon": { "type": "icon", "default": "" },
-                "swatch": { "type": "string", "values": ["", "accent", "1", "2", "3", "4", "5", "6", "7", "8"], "default": "" }
+                "swatch": { "type": "string", "values": ["", "accent", "1", "2", "3", "4", "5", "6", "7", "8"], "default": "" },
+                "shortcut": { "type": "string", "default": "" }
             },
-            "description": "The segments, keyed by the value each stands for, each with a label, an optional icon and an optional swatch (accent or chart colour 1 to 8) drawn as a dot"
+            "description": "The segments, keyed by the value each stands for, each with a label and optionally an icon, a swatch dot (accent or chart colour 1 to 8) and a key hint for its icon-only tip"
         },
         "multiple": { "type": "boolean", "default": false, "description": "Lets several segments be on at once; value is then a list of keys" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the segments out and ignores presses" },

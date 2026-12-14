@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **A segmented option takes a key hint.** `shortcut` on an option adds the key to its icon-only tip, as on button
+  ("Centre (Ctrl+Alt+Shift+E)"). Test: `test/atoms/segmented.browser.test.ts` ("should add an option's key hint to its
+  tip").
 - **The sheet reads a punctuation key from its character when the event has no code.** Ctrl+. and Ctrl+, , Ctrl+Shift+>
   and <, Ctrl+Shift+~ and Ctrl+Shift+- also work for keys sent without `event.code`. Test:
   `test/composites/sheet.browser.test.ts` ("should read a punctuation key from its character …").

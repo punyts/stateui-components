@@ -259,6 +259,20 @@ describe('segmented in Chromium', () => {
         expect(checked(mounted.element)).toEqual(['one']);
     });
 
+    it('should add an option\'s key hint to its tip', async () => {
+        // Arrange
+        const keyed = { start: { _label: 'Left', icon: 'align-left', shortcut: 'Ctrl+Alt+Shift+L' }, end: { _label: 'Right', icon: 'align-right' } };
+
+        // Act
+        const mounted = mountComponent('segmented', { options: keyed, iconOnly: true, value: 'start' });
+        await flush();
+        const tips = Array.from(mounted.element.shadowRoot?.querySelectorAll<HTMLElement>('.tip') ?? []);
+
+        // Assert
+        expect(tips.map((tip) => tip.textContent)).toEqual(['Left (Ctrl+Alt+Shift+L)', 'Right']);
+        expect(segments(mounted.element).map((segment) => segment.getAttribute('aria-label'))).toEqual(['Left', 'Right']);
+    });
+
     it('should place each tip by its own segment', async () => {
         // Arrange
         const mounted = mountComponent('segmented', { options, iconOnly: true, value: 'list' });
