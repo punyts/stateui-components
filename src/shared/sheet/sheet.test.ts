@@ -4,6 +4,7 @@ import { columnIndex, columnName, parseRange, rangeText } from './address.js';
 import { computeSheet, computeWorkbook, literalOf } from './calc.js';
 import { formulaChecks, highlightsOf, shiftFormats } from './conditional.js';
 import { parseCsv, writeCsv } from './csv.js';
+import { freeRecordKey, keyChanges, shiftSourceColumns, shownKeys, sourceOf, sourcedInputs, sourcedPlace, valueOfInput } from './source.js';
 import { displayOf } from './display.js';
 import { fillLine } from './fill.js';
 import { isSheetName, moveFormula, renameSheetReferences, sheetPrefix, shiftFormula } from './formula.js';
@@ -696,5 +697,53 @@ describe('sheet conditional formats', () => {
             ['D1:D20', 'top10', undefined, undefined]
         ]);
         expect(written[3]).toMatchObject({ rank: 2, bottom: true });
+    });
+});
+
+describe('sheet pages over a dataset', () => {
+    const source = sourceOf({ records: 'orders', columns: { A: 'customer', B: 'amount', '1': 'bad' }, labels: { B: 'Amount' } })!;
+
+    it('should show each record in its row under the labels, keeping the rows the page kept and adding new records below', () => {
+        // Arrange
+        const records = { o2: { customer: 'Bo', amount: 20 }, o1: { customer: '=x', amount: '12' }, o3: { customer: 'Cy' } };
+
+        // Act
+        const keys = shownKeys(['o1', 'gone', 'o2'], records);
+        const inputs = sourcedInputs(source, records, keys);
+
+        // Assert
+        expect(source.columns).toEqual({ A: 'customer', B: 'amount' });
+        expect(keys).toEqual(['o1', 'o2', 'o3']);
+        expect(inputs).toEqual({ A1: 'customer', B1: 'Amount', A2: "'=x", B2: "'12", A3: 'Bo', B3: '20', A4: 'Cy', B4: '' });
+        expect(keyChanges(['o1', 'gone', 'o2', 'old'], records)).toEqual({ removed: [3, 1], added: 1 });
+    });
+
+    it('should read inputs as field values, place cells on fields, and move the columns on a column insert', () => {
+        // Arrange
+        const keys = ['o1', 'o2'];
+
+        // Act
+        const values = ['', '=A1', "'7", 'TRUE', '7.5', 'seven'].map(valueOfInput);
+        const places = [[0, 0], [1, 2], [0, 3], [0, 4], [2, 1]].map(([column, row]) => sourcedPlace(source, keys, column as number, row as number));
+
+        // Assert
+        expect(values).toEqual([{ value: null }, undefined, { value: '7' }, { value: true }, { value: 7.5 }, { value: 'seven' }]);
+        expect(places).toEqual([{ kind: 'header' }, { kind: 'field', key: 'o2', field: 'amount' }, { kind: 'new', field: 'customer' }, undefined, undefined]);
+        expect(freeRecordKey({ r1: {}, r3: {} })).toBe('r2');
+        expect(shiftSourceColumns(source, 1, 2, columnName)).toEqual({ A: 'customer', D: 'amount' });
+        expect(shiftSourceColumns(source, 0, -1, columnName)).toEqual({ A: 'amount' });
+    });
+
+    it('should grow a range that ends just above rows inserted with grow, and only then', () => {
+        // Arrange
+        const formula = '=SUM(B2:B3) + B3 + B4';
+
+        // Act
+        const grown = shiftFormula(formula, 'rows', 3, 1, undefined, true);
+        const plainInsert = shiftFormula(formula, 'rows', 3, 1);
+
+        // Assert
+        expect(grown).toBe('=SUM(B2:B4) + B3 + B5');
+        expect(plainInsert).toBe('=SUM(B2:B3) + B3 + B5');
     });
 });

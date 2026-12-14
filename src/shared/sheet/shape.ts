@@ -16,7 +16,7 @@ export interface SheetContent {
  * pushed past `limit` (the most rows or columns) are dropped. A reference naming the sheet itself (`name`) moves as one
  * without a sheet does
  */
-export function reshape(content: SheetContent, axis: 'rows' | 'columns', at: number, count: number, limit: number, name?: string): SheetContent {
+export function reshape(content: SheetContent, axis: 'rows' | 'columns', at: number, count: number, limit: number, name?: string, grow = false): SheetContent {
     const own = (sheet: string | undefined): boolean => sheet === undefined || (name !== undefined && sameSheet(sheet, name));
     const move = (index: number): number | undefined => {
         if (index < at) return index;
@@ -32,7 +32,7 @@ export function reshape(content: SheetContent, axis: 'rows' | 'columns', at: num
         if (index === undefined) continue;
         const next = axis === 'rows' ? { column: place.column, row: index } : { column: index, row: place.row };
         const input = cell['input'];
-        cells[addressOf(next)] = typeof input === 'string' ? { ...cell, input: shiftFormula(input, axis, at, count, own) } : { ...cell };
+        cells[addressOf(next)] = typeof input === 'string' ? { ...cell, input: shiftFormula(input, axis, at, count, own, grow) } : { ...cell };
     }
     const lines = (entries: Record<string, Entry>, indexOf: (key: string) => number, keyOf: (index: number) => string): Record<string, Entry> => {
         const result: Record<string, Entry> = {};

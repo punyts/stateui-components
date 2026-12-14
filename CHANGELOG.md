@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **A sheet page can show a dataset's records.** `sources` links datasets, and a page's `source` maps columns to fields:
+  a record per row, edits written to the record, a new record from the row below, rows inserted or deleted as records,
+  undo of record writes. `recordKeys` keeps each row with its record as records come and go, moving formulas,
+  references and formats; `shiftFormula` and `reshape` take `grow`. Tests: `src/shared/sheet/sheet.test.ts` "sheet
+  pages over a dataset", `test/composites/sheet.browser.test.ts` "should show a dataset as rows …".
 - **The sheet has text, information, trap, math and time functions.** `HLOOKUP`, `IFERROR`, `IFNA`, `ISERROR`, `ISNA`,
   `ISBLANK`, `ISNUMBER`, `ISTEXT`, `ISLOGICAL`, `LEFT`, `RIGHT`, `MID`, `LEN`, `FIND`, `SEARCH`, `SUBSTITUTE`,
   `REPLACE`, `PROPER`, `REPT`, `EXACT`, `VALUE`, `TEXT`, `TEXTJOIN`, `SUMPRODUCT`, `ROUNDUP`, `ROUNDDOWN`, `INT`, `RANK`,

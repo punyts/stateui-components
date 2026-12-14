@@ -21,6 +21,7 @@
         "handle": { "size": "calc({size.control.sm} / 4)" }
     },
     "properties": {
+        "sources": { "type": "object", "default": {}, "description": "Datasets a page may show by name, each linked: { \"<-orders\": \"$.data.orders\" }; a page's source names one" },
         "dataRange": { "type": "string", "default": "", "description": "A range offered as chart data (B2:D9, or Costs!A1:C7 for another sheet): its first column the categories, each other column a series" },
         "dataHeader": { "type": "boolean", "default": true, "description": "Whether dataRange's first row holds the series labels rather than data" },
         "sheets": {
@@ -36,6 +37,8 @@
                 "frozenRows": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "How many rows at the top stay in view while the sheet scrolls" },
                 "frozenColumns": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "How many columns at the start stay in view while the sheet scrolls" },
                 "filter": { "type": "object", "default": {}, "description": "The filter as { range: A1:G20, criteria: { B: '>600' } }: rows below the range's first row whose value fails a column's criterion are hidden" },
+                "source": { "type": "object", "default": {}, "description": "Rows over a dataset: { records: a name in sources, columns: { A: field }, header, labels }; each record a row, edits write its fields" },
+                "recordKeys": { "type": "array", "default": [], "description": "Set by the sheet on a sourced page: the record shown on each row, so a row stays with its record as others come and go" },
                 "conditionalFormats": { "type": "object", "default": {}, "description": "Conditional formats by key (f1, f2), first wins: { range, kind: compare (test, value, to, style), formula (formula, style), scale (colors) or bar (color) }" }
             },
             "description": "The workbook: its sheets by key (s1, s2) in tab order, each a page { name, cells, columns, rows, counts, frozen panes, filter }; link it to a workbook record to share it"

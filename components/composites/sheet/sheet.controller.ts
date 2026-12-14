@@ -12,6 +12,8 @@ import { fillLine } from '../shared/sheet/fill.js';
 import { isFormula, isSheetName, moveFormula, renameSheetReferences, sameSheet, shiftFormula } from '../shared/sheet/formula.js';
 import { OFFICE_EPOCH_DAYS, OFFICE_ERRORS, hexOfColor, officeConditionalFormats, officeFormula, officeNumberFormat } from '../shared/sheet/office.js';
 import { reshape } from '../shared/sheet/shape.js';
+import { firstRecordRow, freeRecordKey, keyChanges, shiftSourceColumns, shownKeys, sourceOf, sourcedInputs, sourcedPlace, valueOfInput } from '../shared/sheet/source.js';
+import type { SheetSource } from '../shared/sheet/source.js';
 import { BORDER_COMMANDS, BORDER_SIDES, borderWrites } from '../shared/sheet/border.js';
 import type { BorderCommand } from '../shared/sheet/border.js';
 import { cleanStyle, defaultDecimals, effectiveStyle, patchStyle, patchedKeys } from '../shared/sheet/style.js';
@@ -52,6 +54,8 @@ type PageChange = { whole: Entry } | { part: Entry } | null;
 interface Step {
     before: Record<string, PageChange>;
     after: Record<string, PageChange>;
+    /** The record fields the edit wrote, by state path, with their values before and after */
+    fields?: { path: string; before: unknown; after: unknown }[];
 }
 const MIN_WIDTH = 32;
 const MAX_WIDTH = 640;
@@ -196,7 +200,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     const columnCount = (): number => clamp(Math.trunc(Number(page('columnCount')) || 12), 1, MAX_COLUMNS);
-    const rowCount = (): number => clamp(Math.trunc(Number(page('rowCount')) || 50), 1, MAX_ROWS);
+    const rowCount = (): number => rowsAt(activeKey());
     const editable = (): boolean => read('editable') !== false;
     const cells = (): Record<string, Entry> => (isEntry(page('cells')) ? (page('cells') as Record<string, Entry>) : {});
     /** The shown sheet's conditional formats by key, in priority order */
@@ -206,9 +210,51 @@ export default function controller({ element, store, basePath }: ControllerConte
         const entry = isEntry(entries) ? entries[key] : undefined;
         return isEntry(entry) ? entry : {};
     };
+    // ---- a page over a dataset: its rows are the records of one of the sheet's sources, its columns their fields
+    /** The page's source, when its rows are a dataset's records */
+    const sourceAt = (key = activeKey()): SheetSource | undefined => sourceOf(store.get<unknown>(`${pagePath(key)}.source`));
+    /** The records of a source by key, or undefined while its dataset has not arrived */
+    const recordsOf = (source: SheetSource): Record<string, unknown> | undefined => {
+        const records = read(`sources.${source.records}`);
+        return isEntry(records) ? records : undefined;
+    };
+    /** Each sourced page's record keys in row order and the inputs its records show, until the records or the page change */
+    const overlays = new Map<string, { keys: string[]; inputs: Record<string, string> }>();
+    const forget = (): void => overlays.clear();
+    const overlayFor = (key: string): { keys: string[]; inputs: Record<string, string> } => {
+        const known = overlays.get(key);
+        if (known !== undefined) return known;
+        const source = sourceAt(key);
+        const records = source === undefined ? undefined : recordsOf(source);
+        let made = { keys: [] as string[], inputs: {} as Record<string, string> };
+        if (source !== undefined && records !== undefined) {
+            const keys = shownKeys(plain(store.get<unknown>(`${pagePath(key)}.recordKeys`)), records);
+            made = { keys, inputs: sourcedInputs(source, records, keys) };
+        }
+        overlays.set(key, made);
+        return made;
+    };
+    /** A page's rows: its rowCount, and always room for its records and one row below them */
+    const rowsAt = (key: string): number => {
+        const stored = clamp(Math.trunc(Number(store.get<unknown>(`${pagePath(key)}.rowCount`))) || 50, 1, MAX_ROWS);
+        const source = sourceAt(key);
+        return source === undefined ? stored : clamp(Math.max(stored, firstRecordRow(source) + overlayFor(key).keys.length + 1), 1, MAX_ROWS);
+    };
+    /** A page's cells as it shows them: a sourced page's record fields as the inputs of their cells */
+    const cellsAt = (key: string): Record<string, Entry> => {
+        const raw = store.get<unknown>(`${pagePath(key)}.cells`);
+        const inputs = overlayFor(key).inputs;
+        if (Object.keys(inputs).length === 0) return isEntry(raw) ? (raw as Record<string, Entry>) : {};
+        const merged = isEntry(raw) ? (plain(raw) as Record<string, Entry>) : {};
+        for (const [address, input] of Object.entries(inputs)) merged[address] = { ...(isEntry(merged[address]) ? merged[address] : {}), input };
+        return merged;
+    };
+    const shownCells = (): Record<string, Entry> => cellsAt(activeKey());
     const cellOf = (address: string): Entry => {
         const cell = cells()[address];
-        return isEntry(cell) ? cell : {};
+        const own = isEntry(cell) ? cell : {};
+        const sourced = overlayFor(activeKey()).inputs[address];
+        return sourced === undefined ? own : { ...own, input: sourced };
     };
     const styleAt = (cell: Cell): SheetStyle =>
         effectiveStyle(entryOf('columns', columnName(cell.column))['style'], entryOf('rows', rowKey(cell.row))['style'], cellOf(addressOf(cell))['style']);
@@ -257,6 +303,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     const redoSteps: Step[] = [];
     /** The content before the edit under way, taken at its first write; the edit is recorded once its writes are done */
     let pending: Content | undefined;
+    /** The record fields the edit under way wrote, with each one's value before its first write */
+    const pendingFields = new Map<string, unknown>();
     /** True while undo or redo writes, so the writes are not recorded as an edit */
     let restoring = false;
     const contentNow = (): Content => plain(sheets());
@@ -306,9 +354,12 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** Records the edit under way, if it changed anything */
     const settle = (): void => {
         if (pending === undefined) return;
-        const step = difference(pending, contentNow());
+        const changed = difference(pending, contentNow());
         pending = undefined;
-        if (step === undefined) return;
+        const fields = [...pendingFields].map(([path, before]) => ({ path, before, after: plain(store.get<unknown>(path)) })).filter((field) => !same(field.before, field.after));
+        pendingFields.clear();
+        if (changed === undefined && fields.length === 0) return;
+        const step: Step = { ...(changed ?? { before: {}, after: {} }), ...(fields.length > 0 && { fields }) };
         undoSteps.push(step);
         if (undoSteps.length > HISTORY) undoSteps.shift();
         redoSteps.length = 0;
@@ -356,6 +407,20 @@ export default function controller({ element, store, basePath }: ControllerConte
         const step = (back ? undoSteps : redoSteps).pop();
         if (step === undefined) return;
         apply(back ? step.before : step.after);
+        if (step.fields !== undefined) {
+            restoring = true;
+            try {
+                for (const field of back ? [...step.fields].reverse() : step.fields) {
+                    const value = back ? field.before : field.after;
+                    if (value === undefined) store.delete(field.path);
+                    else store.set(field.path, plain(value) as never);
+                }
+            } finally {
+                restoring = false;
+            }
+        }
+        forget();
+        for (const key of Object.keys(sheets())) reconcile(key);
         (back ? redoSteps : undoSteps).push(step);
         publishHistory();
         queueRefresh();
@@ -364,6 +429,13 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** Writes a cell's input; an empty input on a cell with no style removes the cell */
     const writeInput = (address: string, input: string): void => {
         if (!editable()) return;
+        const source = sourceAt();
+        const place = source === undefined ? undefined : parseAddress(address);
+        const spot = source === undefined || place === undefined ? undefined : sourcedPlace(source, overlayFor(activeKey()).keys, place.column, place.row);
+        if (source !== undefined && spot !== undefined) {
+            writeField(source, spot, input, address);
+            return;
+        }
         const cell = cellOf(address);
         if (inputText(cell['input']) === input) return;
         checkpoint();
@@ -710,6 +782,83 @@ export default function controller({ element, store, basePath }: ControllerConte
         write('style', shownStyle);
     };
 
+    /** Writes a record's field, or the first row below the records starts a new one; a header or a formula is not written */
+    const writeField = (source: SheetSource, spot: NonNullable<ReturnType<typeof sourcedPlace>>, input: string, address: string): void => {
+        if (spot.kind === 'header') return;
+        const parsed = valueOfInput(input);
+        const records = recordsOf(source);
+        if (parsed === undefined || records === undefined) return;
+        const base = `${basePath}.sources.${source.records}`;
+        if (spot.kind === 'new') {
+            if (parsed.value === null) return;
+            recordWrite(`${base}.${freeRecordKey(records)}`, { [spot.field]: parsed.value });
+        } else {
+            const path = `${base}.${spot.key}.${spot.field}`;
+            if (same(plain(store.get<unknown>(path)), parsed.value ?? undefined)) return;
+            recordWrite(path, parsed.value ?? undefined);
+        }
+        forget();
+        reconcile(activeKey());
+        raise(address);
+    };
+    /** Writes (or with undefined deletes) a record or a field, noting its value before for undo */
+    const recordWrite = (path: string, value: unknown): void => {
+        checkpoint();
+        if (!restoring && !pendingFields.has(path)) pendingFields.set(path, plain(store.get<unknown>(path)));
+        if (value === undefined) store.delete(path);
+        else store.set(path, value as never);
+    };
+    /**
+     * Moves a sourced page's rows to follow its records: the rows of records gone are deleted, and rows are added below
+     * the others for new records, taking the formulas of the row above, so every row stays with its record
+     */
+    const reconcile = (key: string): void => {
+        if (restoring || !editable()) return;
+        const source = sourceAt(key);
+        const records = source === undefined ? undefined : recordsOf(source);
+        if (source === undefined || records === undefined) return;
+        const keptValue = plain(store.get<unknown>(`${pagePath(key)}.recordKeys`));
+        const keysPath = `${pagePath(key)}.recordKeys`;
+        if (!Array.isArray(keptValue)) {
+            store.set(keysPath, Object.keys(records) as never);
+            forget();
+            return;
+        }
+        const kept = keptValue.filter((entry): entry is string => typeof entry === 'string');
+        const { removed, added } = keyChanges(kept, records);
+        if (removed.length === 0 && added === 0) return;
+        const first = firstRecordRow(source);
+        const was = reading;
+        reading = key;
+        try {
+            checkpoint();
+            for (const index of removed) shiftLines('rows', first + index, -1);
+            let length = kept.length - removed.length;
+            for (let count = 0; count < added; count++) {
+                shiftLines('rows', first + length, 1, true);
+                if (length > 0) copyFormulasDown(source, first + length - 1);
+                length += 1;
+            }
+            store.delete(keysPath);
+            store.set(keysPath, shownKeys(kept, records) as never);
+        } finally {
+            reading = was;
+        }
+        forget();
+    };
+    /** Copies a row's formulas and styles outside the source's columns into the row below, its references moved down one */
+    const copyFormulasDown = (source: SheetSource, row: number): void => {
+        const fields = new Set(Object.keys(source.columns));
+        for (const [address, cell] of Object.entries(cells())) {
+            const place = parseAddress(address);
+            if (place === undefined || place.row !== row || fields.has(columnName(place.column)) || !isEntry(cell)) continue;
+            const input = inputText(cell['input']);
+            if (!isFormula(input) && !isEntry(cell['style'])) continue;
+            const below = addressOf({ column: place.column, row: row + 1 });
+            store.set(`${pagePath()}.cells.${below}`, { input: isFormula(input) ? moveFormula(input, 0, 1) : '', ...(isEntry(cell['style']) && { style: plain(cell['style']) }) });
+        }
+    };
+
     /** Every sheet's computed values by key, from the last recalculation */
     let workbook: Record<string, Computed> = {};
     /** What the shown sheet's conditional formats show, by address, from the last recalculation */
@@ -717,12 +866,11 @@ export default function controller({ element, store, basePath }: ControllerConte
     const recompute = (): void => {
         const pages: Record<string, WorkbookPage> = {};
         for (const [key, sheet] of Object.entries(sheets())) {
-            const sheetCells = isEntry(sheet['cells']) ? (plain(sheet['cells']) as Record<string, SheetCell>) : {};
             pages[key] = {
                 name: nameOf(key),
-                cells: sheetCells,
+                cells: plain(cellsAt(key)) as Record<string, SheetCell>,
                 columns: clamp(Math.trunc(Number(sheet['columnCount'])) || 12, 1, MAX_COLUMNS),
-                rows: clamp(Math.trunc(Number(sheet['rowCount'])) || 50, 1, MAX_ROWS)
+                rows: rowsAt(key)
             };
         }
         const shown = pages[activeKey()];
@@ -745,7 +893,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         const key = sheetName === undefined ? activeKey() : Object.keys(sheets()).find((candidate) => sameSheet(nameOf(candidate), sheetName));
         const sheet = key === undefined ? undefined : sheets()[key];
         const columns = clamp(Math.trunc(Number(sheet?.['columnCount'])) || 12, 1, MAX_COLUMNS);
-        const rows = clamp(Math.trunc(Number(sheet?.['rowCount'])) || 50, 1, MAX_ROWS);
+        const rows = key === undefined ? 1 : rowsAt(key);
         const range = key === undefined ? undefined : parseRange(prefixed === null ? text : (prefixed[3] as string), columns, rows);
         const records: Entry[] = [];
         const series: Record<string, Entry> = {};
@@ -1044,7 +1192,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const clearInputs = (): void => {
         if (!editable()) return;
         const box = area();
-        for (const [address, cell] of Object.entries(cells())) {
+        for (const [address, cell] of Object.entries(shownCells())) {
             const place = parseAddress(address);
             if (place === undefined || place.row < box.top || place.row > box.bottom || place.column < box.left || place.column > box.right) continue;
             if (inputText(isEntry(cell) ? cell['input'] : '') !== '') writeInput(address, '');
@@ -1066,24 +1214,66 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (!insert && count >= size) return;
         // a full sheet takes no more: inserting would push cells past its last row or column
         if (insert && size + count > limit) return;
+        const source = sourceAt();
+        if (source !== undefined && axis === 'rows' && changeRecords(source, insert, box)) return;
+        shiftLines(axis, at, insert ? count : -count);
+        if (source !== undefined && axis === 'columns') {
+            store.delete(`${pagePath()}.source.columns`);
+            store.set(`${pagePath()}.source.columns`, shiftSourceColumns(source, at, insert ? count : -count, columnName));
+            forget();
+        }
+        queueRefresh();
+    };
+    /** Inserts (a positive count) or deletes rows or columns of the page `reading` or the shown one names, moving every reference */
+    const shiftLines = (axis: 'rows' | 'columns', at: number, count: number, grow = false): void => {
+        const limit = axis === 'rows' ? MAX_ROWS : MAX_COLUMNS;
+        const countName = axis === 'rows' ? 'rowCount' : 'columnCount';
+        const size = axis === 'rows' ? rowCount() : columnCount();
         const content = {
             cells: plain(cells()),
             columns: plain(isEntry(page('columns')) ? (page('columns') as Record<string, Entry>) : {}),
             rows: plain(isEntry(page('rows')) ? (page('rows') as Record<string, Entry>) : {})
         };
         const name = nameOf(activeKey());
-        const next = reshape(content, axis, at, insert ? count : -count, insert ? size + count : size, name);
+        const grown = Math.min(size + Math.max(count, 0), limit);
+        const next = reshape(content, axis, at, count, grown, name, grow);
         checkpoint();
         // references from the other sheets into this one move too
-        rewriteOthers((input) => shiftFormula(input, axis, at, insert ? count : -count, (sheet) => sheet !== undefined && sameSheet(sheet, name)));
+        rewriteOthers((input) => shiftFormula(input, axis, at, count, (sheet) => sheet !== undefined && sameSheet(sheet, name), grow));
         store.set(`${pagePath()}.cells`, next.cells);
         store.set(`${pagePath()}.columns`, next.columns);
         store.set(`${pagePath()}.rows`, next.rows);
         if (Object.keys(formats()).length > 0) {
-            store.set(`${pagePath()}.conditionalFormats`, shiftFormats(formats(), axis, at, insert ? count : -count, columnCount(), rowCount()));
+            store.set(`${pagePath()}.conditionalFormats`, shiftFormats(formats(), axis, at, count, columnCount(), rowCount()));
         }
-        if (insert) store.set(`${pagePath()}.${countName}`, size + count);
+        if (count > 0) store.set(`${pagePath()}.${countName}`, grown);
+    };
+    /**
+     * Rows inserted or deleted over a sourced page's records add or delete records (an insert adds empty ones below the
+     * rest); false when the selection holds no record row, so the rows change as on any page
+     */
+    const changeRecords = (source: SheetSource, insert: boolean, box: Area): boolean => {
+        const records = recordsOf(source);
+        if (records === undefined) return false;
+        const keys = overlayFor(activeKey()).keys;
+        const first = firstRecordRow(source);
+        const touched = keys.filter((_key, index) => first + index >= box.top && first + index <= box.bottom);
+        if (touched.length === 0) return false;
+        const base = `${basePath}.sources.${source.records}`;
+        if (insert) {
+            const taken = { ...records };
+            for (let count = 0; count < box.bottom - box.top + 1; count++) {
+                const key = freeRecordKey(taken);
+                taken[key] = {};
+                recordWrite(`${base}.${key}`, {});
+            }
+        } else {
+            for (const key of touched) recordWrite(`${base}.${key}`, undefined);
+        }
+        forget();
+        reconcile(activeKey());
         queueRefresh();
+        return true;
     };
 
     // ---- conditional formats: each over a range, the newest first, so it wins where formats overlap
@@ -1257,7 +1447,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** The last row or column holding an input inside the area, so copying whole columns copies only what is used */
     const maxUsed = (axis: 'row' | 'column', box: Area): number => {
         let last = axis === 'row' ? box.top : box.left;
-        for (const [address, cell] of Object.entries(cells())) {
+        for (const [address, cell] of Object.entries(shownCells())) {
             const place = parseAddress(address);
             if (place === undefined || inputText(isEntry(cell) ? cell['input'] : '') === '') continue;
             if (place.row < box.top || place.row > box.bottom || place.column < box.left || place.column > box.right) continue;
@@ -1414,6 +1604,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         return texts > 0 && below;
     };
     const sortArea = (value: unknown): void => {
+        // a sourced page's rows belong to its records, so it is not sorted
+        if (sourceAt() !== undefined) return;
         if (!editable()) return;
         closeEditor(true);
         enterDirty();
@@ -1492,7 +1684,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const usedArea = (): Area | undefined => {
         let bottom = -1;
         let right = -1;
-        for (const [address, cell] of Object.entries(cells())) {
+        for (const [address, cell] of Object.entries(shownCells())) {
             const place = parseAddress(address);
             if (place === undefined || !isEntry(cell) || inputText(cell['input']) === '') continue;
             bottom = Math.max(bottom, place.row);
@@ -2065,6 +2257,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** The sheet last shown, so a change of the active sheet (by a tab, or by another view) starts at its first cell */
     let shownKey = activeKey();
     const onSheets = (): void => {
+        forget();
         if (activeKey() !== shownKey) {
             shownKey = activeKey();
             closeEditor(false);
@@ -2087,6 +2280,14 @@ export default function controller({ element, store, basePath }: ControllerConte
     const content = [`${basePath}.sheets`, `${basePath}.sheets.$all`, `${basePath}.activeSheet`];
     const shape = [`${basePath}.headers`, `${basePath}.currency`, `${basePath}.dataRange`, `${basePath}.dataHeader`];
     store.on(content, onSheets);
+    /** A record written here or elsewhere: each sourced page moves its rows to follow, then shows the values */
+    const onSources = (): void => {
+        forget();
+        if (!restoring) for (const key of Object.keys(sheets())) reconcile(key);
+        queueRefresh();
+    };
+    store.on([`${basePath}.sources`, `${basePath}.sources.$all`], onSources);
+    for (const key of Object.keys(sheets())) reconcile(key);
     store.on(shape, queueRefresh);
     store.on([`${basePath}.sheetName`], onSheetName);
     store.on([`${basePath}.shownSheet`], onShownSheet);

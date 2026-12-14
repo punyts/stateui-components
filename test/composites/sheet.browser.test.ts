@@ -823,6 +823,63 @@ describe('sheet in Chromium', () => {
         expect(changed).toEqual({ A: 'Jan', B: 150, C: 300 });
     });
 
+    it('should show a dataset as rows, write edits to its records, keep each row with its record and undo a deleted record', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', {
+            sources: { '<-orders': '$.data.orders' },
+            sheets: {
+                s1: {
+                    name: 'Orders',
+                    columnCount: 4,
+                    rowCount: 8,
+                    source: { records: 'orders', columns: { A: 'customer', B: 'amount' } },
+                    cells: { C2: { input: '=B2 * 2' }, C3: { input: '=B3 * 2' }, A5: { input: 'Total' }, B5: { input: '=SUM(B2:B3)' } }
+                }
+            }
+        }, { data: { orders: { o1: { customer: 'Ann', amount: 10 }, o2: { customer: 'Bo', amount: 20 } } } });
+        await settle();
+        const commands = commandsOf(mounted.element);
+        const values = (...addresses: string[]): unknown[] => addresses.map((address) => json(mounted.store.get(`$.app.values.${address}`)));
+
+        // Act
+        const shown = { values: values('A1', 'A2', 'B3', 'C2', 'B5'), keys: json(mounted.store.get('$.app.sheets.s1.recordKeys')) };
+        commands['select']!('B2');
+        mounted.store.set('$.app.input', '15');
+        commands['enter']!();
+        commands['select']!('B3');
+        mounted.store.set('$.app.input', '=1');
+        commands['enter']!();
+        await settle();
+        const edited = { amount: mounted.store.get('$.data.orders.o1.amount'), refused: mounted.store.get('$.data.orders.o2.amount'), values: values('C2', 'B5') };
+        mounted.store.set('$.data.orders.o3', { customer: 'Cy', amount: 5 });
+        await settle();
+        const added = { values: values('A4', 'C4', 'B6'), total: mounted.store.get('$.app.sheets.s1.cells.B6.input') };
+        mounted.store.delete('$.data.orders.o1');
+        await settle();
+        const removed = { values: values('A2', 'C2', 'B5'), total: mounted.store.get('$.app.sheets.s1.cells.B5.input'), keys: json(mounted.store.get('$.app.sheets.s1.recordKeys')) };
+        commands['select']!('A4');
+        mounted.store.set('$.app.input', 'Di');
+        commands['enter']!();
+        await settle();
+        const typed = json(mounted.store.get('$.data.orders.r1'));
+        commands['select']!('2:2');
+        commands['deleteRows']!();
+        await settle();
+        const deleted = { o2: mounted.store.get('$.data.orders.o2'), first: values('A2') };
+        commands['undoEdit']!();
+        await settle();
+        const restored = { o2: json(mounted.store.get('$.data.orders.o2')), first: values('A2', 'C2') };
+
+        // Assert
+        expect(shown).toEqual({ values: ['customer', 'Ann', 20, 20, 30], keys: ['o1', 'o2'] });
+        expect(edited).toEqual({ amount: 15, refused: 20, values: [30, 35] });
+        expect(added).toEqual({ values: ['Cy', 10, 40], total: '=SUM(B2:B4)' });
+        expect(removed).toEqual({ values: ['Bo', 40, 25], total: '=SUM(B2:B3)', keys: ['o2', 'o3'] });
+        expect(typed).toEqual({ customer: 'Di' });
+        expect(deleted).toEqual({ o2: undefined, first: ['Cy'] });
+        expect(restored).toEqual({ o2: { customer: 'Bo', amount: 20 }, first: ['Bo', 40] });
+    });
+
     it('should add, show, rename and delete sheets, read another sheet in a formula, rewrite references on a rename and undo a new sheet', async () => {
         // Arrange
         const mounted = mountComponent('sheet', book(budget));

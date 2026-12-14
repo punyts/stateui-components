@@ -153,14 +153,16 @@ export function translateFormula(formula: string, functionNames: ReadonlySet<str
  * A formula with its references moved for `count` rows (or columns) inserted before row (column) `at`, zero-based; a
  * negative count deletes that many from `at`. A reference into deleted rows becomes `#REF!`; a range loses the deleted
  * part and keeps the rest. `changed` says whether a reference's sheet (undefined: the formula's own) is the one that
- * changed; by default only references to the formula's own sheet move
+ * changed; by default only references to the formula's own sheet move. With `grow`, an insert also grows a range that
+ * ends on the row (column) just before `at`, as rows added below a table's records join the ranges over them
  */
 export function shiftFormula(
     input: string,
     axis: 'rows' | 'columns',
     at: number,
     count: number,
-    changed: (sheet: string | undefined) => boolean = (sheet) => sheet === undefined
+    changed: (sheet: string | undefined) => boolean = (sheet) => sheet === undefined,
+    grow = false
 ): string {
     if (!isFormula(input) || count === 0) return input;
     const move = (index: number): number | undefined => {
@@ -187,7 +189,7 @@ export function shiftFormula(
             const low = Math.min(indexOf(from), indexOf(to));
             const high = Math.max(indexOf(from), indexOf(to));
             let start = move(low);
-            let end = move(high);
+            let end = grow && count > 0 && high === at - 1 && low < high ? high + count : move(high);
             if (count < 0) {
                 // a range keeps what is left of it on either side of the deleted span
                 if (start === undefined && end === undefined) return DELETED_REFERENCE;
