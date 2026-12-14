@@ -4,11 +4,13 @@ import { MAX_COLUMNS, MAX_ROWS, addressOf, areaOf, columnName, parseAddress, par
 import type { Area, Cell, SelectionKind } from '../shared/sheet/address.js';
 import { computeWorkbook, matcher } from '../shared/sheet/calc.js';
 import type { CellValue, Computed, SheetCell, WorkbookPage } from '../shared/sheet/calc.js';
+import { VALUE_TESTS, formatOf, formulaChecks, highlightsOf, shiftFormats } from '../shared/sheet/conditional.js';
+import type { Highlight } from '../shared/sheet/conditional.js';
 import { parseCsv, writeCsv } from '../shared/sheet/csv.js';
 import { displayOf } from '../shared/sheet/display.js';
 import { fillLine } from '../shared/sheet/fill.js';
 import { isFormula, isSheetName, moveFormula, renameSheetReferences, sameSheet, shiftFormula } from '../shared/sheet/formula.js';
-import { OFFICE_EPOCH_DAYS, OFFICE_ERRORS, hexOfColor, officeFormula, officeNumberFormat } from '../shared/sheet/office.js';
+import { OFFICE_EPOCH_DAYS, OFFICE_ERRORS, hexOfColor, officeConditionalFormats, officeFormula, officeNumberFormat } from '../shared/sheet/office.js';
 import { reshape } from '../shared/sheet/shape.js';
 import { BORDER_COMMANDS, BORDER_SIDES, borderWrites } from '../shared/sheet/border.js';
 import type { BorderCommand } from '../shared/sheet/border.js';
@@ -25,7 +27,7 @@ interface CommandHost {
 }
 
 /** The runtime properties other nodes link to by node reference (`#sheet.input`) */
-const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows', 'wholeRows', 'wholeColumns', 'sheetTabs', 'sheetName', 'sheetCount', 'shownSheet', 'singleSheet'] as const;
+const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows', 'wholeRows', 'wholeColumns', 'sheetTabs', 'sheetName', 'sheetCount', 'shownSheet', 'singleSheet', 'rangeRecords', 'rangeSeries', 'rangeX'] as const;
 /** The start of a sheet's key (`s1`), so no sheet key is integer-like */
 const SHEET_KEY_PREFIX = 's';
 /** The most rows and columns that may be frozen */
@@ -197,6 +199,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     const rowCount = (): number => clamp(Math.trunc(Number(page('rowCount')) || 50), 1, MAX_ROWS);
     const editable = (): boolean => read('editable') !== false;
     const cells = (): Record<string, Entry> => (isEntry(page('cells')) ? (page('cells') as Record<string, Entry>) : {});
+    /** The shown sheet's conditional formats by key, in priority order */
+    const formats = (): Record<string, unknown> => (isEntry(page('conditionalFormats')) ? (plain(page('conditionalFormats')) as Record<string, unknown>) : {});
     const entryOf = (map: 'columns' | 'rows', key: string): Entry => {
         const entries = page(map);
         const entry = isEntry(entries) ? entries[key] : undefined;
@@ -602,10 +606,12 @@ export default function controller({ element, store, basePath }: ControllerConte
                 const place = { column, row };
                 const address = addressOf(place);
                 const value = computed.values[address] ?? null;
-                const style = styleAt(place);
+                const highlight = highlights.get(address);
+                const style = highlight?.style === undefined ? styleAt(place) : { ...styleAt(place), ...highlight.style };
                 const error = computed.errors.has(address);
                 const shown = error ? String(value) : displayOf(value, style, where, currency);
-                const signature = `${shown}\u0000${JSON.stringify(style)}\u0000${error ? 1 : 0}\u0000${typeof value}`;
+                const looks = highlight === undefined ? '' : JSON.stringify([highlight.scale, highlight.bar]);
+                const signature = `${shown}\u0000${JSON.stringify(style)}\u0000${error ? 1 : 0}\u0000${typeof value}\u0000${looks}`;
                 const rowPainted = painted[row] as string[];
                 if (rowPainted[column] === signature) continue;
                 const cell = (cellElements[row] as HTMLElement[])[column] as HTMLElement;
@@ -628,6 +634,14 @@ export default function controller({ element, store, basePath }: ControllerConte
                 set('borderBottom', style.borderBottom);
                 set('borderLeft', style.borderLeft);
                 cell.toggleAttribute('data-error', error);
+                // a colour scale's tint and a data bar's length are custom properties the theme's tones are mixed by
+                set('scaleFrom', highlight?.scale?.from);
+                set('scaleTo', highlight?.scale?.to);
+                if (highlight?.scale === undefined) cell.style.removeProperty('--sheet-scale-at');
+                else cell.style.setProperty('--sheet-scale-at', `${highlight.scale.at}%`);
+                set('bar', highlight?.bar?.tone);
+                if (highlight?.bar === undefined) cell.style.removeProperty('--sheet-bar');
+                else cell.style.setProperty('--sheet-bar', `${highlight.bar.at}%`);
             }
         }
     };
@@ -698,6 +712,8 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     /** Every sheet's computed values by key, from the last recalculation */
     let workbook: Record<string, Computed> = {};
+    /** What the shown sheet's conditional formats show, by address, from the last recalculation */
+    let highlights = new Map<string, Highlight>();
     const recompute = (): void => {
         const pages: Record<string, WorkbookPage> = {};
         for (const [key, sheet] of Object.entries(sheets())) {
@@ -709,10 +725,62 @@ export default function controller({ element, store, basePath }: ControllerConte
                 rows: clamp(Math.trunc(Number(sheet['rowCount'])) || 50, 1, MAX_ROWS)
             };
         }
-        workbook = computeWorkbook(pages);
+        const shown = pages[activeKey()];
+        const checks = shown === undefined ? [] : formulaChecks(formats(), shown.columns, shown.rows);
+        workbook = computeWorkbook(pages, shown === undefined ? {} : { [activeKey()]: checks.map((check) => check.formula) });
         computed = workbook[activeKey()] ?? { values: {}, errors: new Set() };
+        const held = new Set(checks.filter((_check, index) => computed.checks?.[index] === true).map((check) => `${check.key} ${check.address}`));
+        highlights = shown === undefined ? new Map() : highlightsOf(formats(), computed, shown.columns, shown.rows, (key, address) => held.has(`${key} ${address}`));
         write('values', computed.values);
         publishSheets();
+        publishRange();
+    };
+
+    // ---- a range as a chart's data: its first column the categories, each other column a series named by its header
+    let publishedRange = '';
+    const publishRange = (): void => {
+        const text = inputText(read('dataRange')).trim();
+        const prefixed = /^(?:'((?:[^']|'')+)'|([^'!]+))!(.+)$/.exec(text);
+        const sheetName = prefixed === null ? undefined : (prefixed[1]?.replace(/''/g, "'") ?? prefixed[2]);
+        const key = sheetName === undefined ? activeKey() : Object.keys(sheets()).find((candidate) => sameSheet(nameOf(candidate), sheetName));
+        const sheet = key === undefined ? undefined : sheets()[key];
+        const columns = clamp(Math.trunc(Number(sheet?.['columnCount'])) || 12, 1, MAX_COLUMNS);
+        const rows = clamp(Math.trunc(Number(sheet?.['rowCount'])) || 50, 1, MAX_ROWS);
+        const range = key === undefined ? undefined : parseRange(prefixed === null ? text : (prefixed[3] as string), columns, rows);
+        const records: Entry[] = [];
+        const series: Record<string, Entry> = {};
+        let x = 'x';
+        if (key !== undefined && range !== undefined) {
+            const box = areaOf(range.from, range.to);
+            const found = workbook[key] ?? { values: {}, errors: new Set<string>() };
+            const valueAt = (column: number, row: number): CellValue => {
+                const address = addressOf({ column, row });
+                return found.errors.has(address) ? null : (found.values[address] ?? null);
+            };
+            const header = read('dataHeader') !== false;
+            const bottom = Math.min(box.bottom, rows - 1);
+            const right = Math.min(box.right, columns - 1);
+            x = columnName(box.left);
+            for (let column = box.left + 1; column <= right; column++) {
+                const label = header ? valueAt(column, box.top) : null;
+                series[columnName(column)] = { field: columnName(column), _label: label === null ? columnName(column) : String(label) };
+            }
+            for (let row = header ? box.top + 1 : box.top; row <= bottom; row++) {
+                const category = valueAt(box.left, row);
+                const record: Entry = { [x]: category === null ? '' : category };
+                for (let column = box.left + 1; column <= right; column++) {
+                    const value = valueAt(column, row);
+                    record[columnName(column)] = typeof value === 'number' ? value : null;
+                }
+                records.push(record);
+            }
+        }
+        const signature = JSON.stringify([records, series, x]);
+        if (signature === publishedRange) return;
+        publishedRange = signature;
+        write('rangeRecords', records);
+        write('rangeSeries', series);
+        write('rangeX', x);
     };
 
     let queued = false;
@@ -1011,7 +1079,61 @@ export default function controller({ element, store, basePath }: ControllerConte
         store.set(`${pagePath()}.cells`, next.cells);
         store.set(`${pagePath()}.columns`, next.columns);
         store.set(`${pagePath()}.rows`, next.rows);
+        if (Object.keys(formats()).length > 0) {
+            store.set(`${pagePath()}.conditionalFormats`, shiftFormats(formats(), axis, at, insert ? count : -count, columnCount(), rowCount()));
+        }
         if (insert) store.set(`${pagePath()}.${countName}`, size + count);
+        queueRefresh();
+    };
+
+    // ---- conditional formats: each over a range, the newest first, so it wins where formats overlap
+    /** Adds a conditional format over the selection: a test (a name, or `{ test, value, to, style }`), `{ formula, style }`, `{ scale }` or `{ bar }` */
+    const highlight = (value: unknown): void => {
+        if (!editable()) return;
+        closeEditor(true);
+        enterDirty();
+        const spec: Entry = isEntry(value) ? value : typeof value === 'string' ? { test: value } : {};
+        const range = rangeText(kind, area());
+        const style = isEntry(spec['style']) ? { style: plain(spec['style']) } : {};
+        let format: Entry;
+        if (Array.isArray(spec['scale'])) format = { range, kind: 'scale', colors: plain(spec['scale']) };
+        else if (spec['bar'] !== undefined) format = { range, kind: 'bar', color: spec['bar'] };
+        else if (typeof spec['formula'] === 'string') format = { range, kind: 'formula', formula: spec['formula'], ...style };
+        else {
+            const test = inputText(spec['test']);
+            // a test that compares with no value given compares with the active cell's value
+            const active = computed.values[activeAddress()] ?? null;
+            const compared = spec['value'] ?? (VALUE_TESTS.has(test) ? active : undefined);
+            format = { range, kind: 'compare', test, ...(compared !== undefined && compared !== null && { value: compared }), ...(spec['to'] !== undefined && { to: spec['to'] }), ...style };
+            if (VALUE_TESTS.has(test) && format['value'] === undefined) return;
+            if ((test === 'between' || test === 'notBetween') && format['to'] === undefined) format['to'] = format['value'];
+        }
+        if (formatOf(format) === undefined) return;
+        const existing = formats();
+        let number = 1;
+        while (`f${number}` in existing) number += 1;
+        checkpoint();
+        // the store keeps a map's existing keys in place, so the map is written anew to put the new format first
+        store.delete(`${pagePath()}.conditionalFormats`);
+        store.set(`${pagePath()}.conditionalFormats`, { [`f${number}`]: format, ...existing });
+        queueRefresh();
+    };
+    /** Removes the conditional formats over any of the selection, or with `all` every one of the shown sheet */
+    const clearHighlights = (value: unknown): void => {
+        if (!editable()) return;
+        const existing = formats();
+        const box = area();
+        const kept: Record<string, unknown> = {};
+        for (const [key, format] of Object.entries(existing)) {
+            const range = isEntry(format) ? parseRange(inputText(format['range']), columnCount(), rowCount()) : undefined;
+            const over = range === undefined ? undefined : areaOf(range.from, range.to);
+            const touches = over !== undefined && over.left <= box.right && over.right >= box.left && over.top <= box.bottom && over.bottom >= box.top;
+            if (value !== 'all' && !touches) kept[key] = format;
+        }
+        if (Object.keys(kept).length === Object.keys(existing).length) return;
+        checkpoint();
+        store.delete(`${pagePath()}.conditionalFormats`);
+        if (Object.keys(kept).length > 0) store.set(`${pagePath()}.conditionalFormats`, kept);
         queueRefresh();
     };
 
@@ -1509,7 +1631,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                         const height = Number(entryOf('rows', rowKey(row))['height']);
                         if (Number.isFinite(height) && height > 0) heights[row] = height;
                     }
-                    pages.push({ name: nameOf(key), cells: workbookCells(used), widths, heights, frozen: { rows: frozenRows(), columns: frozenColumns() } });
+                    pages.push({ name: nameOf(key), cells: workbookCells(used), widths, heights, frozen: { rows: frozenRows(), columns: frozenColumns() }, conditionalFormats: officeConditionalFormats(formats(), columnCount(), rowCount(), toneColors()) });
                 }
             } finally {
                 reading = undefined;
@@ -1963,7 +2085,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         renameSheet(read('sheetName'));
     };
     const content = [`${basePath}.sheets`, `${basePath}.sheets.$all`, `${basePath}.activeSheet`];
-    const shape = [`${basePath}.headers`, `${basePath}.currency`];
+    const shape = [`${basePath}.headers`, `${basePath}.currency`, `${basePath}.dataRange`, `${basePath}.dataHeader`];
     store.on(content, onSheets);
     store.on(shape, queueRefresh);
     store.on([`${basePath}.sheetName`], onSheetName);
@@ -1981,6 +2103,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     refresh();
 
     host.commands = {
+        highlight: (value) => highlight(value),
+        clearHighlights: (value) => clearHighlights(value),
         enter: () => {
             if (editor !== undefined && editor.parentElement !== null) closeEditor(true);
             else {

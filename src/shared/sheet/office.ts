@@ -1,6 +1,9 @@
+import type { FolioConditionalFormat, FolioConditionalStyle } from '@punyts/stateui-folio';
+import { areaOf, parseRange, rangeText } from './address.js';
+import { DEFAULT_LOOK, formatOf } from './conditional.js';
 import { isFormula } from './formula.js';
 import type { SheetStyle } from './style.js';
-import { defaultDecimals } from './style.js';
+import { cleanStyle, defaultDecimals } from './style.js';
 
 /**
  * The sheet functions a spreadsheet program has by the same name and arguments. A formula calling any other is
@@ -9,7 +12,10 @@ import { defaultDecimals } from './style.js';
 const OFFICE_FUNCTIONS = new Set([
     'sum', 'min', 'max', 'average', 'median', 'product', 'count', 'counta', 'if', 'and', 'or', 'not', 'concat', 'mod', 'power',
     'sumif', 'sumifs', 'countif', 'countifs', 'averageif', 'averageifs', 'match', 'index', 'vlookup', 'xlookup',
-    'today', 'date', 'year', 'month', 'day', 'weekday', 'days', 'edate', 'eomonth', 'abs', 'sqrt', 'sin', 'cos', 'lower', 'upper', 'trim'
+    'today', 'date', 'year', 'month', 'day', 'weekday', 'days', 'edate', 'eomonth', 'abs', 'sqrt', 'sin', 'cos', 'lower', 'upper', 'trim',
+    'round', 'hlookup', 'iferror', 'ifna', 'iserror', 'isna', 'isblank', 'isnumber', 'istext', 'islogical', 'left', 'right', 'mid', 'len',
+    'find', 'search', 'substitute', 'replace', 'proper', 'rept', 'exact', 'value', 'text', 'textjoin', 'sumproduct', 'roundup',
+    'rounddown', 'int', 'rank', 'countblank', 'now', 'time', 'hour', 'minute', 'networkdays'
 ]);
 
 /** A text in single or double quotes, an operator the translation rewrites, a name, a number, or any other character */
@@ -114,4 +120,78 @@ export function hexOfColor(text: string, under = '#ffffff'): string | undefined 
         rgb = rgb.map((part, index) => part * alpha + (back[index] as number) * (1 - alpha));
     }
     return hex(rgb);
+}
+
+const OFFICE_OPERATORS: Readonly<Record<string, FolioConditionalFormat['operator']>> = {
+    greater: 'greaterThan', greaterOrEqual: 'greaterThanOrEqual', less: 'lessThan', lessOrEqual: 'lessThanOrEqual',
+    equal: 'equal', notEqual: 'notEqual', between: 'between', notBetween: 'notBetween'
+};
+const OFFICE_TEXT_RULES: Readonly<Record<string, FolioConditionalFormat['rule']>> = {
+    contains: 'containsText', notContains: 'notContainsText', startsWith: 'beginsWith', endsWith: 'endsWith',
+    blank: 'containsBlanks', notBlank: 'notContainsBlanks', error: 'containsErrors', notError: 'notContainsErrors',
+    duplicate: 'duplicateValues', unique: 'uniqueValues'
+};
+/** A value a conditional format compares with, as a spreadsheet program's formula writes it */
+const officeLiteral = (value: unknown): string =>
+    typeof value === 'number' ? String(value) : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : `"${String(value ?? '').replace(/"/g, '""')}"`;
+
+/**
+ * A sheet's conditional formats as a workbook writes them, in priority order: ranges as cell ranges, tones as the hex
+ * colours `tone` reads from the theme, and a formula format only when its formula reads the same in a spreadsheet program
+ */
+export function officeConditionalFormats(
+    formats: Readonly<Record<string, unknown>>,
+    columns: number,
+    rows: number,
+    tone: (key: 'color' | 'fill', tone: string) => string | undefined
+): FolioConditionalFormat[] {
+    const written: FolioConditionalFormat[] = [];
+    for (const value of Object.values(formats)) {
+        const format = formatOf(value);
+        const range = format === undefined ? undefined : parseRange(format.range, columns, rows);
+        if (format === undefined || range === undefined) continue;
+        const box = areaOf(range.from, range.to);
+        const cells = rangeText('cells', { ...box, bottom: Math.min(box.bottom, rows - 1), right: Math.min(box.right, columns - 1) });
+        if (format.kind === 'scale') {
+            const colors = (format.colors as string[]).map((item) => tone('fill', item)).filter((item): item is string => item !== undefined);
+            if (colors.length >= 2) written.push({ range: cells, rule: 'colorScale', colors });
+            continue;
+        }
+        if (format.kind === 'bar') {
+            const color = tone('color', format.color === 'neutral' ? 'muted' : (format.color as string));
+            if (color !== undefined) written.push({ range: cells, rule: 'dataBar', colors: [color] });
+            continue;
+        }
+        const look = cleanStyle(format.style) as Record<string, unknown>;
+        const keys = ['bold', 'italic', 'underline', 'strike', 'color', 'fill'].filter((key) => look[key] !== undefined);
+        const own = keys.length > 0 ? look : (DEFAULT_LOOK as Record<string, unknown>);
+        const style: FolioConditionalStyle = {
+            ...(own['bold'] === true && { bold: true }),
+            ...(own['italic'] === true && { italic: true }),
+            ...(own['underline'] === true && { underline: true }),
+            ...(own['strike'] === true && { strike: true })
+        };
+        const color = typeof own['color'] === 'string' ? tone('color', own['color']) : undefined;
+        const fill = typeof own['fill'] === 'string' && own['fill'] !== 'none' ? tone('fill', own['fill']) : undefined;
+        if (color !== undefined) style.color = color;
+        if (fill !== undefined) style.fill = fill;
+        if (format.kind === 'formula') {
+            const formula = officeFormula(format.formula as string);
+            if (formula !== undefined) written.push({ range: cells, rule: 'expression', formulas: [formula], style });
+            continue;
+        }
+        const test = format.test as string;
+        const operator = OFFICE_OPERATORS[test];
+        const textRule = OFFICE_TEXT_RULES[test];
+        if (operator !== undefined) {
+            written.push({ range: cells, rule: 'cellIs', operator, formulas: [officeLiteral(format.value), ...(format.to === undefined ? [] : [officeLiteral(format.to)])], style });
+        } else if (textRule !== undefined) {
+            written.push({ range: cells, rule: textRule, ...(format.value !== undefined && { text: String(format.value) }), style });
+        } else if (test === 'top' || test === 'bottom') {
+            written.push({ range: cells, rule: 'top10', rank: Math.max(1, Math.trunc(Number(format.value ?? 10)) || 10), bottom: test === 'bottom', style });
+        } else if (test === 'aboveAverage' || test === 'belowAverage') {
+            written.push({ range: cells, rule: 'aboveAverage', below: test === 'belowAverage', style });
+        }
+    }
+    return written;
 }

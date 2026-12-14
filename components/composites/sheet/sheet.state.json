@@ -2,11 +2,11 @@
     "summary": "A spreadsheet of numbers, text and expression formulas, with styled cells, rows and columns, selection and editing",
     "category": "data",
     "package": "extended",
-    "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid", "sort and filter rows of a sheet", "import a CSV file and export a workbook", "keep several sheets of a workbook in tabs"],
+    "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "highlight cells by a rule, colour scale or data bar", "sort and filter rows of a sheet", "import a CSV file and export a workbook", "keep several sheets of a workbook in tabs"],
     "icon": "table-spark",
     "events": ["change", "exported", "imported"],
-    "commands": ["enter", "cancel", "select", "format", "clearFormat", "border", "rowHeight", "columnWidth", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus", "addSheet", "deleteSheet", "renameSheet", "showSheet"],
-    "commandNeeds": { "select": "value", "format": "value", "fill": "value", "border": "value", "rowHeight": "value", "columnWidth": "value", "renameSheet": "value", "showSheet": "value" },
+    "commands": ["enter", "cancel", "select", "format", "clearFormat", "border", "rowHeight", "columnWidth", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus", "addSheet", "deleteSheet", "renameSheet", "showSheet", "highlight", "clearHighlights"],
+    "commandNeeds": { "select": "value", "format": "value", "fill": "value", "border": "value", "rowHeight": "value", "columnWidth": "value", "renameSheet": "value", "showSheet": "value", "highlight": "value" },
     "tokenGroup": "sheet",
     "tokens": {
         "header": { "fill": "{color.surface.sunken}", "color": "{color.text.muted}" },
@@ -21,6 +21,8 @@
         "handle": { "size": "calc({size.control.sm} / 4)" }
     },
     "properties": {
+        "dataRange": { "type": "string", "default": "", "description": "A range offered as chart data (B2:D9, or Costs!A1:C7 for another sheet): its first column the categories, each other column a series" },
+        "dataHeader": { "type": "boolean", "default": true, "description": "Whether dataRange's first row holds the series labels rather than data" },
         "sheets": {
             "type": "map",
             "default": { "s1": { "name": "Sheet1" } },
@@ -33,7 +35,8 @@
                 "rowCount": { "type": "integer", "default": 50, "validators": { "range": { "min": 1, "max": 500 } }, "description": "How many rows the sheet has, at most 500" },
                 "frozenRows": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "How many rows at the top stay in view while the sheet scrolls" },
                 "frozenColumns": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "How many columns at the start stay in view while the sheet scrolls" },
-                "filter": { "type": "object", "default": {}, "description": "The filter as { range: A1:G20, criteria: { B: '>600' } }: rows below the range's first row whose value fails a column's criterion are hidden" }
+                "filter": { "type": "object", "default": {}, "description": "The filter as { range: A1:G20, criteria: { B: '>600' } }: rows below the range's first row whose value fails a column's criterion are hidden" },
+                "conditionalFormats": { "type": "object", "default": {}, "description": "Conditional formats by key (f1, f2), first wins: { range, kind: compare (test, value, to, style), formula (formula, style), scale (colors) or bar (color) }" }
             },
             "description": "The workbook: its sheets by key (s1, s2) in tab order, each a page { name, cells, columns, rows, counts, frozen panes, filter }; link it to a workbook record to share it"
         },
@@ -56,6 +59,9 @@
         "sheetTabs": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each sheet's { _label } by key in tab order, the options of a segmented tab strip" },
         "sheetName": { "type": "string", "default": "", "runtime": true, "exposed": true, "description": "The shown sheet's name; writing it renames the sheet and every reference to it, unless another sheet has the name or it is not allowed" },
         "shownSheet": { "type": "string", "default": "", "runtime": true, "exposed": true, "description": "The key of the sheet shown, always one there is; writing a key shows that sheet. A segmented tab strip links its value here" },
+        "rangeRecords": { "type": "array", "default": [], "runtime": true, "exposed": true, "description": "Set by the component: the rows of dataRange as records, a chart's records (<-records), the first column under its letter" },
+        "rangeSeries": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each column of dataRange after the first as a series { field, _label }, a chart's series (<-series)" },
+        "rangeX": { "type": "string", "default": "x", "runtime": true, "exposed": true, "description": "Set by the component: the letter of dataRange's first column, the field a chart's x reads (<-x)" },
         "singleSheet": { "type": "boolean", "default": true, "runtime": true, "exposed": true, "description": "Set by the component: true while the workbook has one sheet, to hide a tab strip (<-hidden)" },
         "sheetCount": { "type": "integer", "default": 1, "runtime": true, "exposed": true, "description": "Set by the component: how many sheets the workbook has" },
         "values": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each cell's computed value by address, errors as #ERROR, #REF, #CYCLE, #NUM, #VALUE or #N/A" },

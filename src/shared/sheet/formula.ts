@@ -143,7 +143,8 @@ export function translateFormula(formula: string, functionNames: ReadonlySet<str
             .replace(CALL, (whole, name: string, open: string) => {
                 const lower = name.toLowerCase();
                 return lower !== name && functionNames.has(lower) ? `${lower}${open}` : whole;
-            });
+            })
+            .replace(/(?<![A-Za-z0-9_$.])(true|false)(?![A-Za-z0-9_$]|\s*\()/gi, (word: string) => word.toLowerCase());
     });
     return outside || deleted ? undefined : { text, references };
 }

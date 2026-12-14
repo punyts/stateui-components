@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { borderWrites } from './border.js';
 import { columnIndex, columnName, parseRange, rangeText } from './address.js';
 import { computeSheet, computeWorkbook, literalOf } from './calc.js';
+import { formulaChecks, highlightsOf, shiftFormats } from './conditional.js';
 import { parseCsv, writeCsv } from './csv.js';
 import { displayOf } from './display.js';
 import { fillLine } from './fill.js';
 import { isSheetName, moveFormula, renameSheetReferences, sheetPrefix, shiftFormula } from './formula.js';
-import { hexOfColor, officeFormula, officeNumberFormat } from './office.js';
+import { hexOfColor, officeConditionalFormats, officeFormula, officeNumberFormat } from './office.js';
 import { reshape } from './shape.js';
 import { effectiveStyle, patchStyle } from './style.js';
 import { currentRegion, sortOrder } from './table.js';
@@ -520,5 +521,180 @@ describe('sheet references to other sheets', () => {
 
         // Assert
         expect(written).toBe("SUM(costs!B2:B3) + 'Q1 plan'!A1");
+    });
+});
+
+describe('sheet error, text and math functions', () => {
+    it('should catch an error with IFERROR and IFNA, nested or from a referenced cell, and pass other errors on', () => {
+        // Arrange
+        const cells = sheet({
+            A1: '=VLOOKUP("pear", D1:E2, 2, FALSE)',
+            A2: '=IFERROR(A1, "none")',
+            A3: '=IFERROR(VLOOKUP("kiwi", D1:E2, 2, FALSE), IFERROR(1 / 0, "nested"))',
+            A4: '=IFNA(A1, 0) + 1',
+            A5: '=IFNA(B1, 0)',
+            A6: '=ISERROR(B1)',
+            A7: '=ISNA(A1)',
+            A8: '=IFERROR(SUM(A1:A2), 5)',
+            A9: '=A1 + 1',
+            B1: '=1 +',
+            D1: 'apple',
+            E1: '3',
+            D2: 'plum',
+            E2: '4'
+        });
+
+        // Act
+        const { values, errors } = computeSheet(cells, 6, 10);
+
+        // Assert
+        expect(values['A1']).toBe('#N/A');
+        expect(values['A2']).toBe('none');
+        expect(values['A3']).toBe('nested');
+        expect(values['A4']).toBe(1);
+        expect(values['A5']).toBe('#ERROR');
+        expect(errors.has('A5')).toBe(true);
+        expect(values['A6']).toBe(true);
+        expect(values['A7']).toBe(true);
+        expect(values['A8']).toBe(5);
+        expect(values['A9']).toBe('#N/A');
+    });
+
+    it('should cut, find, change and join texts as a spreadsheet does', () => {
+        // Arrange
+        const cells = sheet({
+            A1: 'Hello World',
+            B1: '=LEFT(A1, 5)',
+            B2: '=RIGHT(A1, 5)',
+            B3: '=MID(A1, 7, 3)',
+            B4: '=LEN(A1)',
+            B5: '=FIND("o", A1, 6)',
+            B6: '=SEARCH("w*d", A1)',
+            B7: '=SUBSTITUTE("a-b-c", "-", "+", 2)',
+            B8: '=PROPER("the quick-brown fox")',
+            B9: '=TEXTJOIN(", ", TRUE, A1, "", "end")',
+            B10: '=TEXT(1234.5, "$#,##0.00")',
+            B11: '=TEXT(0.256, "0.0%")',
+            B12: '=TEXT(DATE(2026, 3, 7), "dd/mm/yyyy")',
+            B13: '=VALUE("1,250.5") + VALUE("10%")',
+            B14: '=REPLACE("abcdef", 2, 3, "X")',
+            B15: '=FIND("z", A1)',
+            B16: '=EXACT("a", "A")'
+        });
+
+        // Act
+        const { values } = computeSheet(cells, 2, 20);
+
+        // Assert
+        expect([values['B1'], values['B2'], values['B3'], values['B4'], values['B5'], values['B6']]).toEqual(['Hello', 'World', 'Wor', 11, 8, 7]);
+        expect([values['B7'], values['B8'], values['B9']]).toEqual(['a-b+c', 'The Quick-Brown Fox', 'Hello World, end']);
+        expect([values['B10'], values['B11'], values['B12'], values['B13']]).toEqual(['$1,234.50', '25.6%', '07/03/2026', 1250.6]);
+        expect([values['B14'], values['B15'], values['B16']]).toEqual(['aXef', '#VALUE', false]);
+    });
+
+    it('should round, rank, count blanks, multiply ranges, look across and count workdays', () => {
+        // Arrange
+        const cells = sheet({
+            A1: '3', A2: '1', A3: '4', A4: '',
+            B1: '2', B2: '5', B3: '1',
+            C1: '=SUMPRODUCT(A1:A3, B1:B3)',
+            C2: '=ROUNDUP(2.341, 2)',
+            C3: '=ROUNDDOWN(-2.349, 1)',
+            C4: '=INT(-2.5)',
+            C5: '=RANK(3, A1:A3)',
+            C6: '=RANK(3, A1:A3, 1)',
+            C7: '=COUNTBLANK(A1:A4)',
+            C8: '=HLOOKUP("b", E1:G2, 2, FALSE)',
+            C9: '=NETWORKDAYS(DATE(2026, 12, 14), DATE(2026, 12, 25), DATE(2026, 12, 24))',
+            C10: '=HOUR(TIME(13, 45, 0)) * 100 + MINUTE(TIME(13, 45, 0))',
+            C11: '=ISBLANK(A4) + ISNUMBER(A1) + ISTEXT(E1)',
+            E1: 'a', F1: 'b', G1: 'c', E2: '10', F2: '20', G2: '30'
+        });
+
+        // Act
+        const { values } = computeSheet(cells, 7, 12);
+
+        // Assert
+        expect([values['C1'], values['C2'], values['C3'], values['C4']]).toEqual([15, 2.35, -2.3, -3]);
+        expect([values['C5'], values['C6'], values['C7'], values['C8']]).toEqual([2, 2, 1, 20]);
+        expect([values['C9'], values['C10'], values['C11']]).toEqual([9, 1345, 3]);
+    });
+});
+
+describe('sheet conditional formats', () => {
+    const numbers = sheet({ A1: '5', A2: '20', A3: '12', A4: 'late', A5: '20', A6: '=1 / 0', B1: '1', B2: '30', B3: '2' });
+    const computedNumbers = computeSheet(numbers, 3, 8);
+
+    it('should style the cells that pass a test, the first format winning each key', () => {
+        // Arrange
+        const formats = {
+            f1: { range: 'A1:A6', kind: 'compare', test: 'greater', value: 10, style: { bold: true, fill: 'success' } },
+            f2: { range: 'A1:A6', kind: 'compare', test: 'top', value: 1, style: { fill: 'warning', italic: true } },
+            f3: { range: 'A1:A6', kind: 'compare', test: 'duplicate' },
+            f4: { range: 'A1:A6', kind: 'compare', test: 'contains', value: 'LAT', style: { color: 'info' } },
+            f5: { range: 'A1:A6', kind: 'compare', test: 'error', style: { strike: true } }
+        };
+
+        // Act
+        const highlights = highlightsOf(formats, computedNumbers, 3, 8, () => false);
+
+        // Assert
+        expect(highlights.get('A1')).toBeUndefined();
+        expect(highlights.get('A2')?.style).toEqual({ bold: true, fill: 'success', italic: true, color: 'danger' });
+        expect(highlights.get('A3')?.style).toEqual({ bold: true, fill: 'success' });
+        expect(highlights.get('A4')?.style).toEqual({ color: 'info' });
+        expect(highlights.get('A6')?.style).toEqual({ strike: true });
+    });
+
+    it('should check a formula format moved to each cell, and tint scales and bars by each number', () => {
+        // Arrange
+        const formats = {
+            f1: { range: 'A1:A3', kind: 'formula', formula: '=A1 > B1 * 5', style: { bold: true } },
+            f2: { range: 'B1:B3', kind: 'scale', colors: ['success', 'warning', 'danger'] },
+            f3: { range: 'B1:B3', kind: 'bar', color: 'accent' }
+        };
+        const checks = formulaChecks(formats, 3, 8);
+        const computed = computeWorkbook({ s1: { name: 'Sheet1', cells: numbers, columns: 3, rows: 8 } }, { s1: checks.map((check) => check.formula) })['s1']!;
+        const held = new Set(checks.filter((_check, index) => computed.checks?.[index]).map((check) => check.address));
+
+        // Act
+        const highlights = highlightsOf(formats, computed, 3, 8, (_key, address) => held.has(address));
+
+        // Assert
+        expect(checks.map((check) => check.formula)).toEqual(['=A1 > B1 * 5', '=A2 > B2 * 5', '=A3 > B3 * 5']);
+        expect([highlights.get('A1')?.style, highlights.get('A2')?.style, highlights.get('A3')?.style]).toEqual([undefined, undefined, { bold: true }]);
+        expect(highlights.get('B1')?.scale).toEqual({ from: 'success', to: 'warning', at: 0 });
+        expect(highlights.get('B2')?.scale).toEqual({ from: 'warning', to: 'danger', at: 100 });
+        expect(highlights.get('B3')?.scale).toEqual({ from: 'success', to: 'warning', at: 7 });
+        expect([highlights.get('B1')?.bar, highlights.get('B2')?.bar]).toEqual([{ tone: 'accent', at: 3 }, { tone: 'accent', at: 100 }]);
+    });
+
+    it('should move, shrink and drop format ranges as rows are inserted and deleted, and write them for a workbook', () => {
+        // Arrange
+        const formats = {
+            f1: { range: 'B2:B9', kind: 'compare', test: 'greater', value: 'x' },
+            f2: { range: 'A4:A5', kind: 'formula', formula: '=A4>$B$1' },
+            f3: { range: 'C1:C3', kind: 'bar', color: 'accent' }
+        };
+
+        // Act
+        const inserted = shiftFormats(formats, 'rows', 2, 2, 10, 20);
+        const deleted = shiftFormats(formats, 'rows', 3, -2, 10, 20);
+        const written = officeConditionalFormats({ ...formats, f4: { range: 'D:D', kind: 'compare', test: 'bottom', value: 2 } }, 10, 20, (key, tone) => `#${key === 'fill' ? 'f' : 'c'}${tone.slice(0, 5).padEnd(5, '0')}`.replace(/[^#0-9a-f]/gi, '0'));
+
+        // Assert
+        expect(inserted).toEqual({
+            f1: { range: 'B2:B11', kind: 'compare', test: 'greater', value: 'x' },
+            f2: { range: 'A6:A7', kind: 'formula', formula: '=A6>$B$1' },
+            f3: { range: 'C1:C5', kind: 'bar', color: 'accent' }
+        });
+        expect(deleted).toEqual({ f1: { range: 'B2:B7', kind: 'compare', test: 'greater', value: 'x' }, f3: { range: 'C1:C3', kind: 'bar', color: 'accent' } });
+        expect(written.map((format) => [format.range, format.rule, format.operator, format.formulas])).toEqual([
+            ['B2:B9', 'cellIs', 'greaterThan', ['"x"']],
+            ['A4:A5', 'expression', undefined, ['A4>$B$1']],
+            ['C1:C3', 'dataBar', undefined, undefined],
+            ['D1:D20', 'top10', undefined, undefined]
+        ]);
+        expect(written[3]).toMatchObject({ rank: 2, bottom: true });
     });
 });

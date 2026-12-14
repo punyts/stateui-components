@@ -756,6 +756,73 @@ describe('sheet in Chromium', () => {
         expect(Array.from(workbook)).toEqual([0x50, 0x4b]);
     });
 
+    it('should highlight the selection by a test, a colour scale and a bar, move the format on an insert, and clear and undo it', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', book(budget));
+        await settle();
+        const commands = commandsOf(mounted.element);
+
+        // Act
+        commands['select']!('B1:B3');
+        commands['highlight']!({ test: 'greater', value: 1000, style: { bold: true, fill: 'success' } });
+        await settle();
+        const passed = { fill: cellAt(mounted.element, 1, 0).dataset['fill'], bold: cellAt(mounted.element, 1, 0).hasAttribute('data-bold'), other: cellAt(mounted.element, 1, 1).dataset['fill'] };
+        commands['highlight']!({ scale: ['success', 'danger'] });
+        commands['select']!('A1');
+        commands['highlight']!({ bar: 'accent' });
+        commands['select']!('B1:B2');
+        commands['highlight']!({ bar: 'info' });
+        await settle();
+        const scaled = { from: cellAt(mounted.element, 1, 1).dataset['scaleFrom'], at: cellAt(mounted.element, 1, 1).style.getPropertyValue('--sheet-scale-at'), bar: cellAt(mounted.element, 1, 0).style.getPropertyValue('--sheet-bar') };
+        const keys = Object.keys(json(mounted.store.get('$.app.sheets.s1.conditionalFormats')) as object);
+        commands['select']!('1:1');
+        commands['insertRows']!();
+        await settle();
+        const moved = mounted.store.get('$.app.sheets.s1.conditionalFormats.f1.range');
+        commands['select']!('B4');
+        commands['clearHighlights']!();
+        await settle();
+        const cleared = json(mounted.store.get('$.app.sheets.s1.conditionalFormats'));
+        commands['undoEdit']!();
+        await settle();
+        const restored = Object.keys(json(mounted.store.get('$.app.sheets.s1.conditionalFormats')) as object).length;
+
+        // Assert
+        expect(passed).toEqual({ fill: 'success', bold: true, other: undefined });
+        expect(scaled).toEqual({ from: 'success', at: '0%', bar: '100%' });
+        expect(keys).toEqual(['f4', 'f3', 'f2', 'f1']);
+        expect(moved).toBe('B2:B4');
+        expect(cleared).toEqual({ f4: { range: 'B2:B3', kind: 'bar', color: 'info' }, f3: { range: 'A2', kind: 'bar', color: 'accent' } });
+        expect(restored).toBe(4);
+    });
+
+    it('should offer a range of another sheet as chart records, series and x, and follow its values', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', {
+            ...book(budget),
+            dataRange: "'Q1 plan'!A1:C3",
+            sheets: {
+                s1: { name: 'Sheet1', cells: {} },
+                s2: { name: 'Q1 plan', cells: { A1: { input: 'Month' }, B1: { input: 'Plan' }, C1: { input: 'Spent' }, A2: { input: 'Jan' }, B2: { input: '100' }, C2: { input: '=B2 * 2' }, A3: { input: 'Feb' }, B3: { input: 'x' }, C3: { input: '=1 / 0' } } }
+            }
+        });
+        await settle();
+
+        // Act
+        const first = { records: json(mounted.store.get('$.app.rangeRecords')), series: json(mounted.store.get('$.app.rangeSeries')), x: mounted.store.get('$.app.rangeX') };
+        mounted.store.set('$.app.sheets.s2.cells.B2.input', '150');
+        await settle();
+        const changed = json(mounted.store.get('$.app.rangeRecords.0'));
+
+        // Assert
+        expect(first).toEqual({
+            records: [{ A: 'Jan', B: 100, C: 200 }, { A: 'Feb', B: null, C: null }],
+            series: { B: { field: 'B', _label: 'Plan' }, C: { field: 'C', _label: 'Spent' } },
+            x: 'A'
+        });
+        expect(changed).toEqual({ A: 'Jan', B: 150, C: 300 });
+    });
+
     it('should add, show, rename and delete sheets, read another sheet in a formula, rewrite references on a rename and undo a new sheet', async () => {
         // Arrange
         const mounted = mountComponent('sheet', book(budget));

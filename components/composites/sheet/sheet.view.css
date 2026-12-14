@@ -216,6 +216,60 @@
 .cell[data-fill=data7] { --sheet-tint: var(--ui-color-data-categorical-7-base); }
 .cell[data-fill=data8] { --sheet-tint: var(--ui-color-data-categorical-8-base); }
 
+/* conditional formats: a colour scale mixes two tones by --sheet-scale-at; a data bar fills --sheet-bar of the cell */
+.cell[data-scale-from] {
+    --sheet-tint: color-mix(in srgb, var(--sheet-scale-to) var(--sheet-scale-at, 0%), var(--sheet-scale-from));
+    background: color-mix(in srgb, var(--sheet-tint) 35%, var(--ui-color-surface-base));
+}
+.cell[data-bar] {
+    background-image: linear-gradient(to right, color-mix(in srgb, var(--sheet-bar-tone) 45%, transparent) var(--sheet-bar, 0%), transparent var(--sheet-bar, 0%));
+}
+.cell[data-bar]:dir(rtl) {
+    background-image: linear-gradient(to left, color-mix(in srgb, var(--sheet-bar-tone) 45%, transparent) var(--sheet-bar, 0%), transparent var(--sheet-bar, 0%));
+}
+.cell[data-scale-from=accent] { --sheet-scale-from: var(--ui-sheet-tone-accent); }
+.cell[data-scale-to=accent] { --sheet-scale-to: var(--ui-sheet-tone-accent); }
+.cell[data-bar=accent] { --sheet-bar-tone: var(--ui-sheet-tone-accent); }
+.cell[data-scale-from=danger] { --sheet-scale-from: var(--ui-sheet-tone-danger); }
+.cell[data-scale-to=danger] { --sheet-scale-to: var(--ui-sheet-tone-danger); }
+.cell[data-bar=danger] { --sheet-bar-tone: var(--ui-sheet-tone-danger); }
+.cell[data-scale-from=success] { --sheet-scale-from: var(--ui-sheet-tone-success); }
+.cell[data-scale-to=success] { --sheet-scale-to: var(--ui-sheet-tone-success); }
+.cell[data-bar=success] { --sheet-bar-tone: var(--ui-sheet-tone-success); }
+.cell[data-scale-from=warning] { --sheet-scale-from: var(--ui-sheet-tone-warning); }
+.cell[data-scale-to=warning] { --sheet-scale-to: var(--ui-sheet-tone-warning); }
+.cell[data-bar=warning] { --sheet-bar-tone: var(--ui-sheet-tone-warning); }
+.cell[data-scale-from=info] { --sheet-scale-from: var(--ui-sheet-tone-info); }
+.cell[data-scale-to=info] { --sheet-scale-to: var(--ui-sheet-tone-info); }
+.cell[data-bar=info] { --sheet-bar-tone: var(--ui-sheet-tone-info); }
+.cell[data-scale-from=neutral] { --sheet-scale-from: var(--ui-color-text-muted); }
+.cell[data-scale-to=neutral] { --sheet-scale-to: var(--ui-color-text-muted); }
+.cell[data-bar=neutral] { --sheet-bar-tone: var(--ui-color-text-muted); }
+.cell[data-scale-from=data1] { --sheet-scale-from: var(--ui-color-data-categorical-1-base); }
+.cell[data-scale-to=data1] { --sheet-scale-to: var(--ui-color-data-categorical-1-base); }
+.cell[data-bar=data1] { --sheet-bar-tone: var(--ui-color-data-categorical-1-base); }
+.cell[data-scale-from=data2] { --sheet-scale-from: var(--ui-color-data-categorical-2-base); }
+.cell[data-scale-to=data2] { --sheet-scale-to: var(--ui-color-data-categorical-2-base); }
+.cell[data-bar=data2] { --sheet-bar-tone: var(--ui-color-data-categorical-2-base); }
+.cell[data-scale-from=data3] { --sheet-scale-from: var(--ui-color-data-categorical-3-base); }
+.cell[data-scale-to=data3] { --sheet-scale-to: var(--ui-color-data-categorical-3-base); }
+.cell[data-bar=data3] { --sheet-bar-tone: var(--ui-color-data-categorical-3-base); }
+.cell[data-scale-from=data4] { --sheet-scale-from: var(--ui-color-data-categorical-4-base); }
+.cell[data-scale-to=data4] { --sheet-scale-to: var(--ui-color-data-categorical-4-base); }
+.cell[data-bar=data4] { --sheet-bar-tone: var(--ui-color-data-categorical-4-base); }
+.cell[data-scale-from=data5] { --sheet-scale-from: var(--ui-color-data-categorical-5-base); }
+.cell[data-scale-to=data5] { --sheet-scale-to: var(--ui-color-data-categorical-5-base); }
+.cell[data-bar=data5] { --sheet-bar-tone: var(--ui-color-data-categorical-5-base); }
+.cell[data-scale-from=data6] { --sheet-scale-from: var(--ui-color-data-categorical-6-base); }
+.cell[data-scale-to=data6] { --sheet-scale-to: var(--ui-color-data-categorical-6-base); }
+.cell[data-bar=data6] { --sheet-bar-tone: var(--ui-color-data-categorical-6-base); }
+.cell[data-scale-from=data7] { --sheet-scale-from: var(--ui-color-data-categorical-7-base); }
+.cell[data-scale-to=data7] { --sheet-scale-to: var(--ui-color-data-categorical-7-base); }
+.cell[data-bar=data7] { --sheet-bar-tone: var(--ui-color-data-categorical-7-base); }
+.cell[data-scale-from=data8] { --sheet-scale-from: var(--ui-color-data-categorical-8-base); }
+.cell[data-scale-to=data8] { --sheet-scale-to: var(--ui-color-data-categorical-8-base); }
+.cell[data-bar=data8] { --sheet-bar-tone: var(--ui-color-data-categorical-8-base); }
+
 /* each side of a cell's border is drawn inside the cell, over its fill */
 .cell:is([data-border-top], [data-border-right], [data-border-bottom], [data-border-left])::before {
     content: '';

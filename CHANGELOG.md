@@ -1,6 +1,20 @@
 # Changelog
 
 ## Unreleased
+- **The sheet has text, information, trap, math and time functions.** `HLOOKUP`, `IFERROR`, `IFNA`, `ISERROR`, `ISNA`,
+  `ISBLANK`, `ISNUMBER`, `ISTEXT`, `ISLOGICAL`, `LEFT`, `RIGHT`, `MID`, `LEN`, `FIND`, `SEARCH`, `SUBSTITUTE`,
+  `REPLACE`, `PROPER`, `REPT`, `EXACT`, `VALUE`, `TEXT`, `TEXTJOIN`, `SUMPRODUCT`, `ROUNDUP`, `ROUNDDOWN`, `INT`, `RANK`,
+  `COUNTBLANK`, `NOW`, `TIME`, `HOUR`, `MINUTE`, `NETWORKDAYS`; a trap evaluates its first argument on its own, and a
+  reference to an error cell gives that error outside a trap. Fix: `TRUE` and `FALSE` in capitals are read as
+  booleans. The workbook export writes the new functions. Test: `src/shared/sheet/sheet.test.ts` "sheet error, text
+  and math functions".
+- **The sheet highlights cells by conditional formats.** A page's `conditionalFormats` (`compare`, `formula`, `scale`,
+  `bar`) styles, tints or bars cells; commands `highlight` and `clearHighlights`, undone; ranges move on inserts and
+  deletes; the workbook export writes them. Tests: `src/shared/sheet/sheet.test.ts` "sheet conditional formats",
+  `test/composites/sheet.browser.test.ts` "should highlight the selection …".
+- **The sheet offers a range as chart data.** `dataRange` and `dataHeader` expose `rangeRecords`, `rangeSeries` and
+  `rangeX` for a chart's `records`, `series` and `x`. Test: `test/composites/sheet.browser.test.ts` "should offer a
+  range of another sheet as chart records …".
 - **The sheet holds a workbook of sheets in tabs, and formulas read across sheets.** Breaking: `cells`, `columns`,
   `rows`, `columnCount`, `rowCount`, `frozenRows`, `frozenColumns` and `filter` move into the pages of `sheets`
   (keyed `s1`, `s2`, each with a `name`), and `activeSheet` names the one shown. Formulas read `Costs!B2`,

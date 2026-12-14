@@ -18,12 +18,13 @@ import { describe, expect, it } from 'vitest';
  * truncation rules (component-behaviour-vocabulary.md), and to 385,483 when stateui-2d gained connectors, their routing,
  * arrangement and snapping (stateui-2d-connectors.md), which the drawing's renderers run, and to 404,829 when the
  * document components (documents.md) did, with `@punyts/stateui-folio`, the export to WordprocessingML they write, and to 426,428 when `sheet` (spreadsheets.md) did,
- * with its formulas, formats and the grid it draws. Component functions add to this
+ * with its formulas, formats and the grid it draws, and to 453,173 when it gained workbooks of sheets in tabs, the text, trap,
+ * math and time functions and conditional formats (spreadsheets.md). Component functions add to this
  * bundle, so it has a gate like stateui-3d's chunk: the test fails when it is more than 5% above the measure. A component
  * that needs more raises the measure in the same commit, with the reason. The 2D and game libraries the controllers import
  * (`@punyts/stateui-2d`, `@punyts/stateui-game`, `@punyts/stateui-folio`) are counted with it; the other punyts libraries are left out
  */
-const MEASURED_GZIP_BYTES = 426_428;
+const MEASURED_GZIP_BYTES = 453_173;
 /** The punyts libraries left out of the measure: all but the 2D and game code, which moved out of this package */
 const EXTERNAL = ['core', 'expression', 'state', 'state-sync', 'stateui', 'stateui-app', 'stateui-3d'].flatMap((name) => [`@punyts/${name}`, `@punyts/${name}/*`]);
 const GZIP_LIMIT = Math.floor(MEASURED_GZIP_BYTES * 1.05);
