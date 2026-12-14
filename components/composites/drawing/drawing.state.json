@@ -28,6 +28,7 @@
             "description": "The part of drawing space shown, as { x, y, width, height } in drawing units; without one the drawing shows the bounds of its shapes"
         },
         "fit": { "type": "string", "values": ["contain", "cover", "stretch", "width"], "default": "contain", "description": "How the viewBox fills the drawing's box: contain shows it whole, cover crops, stretch distorts, width spans the whole width at the viewBox's aspect ratio instead of the height token" },
+        "colors": { "type": "string", "values": ["own", "theme"], "default": "own", "description": "own draws shapes that have colours of their own (clip art) in them; theme draws every shape in the theme's colours. A shape or group's own colors overrides it for what is inside" },
         "passThrough": { "type": "boolean", "default": false, "reflect": true, "description": "Lets a press anywhere on the drawing reach what lies under it, for a decoration laid over other parts" },
         "paints": {
             "type": "map",

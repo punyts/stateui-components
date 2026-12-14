@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Own colours, patterns and the drawing's colour switch.** Every 2D shape takes `ownFill`, `ownStroke`, `pattern`, `patternColor`, `ownPatternColor`, `patternSize` and `colors` (`theme` or `own`, inherited); the drawing takes `colors` (default `own`) and redraws when it changes. Covered by `test/graphics.test.ts` and stateui-2d's renderer tests.
 - **Keys for the sheet's text sizes.** Ctrl+Alt+Shift+S, N and G set small, medium and large text. Test:
   `test/composites/sheet.browser.test.ts` ("should draw borders, step colours and size rows and columns …").
 - **A segmented option takes a key hint.** `shortcut` on an option adds the key to its icon-only tip, as on button

@@ -7,6 +7,7 @@
         "origin": { "type": "array", "validators": { "vector": 2 }, "description": "The point [x, y] that rotate and scale turn around; the shape's centre when left out" },
         "effect": { "type": "string", "values": ["none", "shadow", "lift", "glow"], "default": "none", "description": "A shadow below the shape, a lift (a softer, wider shadow) or a glow round it; on a group it falls on the group as a whole; none draws nothing" },
         "effectColor": { "type": "string", "validators": { "color": true }, "description": "The colour of the effect; empty takes the theme's shadow colour for shadow and lift and its glow colour for glow" },
+        "colors": { "type": "string", "values": ["theme", "own"], "description": "own paints the shape (a group's shapes too) in its own ownFill, ownStroke and ownPatternColor where it gives them; theme paints fill, stroke and patternColor; left out, it takes its group's" },
         "shading": { "type": "string", "values": ["none", "depth"], "description": "depth lays light over the top and shadow over the bottom of every filled area (a group's shapes too), in the theme's diagram.depth gloss and shade; none draws it flat; left out, it takes its group's" }
     }
 }

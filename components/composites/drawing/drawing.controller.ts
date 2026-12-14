@@ -35,7 +35,7 @@ const hasInteractive = (shapes: readonly ShapeTree[]): boolean =>
  * by `_description` when there is one) and a surface marked with `data-renderer`. The controller reads the shape nodes
  * of `children` into the plain shape tree (`readShapeTree`, links followed through the store) and hands it to the
  * renderer `renderer` names (`createDrawingRenderer`; the SVG renderer is `stateui-2d/src/drawing/svgRenderer.ts`), again
- * on every change at or below `children`, `paints`, `viewBox` or `fit`, at most once per microtask. A node that is not a
+ * on every change at or below `children`, `paints`, `viewBox`, `fit` or `colors`, at most once per microtask. A node that is not a
  * 2D shape, a shape the renderer cannot draw and a colour that resolves to no paint are reported once each
  * (`SUI-RUN-DRAW`, `SUI-STATE-PAINT`, `SUI-STATE-TOKEN`); the other shapes draw. Each `drawRepeat` is bound to its
  * records with the row binder (`expandRepeats`, G1.5b) before the tree goes to the renderer, capped for the renderer
@@ -77,7 +77,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const childrenPath = `${basePath}.children`;
     const read = (name: string): JsonValue | undefined => store.get<JsonValue | undefined>(`${basePath}.${name}`) ?? undefined;
     const watched = [
-        ...['children', 'paints', 'viewBox', 'fit'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]),
+        ...['children', 'paints', 'viewBox', 'fit', 'colors'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]),
         ...THEME_PATHS
     ];
     const rendererPath = `${basePath}.renderer`;
