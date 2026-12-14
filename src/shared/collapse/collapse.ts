@@ -6,15 +6,13 @@ import type { PopoverHandle } from '../popover/popover.js';
 export interface ItemWidth {
     readonly key: string;
     readonly width: number;
-    /** An item that never moves into the menu, such as a field in a toolbar: its room is taken first */
-    readonly fixed?: boolean;
 }
 
 /**
  * The keys of the items that move into the "more" menu, in strip order: none when every item fits in `available`;
  * otherwise the room left beside the more button (`moreWidth`) is filled from the start, and every item from the first
- * one that does not fit on goes into the menu. `keep` (the current tab or item) and the fixed items are placed first,
- * so they never move
+ * one that does not fit on goes into the menu. `keep` (the current tab or item) is placed first,
+ * so it never moves
  */
 export function planCollapse(items: readonly ItemWidth[], available: number, gap: number, moreWidth: number, keep?: string): string[] {
     const total = items.reduce((sum, item, index) => sum + item.width + (index > 0 ? gap : 0), 0);
@@ -22,10 +20,10 @@ export function planCollapse(items: readonly ItemWidth[], available: number, gap
     const room = available - moreWidth - gap;
     const shown = new Set<string>();
     let used = 0;
-    for (const item of items) {
-        if (item.key !== keep && item.fixed !== true) continue;
-        used += (shown.size > 0 ? gap : 0) + item.width;
-        shown.add(item.key);
+    const kept = items.find((item) => item.key === keep);
+    if (kept !== undefined) {
+        used = kept.width;
+        shown.add(kept.key);
     }
     for (const item of items) {
         if (shown.has(item.key)) continue;
@@ -52,8 +50,8 @@ export interface CollapseOptions {
     readonly active: () => boolean;
     /** The element whose inner width is the room for the items */
     readonly strip: () => HTMLElement | null;
-    /** Every item in strip order, those in the menu included, by key; a fixed one never moves into the menu */
-    readonly items: () => { key: string; element: HTMLElement; fixed?: boolean }[];
+    /** Every item in strip order, those in the menu included, by key */
+    readonly items: () => { key: string; element: HTMLElement }[];
     /** The key that never moves into the menu (the current tab or item) */
     readonly keep?: () => string | undefined;
     /** The state paths whose change plans the strip again (its children, overflow, orientation) */
@@ -116,7 +114,7 @@ export function createCollapse(options: CollapseOptions): CollapseHandle {
         const available = strip.clientWidth - (parseFloat(style.paddingInlineStart) || 0) - (parseFloat(style.paddingInlineEnd) || 0);
         if (available <= 0) return;
         const gap = parseFloat(style.columnGap) || 0;
-        const widths = options.items().map(({ key, element: item, fixed }) => ({ key, width: item.getBoundingClientRect().width, fixed }));
+        const widths = options.items().map(({ key, element: item }) => ({ key, width: item.getBoundingClientRect().width }));
         const assumed = moreWidth > 0 ? moreWidth : parseFloat(style.blockSize) || 0;
         let keys = planCollapse(widths, available, gap, assumed, options.keep?.());
         write(keys);
@@ -209,6 +207,8 @@ export function createCollapse(options: CollapseOptions): CollapseHandle {
                 if (item !== undefined) pressTarget(item.element).click();
             },
             onMoreMenuKeyDown: (event: KeyboardEvent) => {
+                // a control drawn in the menu (a toolbar's field) keeps its own keys
+                if (!(event.target as Element | null)?.classList?.contains('more-item')) return;
                 const list = entries();
                 if (list.length === 0) return;
                 const current = list.findIndex((entry) => element.shadowRoot?.activeElement === entry);

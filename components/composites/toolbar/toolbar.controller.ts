@@ -6,9 +6,9 @@ import { createStrip } from '../shared/strip/strip.js';
 const PRESSABLE = new Set(['button', 'toggleButton', 'link', 'menuItem']);
 
 /**
- * With `overflow: collapse` the toolbar keeps one line and moves the buttons that do not fit into a more menu
- * (`createCollapse`). Only buttons, toggle buttons, links and menu items move; any other control (a field, a select)
- * always stays on the line, since a menu entry cannot stand in for it
+ * With `overflow: collapse` the toolbar keeps one line and moves the children that do not fit into a more menu
+ * (`createCollapse`), in order from the end. Buttons, toggle buttons, links and menu items become menu entries; any
+ * other control (a field, a select) is drawn itself at the top of the menu, listed in the runtime `collapsedFields`
  */
 export default function controller(context: ControllerContext) {
     const { element, store, basePath } = context;
@@ -21,22 +21,34 @@ export default function controller(context: ControllerContext) {
             const prefix = `${childrenPath}.`;
             return Array.from(element.shadowRoot?.querySelectorAll<HTMLElement>('.row > sui-node') ?? []).map((node) => {
                 const key = (node.getAttribute('state') ?? '').slice(prefix.length);
-                const component = store.get<unknown>(`${childrenPath}.${key}.component`);
                 return {
                     key,
                     // sui-node is display: contents, so the control that takes room on the line is its child
-                    element: (node.firstElementChild as HTMLElement | null) ?? node,
-                    fixed: typeof component !== 'string' || !PRESSABLE.has(component)
+                    element: (node.firstElementChild as HTMLElement | null) ?? node
                 };
             });
         },
         watched: [childrenPath, `${childrenPath}.$all`, `${basePath}.overflow`]
     });
+    const collapsedPath = `${basePath}.collapsedKeys`;
+    const fieldsPath = `${basePath}.collapsedFields`;
+    const syncFields = (): void => {
+        const keys = store.get<unknown>(collapsedPath);
+        const fields = (Array.isArray(keys) ? keys : []).filter((key): key is string => {
+            const component = typeof key === 'string' ? store.get<unknown>(`${childrenPath}.${key}.component`) : undefined;
+            return typeof key === 'string' && !(typeof component === 'string' && PRESSABLE.has(component));
+        });
+        const now = store.get<unknown>(fieldsPath);
+        if (Array.isArray(now) && now.length === fields.length && now.every((key, index) => key === fields[index])) return;
+        store.set(fieldsPath, fields);
+    };
+    store.on(collapsedPath, syncFields);
     const strip = createStrip(context);
     return {
         ...strip.handlers,
         ...collapse.handlers,
         dispose: () => {
+            store.off(collapsedPath, syncFields);
             collapse.dispose();
             strip.dispose();
         }

@@ -7,7 +7,10 @@
 <div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>
 <div class="strip-step" data-step="forward" aria-hidden="true" onclick="{{ onStripForward }}"><ui-icon size="sm" name="chevron-right"></ui-icon></div>
 <div class="more-menu" id="more-menu" popover="manual" role="menu" aria-label="{{ $._more }}" onkeydown="{{ onMoreMenuKeyDown }}">
-    <button class="more-item" type="button" role="menuitem" tabindex="-1" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" hidden="{{ !($k isin $.collapsedKeys) }}" data-key="{{ $k }}" disabled="{{ $v.disabled === true }}" onclick="{{ onMoreItem }}">
+    <div class="more-fields" role="group" hidden="{{ $.collapsedFields.length === 0 }}">
+        <span class="more-field" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}"><sui-node if="{{ $k isin $.collapsedFields }}" state="{{ $v }}"></sui-node></span>
+    </div>
+    <button class="more-item" type="button" role="menuitem" tabindex="-1" if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" hidden="{{ !($k isin $.collapsedKeys) || $k isin $.collapsedFields }}" data-key="{{ $k }}" disabled="{{ $v.disabled === true }}" onclick="{{ onMoreItem }}">
         <ui-icon size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>
         <span>{{ $v._title || $v._label || $v._text || $k }}</span>
     </button>

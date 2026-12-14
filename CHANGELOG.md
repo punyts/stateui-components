@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **A collapsing toolbar folds every control.** With `overflow: collapse` a toolbar moves every child that does not fit
+  into the more menu, in order from the end: buttons, toggle buttons, links and menu items as entries, and any other
+  control (a field, a select, a segmented control, a menu) drawn itself at the top of the menu, listed in the new
+  runtime `collapsedFields`. The menu's arrows and Tab act only on its entries. Breaking: `ItemWidth.fixed` is gone,
+  and fields no longer stay on the line ahead of the buttons before them. Tests: `src/shared/collapse/collapse.test.ts`,
+  `test/composites/panel-toolbar.browser.test.ts` ("should draw the controls that are not buttons and do not fit at the
+  top of the more menu").
 - **Own colours, patterns and the drawing's colour switch.** Every 2D shape takes `ownFill`, `ownStroke`, `pattern`, `patternColor`, `ownPatternColor`, `patternSize` and `colors` (`theme` or `own`, inherited); the drawing takes `colors` (default `own`) and redraws when it changes. Covered by `test/graphics.test.ts` and stateui-2d's renderer tests.
 - **Keys for the sheet's text sizes.** Ctrl+Alt+Shift+S, N and G set small, medium and large text. Test:
   `test/composites/sheet.browser.test.ts` ("should draw borders, step colours and size rows and columns …").

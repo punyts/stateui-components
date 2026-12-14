@@ -47,15 +47,4 @@ describe('planCollapse', () => {
         // Assert
         expect(keys).toEqual(['kb', 'kc']);
     });
-
-    it('should place a fixed item first and never move it', () => {
-        // Arrange
-        const strip = [{ key: 'a', width: 100 }, { key: 'b', width: 100 }, { key: 'field', width: 100, fixed: true }];
-
-        // Act
-        const keys = planCollapse(strip, 250, 0, 40);
-
-        // Assert
-        expect(keys).toEqual(['b']);
-    });
 });

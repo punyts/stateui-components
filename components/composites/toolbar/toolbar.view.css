@@ -90,3 +90,25 @@
     box-shadow: var(--shadow);
     border-radius: var(--corner-radius, var(--ui-radius-md));
 }
+
+/* the controls collapse moves that are not buttons, drawn themselves at the top of the more menu */
+.more-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-toolbar-gap);
+    padding-block-end: var(--ui-space-inset-sm);
+}
+
+.more-field {
+    display: contents;
+}
+
+/* a divider separates groups on the line; in the menu the groups wrap, so it is not drawn */
+.more-field > sui-node > ui-divider {
+    display: none;
+}
+
+.more-fields[hidden] {
+    display: none;
+}

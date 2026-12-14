@@ -450,7 +450,7 @@ describe('toolbar in Chromium', () => {
         return { host: box(part(mounted.element, '.row') as HTMLElement), first: items[0] as DOMRect, last: items[1] as DOMRect };
     };
 
-    it('should move the buttons that do not fit into a more menu with overflow collapse and keep other controls', async () => {
+    it('should move the buttons that do not fit into a more menu with overflow collapse in order from the end', async () => {
         // Arrange
         const children = {
             search: { component: 'textField', _label: 'Search' },
@@ -472,6 +472,30 @@ describe('toolbar in Chromium', () => {
         expect(moved.length).toBeGreaterThan(0);
         expect(moved).not.toContain('search');
         expect(entries).toEqual(moved);
+        expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
+    });
+
+    it('should draw the controls that are not buttons and do not fit at the top of the more menu', async () => {
+        // Arrange
+        const children = {
+            a: { component: 'button', _title: 'Alpha' },
+            first: { component: 'textField', _label: 'First' },
+            second: { component: 'textField', _label: 'Second' },
+            b: { component: 'button', _title: 'Bravo' }
+        };
+        const mounted = mountComponent('toolbar', { overflow: 'collapse', children });
+        (mounted.element as HTMLElement).style.width = '200px';
+        await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+
+        // Act
+        const row = part(mounted.element, '.row') as HTMLElement;
+        const fields = all(mounted.element, '.more-fields sui-node').map((node) => (node.getAttribute('state') ?? '').split('.').pop());
+        const entries = all(mounted.element, '.more-item').filter((entry) => !entry.hidden).map((entry) => entry.dataset.key);
+
+        // Assert
+        expect(mounted.store.get('$.app.collapsedKeys')).toEqual(['first', 'second', 'b']);
+        expect(fields).toEqual(['first', 'second']);
+        expect(entries).toEqual(['b']);
         expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
     });
 
