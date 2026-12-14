@@ -386,6 +386,22 @@ describe('sheet in Chromium', () => {
         expect(mounted.store.get('$.app.cells.B3.style.borderBottom')).toBe('thin');
     });
 
+    it('should read a punctuation key from its character when the event carries no code', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', budget);
+        await settle();
+        commandsOf(mounted.element)['select']!('A2');
+
+        // Act
+        key(grid(mounted.element), '.', { ctrlKey: true });
+        key(grid(mounted.element), '>', { ctrlKey: true, shiftKey: true });
+        key(grid(mounted.element), '~', { ctrlKey: true, shiftKey: true });
+        await settle();
+
+        // Assert
+        expect(json(mounted.store.get('$.app.cells.A2.style'))).toMatchObject({ decimals: 1, size: 'lg', format: 'general' });
+    });
+
     it('should keep a viewer from editing or formatting while it still selects', async () => {
         // Arrange
         const mounted = mountComponent('sheet', { ...budget, editable: false });

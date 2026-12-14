@@ -54,6 +54,18 @@ const MIN_HEIGHT = 20;
 const MAX_HEIGHT = 320;
 /** The number formats of Ctrl+Shift and a key, as in other spreadsheets */
 const FORMAT_KEYS: Readonly<Record<string, string>> = { Backquote: 'general', Digit1: 'number', Digit3: 'date', Digit4: 'currency', Digit5: 'percent' };
+/** The physical key of a punctuation key, for an event that carries no code */
+const KEY_CODES: Readonly<Record<string, string>> = {
+    '.': 'Period',
+    '>': 'Period',
+    ',': 'Comma',
+    '<': 'Comma',
+    '-': 'Minus',
+    '_': 'Minus',
+    '`': 'Backquote',
+    '~': 'Backquote'
+};
+
 /** What Ctrl+Alt+Shift and a key does: a format patch, a border command, or a size of the selection's rows or columns */
 type ShiftedKey = { format: Readonly<Record<string, unknown>> } | { border: BorderCommand } | { size: 'rows' | 'columns'; to: number | 'reset' };
 const SHIFTED_KEYS: Readonly<Record<string, ShiftedKey>> = {
@@ -1569,20 +1581,21 @@ export default function controller({ element, store, basePath }: ControllerConte
         const handled = (): void => event.preventDefault();
         if (command) {
             const lower = key.toLowerCase();
-            const sized = event.code === 'Period' || event.code === 'Comma';
-            const shifted = event.shiftKey && event.altKey ? SHIFTED_KEYS[event.code] : undefined;
+            const code = event.code === '' ? (KEY_CODES[key] ?? '') : event.code;
+            const sized = code === 'Period' || code === 'Comma';
+            const shifted = event.shiftKey && event.altKey ? SHIFTED_KEYS[code] : undefined;
             if (shifted !== undefined) {
                 handled();
                 if ('format' in shifted) formatSelection(shifted.format);
                 else if ('border' in shifted) borderSelection(shifted.border);
                 else sizeSelection(shifted.size, shifted.to);
-            } else if (event.shiftKey && !event.altKey && FORMAT_KEYS[event.code] !== undefined) {
+            } else if (event.shiftKey && !event.altKey && FORMAT_KEYS[code] !== undefined) {
                 handled();
-                formatSelection({ format: FORMAT_KEYS[event.code] });
+                formatSelection({ format: FORMAT_KEYS[code] });
             } else if (sized && !event.altKey) {
                 // Ctrl+Shift+> and < step the text size; Ctrl+. and Ctrl+, the decimals
                 handled();
-                const up = event.code === 'Period';
+                const up = code === 'Period';
                 formatSelection(event.shiftKey ? { size: up ? 'larger' : 'smaller' } : { decimals: up ? 'more' : 'less' });
             } else if (!event.altKey && (lower === 'o' || lower === 's')) {
                 // Ctrl+O imports CSV; Ctrl+S exports a workbook and Ctrl+Shift+S CSV
@@ -1601,10 +1614,10 @@ export default function controller({ element, store, basePath }: ControllerConte
             } else if (lower === 'b' || lower === 'i' || lower === 'u') {
                 handled();
                 formatSelection({ [lower === 'b' ? 'bold' : lower === 'i' ? 'italic' : 'underline']: 'toggle' });
-            } else if (event.shiftKey && !event.altKey && (event.code === 'Digit7' || event.code === 'Minus')) {
+            } else if (event.shiftKey && !event.altKey && (code === 'Digit7' || code === 'Minus')) {
                 // Ctrl+Shift+7 draws the outline, Ctrl+Shift+- removes the borders, as in other spreadsheets
                 handled();
-                borderSelection(event.code === 'Digit7' ? 'outline' : 'none');
+                borderSelection(code === 'Digit7' ? 'outline' : 'none');
             } else if (key === '5' && !event.altKey) {
                 // Ctrl+5 toggles strikethrough, as in other spreadsheets
                 handled();
