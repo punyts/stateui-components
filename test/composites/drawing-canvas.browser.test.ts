@@ -159,6 +159,53 @@ describe('drawing with the canvas renderer in Chromium', () => {
         expect(half[3]).toBeLessThan(145);
     });
 
+    it('should draw a shadow below a shape with the shadow effect and none below one without', async () => {
+        // Act
+        const mounted = await mountCanvas({
+            children: {
+                lifted: { component: 'rect', x: 20, y: 10, width: 30, height: 30, fill: '#ff0000', effect: 'shadow', effectColor: '#000000' },
+                flat: { component: 'rect', x: 120, y: 10, width: 30, height: 30, fill: '#ff0000' },
+                group: {
+                    component: 'drawGroup',
+                    effect: 'shadow',
+                    effectColor: '#000000',
+                    children: { inner: { component: 'rect', x: 70, y: 10, width: 30, height: 30, fill: '#ff0000' } }
+                }
+            }
+        });
+
+        // Assert
+        expect(pixel(mounted, 35, 25)).toEqual([255, 0, 0, 255]);
+        expect(painted(mounted, 25, 41, 20, 3)).toBe(true);
+        expect(painted(mounted, 25, 0, 20, 3)).toBe(false);
+        expect(painted(mounted, 75, 41, 20, 3)).toBe(true);
+        expect(pixel(mounted, 135, 25)).toEqual([255, 0, 0, 255]);
+        expect(painted(mounted, 125, 41, 20, 3)).toBe(false);
+    });
+
+    it('should lay the theme gloss over the top of a shape under the depth shading and leave a flat one as it is', async () => {
+        // Arrange
+        const mounted = await mountCanvas({
+            children: {
+                flat: { component: 'rect', x: 20, y: 10, width: 40, height: 40, fill: '#202020' },
+                shaded: { component: 'drawGroup', shading: 'depth', children: { box: { component: 'rect', x: 120, y: 10, width: 40, height: 40, fill: '#202020' } } }
+            }
+        });
+        (mounted.element as HTMLElement).style.setProperty('--ui-diagram-depth-gloss', '#ffffff');
+
+        // Act
+        mounted.store.set('$.app.children.flat.x', 21);
+        await microtasks();
+        await drawn(mounted);
+
+        // Assert
+        const flat = pixel(mounted, 40, 12);
+        const shaded = pixel(mounted, 140, 12);
+        expect(flat).toEqual([0x20, 0x20, 0x20, 255]);
+        expect(shaded[0]).toBeGreaterThan(0x80);
+        expect(pixel(mounted, 140, 30)).toEqual([0x20, 0x20, 0x20, 255]);
+    });
+
     it('should recolour a token fill when the dark mode overlay is switched on', async () => {
         // Arrange
         const mounted = await mountCanvas({ children: { a: { component: 'rect', width: 20, height: 20, fill: '{color.surface.base}' } } });

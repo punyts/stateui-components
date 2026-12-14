@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **`effect`, `effectColor` and `shading` on every 2D shape.** The shared transform partial adds the three properties (all drawing shapes but the connector): a shadow, lift or glow and its colour, and the depth shading a group passes down. Tests: `test/catalog.test.ts`, `test/composites/drawing-canvas.browser.test.ts`.
 - **Ctrl+Alt+Shift keys for borders, colours and sizes in the sheet.** A all borders, I inside, 7 thick outline, U
   thick bottom and the arrows each side; C the next text colour and F the next fill (`next` in a format patch takes the
   value after the active cell's); 1, 2 and 3 small, medium and large rows and 9 their default height, 4, 5 and 6
