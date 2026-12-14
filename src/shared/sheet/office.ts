@@ -13,13 +13,14 @@ const OFFICE_FUNCTIONS = new Set([
 ]);
 
 /** A text in single or double quotes, an operator the translation rewrites, a name, a number, or any other character */
-const TOKEN = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|==|!=|<>|<=|>=|\*\*|[A-Za-z_$][A-Za-z0-9_$]*|\d+(?:\.\d+)?(?:e[-+]?\d+)?|\s+|./gi;
+const TOKEN = /(?:[A-Za-z_][A-Za-z0-9_]*|'[^'!\\]+')!\$?[A-Za-z]{1,2}\$?\d{1,4}|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|==|!=|<>|<=|>=|\*\*|[A-Za-z_$][A-Za-z0-9_$]*|\d+(?:\.\d+)?(?:e[-+]?\d+)?|\s+|./gi;
 /** The characters a formula may hold outside quotes and still be read the same by a spreadsheet program */
 const SAFE = /^[-+*/(),:<>=\s]$/;
 
 /**
  * A formula of the sheet as a spreadsheet program writes it (`SUM(B2:B9)/$E$8`, without the `=`), or undefined when it
- * holds anything the two read differently: a function the program lacks, a path, a list, `?`, `!`, `%`, `&&` or `||`.
+ * holds anything the two read differently: a function the program lacks, a path, a list, `?`, `!` (but in a reference to
+ * another sheet, `Costs!B2`), `%`, `&&` or `||`.
  * `==` becomes `=`, `!=` becomes `<>`, `**` becomes `^`, texts move to double quotes and names to capitals
  */
 export function officeFormula(input: string): string | undefined {
@@ -28,7 +29,9 @@ export function officeFormula(input: string): string | undefined {
     const tokens = input.slice(1).match(TOKEN) ?? [];
     for (let index = 0; index < tokens.length; index++) {
         const token = tokens[index] as string;
-        if (token.startsWith("'") || token.startsWith('"')) {
+        const qualified = /^(.+!)(\$?[A-Za-z]{1,2}\$?\d{1,4})$/.exec(token);
+        if (qualified !== null) result += `${qualified[1] as string}${(qualified[2] as string).toUpperCase()}`;
+        else if (token.startsWith("'") || token.startsWith('"')) {
             const inner = token.slice(1, -1).replace(/\\(.)/g, '$1');
             result += `"${inner.replace(/"/g, '""')}"`;
         } else if (token === '==') result += '=';

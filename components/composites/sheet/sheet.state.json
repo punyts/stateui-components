@@ -2,11 +2,11 @@
     "summary": "A spreadsheet of numbers, text and expression formulas, with styled cells, rows and columns, selection and editing",
     "category": "data",
     "package": "extended",
-    "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid", "sort and filter rows of a sheet", "import a CSV file and export a workbook"],
+    "purposes": ["edit a spreadsheet of numbers and formulas", "calculate totals with formulas over cells", "format cells, rows and columns of a sheet", "show a read-only spreadsheet to viewers", "keep a ledger of accounts in a grid", "sort and filter rows of a sheet", "import a CSV file and export a workbook", "keep several sheets of a workbook in tabs"],
     "icon": "table-spark",
     "events": ["change", "exported", "imported"],
-    "commands": ["enter", "cancel", "select", "format", "clearFormat", "border", "rowHeight", "columnWidth", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus"],
-    "commandNeeds": { "select": "value", "format": "value", "fill": "value", "border": "value", "rowHeight": "value", "columnWidth": "value" },
+    "commands": ["enter", "cancel", "select", "format", "clearFormat", "border", "rowHeight", "columnWidth", "clear", "copy", "cut", "paste", "insertRows", "deleteRows", "insertColumns", "deleteColumns", "undoEdit", "redoEdit", "fill", "sort", "filter", "clearFilter", "freeze", "export", "import", "focus", "addSheet", "deleteSheet", "renameSheet", "showSheet"],
+    "commandNeeds": { "select": "value", "format": "value", "fill": "value", "border": "value", "rowHeight": "value", "columnWidth": "value", "renameSheet": "value", "showSheet": "value" },
     "tokenGroup": "sheet",
     "tokens": {
         "header": { "fill": "{color.surface.sunken}", "color": "{color.text.muted}" },
@@ -21,45 +21,26 @@
         "handle": { "size": "calc({size.control.sm} / 4)" }
     },
     "properties": {
-        "cells": {
+        "sheets": {
             "type": "map",
-            "default": {},
+            "default": { "s1": { "name": "Sheet1" } },
             "items": {
-                "input": { "type": "string", "default": "", "description": "What was typed: a number, a text, or = and an expression; a leading ' keeps the rest as text" },
-                "style": { "type": "object", "description": "The cell's own style" }
+                "name": { "type": "string", "default": "", "description": "At most 31 characters: the sheet's tab name, which formulas on other sheets use (Costs!B2, 'Q1 plan'!A1)" },
+                "cells": { "type": "object", "default": {}, "description": "The cells by address (A1, B12), each { input, style }: input is what was typed (a number, a text, or = and an expression; a leading ' keeps the rest as text); a style sets bold, italic, underline, strike, wrap, align, valign, size, color, fill, format, decimals and the four border sides" },
+                "columns": { "type": "object", "default": {}, "description": "The columns by letters (A, AB), each { width in pixels from 32 to 640, style }" },
+                "rows": { "type": "object", "default": {}, "description": "The rows by r and their number (r1, r12), each { height in pixels from 20 to 320, style }" },
+                "columnCount": { "type": "integer", "default": 12, "validators": { "range": { "min": 1, "max": 52 } }, "description": "How many columns the sheet has, A onwards, at most 52 (AZ)" },
+                "rowCount": { "type": "integer", "default": 50, "validators": { "range": { "min": 1, "max": 500 } }, "description": "How many rows the sheet has, at most 500" },
+                "frozenRows": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "How many rows at the top stay in view while the sheet scrolls" },
+                "frozenColumns": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "How many columns at the start stay in view while the sheet scrolls" },
+                "filter": { "type": "object", "default": {}, "description": "The filter as { range: A1:G20, criteria: { B: '>600' } }: rows below the range's first row whose value fails a column's criterion are hidden" }
             },
-            "description": "The cells by address (A1, B12), each { input, style }; a style sets bold, italic, underline, strike, wrap, align, valign, size, color, fill, format, decimals and the four border sides"
+            "description": "The workbook: its sheets by key (s1, s2) in tab order, each a page { name, cells, columns, rows, counts, frozen panes, filter }; link it to a workbook record to share it"
         },
-        "columns": {
-            "type": "map",
-            "default": {},
-            "items": {
-                "width": { "type": "integer", "validators": { "range": { "min": 32, "max": 640 } } },
-                "style": { "type": "object", "description": "The style of every cell in the column" }
-            },
-            "description": "The columns by letters (A, AB), each { width in pixels, style }"
-        },
-        "rows": {
-            "type": "map",
-            "default": {},
-            "items": {
-                "height": { "type": "integer", "validators": { "range": { "min": 20, "max": 320 } } },
-                "style": { "type": "object", "description": "The style of every cell in the row" }
-            },
-            "description": "The rows by r and their number (r1, r12), each { height in pixels, style }"
-        },
-        "columnCount": { "type": "integer", "default": 12, "validators": { "range": { "min": 1, "max": 52 } }, "description": "How many columns the sheet has, A onwards, at most 52 (AZ)" },
-        "rowCount": { "type": "integer", "default": 50, "validators": { "range": { "min": 1, "max": 500 } }, "description": "How many rows the sheet has, at most 500" },
+        "activeSheet": { "type": "string", "default": "", "description": "The key of the sheet shown, kept with the document; empty or unknown shows the first. showSheet and a write of shownSheet set it" },
         "editable": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the user may type into cells and format them; false makes a viewer that still selects and copies" },
         "gridlines": { "type": "boolean", "default": true, "reflect": true, "description": "Whether lines are drawn between the cells" },
         "headers": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the column letters and row numbers are shown" },
-        "frozenRows": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "How many rows at the top stay in view while the sheet scrolls" },
-        "frozenColumns": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "How many columns at the start stay in view while the sheet scrolls" },
-        "filter": {
-            "type": "object",
-            "default": {},
-            "description": "The filter as { range: A1:G20, criteria: { B: '>600' } }: rows below the range's first row whose value fails a column's criterion are hidden"
-        },
         "currency": { "type": "string", "default": "USD", "validators": { "pattern": "^[A-Z]{3}$" }, "description": "The ISO currency code the currency format shows" },
         "active": { "type": "string", "default": "A1", "runtime": true, "exposed": true, "description": "Set by the component: the address of the active cell" },
         "range": { "type": "string", "default": "A1", "runtime": true, "exposed": true, "description": "Set by the component: the selection as B3, A1:C4, B:D (columns) or 2:5 (rows)" },
@@ -72,8 +53,14 @@
         "filteredRows": { "type": "integer", "default": 0, "runtime": true, "exposed": true, "description": "Set by the component: how many rows the filter hides" },
         "wholeRows": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while whole rows are selected, to show only a row's actions in a context menu" },
         "wholeColumns": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while whole columns are selected, to show only a column's actions in a context menu" },
+        "sheetTabs": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each sheet's { _label } by key in tab order, the options of a segmented tab strip" },
+        "sheetName": { "type": "string", "default": "", "runtime": true, "exposed": true, "description": "The shown sheet's name; writing it renames the sheet and every reference to it, unless another sheet has the name or it is not allowed" },
+        "shownSheet": { "type": "string", "default": "", "runtime": true, "exposed": true, "description": "The key of the sheet shown, always one there is; writing a key shows that sheet. A segmented tab strip links its value here" },
+        "singleSheet": { "type": "boolean", "default": true, "runtime": true, "exposed": true, "description": "Set by the component: true while the workbook has one sheet, to hide a tab strip (<-hidden)" },
+        "sheetCount": { "type": "integer", "default": 1, "runtime": true, "exposed": true, "description": "Set by the component: how many sheets the workbook has" },
         "values": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each cell's computed value by address, errors as #ERROR, #REF, #CYCLE, #NUM, #VALUE or #N/A" },
         "_label": { "type": "string", "kind": "content", "default": "Spreadsheet" },
-        "_exportName": { "type": "string", "kind": "content", "default": "Spreadsheet" }
+        "_exportName": { "type": "string", "kind": "content", "default": "Spreadsheet" },
+        "_sheetName": { "type": "string", "kind": "content", "default": "Sheet", "description": "The word a new sheet's name starts with, before its number" }
     }
 }

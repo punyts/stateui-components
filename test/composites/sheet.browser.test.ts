@@ -21,6 +21,14 @@ const clipboard = (element: Element, type: 'copy' | 'cut' | 'paste', text?: stri
     grid(element).dispatchEvent(new ClipboardEvent(type, { clipboardData: data, bubbles: true, composed: true, cancelable: true }));
     return data;
 };
+const PAGE = ['cells', 'columns', 'rows', 'columnCount', 'rowCount', 'frozenRows', 'frozenColumns', 'filter'];
+/** A sheet's properties with its page ones moved into the workbook's first sheet, s1 */
+const book = (properties: Record<string, unknown>): Record<string, unknown> => {
+    const page: Record<string, unknown> = { name: 'Sheet1' };
+    const rest: Record<string, unknown> = {};
+    for (const [name, value] of Object.entries(properties)) (PAGE.includes(name) ? page : rest)[name] = value;
+    return { ...rest, sheets: { s1: page } };
+};
 const json = (value: unknown): unknown => JSON.parse(JSON.stringify(value ?? null));
 
 const budget = {
@@ -44,7 +52,7 @@ describe('sheet in Chromium', () => {
 
     it('should compute its formulas and show each value in its format', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
 
         // Act
         await settle();
@@ -60,7 +68,7 @@ describe('sheet in Chromium', () => {
 
     it('should select a cell, then a range with shift, and expose the active input and style', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
 
         // Act
@@ -80,7 +88,7 @@ describe('sheet in Chromium', () => {
 
     it('should edit a cell in place from typing and recalculate on Enter', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         press(cellAt(mounted.element, 1, 1));
 
@@ -93,7 +101,7 @@ describe('sheet in Chromium', () => {
         await settle();
 
         // Assert
-        expect(mounted.store.get('$.app.cells.B2.input')).toBe('500');
+        expect(mounted.store.get('$.app.sheets.s1.cells.B2.input')).toBe('500');
         expect(cellAt(mounted.element, 1, 2).textContent).toBe('$1,700.00');
         expect(mounted.store.get('$.app.active')).toBe('B3');
         expect(mounted.store.get('$.app.editing')).toBe(false);
@@ -101,7 +109,7 @@ describe('sheet in Chromium', () => {
 
     it('should take an input written from outside on enter, as a formula bar does', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         commandsOf(mounted.element)['select']!('D1');
 
@@ -111,13 +119,13 @@ describe('sheet in Chromium', () => {
         await settle();
 
         // Assert
-        expect(mounted.store.get('$.app.cells.D1.input')).toBe('=B3 * 2');
+        expect(mounted.store.get('$.app.sheets.s1.cells.D1.input')).toBe('=B3 * 2');
         expect(mounted.store.get('$.app.values.D1')).toBe(3301);
     });
 
     it('should format the selected cells when a style key is written', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         commandsOf(mounted.element)['select']!('A1:A2');
 
@@ -127,14 +135,14 @@ describe('sheet in Chromium', () => {
         await settle();
 
         // Assert
-        expect(json(mounted.store.get('$.app.cells.A2.style'))).toEqual({ italic: true, fill: 'data3' });
+        expect(json(mounted.store.get('$.app.sheets.s1.cells.A2.style'))).toEqual({ italic: true, fill: 'data3' });
         expect(cellAt(mounted.element, 0, 1).dataset['fill']).toBe('data3');
         expect(cellAt(mounted.element, 0, 2).hasAttribute('data-italic')).toBe(false);
     });
 
     it('should select and format a whole column from its header and a whole row with format', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         const header = mounted.element.shadowRoot?.querySelector<HTMLElement>('[data-column="1"]') as HTMLElement;
 
@@ -148,37 +156,37 @@ describe('sheet in Chromium', () => {
 
         // Assert
         expect(range).toBe('B:B');
-        expect(json(mounted.store.get('$.app.columns.B.style'))).toEqual({ bold: true, align: 'center' });
-        expect(json(mounted.store.get('$.app.cells.B3.style'))).toEqual({ format: 'currency' });
-        expect(json(mounted.store.get('$.app.rows.r2.style'))).toEqual({ color: 'danger' });
+        expect(json(mounted.store.get('$.app.sheets.s1.columns.B.style'))).toEqual({ bold: true, align: 'center' });
+        expect(json(mounted.store.get('$.app.sheets.s1.cells.B3.style'))).toEqual({ format: 'currency' });
+        expect(json(mounted.store.get('$.app.sheets.s1.rows.r2.style'))).toEqual({ color: 'danger' });
         expect(cellAt(mounted.element, 1, 4).dataset['align']).toBe('center');
         expect(cellAt(mounted.element, 3, 1).dataset['color']).toBe('danger');
     });
 
     it('should insert and delete rows and move every formula reference with them', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         commandsOf(mounted.element)['select']!('A2');
 
         // Act
         commandsOf(mounted.element)['insertRows']!();
         await settle();
-        const inserted = mounted.store.get('$.app.cells.B4.input');
+        const inserted = mounted.store.get('$.app.sheets.s1.cells.B4.input');
         commandsOf(mounted.element)['select']!('1:1');
         commandsOf(mounted.element)['deleteRows']!();
         await settle();
 
         // Assert
         expect(inserted).toBe('=SUM(B1:B3)');
-        expect(mounted.store.get('$.app.rowCount')).toBe(7);
-        expect(mounted.store.get('$.app.cells.B3.input')).toBe('=SUM(B1:B2)');
+        expect(mounted.store.get('$.app.sheets.s1.rowCount')).toBe(7);
+        expect(mounted.store.get('$.app.sheets.s1.cells.B3.input')).toBe('=SUM(B1:B2)');
         expect(mounted.store.get('$.app.values.B3')).toBe(450.5);
     });
 
     it('should copy the selected inputs as tab-separated text and paste them back', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         commandsOf(mounted.element)['select']!('A1:B2');
         const copied = new DataTransfer();
@@ -193,13 +201,13 @@ describe('sheet in Chromium', () => {
 
         // Assert
         expect(copied.getData('text/plain')).toBe('Rent\t1200\nFood\t450.5');
-        expect(mounted.store.get('$.app.cells.D6.input')).toBe('450.5');
+        expect(mounted.store.get('$.app.sheets.s1.cells.D6.input')).toBe('450.5');
         expect(mounted.store.get('$.app.range')).toBe('C5:D6');
     });
 
     it('should select what a right press is on unless it is inside the selection, for a context menu around it', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         const rightPress = (target: Element): void => {
             target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true, button: 2 }));
@@ -226,7 +234,7 @@ describe('sheet in Chromium', () => {
 
     it('should copy, cut and paste by command through the clipboard, and insert rows and columns after the selection', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         let held = '';
         const real = Object.getOwnPropertyDescriptor(Navigator.prototype, 'clipboard');
@@ -243,10 +251,10 @@ describe('sheet in Chromium', () => {
             commands['select']!('C5');
             commands['paste']!();
             await settle();
-            const pasted = [held, mounted.store.get('$.app.cells.D5.input')];
+            const pasted = [held, mounted.store.get('$.app.sheets.s1.cells.D5.input')];
             commands['select']!('A2');
             commands['cut']!();
-            const cut = [held, mounted.store.get('$.app.cells.A2.input') ?? ''];
+            const cut = [held, mounted.store.get('$.app.sheets.s1.cells.A2.input') ?? ''];
             commands['select']!('A1');
             commands['insertRows']!('after');
             commands['insertColumns']!('after');
@@ -255,11 +263,11 @@ describe('sheet in Chromium', () => {
             // Assert
             expect(pasted).toEqual(['Rent\t1200', '1200']);
             expect(cut).toEqual(['Food', '']);
-            expect(mounted.store.get('$.app.cells.A1.input')).toBe('Rent');
-            expect(mounted.store.get('$.app.cells.C1.input')).toBe('1200');
-            expect(mounted.store.get('$.app.cells.C4.input')).toBe('=SUM(C1:C3)');
-            expect(mounted.store.get('$.app.rowCount')).toBe(7);
-            expect(mounted.store.get('$.app.columnCount')).toBe(5);
+            expect(mounted.store.get('$.app.sheets.s1.cells.A1.input')).toBe('Rent');
+            expect(mounted.store.get('$.app.sheets.s1.cells.C1.input')).toBe('1200');
+            expect(mounted.store.get('$.app.sheets.s1.cells.C4.input')).toBe('=SUM(C1:C3)');
+            expect(mounted.store.get('$.app.sheets.s1.rowCount')).toBe(7);
+            expect(mounted.store.get('$.app.sheets.s1.columnCount')).toBe(5);
         } finally {
             delete (navigator as { clipboard?: unknown }).clipboard;
             if (real === undefined) throw new Error('no clipboard');
@@ -268,7 +276,7 @@ describe('sheet in Chromium', () => {
 
     it('should insert before with Ctrl+= and after with Ctrl+Shift+=, delete with Ctrl+-, columns with Alt, toggle a filter with Ctrl+Shift+L, clear it with Ctrl+Alt+L, strike with Ctrl+5, wrap with Ctrl+Alt+W and clear formats with Ctrl+\\', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         const commands = commandsOf(mounted.element);
         const ctrl = (name: string, init: KeyboardEventInit = {}): void => key(grid(mounted.element), name, { ctrlKey: true, ...init });
@@ -276,43 +284,43 @@ describe('sheet in Chromium', () => {
         // Act
         commands['select']!('A2');
         ctrl('=');
-        const rowAdded = [mounted.store.get('$.app.rowCount'), mounted.store.get('$.app.cells.A3.input')];
+        const rowAdded = [mounted.store.get('$.app.sheets.s1.rowCount'), mounted.store.get('$.app.sheets.s1.cells.A3.input')];
         ctrl('+', { shiftKey: true });
-        const rowBelow = [mounted.store.get('$.app.rowCount'), mounted.store.get('$.app.cells.A2.input'), mounted.store.get('$.app.cells.A3.input')];
+        const rowBelow = [mounted.store.get('$.app.sheets.s1.rowCount'), mounted.store.get('$.app.sheets.s1.cells.A2.input'), mounted.store.get('$.app.sheets.s1.cells.A3.input')];
         ctrl('-');
         ctrl('-');
-        const rowGone = [mounted.store.get('$.app.cells.A2.input'), mounted.store.get('$.app.cells.A3.input')];
+        const rowGone = [mounted.store.get('$.app.sheets.s1.cells.A2.input'), mounted.store.get('$.app.sheets.s1.cells.A3.input')];
         commands['select']!('B:B');
         ctrl('=');
-        const columnAdded = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.C1.input')];
+        const columnAdded = [mounted.store.get('$.app.sheets.s1.columnCount'), mounted.store.get('$.app.sheets.s1.cells.C1.input')];
         commands['select']!('A2');
         ctrl('=', { altKey: true });
-        const columnFromCell = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.B1.input')];
+        const columnFromCell = [mounted.store.get('$.app.sheets.s1.columnCount'), mounted.store.get('$.app.sheets.s1.cells.B1.input')];
         ctrl('+', { altKey: true, shiftKey: true });
-        const columnRight = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.B1.input'), mounted.store.get('$.app.cells.C1.input')];
+        const columnRight = [mounted.store.get('$.app.sheets.s1.columnCount'), mounted.store.get('$.app.sheets.s1.cells.B1.input'), mounted.store.get('$.app.sheets.s1.cells.C1.input')];
         ctrl('-', { altKey: true });
         ctrl('-', { altKey: true });
-        const columnGone = [mounted.store.get('$.app.columnCount'), mounted.store.get('$.app.cells.A1.input')];
+        const columnGone = [mounted.store.get('$.app.sheets.s1.columnCount'), mounted.store.get('$.app.sheets.s1.cells.A1.input')];
         commands['select']!('A1');
         ctrl('L', { shiftKey: true });
         await settle();
-        const filtered = json(mounted.store.get('$.app.filter'));
+        const filtered = json(mounted.store.get('$.app.sheets.s1.filter'));
         ctrl('L', { shiftKey: true });
         await settle();
-        const unfiltered = json(mounted.store.get('$.app.filter'));
+        const unfiltered = json(mounted.store.get('$.app.sheets.s1.filter'));
         ctrl('L', { shiftKey: true });
         await settle();
-        const refiltered = Object.keys(json(mounted.store.get('$.app.filter')) as object);
+        const refiltered = Object.keys(json(mounted.store.get('$.app.sheets.s1.filter')) as object);
         ctrl('l', { altKey: true });
         await settle();
-        const cleared = json(mounted.store.get('$.app.filter'));
+        const cleared = json(mounted.store.get('$.app.sheets.s1.filter'));
         commands['select']!('A3');
         ctrl('5');
         await settle();
-        const struck = mounted.store.get('$.app.cells.A3.style.strike');
+        const struck = mounted.store.get('$.app.sheets.s1.cells.A3.style.strike');
         ctrl('w', { altKey: true });
         await settle();
-        const wrapped = mounted.store.get('$.app.cells.A3.style.wrap');
+        const wrapped = mounted.store.get('$.app.sheets.s1.cells.A3.style.wrap');
         ctrl('\\');
         await settle();
 
@@ -330,12 +338,12 @@ describe('sheet in Chromium', () => {
         expect(cleared).toEqual({});
         expect(struck).toBe(true);
         expect(wrapped).toBe(true);
-        expect(mounted.store.get('$.app.cells.A3.style')).toBeUndefined();
+        expect(mounted.store.get('$.app.sheets.s1.cells.A3.style')).toBeUndefined();
     });
 
     it('should set number formats with Ctrl+Shift and a digit, align with Ctrl+Alt+Shift and a letter, and step decimals and text size', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         const ctrl = (name: string, code: string, init: KeyboardEventInit = {}): void => key(grid(mounted.element), name, { ctrlKey: true, code, ...init });
         commandsOf(mounted.element)['select']!('A3');
@@ -347,7 +355,7 @@ describe('sheet in Chromium', () => {
         ctrl('B', 'KeyB', { shiftKey: true, altKey: true });
         ctrl('>', 'Period', { shiftKey: true });
         await settle();
-        const style = json(mounted.store.get('$.app.cells.A3.style'));
+        const style = json(mounted.store.get('$.app.sheets.s1.cells.A3.style'));
         ctrl('~', 'Backquote', { shiftKey: true });
         ctrl('<', 'Comma', { shiftKey: true });
         ctrl('<', 'Comma', { shiftKey: true });
@@ -355,13 +363,13 @@ describe('sheet in Chromium', () => {
 
         // Assert
         expect(style).toEqual({ bold: true, format: 'percent', decimals: 1, align: 'center', valign: 'bottom', size: 'lg' });
-        expect(mounted.store.get('$.app.cells.A3.style.format')).toBe('general');
-        expect(mounted.store.get('$.app.cells.A3.style.size')).toBe('sm');
+        expect(mounted.store.get('$.app.sheets.s1.cells.A3.style.format')).toBe('general');
+        expect(mounted.store.get('$.app.sheets.s1.cells.A3.style.size')).toBe('sm');
     });
 
     it('should draw borders, step colours and size rows and columns with Ctrl+Alt+Shift and a key', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         const shifted = (name: string, code: string): void => key(grid(mounted.element), name, { ctrlKey: true, altKey: true, shiftKey: true, code });
         commandsOf(mounted.element)['select']!('B2:C3');
@@ -375,23 +383,23 @@ describe('sheet in Chromium', () => {
         shifted('!', 'Digit1');
         shifted('4', 'Digit4');
         await settle();
-        const sized = [mounted.store.get('$.app.rows.r2.height'), mounted.store.get('$.app.columns.C.width'), mounted.store.get('$.app.cells.C3.style.size')];
+        const sized = [mounted.store.get('$.app.sheets.s1.rows.r2.height'), mounted.store.get('$.app.sheets.s1.columns.C.width'), mounted.store.get('$.app.sheets.s1.cells.C3.style.size')];
         shifted('0', 'Digit0');
         shifted('ArrowDown', 'ArrowDown');
         shifted('S', 'KeyS');
         await settle();
 
         // Assert
-        expect(json(mounted.store.get('$.app.cells.C3.style'))).toMatchObject({ borderTop: 'thin', borderLeft: 'thin', borderRight: 'thin', borderBottom: 'thin', color: 'muted', fill: 'accent' });
+        expect(json(mounted.store.get('$.app.sheets.s1.cells.C3.style'))).toMatchObject({ borderTop: 'thin', borderLeft: 'thin', borderRight: 'thin', borderBottom: 'thin', color: 'muted', fill: 'accent' });
         expect(sized).toEqual([24, 64, 'lg']);
-        expect(mounted.store.get('$.app.columns.C.width')).toBeUndefined();
-        expect(mounted.store.get('$.app.cells.B3.style.borderBottom')).toBe('thin');
-        expect(mounted.store.get('$.app.cells.B3.style.size')).toBe('sm');
+        expect(mounted.store.get('$.app.sheets.s1.columns.C.width')).toBeUndefined();
+        expect(mounted.store.get('$.app.sheets.s1.cells.B3.style.borderBottom')).toBe('thin');
+        expect(mounted.store.get('$.app.sheets.s1.cells.B3.style.size')).toBe('sm');
     });
 
     it('should read a punctuation key from its character when the event carries no code', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         commandsOf(mounted.element)['select']!('A2');
 
@@ -402,12 +410,12 @@ describe('sheet in Chromium', () => {
         await settle();
 
         // Assert
-        expect(json(mounted.store.get('$.app.cells.A2.style'))).toMatchObject({ decimals: 1, size: 'lg', format: 'general' });
+        expect(json(mounted.store.get('$.app.sheets.s1.cells.A2.style'))).toMatchObject({ decimals: 1, size: 'lg', format: 'general' });
     });
 
     it('should keep a viewer from editing or formatting while it still selects', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', { ...budget, editable: false });
+        const mounted = mountComponent('sheet', book({ ...budget, editable: false }));
         await settle();
         press(cellAt(mounted.element, 0, 0));
 
@@ -419,13 +427,13 @@ describe('sheet in Chromium', () => {
 
         // Assert
         expect(mounted.element.shadowRoot?.querySelector('.editor')).toBeNull();
-        expect(mounted.store.get('$.app.cells.A1.input')).toBe('Rent');
-        expect(mounted.store.get('$.app.cells.A1.style')).toBeUndefined();
+        expect(mounted.store.get('$.app.sheets.s1.cells.A1.input')).toBe('Rent');
+        expect(mounted.store.get('$.app.sheets.s1.cells.A1.style')).toBeUndefined();
         expect(mounted.store.get('$.app.active')).toBe('A1');
     });
     it('should format a column over a styled row in the cells where they cross, and refuse an insert into a full sheet', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', { ...budget, columnCount: 52, rows: { r2: { style: { fill: 'accent' } } } });
+        const mounted = mountComponent('sheet', book({ ...budget, columnCount: 52, rows: { r2: { style: { fill: 'accent' } } } }));
         await settle();
         const commands = commandsOf(mounted.element);
 
@@ -436,15 +444,15 @@ describe('sheet in Chromium', () => {
         await settle();
 
         // Assert
-        expect(json(mounted.store.get('$.app.cells.B2.style'))).toEqual({ format: 'currency', fill: 'none' });
+        expect(json(mounted.store.get('$.app.sheets.s1.cells.B2.style'))).toEqual({ format: 'currency', fill: 'none' });
         expect(cellAt(mounted.element, 1, 1).dataset['fill']).toBe('none');
         expect(cellAt(mounted.element, 0, 1).dataset['fill']).toBe('accent');
-        expect(mounted.store.get('$.app.columnCount')).toBe(52);
-        expect(mounted.store.get('$.app.cells.B1.input')).toBe('1200');
+        expect(mounted.store.get('$.app.sheets.s1.columnCount')).toBe(52);
+        expect(mounted.store.get('$.app.sheets.s1.cells.B1.input')).toBe('1200');
     });
     it('should draw one outline around a range, remove it with Ctrl+Shift+-, and size rows and columns by command', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         const commands = commandsOf(mounted.element);
 
@@ -471,14 +479,14 @@ describe('sheet in Chromium', () => {
         ]);
         expect(drawn).not.toBe('0px');
         expect(removed).toBeUndefined();
-        expect(mounted.store.get('$.app.rows.r2.height')).toBe(56);
-        expect(mounted.store.get('$.app.rows.r3.height')).toBe(56);
-        expect(mounted.store.get('$.app.columns.B')).toBeUndefined();
+        expect(mounted.store.get('$.app.sheets.s1.rows.r2.height')).toBe(56);
+        expect(mounted.store.get('$.app.sheets.s1.rows.r3.height')).toBe(56);
+        expect(mounted.store.get('$.app.sheets.s1.columns.B')).toBeUndefined();
     });
 
     it('should lay out every row as a grid of its columns, wider where a column has a width', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', { columnCount: 3, rowCount: 2, columns: { A: { width: 140 } } });
+        const mounted = mountComponent('sheet', book({ columnCount: 3, rowCount: 2, columns: { A: { width: 140 } } }));
         await settle();
 
         // Act
@@ -492,7 +500,7 @@ describe('sheet in Chromium', () => {
     });
     it('should paste a copied formula with its relative references moved and its style, and a cut one as it was', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', { ...budget, columnCount: 6 });
+        const mounted = mountComponent('sheet', book({ ...budget, columnCount: 6 }));
         await settle();
         const commands = commandsOf(mounted.element);
         commands['select']!('B3');
@@ -508,19 +516,19 @@ describe('sheet in Chromium', () => {
         await settle();
 
         // Assert
-        expect(mounted.store.get('$.app.cells.C3.input')).toBe('=SUM(C1:C2)');
-        expect(json(mounted.store.get('$.app.cells.C3.style'))).toEqual({ format: 'currency', bold: true });
-        expect(mounted.store.get('$.app.cells.A3')).toBeUndefined();
-        expect(json(mounted.store.get('$.app.cells.A5'))).toEqual({ input: 'Total', style: { bold: true } });
+        expect(mounted.store.get('$.app.sheets.s1.cells.C3.input')).toBe('=SUM(C1:C2)');
+        expect(json(mounted.store.get('$.app.sheets.s1.cells.C3.style'))).toEqual({ format: 'currency', bold: true });
+        expect(mounted.store.get('$.app.sheets.s1.cells.A3')).toBeUndefined();
+        expect(json(mounted.store.get('$.app.sheets.s1.cells.A5'))).toEqual({ input: 'Total', style: { bold: true } });
     });
 
     it('should fill down with moved formulas and a series, by command and from the fill handle', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', {
+        const mounted = mountComponent('sheet', book({
             columnCount: 4,
             rowCount: 8,
             cells: { A1: { input: '1' }, A2: { input: '2' }, B1: { input: '=A1 * 10' }, C1: { input: 'x', style: { italic: true } } }
-        });
+        }));
         await settle();
         const commands = commandsOf(mounted.element);
 
@@ -541,15 +549,15 @@ describe('sheet in Chromium', () => {
         // Assert
         expect(handle.parentElement).not.toBeNull();
         expect(marked).toBe(true);
-        expect(mounted.store.get('$.app.cells.B4.input')).toBe('=A4 * 10');
-        expect(['A3', 'A4', 'A5'].map((address) => mounted.store.get(`$.app.cells.${address}.input`))).toEqual(['3', '4', '5']);
+        expect(mounted.store.get('$.app.sheets.s1.cells.B4.input')).toBe('=A4 * 10');
+        expect(['A3', 'A4', 'A5'].map((address) => mounted.store.get(`$.app.sheets.s1.cells.${address}.input`))).toEqual(['3', '4', '5']);
         expect(json(mounted.store.get('$.app.values'))).toMatchObject({ B4: 40 });
-        expect(json(mounted.store.get('$.app.cells.C2'))).toEqual({ input: 'x', style: { italic: true } });
+        expect(json(mounted.store.get('$.app.sheets.s1.cells.C2'))).toEqual({ input: 'x', style: { italic: true } });
     });
 
     it('should undo and redo typing, formatting and inserted rows, and leave edits made elsewhere alone', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', budget);
+        const mounted = mountComponent('sheet', book(budget));
         await settle();
         const commands = commandsOf(mounted.element);
         commands['select']!('B1');
@@ -560,7 +568,7 @@ describe('sheet in Chromium', () => {
         await settle();
         commands['insertRows']!();
         await settle();
-        mounted.store.set('$.app.cells.D6', { input: 'note' });
+        mounted.store.set('$.app.sheets.s1.cells.D6', { input: 'note' });
         await settle();
 
         // Act
@@ -568,10 +576,10 @@ describe('sheet in Chromium', () => {
         commands['undoEdit']!();
         commands['undoEdit']!();
         await settle();
-        const afterTwo = { b1: mounted.store.get('$.app.cells.B1.input'), italic: mounted.store.get('$.app.cells.B1.style.italic'), rows: mounted.store.get('$.app.rowCount') };
+        const afterTwo = { b1: mounted.store.get('$.app.sheets.s1.cells.B1.input'), italic: mounted.store.get('$.app.sheets.s1.cells.B1.style.italic'), rows: mounted.store.get('$.app.sheets.s1.rowCount') };
         key(grid(mounted.element), 'z', { ctrlKey: true });
         await settle();
-        const undone = mounted.store.get('$.app.cells.B1.input');
+        const undone = mounted.store.get('$.app.sheets.s1.cells.B1.input');
         key(grid(mounted.element), 'y', { ctrlKey: true });
         await settle();
 
@@ -579,14 +587,14 @@ describe('sheet in Chromium', () => {
         expect(before).toBe(true);
         expect(afterTwo).toEqual({ b1: '1500', italic: undefined, rows: 6 });
         expect(undone).toBe('1200');
-        expect(mounted.store.get('$.app.cells.B1.input')).toBe('1500');
-        expect(mounted.store.get('$.app.cells.D6.input')).toBe('note');
+        expect(mounted.store.get('$.app.sheets.s1.cells.B1.input')).toBe('1500');
+        expect(mounted.store.get('$.app.sheets.s1.cells.D6.input')).toBe('note');
         expect(mounted.store.get('$.app.canRedo')).toBe(true);
     });
 
     it('should sort the block around the active cell by its column, keeping the header row and moving formulas', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', {
+        const mounted = mountComponent('sheet', book({
             columnCount: 3,
             rowCount: 6,
             cells: {
@@ -603,36 +611,36 @@ describe('sheet in Chromium', () => {
                 B4: { input: '20' },
                 C4: { input: '=B4 * 2' }
             }
-        });
+        }));
         await settle();
         press(cellAt(mounted.element, 1, 2));
 
         // Act
         commandsOf(mounted.element)['sort']!('ascending');
         await settle();
-        const ascending = ['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.cells.${address}.input`));
+        const ascending = ['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.sheets.s1.cells.${address}.input`));
         commandsOf(mounted.element)['sort']!({ column: 'A', descending: true });
         await settle();
 
         // Assert
         expect(ascending).toEqual(['apple', 'fig', 'pear']);
-        expect(mounted.store.get('$.app.cells.A1.input')).toBe('Item');
-        expect(['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.cells.${address}.input`))).toEqual(['pear', 'fig', 'apple']);
-        expect(mounted.store.get('$.app.cells.C2.input')).toBe('=B2 * 2');
-        expect(mounted.store.get('$.app.cells.B2.style.bold')).toBe(true);
+        expect(mounted.store.get('$.app.sheets.s1.cells.A1.input')).toBe('Item');
+        expect(['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.sheets.s1.cells.${address}.input`))).toEqual(['pear', 'fig', 'apple']);
+        expect(mounted.store.get('$.app.sheets.s1.cells.C2.input')).toBe('=B2 * 2');
+        expect(mounted.store.get('$.app.sheets.s1.cells.B2.style.bold')).toBe(true);
         expect(json(mounted.store.get('$.app.values'))).toMatchObject({ C2: 60, C3: 40, C4: 20 });
     });
 
     it('should sort with Ctrl+Alt+Up and Ctrl+Alt+Down and freeze with Ctrl+Alt+F', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', {
+        const mounted = mountComponent('sheet', book({
             columnCount: 2,
             rowCount: 5,
             cells: { A1: { input: 'Item' }, B1: { input: 'Cost' }, A2: { input: 'pear' }, B2: { input: '3' }, A3: { input: 'apple' }, B3: { input: '1' }, A4: { input: 'fig' }, B4: { input: '2' } }
-        });
+        }));
         await settle();
         press(cellAt(mounted.element, 0, 1));
-        const items = (): unknown[] => ['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.cells.${address}.input`));
+        const items = (): unknown[] => ['A2', 'A3', 'A4'].map((address) => mounted.store.get(`$.app.sheets.s1.cells.${address}.input`));
 
         // Act
         key(grid(mounted.element), 'ArrowUp', { ctrlKey: true, altKey: true });
@@ -647,16 +655,16 @@ describe('sheet in Chromium', () => {
         // Assert
         expect(ascending).toEqual(['apple', 'fig', 'pear']);
         expect(descending).toEqual(['pear', 'fig', 'apple']);
-        expect([mounted.store.get('$.app.frozenRows'), mounted.store.get('$.app.frozenColumns')]).toEqual([1, 0]);
+        expect([mounted.store.get('$.app.sheets.s1.frozenRows'), mounted.store.get('$.app.sheets.s1.frozenColumns')]).toEqual([1, 0]);
     });
 
     it('should hide the rows a filter criterion fails, skip them with the arrows and show them again when cleared', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', {
+        const mounted = mountComponent('sheet', book({
             columnCount: 2,
             rowCount: 6,
             cells: { A1: { input: 'Item' }, B1: { input: 'Cost' }, A2: { input: 'rent' }, B2: { input: '1200' }, A3: { input: 'food' }, B3: { input: '300' }, A4: { input: 'car' }, B4: { input: '700' } }
-        });
+        }));
         await settle();
         press(cellAt(mounted.element, 1, 1));
 
@@ -682,12 +690,12 @@ describe('sheet in Chromium', () => {
         expect(below).toBe('B4');
         expect(mounted.store.get('$.app.filteredRows')).toBe(0);
         expect(row(2).hasAttribute('data-filtered')).toBe(false);
-        expect(json(mounted.store.get('$.app.filter'))).toEqual({});
+        expect(json(mounted.store.get('$.app.sheets.s1.filter'))).toEqual({});
     });
 
     it('should keep frozen rows and columns in view while the sheet scrolls', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', { columnCount: 20, rowCount: 80, cells: { A1: { input: 'Head' } } });
+        const mounted = mountComponent('sheet', book({ columnCount: 20, rowCount: 80, cells: { A1: { input: 'Head' } } }));
         mounted.element.setAttribute('style', 'display: block; block-size: 200px; inline-size: 320px');
         await settle();
         press(cellAt(mounted.element, 1, 1));
@@ -704,8 +712,8 @@ describe('sheet in Chromium', () => {
         const loose = cellAt(mounted.element, 1, 1).getBoundingClientRect();
 
         // Assert
-        expect(mounted.store.get('$.app.frozenRows')).toBe(1);
-        expect(mounted.store.get('$.app.frozenColumns')).toBe(1);
+        expect(mounted.store.get('$.app.sheets.s1.frozenRows')).toBe(1);
+        expect(mounted.store.get('$.app.sheets.s1.frozenColumns')).toBe(1);
         expect(frozen.top).toBeGreaterThan(sheetBox.top);
         expect(frozen.top).toBeLessThan(sheetBox.top + 80);
         expect(frozen.left).toBeGreaterThan(sheetBox.left);
@@ -715,7 +723,7 @@ describe('sheet in Chromium', () => {
 
     it('should import CSV at the active cell, keeping formulas as text, and export CSV and a workbook', async () => {
         // Arrange
-        const mounted = mountComponent('sheet', { columnCount: 2, rowCount: 2, _exportName: 'Budget' });
+        const mounted = mountComponent('sheet', book({ columnCount: 2, rowCount: 2, _exportName: 'Budget' }));
         await settle();
         const blobs: Blob[] = [];
         const create = URL.createObjectURL;
@@ -739,12 +747,56 @@ describe('sheet in Chromium', () => {
 
         // Assert
         expect(detail).toEqual({ ok: true, rows: 3, columns: 3 });
-        expect(mounted.store.get('$.app.rowCount')).toBe(3);
-        expect(mounted.store.get('$.app.columnCount')).toBe(3);
-        expect(mounted.store.get('$.app.cells.A2.input')).toBe('Smith, J');
-        expect(mounted.store.get('$.app.cells.C2.input')).toBe("'=1+1");
+        expect(mounted.store.get('$.app.sheets.s1.rowCount')).toBe(3);
+        expect(mounted.store.get('$.app.sheets.s1.columnCount')).toBe(3);
+        expect(mounted.store.get('$.app.sheets.s1.cells.A2.input')).toBe('Smith, J');
+        expect(mounted.store.get('$.app.sheets.s1.cells.C2.input')).toBe("'=1+1");
         expect(csv.replace(/^\uFEFF/, '')).toBe('item,cost,note\r\n"Smith, J",12.5,\'=1+1\r\nLee,3,\r\n');
         expect(exported).toEqual([{ ok: true, name: 'Budget.csv', format: 'csv' }, { ok: true, name: 'Budget.xlsx', format: 'workbook' }]);
         expect(Array.from(workbook)).toEqual([0x50, 0x4b]);
+    });
+
+    it('should add, show, rename and delete sheets, read another sheet in a formula, rewrite references on a rename and undo a new sheet', async () => {
+        // Arrange
+        const mounted = mountComponent('sheet', book(budget));
+        await settle();
+        const commands = commandsOf(mounted.element);
+
+        // Act
+        commands['addSheet']!();
+        await settle();
+        const added = { active: mounted.store.get('$.app.activeSheet'), tabs: json(mounted.store.get('$.app.sheetTabs')), name: mounted.store.get('$.app.sheetName') };
+        mounted.store.set('$.app.input', '=Sheet1!B3 * 2');
+        commands['enter']!();
+        await settle();
+        const across = json(mounted.store.get('$.app.values.A1'));
+        commands['showSheet']!('s1');
+        await settle();
+        mounted.store.set('$.app.sheetName', 'Budget');
+        await settle();
+        const renamed = mounted.store.get('$.app.sheets.s2.cells.A1.input');
+        mounted.store.set('$.app.sheetName', 'Sheet2');
+        await settle();
+        const refused = mounted.store.get('$.app.sheets.s1.name');
+        mounted.store.set('$.app.shownSheet', 's2');
+        await settle();
+        const shown = mounted.store.get('$.app.activeSheet');
+        commands['showSheet']!('Budget');
+        commands['deleteSheet']!();
+        await settle();
+        const deleted = { sheets: Object.keys(json(mounted.store.get('$.app.sheets')) as object), formula: mounted.store.get('$.app.sheets.s2.cells.A1.input') };
+        commands['undoEdit']!();
+        await settle();
+        const restored = Object.keys(json(mounted.store.get('$.app.sheets')) as object);
+
+        // Assert
+        expect(added).toEqual({ active: 's2', tabs: { s1: { _label: 'Sheet1' }, s2: { _label: 'Sheet2' } }, name: 'Sheet2' });
+        expect(across).toBe(3301);
+        expect(renamed).toBe('=Budget!B3 * 2');
+        expect(refused).toBe('Budget');
+        expect(shown).toBe('s2');
+        expect(deleted).toEqual({ sheets: ['s2'], formula: '=#REF! * 2' });
+        expect(restored.sort()).toEqual(['s1', 's2']);
+        expect(mounted.store.get('$.app.sheets.s2.cells.A1.input')).toBe('=Budget!B3 * 2');
     });
 });

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { borderWrites } from './border.js';
 import { columnIndex, columnName, parseRange, rangeText } from './address.js';
-import { computeSheet, literalOf } from './calc.js';
+import { computeSheet, computeWorkbook, literalOf } from './calc.js';
 import { parseCsv, writeCsv } from './csv.js';
 import { displayOf } from './display.js';
 import { fillLine } from './fill.js';
-import { moveFormula, shiftFormula } from './formula.js';
+import { isSheetName, moveFormula, renameSheetReferences, sheetPrefix, shiftFormula } from './formula.js';
 import { hexOfColor, officeFormula, officeNumberFormat } from './office.js';
 import { reshape } from './shape.js';
 import { effectiveStyle, patchStyle } from './style.js';
@@ -449,5 +449,76 @@ describe('sheet borders', () => {
         expect(plain(writes.columns)).toEqual({ 1: { borderLeft: null, borderRight: null, borderTop: null, borderBottom: null }, 0: { borderRight: null }, 2: { borderLeft: null } });
         expect(writes.cells.get('1,0')).toEqual({ borderTop: null });
         expect(writes.rows.size).toBe(0);
+    });
+});
+
+describe('sheet references to other sheets', () => {
+    const page = (name: string, inputs: Record<string, string>) => ({ name, cells: sheet(inputs), columns: 12, rows: 50 });
+
+    it('should read cells and ranges of other sheets by name, case-blind and quoted, and give #REF for a sheet that is not there', () => {
+        // Arrange
+        const pages = {
+            s1: page('Costs', { B2: '100', B3: '250' }),
+            s2: page('Q1 plan', { A1: '7' }),
+            s3: page('Summary', { A1: '=SUM(Costs!B2:B3)', A2: "='Q1 plan'!A1 * 2", A3: '=costs!B2 + 1', A4: '=Missing!A1', A5: '=A1 + Costs!B2' })
+        };
+
+        // Act
+        const computed = computeWorkbook(pages);
+
+        // Assert
+        expect(computed['s3']?.values).toMatchObject({ A1: 350, A2: 14, A3: 101, A4: '#REF', A5: 450 });
+    });
+
+    it('should find a cycle that runs across sheets', () => {
+        // Arrange
+        const pages = { s1: page('One', { A1: '=Two!A1' }), s2: page('Two', { A1: '=One!A1' }) };
+
+        // Act
+        const computed = computeWorkbook(pages);
+
+        // Assert
+        expect(computed['s1']?.values['A1']).toBe('#CYCLE');
+        expect(computed['s2']?.values['A1']).toBe('#CYCLE');
+    });
+
+    it('should rewrite references when a sheet is renamed or deleted, quoting a name that needs it, and leave texts alone', () => {
+        // Arrange
+        const formula = '=SUM(Costs!B2:B3) + costs!A1 + Other!A1 & "Costs!A1"';
+
+        // Act
+        const renamed = renameSheetReferences(formula, 'Costs', 'Q2 costs');
+        const deleted = renameSheetReferences(formula, 'Costs', undefined);
+
+        // Assert
+        expect(renamed).toBe('=SUM(\'Q2 costs\'!B2:B3) + \'Q2 costs\'!A1 + Other!A1 & "Costs!A1"');
+        expect(deleted).toBe('=SUM(#REF!) + #REF! + Other!A1 & "Costs!A1"');
+        expect([sheetPrefix('Costs'), sheetPrefix('AB12'), sheetPrefix('Q1 plan')]).toEqual(['Costs!', "'AB12'!", "'Q1 plan'!"]);
+        expect([isSheetName('Costs'), isSheetName(''), isSheetName('a'.repeat(32)), isSheetName("it's"), isSheetName('a!b')]).toEqual([true, false, false, false, false]);
+    });
+
+    it('should move references to a sheet when rows are inserted on it, from that sheet and from others', () => {
+        // Arrange
+        const own = { cells: sheet({ A5: '=A1 + Costs!A1 + Other!A1' }), columns: {}, rows: {} };
+        const elsewhere = '=Costs!A3 + A3';
+
+        // Act
+        const reshaped = reshape(own, 'rows', 1, 2, 50, 'Costs');
+        const shifted = shiftFormula(elsewhere, 'rows', 1, 2, (name) => name !== undefined && name.toLowerCase() === 'costs');
+
+        // Assert
+        expect(reshaped.cells['A7']).toEqual({ input: '=A1 + Costs!A1 + Other!A1' });
+        expect(shifted).toBe('=Costs!A5 + A3');
+    });
+
+    it('should write references to other sheets as a spreadsheet program does', () => {
+        // Arrange
+        const formula = "=SUM(costs!b2:B3) + 'Q1 plan'!a1";
+
+        // Act
+        const written = officeFormula(formula);
+
+        // Assert
+        expect(written).toBe("SUM(costs!B2:B3) + 'Q1 plan'!A1");
     });
 });

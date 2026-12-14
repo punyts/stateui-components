@@ -2,12 +2,12 @@ import type { ControllerContext } from '@punyts/stateui';
 import { runtimePath } from '@punyts/stateui-app/core';
 import { MAX_COLUMNS, MAX_ROWS, addressOf, areaOf, columnName, parseAddress, parseRange, rangeText, rowKey, rowOfKey } from '../shared/sheet/address.js';
 import type { Area, Cell, SelectionKind } from '../shared/sheet/address.js';
-import { computeSheet, matcher } from '../shared/sheet/calc.js';
-import type { CellValue, Computed, SheetCell } from '../shared/sheet/calc.js';
+import { computeWorkbook, matcher } from '../shared/sheet/calc.js';
+import type { CellValue, Computed, SheetCell, WorkbookPage } from '../shared/sheet/calc.js';
 import { parseCsv, writeCsv } from '../shared/sheet/csv.js';
 import { displayOf } from '../shared/sheet/display.js';
 import { fillLine } from '../shared/sheet/fill.js';
-import { isFormula, moveFormula } from '../shared/sheet/formula.js';
+import { isFormula, isSheetName, moveFormula, renameSheetReferences, sameSheet, shiftFormula } from '../shared/sheet/formula.js';
 import { OFFICE_EPOCH_DAYS, OFFICE_ERRORS, hexOfColor, officeFormula, officeNumberFormat } from '../shared/sheet/office.js';
 import { reshape } from '../shared/sheet/shape.js';
 import { BORDER_COMMANDS, BORDER_SIDES, borderWrites } from '../shared/sheet/border.js';
@@ -16,7 +16,7 @@ import { cleanStyle, defaultDecimals, effectiveStyle, patchStyle, patchedKeys } 
 import type { SheetStyle } from '../shared/sheet/style.js';
 import { currentRegion, sortOrder } from '../shared/sheet/table.js';
 import { writeSpreadsheet } from '@punyts/stateui-folio';
-import type { FolioSheetCell, FolioSheetStyle } from '@punyts/stateui-folio';
+import type { FolioSheet, FolioSheetCell, FolioSheetStyle } from '@punyts/stateui-folio';
 
 type Entry = Record<string, unknown>;
 
@@ -25,7 +25,9 @@ interface CommandHost {
 }
 
 /** The runtime properties other nodes link to by node reference (`#sheet.input`) */
-const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows', 'wholeRows', 'wholeColumns'] as const;
+const EXPOSED = ['active', 'range', 'selection', 'editing', 'input', 'style', 'values', 'canUndo', 'canRedo', 'filteredRows', 'wholeRows', 'wholeColumns', 'sheetTabs', 'sheetName', 'sheetCount', 'shownSheet', 'singleSheet'] as const;
+/** The start of a sheet's key (`s1`), so no sheet key is integer-like */
+const SHEET_KEY_PREFIX = 's';
 /** The most rows and columns that may be frozen */
 const MAX_FROZEN_ROWS = 20;
 const MAX_FROZEN_COLUMNS = 10;
@@ -36,17 +38,18 @@ const POINTS: Readonly<Record<string, number>> = { sm: 9, md: 11, lg: 14 };
 /** How many edits undo can take back */
 const HISTORY = 100;
 const MAPS = ['cells', 'columns', 'rows'] as const;
-const COUNTS = ['columnCount', 'rowCount'] as const;
 
-/** What the history keeps of the sheet's content: its three maps and its size */
-interface Content {
-    maps: Record<(typeof MAPS)[number], Record<string, unknown>>;
-    counts: Record<(typeof COUNTS)[number], unknown>;
-}
-/** One edit as the entries it changed, before and after; an entry that did not exist is null */
+/** What the history keeps of the workbook: every sheet's page by key */
+type Content = Record<string, Entry>;
+/**
+ * What an edit changed on one sheet: the whole page when the sheet came or went (null where it was not), else each
+ * property it changed and, in the cells, columns and rows, each entry; a property or entry that was not there is null
+ */
+type PageChange = { whole: Entry } | { part: Entry } | null;
+/** One edit as what it changed on each sheet, before and after */
 interface Step {
-    before: Content;
-    after: Content;
+    before: Record<string, PageChange>;
+    after: Record<string, PageChange>;
 }
 const MIN_WIDTH = 32;
 const MAX_WIDTH = 640;
@@ -140,7 +143,42 @@ export default function controller({ element, store, basePath }: ControllerConte
         const prefix = segments.slice(0, length).join('.');
         if (store.get<unknown>(prefix) === undefined) store.set(prefix, {});
     }
-    for (const map of ['cells', 'columns', 'rows']) if (!isEntry(read(map))) store.set(`${basePath}.${map}`, {});
+    // ---- the workbook: its sheets by key, in tab order, each a page of cells, columns, rows, counts, frozen panes and a
+    // filter; the active sheet is the page every read and write below goes to
+    const sheets = (): Record<string, Entry> => {
+        const value = read('sheets');
+        const result: Record<string, Entry> = {};
+        if (isEntry(value)) for (const [key, sheet] of Object.entries(value)) if (isEntry(sheet)) result[key] = sheet;
+        return result;
+    };
+    const nameOf = (key: string): string => inputText(sheets()[key]?.['name']) || key;
+    /** While set, the sheet the page reads go to instead of the active one: the export reads each sheet in turn */
+    let reading: string | undefined;
+    const activeKey = (): string => {
+        const all = sheets();
+        if (reading !== undefined && reading in all) return reading;
+        const chosen = inputText(read('activeSheet'));
+        return chosen in all ? chosen : (Object.keys(all)[0] ?? SHEET_KEY_PREFIX + '1');
+    };
+    const pagePath = (key = activeKey()): string => `${basePath}.sheets.${key}`;
+    const page = (name: string): unknown => store.get<unknown>(`${pagePath()}.${name}`);
+    /** A new sheet's key: `s` and the lowest number no sheet has */
+    const freeKey = (): string => {
+        const all = sheets();
+        let number = 1;
+        while (`${SHEET_KEY_PREFIX}${number}` in all) number += 1;
+        return `${SHEET_KEY_PREFIX}${number}`;
+    };
+    /** A new sheet's name: the sheet word and the lowest number no sheet's name has */
+    const freeName = (): string => {
+        const word = inputText(read('_sheetName')) || 'Sheet';
+        const taken = new Set(Object.keys(sheets()).map((key) => nameOf(key).toLowerCase()));
+        let number = 1;
+        while (taken.has(`${word}${number}`.toLowerCase())) number += 1;
+        return `${word}${number}`;
+    };
+    if (Object.keys(sheets()).length === 0) store.set(`${basePath}.sheets`, { [`${SHEET_KEY_PREFIX}1`]: { name: freeName() } });
+    for (const map of MAPS) if (!isEntry(page(map))) store.set(`${pagePath()}.${map}`, {});
 
     let disposed = false;
     /** True while the controller writes its own runtime state, so its listeners ignore the write */
@@ -155,12 +193,12 @@ export default function controller({ element, store, basePath }: ControllerConte
         }
     };
 
-    const columnCount = (): number => clamp(Math.trunc(Number(read('columnCount')) || 12), 1, MAX_COLUMNS);
-    const rowCount = (): number => clamp(Math.trunc(Number(read('rowCount')) || 50), 1, MAX_ROWS);
+    const columnCount = (): number => clamp(Math.trunc(Number(page('columnCount')) || 12), 1, MAX_COLUMNS);
+    const rowCount = (): number => clamp(Math.trunc(Number(page('rowCount')) || 50), 1, MAX_ROWS);
     const editable = (): boolean => read('editable') !== false;
-    const cells = (): Record<string, Entry> => (isEntry(read('cells')) ? (read('cells') as Record<string, Entry>) : {});
+    const cells = (): Record<string, Entry> => (isEntry(page('cells')) ? (page('cells') as Record<string, Entry>) : {});
     const entryOf = (map: 'columns' | 'rows', key: string): Entry => {
-        const entries = read(map);
+        const entries = page(map);
         const entry = isEntry(entries) ? entries[key] : undefined;
         return isEntry(entry) ? entry : {};
     };
@@ -217,38 +255,49 @@ export default function controller({ element, store, basePath }: ControllerConte
     let pending: Content | undefined;
     /** True while undo or redo writes, so the writes are not recorded as an edit */
     let restoring = false;
-    const contentNow = (): Content => ({
-        maps: {
-            cells: isEntry(read('cells')) ? plain(read('cells') as Entry) : {},
-            columns: isEntry(read('columns')) ? plain(read('columns') as Entry) : {},
-            rows: isEntry(read('rows')) ? plain(read('rows') as Entry) : {}
-        },
-        counts: { columnCount: read('columnCount'), rowCount: read('rowCount') }
-    });
+    const contentNow = (): Content => plain(sheets());
     const publishHistory = (): void => {
         write('canUndo', undoSteps.length > 0);
         write('canRedo', redoSteps.length > 0);
     };
     const difference = (from: Content, to: Content): Step | undefined => {
-        const empty = (): Content => ({ maps: { cells: {}, columns: {}, rows: {} }, counts: { columnCount: undefined, rowCount: undefined } });
-        const before = empty();
-        const after = empty();
-        let changed = false;
-        for (const map of MAPS) {
-            for (const key of new Set([...Object.keys(from.maps[map]), ...Object.keys(to.maps[map])])) {
-                if (same(from.maps[map][key], to.maps[map][key])) continue;
-                before.maps[map][key] = from.maps[map][key] ?? null;
-                after.maps[map][key] = to.maps[map][key] ?? null;
-                changed = true;
+        const before: Record<string, PageChange> = {};
+        const after: Record<string, PageChange> = {};
+        for (const key of new Set([...Object.keys(from), ...Object.keys(to)])) {
+            const was = from[key];
+            const now = to[key];
+            if (same(was, now)) continue;
+            if (was === undefined || now === undefined) {
+                before[key] = was === undefined ? null : { whole: was };
+                after[key] = now === undefined ? null : { whole: now };
+                continue;
             }
+            const partBefore: Entry = {};
+            const partAfter: Entry = {};
+            for (const field of new Set([...Object.keys(was), ...Object.keys(now)])) {
+                if ((MAPS as readonly string[]).includes(field) && isEntry(was[field] ?? {}) && isEntry(now[field] ?? {})) {
+                    const mapBefore: Entry = {};
+                    const mapAfter: Entry = {};
+                    const oldMap = (was[field] ?? {}) as Entry;
+                    const newMap = (now[field] ?? {}) as Entry;
+                    for (const entry of new Set([...Object.keys(oldMap), ...Object.keys(newMap)])) {
+                        if (same(oldMap[entry], newMap[entry])) continue;
+                        mapBefore[entry] = oldMap[entry] ?? null;
+                        mapAfter[entry] = newMap[entry] ?? null;
+                    }
+                    if (Object.keys(mapAfter).length > 0) {
+                        partBefore[field] = { map: mapBefore };
+                        partAfter[field] = { map: mapAfter };
+                    }
+                } else if (!same(was[field], now[field])) {
+                    partBefore[field] = { value: was[field] ?? null };
+                    partAfter[field] = { value: now[field] ?? null };
+                }
+            }
+            before[key] = { part: partBefore };
+            after[key] = { part: partAfter };
         }
-        for (const count of COUNTS) {
-            if (same(from.counts[count], to.counts[count])) continue;
-            before.counts[count] = from.counts[count] ?? null;
-            after.counts[count] = to.counts[count] ?? null;
-            changed = true;
-        }
-        return changed ? { before, after } : undefined;
+        return Object.keys(after).length > 0 ? { before, after } : undefined;
     };
     /** Records the edit under way, if it changed anything */
     const settle = (): void => {
@@ -267,20 +316,29 @@ export default function controller({ element, store, basePath }: ControllerConte
         pending = contentNow();
         queueMicrotask(settle);
     };
-    const apply = (content: Content): void => {
+    /** Writes what a step changed back; the sheet shown becomes the first one it changed that is still there */
+    const apply = (changes: Record<string, PageChange>): void => {
         restoring = true;
         try {
-            for (const map of MAPS) {
-                for (const [key, value] of Object.entries(content.maps[map])) {
-                    if (value === null) store.delete(`${basePath}.${map}.${key}`);
-                    else store.set(`${basePath}.${map}.${key}`, plain(value));
+            for (const [key, change] of Object.entries(changes)) {
+                if (change === null) store.delete(pagePath(key));
+                else if ('whole' in change) store.set(pagePath(key), plain(change.whole));
+                else {
+                    for (const [field, value] of Object.entries(change.part)) {
+                        const changed = value as { map?: Entry; value?: unknown };
+                        if (changed.map !== undefined) {
+                            if (!isEntry(store.get<unknown>(`${pagePath(key)}.${field}`))) store.set(`${pagePath(key)}.${field}`, {});
+                            for (const [entry, entryValue] of Object.entries(changed.map)) {
+                                if (entryValue === null) store.delete(`${pagePath(key)}.${field}.${entry}`);
+                                else store.set(`${pagePath(key)}.${field}.${entry}`, plain(entryValue));
+                            }
+                        } else if (changed.value === null) store.delete(`${pagePath(key)}.${field}`);
+                        else store.set(`${pagePath(key)}.${field}`, plain(changed.value));
+                    }
                 }
             }
-            for (const count of COUNTS) {
-                const value = content.counts[count];
-                if (value === null) store.delete(`${basePath}.${count}`);
-                else if (value !== undefined) store.set(`${basePath}.${count}`, value);
-            }
+            const shown = Object.keys(changes).find((key) => changes[key] !== null && key in sheets());
+            if (shown !== undefined && shown !== activeKey()) showSheet(shown);
         } finally {
             restoring = false;
         }
@@ -305,9 +363,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         const cell = cellOf(address);
         if (inputText(cell['input']) === input) return;
         checkpoint();
-        if (input === '' && !isEntry(cell['style'])) store.delete(`${basePath}.cells.${address}`);
-        else if (Object.keys(cell).length === 0) store.set(`${basePath}.cells.${address}`, { input });
-        else store.set(`${basePath}.cells.${address}.input`, input);
+        if (input === '' && !isEntry(cell['style'])) store.delete(`${pagePath()}.cells.${address}`);
+        else if (Object.keys(cell).length === 0) store.set(`${pagePath()}.cells.${address}`, { input });
+        else store.set(`${pagePath()}.cells.${address}.input`, input);
         raise(address);
     };
 
@@ -414,8 +472,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         return true;
     };
 
-    const frozenRows = (): number => clamp(Math.trunc(Number(read('frozenRows')) || 0), 0, Math.min(MAX_FROZEN_ROWS, rowCount() - 1));
-    const frozenColumns = (): number => clamp(Math.trunc(Number(read('frozenColumns')) || 0), 0, Math.min(MAX_FROZEN_COLUMNS, columnCount() - 1));
+    const frozenRows = (): number => clamp(Math.trunc(Number(page('frozenRows')) || 0), 0, Math.min(MAX_FROZEN_ROWS, rowCount() - 1));
+    const frozenColumns = (): number => clamp(Math.trunc(Number(page('frozenColumns')) || 0), 0, Math.min(MAX_FROZEN_COLUMNS, columnCount() - 1));
     /** The elements made sticky for the frozen rows and columns, and what they were made sticky for */
     let stuck: HTMLElement[] = [];
     let stuckFor = '';
@@ -492,7 +550,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         criteria: Record<string, string>;
     }
     const filterOf = (): Filter | undefined => {
-        const value = read('filter');
+        const value = page('filter');
         if (!isEntry(value)) return undefined;
         const range = parseRange(inputText(value['range']), columnCount(), rowCount());
         if (range === undefined || range.kind !== 'cells') return undefined;
@@ -638,10 +696,23 @@ export default function controller({ element, store, basePath }: ControllerConte
         write('style', shownStyle);
     };
 
+    /** Every sheet's computed values by key, from the last recalculation */
+    let workbook: Record<string, Computed> = {};
     const recompute = (): void => {
-        const plainCells = plain(cells()) as Record<string, SheetCell>;
-        computed = computeSheet(plainCells, columnCount(), rowCount());
+        const pages: Record<string, WorkbookPage> = {};
+        for (const [key, sheet] of Object.entries(sheets())) {
+            const sheetCells = isEntry(sheet['cells']) ? (plain(sheet['cells']) as Record<string, SheetCell>) : {};
+            pages[key] = {
+                name: nameOf(key),
+                cells: sheetCells,
+                columns: clamp(Math.trunc(Number(sheet['columnCount'])) || 12, 1, MAX_COLUMNS),
+                rows: clamp(Math.trunc(Number(sheet['rowCount'])) || 50, 1, MAX_ROWS)
+            };
+        }
+        workbook = computeWorkbook(pages);
+        computed = workbook[activeKey()] ?? { values: {}, errors: new Set() };
         write('values', computed.values);
+        publishSheets();
     };
 
     let queued = false;
@@ -753,42 +824,42 @@ export default function controller({ element, store, basePath }: ControllerConte
                 if (place === undefined || !inside(place) || !isEntry(cell) || !isEntry(cell['style'])) continue;
                 const style: Entry = { ...cleanStyle(cell['style']) };
                 for (const key of keys) delete style[key];
-                setStyle(`${basePath}.cells.${address}`, cell, style);
+                setStyle(`${pagePath()}.cells.${address}`, cell, style);
             }
         };
         if (kind === 'columns' || kind === 'all') {
             for (let column = box.left; column <= box.right; column++) {
                 const key = columnName(column);
                 const entry = entryOf('columns', key);
-                setStyle(`${basePath}.columns.${key}`, entry, patchStyle(cleanStyle(entry['style']), patch, current) as Entry);
+                setStyle(`${pagePath()}.columns.${key}`, entry, patchStyle(cleanStyle(entry['style']), patch, current) as Entry);
             }
             dropFromCells((cell) => cell.column >= box.left && cell.column <= box.right);
             if (kind === 'columns') {
                 // a row's style wins over a column's, so where a styled row crosses the columns the cells take the patch
-                for (const [key, entry] of Object.entries(isEntry(read('rows')) ? (read('rows') as Record<string, Entry>) : {})) {
+                for (const [key, entry] of Object.entries(isEntry(page('rows')) ? (page('rows') as Record<string, Entry>) : {})) {
                     const row = rowOfKey(key);
                     if (row === undefined || !isEntry(entry) || !isEntry(entry['style'])) continue;
                     if (!keys.some((name) => name in (entry['style'] as Entry))) continue;
                     for (let column = box.left; column <= box.right; column++) {
                         const address = addressOf({ column, row });
                         const cell = cellOf(address);
-                        setStyle(`${basePath}.cells.${address}`, cell, patchStyle(cleanStyle(cell['style']), patch, current) as Entry);
+                        setStyle(`${pagePath()}.cells.${address}`, cell, patchStyle(cleanStyle(cell['style']), patch, current) as Entry);
                     }
                 }
             }
             if (kind === 'all') {
-                for (const [key, entry] of Object.entries(isEntry(read('rows')) ? (read('rows') as Record<string, Entry>) : {})) {
+                for (const [key, entry] of Object.entries(isEntry(page('rows')) ? (page('rows') as Record<string, Entry>) : {})) {
                     if (!isEntry(entry) || !isEntry(entry['style'])) continue;
                     const style: Entry = { ...cleanStyle(entry['style']) };
                     for (const name of keys) delete style[name];
-                    setStyle(`${basePath}.rows.${key}`, entry, style);
+                    setStyle(`${pagePath()}.rows.${key}`, entry, style);
                 }
             }
         } else if (kind === 'rows') {
             for (let row = box.top; row <= box.bottom; row++) {
                 const key = rowKey(row);
                 const entry = entryOf('rows', key);
-                setStyle(`${basePath}.rows.${key}`, entry, patchStyle(cleanStyle(entry['style']), patch, current) as Entry);
+                setStyle(`${pagePath()}.rows.${key}`, entry, patchStyle(cleanStyle(entry['style']), patch, current) as Entry);
             }
             dropFromCells((cell) => cell.row >= box.top && cell.row <= box.bottom);
         } else {
@@ -796,7 +867,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                 for (let column = box.left; column <= box.right; column++) {
                     const address = addressOf({ column, row });
                     const cell = cellOf(address);
-                    setStyle(`${basePath}.cells.${address}`, cell, patchStyle(cleanStyle(cell['style']), patch, current) as Entry);
+                    setStyle(`${pagePath()}.cells.${address}`, cell, patchStyle(cleanStyle(cell['style']), patch, current) as Entry);
                 }
             }
         }
@@ -825,16 +896,16 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (kind === 'columns' || kind === 'all') {
             for (let column = box.left; column <= box.right; column++) {
                 const key = columnName(column);
-                setStyle(`${basePath}.columns.${key}`, entryOf('columns', key), {});
+                setStyle(`${pagePath()}.columns.${key}`, entryOf('columns', key), {});
             }
         }
         if (kind === 'rows' || kind === 'all') {
-            for (let row = box.top; row <= box.bottom; row++) setStyle(`${basePath}.rows.${rowKey(row)}`, entryOf('rows', rowKey(row)), {});
+            for (let row = box.top; row <= box.bottom; row++) setStyle(`${pagePath()}.rows.${rowKey(row)}`, entryOf('rows', rowKey(row)), {});
         }
         for (const [address, cell] of Object.entries(cells())) {
             const place = parseAddress(address);
             if (place !== undefined && place.row >= box.top && place.row <= box.bottom && place.column >= box.left && place.column <= box.right && isEntry(cell)) {
-                setStyle(`${basePath}.cells.${address}`, cell, {});
+                setStyle(`${pagePath()}.cells.${address}`, cell, {});
             }
         }
         queueRefresh();
@@ -850,13 +921,13 @@ export default function controller({ element, store, basePath }: ControllerConte
             const [column, row] = key.split(',').map(Number) as [number, number];
             const address = addressOf({ column, row });
             const cell = cellOf(address);
-            setStyle(`${basePath}.cells.${address}`, cell, patchStyle(cleanStyle(cell['style']), patch, {}) as Entry);
+            setStyle(`${pagePath()}.cells.${address}`, cell, patchStyle(cleanStyle(cell['style']), patch, {}) as Entry);
         }
         for (const [map, entries] of [['rows', writes.rows], ['columns', writes.columns]] as const) {
             for (const [index, patch] of entries) {
                 const key = map === 'rows' ? rowKey(index) : columnName(index);
                 const entry = entryOf(map, key);
-                setStyle(`${basePath}.${map}.${key}`, entry, patchStyle(cleanStyle(entry['style']), patch, {}) as Entry);
+                setStyle(`${pagePath()}.${map}.${key}`, entry, patchStyle(cleanStyle(entry['style']), patch, {}) as Entry);
             }
         }
         if (command === 'none' && kind !== 'cells') {
@@ -867,7 +938,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                 if (!isEntry(cell) || !isEntry(cell['style'])) continue;
                 const style: Entry = { ...cleanStyle(cell['style']) };
                 for (const side of BORDER_SIDES) delete style[side];
-                setStyle(`${basePath}.cells.${address}`, cell, style);
+                setStyle(`${pagePath()}.cells.${address}`, cell, style);
             }
         }
         queueRefresh();
@@ -885,7 +956,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         for (let index = from; index <= to; index++) {
             const key = map === 'rows' ? rowKey(index) : columnName(index);
             const entry = entryOf(map, key);
-            const path = `${basePath}.${map}.${key}`;
+            const path = `${pagePath()}.${map}.${key}`;
             if (reset) {
                 if (!(name in entry)) continue;
                 checkpoint();
@@ -929,16 +1000,105 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (insert && size + count > limit) return;
         const content = {
             cells: plain(cells()),
-            columns: plain(isEntry(read('columns')) ? (read('columns') as Record<string, Entry>) : {}),
-            rows: plain(isEntry(read('rows')) ? (read('rows') as Record<string, Entry>) : {})
+            columns: plain(isEntry(page('columns')) ? (page('columns') as Record<string, Entry>) : {}),
+            rows: plain(isEntry(page('rows')) ? (page('rows') as Record<string, Entry>) : {})
         };
-        const next = reshape(content, axis, at, insert ? count : -count, insert ? size + count : size);
+        const name = nameOf(activeKey());
+        const next = reshape(content, axis, at, insert ? count : -count, insert ? size + count : size, name);
         checkpoint();
-        store.set(`${basePath}.cells`, next.cells);
-        store.set(`${basePath}.columns`, next.columns);
-        store.set(`${basePath}.rows`, next.rows);
-        if (insert) store.set(`${basePath}.${countName}`, size + count);
+        // references from the other sheets into this one move too
+        rewriteOthers((input) => shiftFormula(input, axis, at, insert ? count : -count, (sheet) => sheet !== undefined && sameSheet(sheet, name)));
+        store.set(`${pagePath()}.cells`, next.cells);
+        store.set(`${pagePath()}.columns`, next.columns);
+        store.set(`${pagePath()}.rows`, next.rows);
+        if (insert) store.set(`${pagePath()}.${countName}`, size + count);
         queueRefresh();
+    };
+
+    // ---- sheets: the tabs, adding, renaming, deleting and showing one
+    /** Rewrites every formula on the sheets other than the active one (or on all, with `all`), as one edit with the rest */
+    const rewriteOthers = (rewrite: (input: string) => string, all = false): void => {
+        for (const [key, sheet] of Object.entries(sheets())) {
+            if (key === activeKey() && !all) continue;
+            const entries = isEntry(sheet['cells']) ? (sheet['cells'] as Record<string, Entry>) : {};
+            for (const [address, cell] of Object.entries(entries)) {
+                const input = inputText(isEntry(cell) ? cell['input'] : undefined);
+                if (!isFormula(input)) continue;
+                const next = rewrite(input);
+                if (next === input) continue;
+                checkpoint();
+                store.set(`${pagePath(key)}.cells.${address}.input`, next);
+            }
+        }
+    };
+    /** Writes the tabs (`sheetTabs`: each sheet's label by key, in order), the active sheet's name and how many there are */
+    const publishSheets = (): void => {
+        const tabs: Record<string, Entry> = {};
+        for (const key of Object.keys(sheets())) tabs[key] = { _label: nameOf(key) };
+        write('sheetTabs', tabs);
+        write('sheetName', nameOf(activeKey()));
+        write('sheetCount', Object.keys(tabs).length);
+        write('shownSheet', activeKey());
+        write('singleSheet', Object.keys(tabs).length === 1);
+    };
+    /** Shows the sheet of a key, or of a name; the selection goes to its first cell */
+    const showSheet = (which: unknown): void => {
+        const all = sheets();
+        const wanted = inputText(which);
+        const key = wanted in all ? wanted : Object.keys(all).find((candidate) => sameSheet(nameOf(candidate), wanted));
+        if (key === undefined) return;
+        closeEditor(true);
+        enterDirty();
+        if (key !== activeKey()) store.set(`${basePath}.activeSheet`, key);
+        kind = 'cells';
+        anchor = focus = { column: 0, row: 0 };
+        dirty = false;
+        queueRefresh();
+    };
+    /** Adds a sheet after the last, named the next free sheet name (or `value` when it may name one), and shows it */
+    const addSheet = (value: unknown): void => {
+        if (!editable()) return;
+        const wanted = inputText(value).trim();
+        const taken = (name: string): boolean => Object.keys(sheets()).some((key) => sameSheet(nameOf(key), name));
+        const name = isSheetName(wanted) && !taken(wanted) ? wanted : freeName();
+        const key = freeKey();
+        closeEditor(true);
+        enterDirty();
+        checkpoint();
+        store.set(pagePath(key), { name, cells: {}, columns: {}, rows: {} });
+        showSheet(key);
+    };
+    /** Renames the active sheet and every reference to it; a name that is not allowed or that another sheet has is refused */
+    const renameSheet = (value: unknown): void => {
+        const name = inputText(value).trim();
+        const key = activeKey();
+        const old = nameOf(key);
+        const taken = Object.keys(sheets()).some((other) => other !== key && sameSheet(nameOf(other), name));
+        if (!editable() || !isSheetName(name) || taken || name === old) {
+            write('sheetName', old);
+            return;
+        }
+        closeEditor(true);
+        enterDirty();
+        checkpoint();
+        store.set(`${pagePath(key)}.name`, name);
+        rewriteOthers((input) => renameSheetReferences(input, old, name), true);
+        queueRefresh();
+    };
+    /** Deletes the active sheet, never the last one; references to it become `#REF!` and the sheet before it is shown */
+    const deleteSheet = (): void => {
+        const keys = Object.keys(sheets());
+        const key = activeKey();
+        if (!editable() || keys.length < 2) return;
+        const name = nameOf(key);
+        const index = keys.indexOf(key);
+        const next = keys[index > 0 ? index - 1 : 1] as string;
+        closeEditor(true);
+        dirty = false;
+        checkpoint();
+        store.delete(pagePath(key));
+        rewriteOthers((input) => renameSheetReferences(input, name, undefined), true);
+        showSheet(next);
     };
 
     // ---- copy and paste: the selection's inputs as tab-separated text. A paste of what this sheet copied also takes
@@ -1001,7 +1161,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                 }
                 writeInput(address, copied.cut ? item : moveFormula(item, anchor.column - copied.origin.column, anchor.row - copied.origin.row));
                 const style = copied.styles[rowOffset]?.[columnOffset];
-                setStyle(`${basePath}.cells.${address}`, cellOf(address), isEntry(style) ? (plain(style) as Entry) : {});
+                setStyle(`${pagePath()}.cells.${address}`, cellOf(address), isEntry(style) ? (plain(style) as Entry) : {});
             });
         });
         if (copied !== undefined) queueRefresh();
@@ -1035,7 +1195,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                 const address = addressOf(at(start + position));
                 writeInput(address, filled[index] as string);
                 const style = styles[((position % inputs.length) + inputs.length) % inputs.length];
-                setStyle(`${basePath}.cells.${address}`, cellOf(address), isEntry(style) ? (plain(style) as Entry) : {});
+                setStyle(`${pagePath()}.cells.${address}`, cellOf(address), isEntry(style) ? (plain(style) as Entry) : {});
             });
         }
         queueRefresh();
@@ -1170,7 +1330,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             }
         });
         checkpoint();
-        store.set(`${basePath}.cells`, next);
+        store.set(`${pagePath()}.cells`, next);
         queueRefresh();
     };
     /**
@@ -1191,18 +1351,18 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (criterion === '') delete criteria[columnName(column)];
         else criteria[columnName(column)] = criterion;
         if (Object.keys(criteria).length === 0) {
-            store.set(`${basePath}.filter`, {});
+            store.set(`${pagePath()}.filter`, {});
             return;
         }
-        store.set(`${basePath}.filter`, { range: rangeText('cells', box), criteria });
+        store.set(`${pagePath()}.filter`, { range: rangeText('cells', box), criteria });
     };
 
     /** Freezes the rows above and the columns before the active cell, nothing (`none`), or `{ rows, columns }` */
     const freezeAt = (value: unknown): void => {
         const rows = isEntry(value) ? Number(value['rows']) || 0 : value === 'none' ? 0 : anchor.row;
         const columns = isEntry(value) ? Number(value['columns']) || 0 : value === 'none' ? 0 : anchor.column;
-        store.set(`${basePath}.frozenRows`, clamp(Math.trunc(rows), 0, MAX_FROZEN_ROWS));
-        store.set(`${basePath}.frozenColumns`, clamp(Math.trunc(columns), 0, MAX_FROZEN_COLUMNS));
+        store.set(`${pagePath()}.frozenRows`, clamp(Math.trunc(rows), 0, MAX_FROZEN_ROWS));
+        store.set(`${pagePath()}.frozenColumns`, clamp(Math.trunc(columns), 0, MAX_FROZEN_COLUMNS));
     };
 
     // ---- import and export
@@ -1332,24 +1492,30 @@ export default function controller({ element, store, basePath }: ControllerConte
                 return;
             }
             const name = exportName(value, 'xlsx');
-            const widths: Record<number, number> = {};
-            const heights: Record<number, number> = {};
-            for (let column = 0; column <= box.right; column++) {
-                const width = Number(entryOf('columns', columnName(column))['width']);
-                if (Number.isFinite(width) && width > 0) widths[column] = width;
+            const shownComputed = computed;
+            const pages: FolioSheet[] = [];
+            try {
+                for (const key of Object.keys(sheets())) {
+                    reading = key;
+                    computed = workbook[key] ?? { values: {}, errors: new Set() };
+                    const used = usedArea() ?? { top: 0, left: 0, bottom: 0, right: 0 };
+                    const widths: Record<number, number> = {};
+                    const heights: Record<number, number> = {};
+                    for (let column = 0; column <= used.right; column++) {
+                        const width = Number(entryOf('columns', columnName(column))['width']);
+                        if (Number.isFinite(width) && width > 0) widths[column] = width;
+                    }
+                    for (let row = 0; row <= used.bottom; row++) {
+                        const height = Number(entryOf('rows', rowKey(row))['height']);
+                        if (Number.isFinite(height) && height > 0) heights[row] = height;
+                    }
+                    pages.push({ name: nameOf(key), cells: workbookCells(used), widths, heights, frozen: { rows: frozenRows(), columns: frozenColumns() } });
+                }
+            } finally {
+                reading = undefined;
+                computed = shownComputed;
             }
-            for (let row = 0; row <= box.bottom; row++) {
-                const height = Number(entryOf('rows', rowKey(row))['height']);
-                if (Number.isFinite(height) && height > 0) heights[row] = height;
-            }
-            const bytes = writeSpreadsheet({
-                name: inputText(read('_exportName')) || 'Sheet1',
-                cells: workbookCells(box),
-                widths,
-                heights,
-                frozen: { rows: frozenRows(), columns: frozenColumns() },
-                font: getComputedStyle(element).getPropertyValue('--ui-text-body-family').trim()
-            });
+            const bytes = writeSpreadsheet({ sheets: pages, font: getComputedStyle(element).getPropertyValue('--ui-text-body-family').trim() });
             save(bytes as BlobPart, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', name);
             finish({ ok: true, name, format: 'workbook' });
         } catch {
@@ -1377,8 +1543,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         const neededRows = clamp(anchor.row + rows.length, 1, MAX_ROWS);
         const neededColumns = clamp(anchor.column + width, 1, MAX_COLUMNS);
         checkpoint();
-        if (neededRows > rowCount()) store.set(`${basePath}.rowCount`, neededRows);
-        if (neededColumns > columnCount()) store.set(`${basePath}.columnCount`, neededColumns);
+        if (neededRows > rowCount()) store.set(`${pagePath()}.rowCount`, neededRows);
+        if (neededColumns > columnCount()) store.set(`${pagePath()}.columnCount`, neededColumns);
         rows.forEach((line, rowOffset) => {
             line.forEach((field, columnOffset) => {
                 const place = { column: anchor.column + columnOffset, row: anchor.row + rowOffset };
@@ -1457,13 +1623,13 @@ export default function controller({ element, store, basePath }: ControllerConte
             if (column !== undefined) {
                 const key = columnName(Number(column));
                 const entry = entryOf('columns', key);
-                if (Object.keys(entry).length === 0) store.set(`${basePath}.columns.${key}`, { width: size });
-                else store.set(`${basePath}.columns.${key}.width`, size);
+                if (Object.keys(entry).length === 0) store.set(`${pagePath()}.columns.${key}`, { width: size });
+                else store.set(`${pagePath()}.columns.${key}.width`, size);
             } else {
                 const key = rowKey(Number(row));
                 const entry = entryOf('rows', key);
-                if (Object.keys(entry).length === 0) store.set(`${basePath}.rows.${key}`, { height: size });
-                else store.set(`${basePath}.rows.${key}.height`, size);
+                if (Object.keys(entry).length === 0) store.set(`${pagePath()}.rows.${key}`, { height: size });
+                else store.set(`${pagePath()}.rows.${key}.height`, size);
             }
         };
         handle.addEventListener('pointermove', move);
@@ -1652,7 +1818,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             } else if (event.altKey && lower === 'l') {
                 // Ctrl+Alt+L clears the whole filter
                 handled();
-                store.set(`${basePath}.filter`, {});
+                store.set(`${pagePath()}.filter`, {});
             } else if (event.altKey && lower === 'f') {
                 // Ctrl+Alt+F freezes the rows above and the columns before the active cell
                 handled();
@@ -1733,7 +1899,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         for (const [address, cell] of Object.entries(cells())) {
             const place = parseAddress(address);
             if (place === undefined || !isEntry(cell) || place.row < box.top || place.row > box.bottom || place.column < box.left || place.column > box.right) continue;
-            setStyle(`${basePath}.cells.${address}`, cell, {});
+            setStyle(`${pagePath()}.cells.${address}`, cell, {});
         }
         queueRefresh();
         return taken;
@@ -1774,10 +1940,34 @@ export default function controller({ element, store, basePath }: ControllerConte
         formatSelection(patch);
         if (!editable()) queueRefresh();
     };
-    const content = [`${basePath}.cells`, `${basePath}.cells.$all`, `${basePath}.columns`, `${basePath}.columns.$all`, `${basePath}.rows`, `${basePath}.rows.$all`];
-    const shape = [`${basePath}.columnCount`, `${basePath}.rowCount`, `${basePath}.headers`, `${basePath}.currency`, `${basePath}.frozenRows`, `${basePath}.frozenColumns`, `${basePath}.filter`, `${basePath}.filter.$all`];
-    store.on(content, queueRefresh);
+    /** The sheet last shown, so a change of the active sheet (by a tab, or by another view) starts at its first cell */
+    let shownKey = activeKey();
+    const onSheets = (): void => {
+        if (activeKey() !== shownKey) {
+            shownKey = activeKey();
+            closeEditor(false);
+            dirty = false;
+            kind = 'cells';
+            anchor = focus = { column: 0, row: 0 };
+            for (const map of MAPS) if (editable() && !isEntry(page(map))) store.set(`${pagePath()}.${map}`, {});
+        }
+        queueRefresh();
+    };
+    const onShownSheet = (): void => {
+        if (own) return;
+        const wanted = inputText(read('shownSheet'));
+        if (wanted !== activeKey()) showSheet(wanted);
+    };
+    const onSheetName = (): void => {
+        if (own) return;
+        renameSheet(read('sheetName'));
+    };
+    const content = [`${basePath}.sheets`, `${basePath}.sheets.$all`, `${basePath}.activeSheet`];
+    const shape = [`${basePath}.headers`, `${basePath}.currency`];
+    store.on(content, onSheets);
     store.on(shape, queueRefresh);
+    store.on([`${basePath}.sheetName`], onSheetName);
+    store.on([`${basePath}.shownSheet`], onShownSheet);
     store.on([`${basePath}.input`], onInput);
     store.on([`${basePath}.style`, `${basePath}.style.$all`], onStyle);
 
@@ -1832,14 +2022,18 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         sort: sortArea,
         filter: filterBy,
-        clearFilter: () => store.set(`${basePath}.filter`, {}),
+        clearFilter: () => store.set(`${pagePath()}.filter`, {}),
         freeze: freezeAt,
         export: exportSheet,
         import: (value) => {
             if (typeof value === 'string') importText(value);
             else importFile();
         },
-        focus: () => root()?.focus()
+        focus: () => root()?.focus(),
+        addSheet,
+        deleteSheet,
+        renameSheet,
+        showSheet
     };
 
     return {
@@ -1853,8 +2047,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         onPaste,
         dispose: () => {
             disposed = true;
-            store.off(content, queueRefresh);
+            store.off(content, onSheets);
             store.off(shape, queueRefresh);
+            store.off([`${basePath}.sheetName`], onSheetName);
+            store.off([`${basePath}.shownSheet`], onShownSheet);
             store.off([`${basePath}.input`], onInput);
             store.off([`${basePath}.style`, `${basePath}.style.$all`], onStyle);
             for (const name of EXPOSED) store.unlink(`${runtime}.${name}`);

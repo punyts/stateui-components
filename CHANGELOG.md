@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **The sheet holds a workbook of sheets in tabs, and formulas read across sheets.** Breaking: `cells`, `columns`,
+  `rows`, `columnCount`, `rowCount`, `frozenRows`, `frozenColumns` and `filter` move into the pages of `sheets`
+  (keyed `s1`, `s2`, each with a `name`), and `activeSheet` names the one shown. Formulas read `Costs!B2`,
+  `Costs!B2:B9` and `'Q1 plan'!A1`; `computeWorkbook` recalculates every sheet, a rename rewrites the references and a
+  delete turns them into `#REF!`, and inserted or deleted rows and columns move the references from other sheets.
+  New commands `addSheet`, `deleteSheet`, `renameSheet`, `showSheet`; exposed `sheetTabs`, `shownSheet`,
+  `sheetName`, `sheetCount`, `singleSheet`; undo covers sheets added, deleted and renamed; the workbook export writes
+  every sheet. Tests: `src/shared/sheet/sheet.test.ts` "sheet references to other sheets",
+  `test/composites/sheet.browser.test.ts` "should add, show, rename and delete sheets …".
+- **A document's Word export writes a sheet as a table** of its shown sheet's values, bare or in a figure. Test:
+  `src/shared/document/folio.test.ts`.
 - **The test harness writes a node again** (`MountedComponent.writeNode`), as a host does when the document changes.
   Test: `test/composites/table.browser.test.ts` "should keep its rows when a host writes its node again".
 - **A table column shows dates in the locale.** Fix: a column with `format: 'date'` or `'dateTime'` showed the ISO text, because

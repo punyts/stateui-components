@@ -280,27 +280,43 @@ function resultOf(value: unknown): { value: CellValue; error: boolean } {
     return { value: '#VALUE', error: true };
 }
 
+/** One sheet of a workbook as recalculation reads it: its name, its cells and its size */
+export interface WorkbookPage {
+    name: string;
+    cells: Readonly<Record<string, SheetCell>>;
+    columns: number;
+    rows: number;
+}
+
 /**
- * Every cell's value on a sheet of `columns` by `rows`. Each formula is evaluated once, by `@punyts/expression`,
- * after the cells it reads; a formula reading an error gives that error, one that reads itself `#CYCLE`
+ * Every cell's value on every sheet of a workbook, by the sheet's key. Each formula is evaluated once, by
+ * `@punyts/expression`, after the cells it reads, on its own sheet or the one a reference names (`Costs!B2`, a name
+ * read without regard to case); a reference to a sheet the workbook lacks is `#REF`, a formula reading an error gives
+ * that error, one that reads itself `#CYCLE`
  */
-export function computeSheet(cells: Readonly<Record<string, SheetCell>>, columns: number, rows: number): Computed {
-    const values: Record<string, CellValue> = {};
-    const errors = new Set<string>();
+export function computeWorkbook(pages: Readonly<Record<string, WorkbookPage>>): Record<string, Computed> {
+    const results: Record<string, Computed> = {};
+    const byName = new Map<string, string>();
+    for (const [key, page] of Object.entries(pages)) {
+        results[key] = { values: {}, errors: new Set() };
+        if (!byName.has(page.name.toLowerCase())) byName.set(page.name.toLowerCase(), key);
+    }
     const done = new Set<string>();
     const visiting = new Set<string>();
 
-    const inputOf = (address: string): string => {
-        const input = cells[address]?.input;
+    const inputOf = (key: string, address: string): string => {
+        const input = pages[key]?.cells[address]?.input;
         return typeof input === 'string' ? input : typeof input === 'number' ? String(input) : '';
     };
 
     let depth = 0;
     /** A cell's value and whether it is an error: only a formula's result is, never a text that reads like one */
-    const read = (address: string): { value: CellValue; error: boolean } => {
-        if (done.has(address)) return { value: values[address] ?? null, error: errors.has(address) };
-        if (visiting.has(address)) return { value: '#CYCLE', error: true };
-        const input = inputOf(address);
+    const read = (key: string, address: string): { value: CellValue; error: boolean } => {
+        const result = results[key] as Computed;
+        const id = `${key}!${address}`;
+        if (done.has(id)) return { value: result.values[address] ?? null, error: result.errors.has(address) };
+        if (visiting.has(id)) return { value: '#CYCLE', error: true };
+        const input = inputOf(key, address);
         let value: CellValue;
         let error = false;
         if (!isFormula(input)) {
@@ -308,29 +324,34 @@ export function computeSheet(cells: Readonly<Record<string, SheetCell>>, columns
         } else if (depth >= MAX_DEPTH) {
             return { value: '#ERROR', error: true };
         } else {
-            visiting.add(address);
+            visiting.add(id);
             depth += 1;
-            const result = formulaValue(input.slice(1));
+            const computed = formulaValue(key, input.slice(1));
             depth -= 1;
-            visiting.delete(address);
-            value = result.value;
-            error = result.error;
+            visiting.delete(id);
+            value = computed.value;
+            error = computed.error;
         }
-        done.add(address);
-        if (value !== null) values[address] = value;
-        if (error) errors.add(address);
+        done.add(id);
+        if (value !== null) result.values[address] = value;
+        if (error) result.errors.add(address);
         return { value, error };
     };
 
-    const formulaValue = (formula: string): { value: CellValue; error: boolean } => {
+    const formulaValue = (key: string, formula: string): { value: CellValue; error: boolean } => {
         const failed = (value: SheetError): { value: CellValue; error: boolean } => ({ value, error: true });
-        const translated = translateFormula(formula, SHEET_FUNCTION_NAMES, columns, rows);
+        const keyOf = (sheet: string | undefined): string | undefined => (sheet === undefined ? key : byName.get(sheet.toLowerCase()));
+        const translated = translateFormula(formula, SHEET_FUNCTION_NAMES, (sheet) => {
+            const page = pages[keyOf(sheet) ?? ''];
+            return page === undefined ? undefined : { columns: page.columns, rows: page.rows };
+        });
         if (translated === undefined) return failed('#REF');
         const context: Record<string, unknown> = { ...FUNCTIONS };
         for (const reference of translated.references) {
             const { area } = reference;
+            const page = keyOf(reference.sheet) as string;
             if (reference.single) {
-                const { value, error } = read(addressOf({ column: area.left, row: area.top }));
+                const { value, error } = read(page, addressOf({ column: area.left, row: area.top }));
                 if (error) return { value, error };
                 context[reference.name] = value;
                 continue;
@@ -338,7 +359,7 @@ export function computeSheet(cells: Readonly<Record<string, SheetCell>>, columns
             const list: CellValue[] = [];
             for (let row = area.top; row <= area.bottom; row++) {
                 for (let column = area.left; column <= area.right; column++) {
-                    const { value, error } = read(addressOf({ column, row }));
+                    const { value, error } = read(page, addressOf({ column, row }));
                     if (error) return { value, error };
                     list.push(value);
                 }
@@ -353,11 +374,18 @@ export function computeSheet(cells: Readonly<Record<string, SheetCell>>, columns
         }
     };
 
-    // Row by row, so a running total down a column reads cells already done and stays shallow
-    const inside = Object.keys(cells)
-        .map((address) => ({ address, cell: parseAddress(address) }))
-        .filter((entry): entry is { address: string; cell: Cell } => entry.cell !== undefined && entry.cell.column < columns && entry.cell.row < rows)
-        .sort((a, b) => a.cell.row - b.cell.row || a.cell.column - b.cell.column);
-    for (const { address } of inside) read(address);
-    return { values, errors };
+    // Sheet by sheet and row by row, so a running total down a column reads cells already done and stays shallow
+    for (const [key, page] of Object.entries(pages)) {
+        const inside = Object.keys(page.cells)
+            .map((address) => ({ address, cell: parseAddress(address) }))
+            .filter((entry): entry is { address: string; cell: Cell } => entry.cell !== undefined && entry.cell.column < page.columns && entry.cell.row < page.rows)
+            .sort((a, b) => a.cell.row - b.cell.row || a.cell.column - b.cell.column);
+        for (const { address } of inside) read(key, address);
+    }
+    return results;
+}
+
+/** Every cell's value on one sheet of `columns` by `rows`, a workbook of that sheet alone */
+export function computeSheet(cells: Readonly<Record<string, SheetCell>>, columns: number, rows: number): Computed {
+    return computeWorkbook({ only: { name: 'Sheet1', cells, columns, rows } })['only'] as Computed;
 }

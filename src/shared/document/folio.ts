@@ -102,6 +102,51 @@ function tableOf(node: TreeNode, caption?: Caption): TableBlock {
     };
 }
 
+/** A column's letters (0 is A) and a cell's address (A1) */
+const lettersOf = (column: number): string => {
+    let name = '';
+    for (let rest = column + 1; rest > 0; rest = Math.floor((rest - 1) / 26)) name = String.fromCharCode(65 + ((rest - 1) % 26)) + name;
+    return name;
+};
+const CELL_ADDRESS = /^([A-Z]{1,2})([1-9][0-9]{0,3})$/;
+
+/**
+ * A sheet node's shown sheet as a table: the cells from A1 to the last filled row and column, each its computed value
+ * (the sheet's `values`) or else what was typed; a sheet with nothing in it gives no table
+ */
+function sheetTableOf(node: TreeNode, caption?: Caption): TableBlock | undefined {
+    const record = (value: unknown): Record<string, unknown> => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
+    const sheets = record(node['sheets']);
+    const shown = text(node['shownSheet']) || text(node['activeSheet']);
+    const page = record(sheets[shown] ?? Object.values(sheets)[0]);
+    const cells = record(page['cells']);
+    const values = record(node['values']);
+    let bottom = -1;
+    let right = -1;
+    for (const [address, cell] of Object.entries(cells)) {
+        const found = CELL_ADDRESS.exec(address);
+        if (found === null || text(record(cell)['input']) === '') continue;
+        const letters = found[1] as string;
+        const column = [...letters].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
+        bottom = Math.max(bottom, Number(found[2]) - 1);
+        right = Math.max(right, column);
+    }
+    if (bottom < 0) return undefined;
+    const shownOf = (address: string): string => {
+        const value = values[address];
+        if (typeof value === 'number' || typeof value === 'boolean' || (typeof value === 'string' && value !== '')) return String(value);
+        const input = text(record(cells[address])['input']);
+        return input.startsWith('=') ? '' : input.replace(/^'/, '');
+    };
+    const rowOf = (row: number): string[] => Array.from({ length: right + 1 }, (_unused, column) => shownOf(`${lettersOf(column)}${row + 1}`));
+    return {
+        kind: 'table',
+        header: rowOf(0),
+        rows: Array.from({ length: bottom }, (_unused, index) => rowOf(index + 1)),
+        ...(caption === undefined ? {} : { caption })
+    };
+}
+
 /** True for a list whose records are a document's outline: it is written as a table of contents */
 function isContents(node: TreeNode): boolean {
     if (node.component !== 'list') return false;
@@ -118,7 +163,7 @@ const STYLE_BY_ROLE: Readonly<Record<string, 'title' | 'subtitle' | 'caption' | 
 /**
  * The document as `writeWordprocessing` takes it: its pages in order, a page break between them, each page's text in
  * document order (headings with their numbers, texts as paragraphs in a style that follows their role, figures with
- * their picture and caption, tables, and a list of the outline as a table of contents), the running header, footer
+ * their picture and caption, tables, a sheet's shown sheet as a table of its values, and a list of the outline as a table of contents), the running header, footer
  * and watermark of the first page that has them, and a first page without them when it has none and a later one
  * does. Components it does not know are read for the nodes inside them
  */
@@ -161,6 +206,11 @@ export async function folioOf(input: FolioInput): Promise<FolioDocument> {
                     blocks.push(tableOf(content, caption));
                     return;
                 }
+                if (isNode(content) && content.component === 'sheet') {
+                    const sheet = sheetTableOf(content, caption);
+                    if (sheet !== undefined) blocks.push(sheet);
+                    return;
+                }
                 const picture = await input.picture(path);
                 const alt = isNode(content) ? text(content['_alt']) || text(content['_label']) : '';
                 blocks.push({
@@ -178,6 +228,11 @@ export async function folioOf(input: FolioInput): Promise<FolioDocument> {
             case 'table':
                 blocks.push(tableOf(node));
                 return;
+            case 'sheet': {
+                const sheet = sheetTableOf(node);
+                if (sheet !== undefined) blocks.push(sheet);
+                return;
+            }
             default:
                 if (isContents(node)) {
                     const entries = Object.values(node['items'] as Record<string, Record<string, unknown>>)

@@ -2362,129 +2362,164 @@
                 "children": {
                   "example": {
                     "component": "sheet",
-                    "columnCount": 5,
-                    "rowCount": 8,
-                    "columns": {
-                      "A": {
-                        "width": 140
-                      }
-                    },
-                    "rows": {
-                      "r1": {
-                        "style": {
-                          "bold": true,
-                          "fill": "neutral"
+                    "sheets": {
+                      "s1": {
+                        "name": "Order",
+                        "columnCount": 5,
+                        "rowCount": 8,
+                        "columns": {
+                          "A": {
+                            "width": 140
+                          }
+                        },
+                        "rows": {
+                          "r1": {
+                            "style": {
+                              "bold": true,
+                              "fill": "neutral"
+                            }
+                          }
+                        },
+                        "cells": {
+                          "A1": {
+                            "input": "Item"
+                          },
+                          "B1": {
+                            "input": "Quantity",
+                            "style": {
+                              "align": "end"
+                            }
+                          },
+                          "C1": {
+                            "input": "Price",
+                            "style": {
+                              "align": "end"
+                            }
+                          },
+                          "D1": {
+                            "input": "Total",
+                            "style": {
+                              "align": "end"
+                            }
+                          },
+                          "A2": {
+                            "input": "Notebooks"
+                          },
+                          "B2": {
+                            "input": "12"
+                          },
+                          "C2": {
+                            "input": "3.5",
+                            "style": {
+                              "format": "currency"
+                            }
+                          },
+                          "D2": {
+                            "input": "=B2 * C2",
+                            "style": {
+                              "format": "currency"
+                            }
+                          },
+                          "A3": {
+                            "input": "Pens"
+                          },
+                          "B3": {
+                            "input": "40"
+                          },
+                          "C3": {
+                            "input": "0.8",
+                            "style": {
+                              "format": "currency"
+                            }
+                          },
+                          "D3": {
+                            "input": "=B3 * C3",
+                            "style": {
+                              "format": "currency"
+                            }
+                          },
+                          "A4": {
+                            "input": "Folders"
+                          },
+                          "B4": {
+                            "input": "15"
+                          },
+                          "C4": {
+                            "input": "1.25",
+                            "style": {
+                              "format": "currency"
+                            }
+                          },
+                          "D4": {
+                            "input": "=B4 * C4",
+                            "style": {
+                              "format": "currency"
+                            }
+                          },
+                          "A5": {
+                            "input": "Total",
+                            "style": {
+                              "bold": true
+                            }
+                          },
+                          "B5": {
+                            "input": "=SUM(B2:B4)",
+                            "style": {
+                              "bold": true
+                            }
+                          },
+                          "D5": {
+                            "input": "=SUM(D2:D4)",
+                            "style": {
+                              "format": "currency",
+                              "bold": true,
+                              "borderTop": "thick"
+                            }
+                          },
+                          "A6": {
+                            "input": "Share of pens",
+                            "style": {
+                              "color": "muted"
+                            }
+                          },
+                          "D6": {
+                            "input": "=D3 / D5",
+                            "style": {
+                              "format": "percent",
+                              "decimals": 1,
+                              "color": "accent"
+                            }
+                          }
                         }
-                      }
-                    },
-                    "cells": {
-                      "A1": {
-                        "input": "Item"
                       },
-                      "B1": {
-                        "input": "Quantity",
-                        "style": {
-                          "align": "end"
-                        }
-                      },
-                      "C1": {
-                        "input": "Price",
-                        "style": {
-                          "align": "end"
-                        }
-                      },
-                      "D1": {
-                        "input": "Total",
-                        "style": {
-                          "align": "end"
-                        }
-                      },
-                      "A2": {
-                        "input": "Notebooks"
-                      },
-                      "B2": {
-                        "input": "12"
-                      },
-                      "C2": {
-                        "input": "3.5",
-                        "style": {
-                          "format": "currency"
-                        }
-                      },
-                      "D2": {
-                        "input": "=B2 * C2",
-                        "style": {
-                          "format": "currency"
-                        }
-                      },
-                      "A3": {
-                        "input": "Pens"
-                      },
-                      "B3": {
-                        "input": "40"
-                      },
-                      "C3": {
-                        "input": "0.8",
-                        "style": {
-                          "format": "currency"
-                        }
-                      },
-                      "D3": {
-                        "input": "=B3 * C3",
-                        "style": {
-                          "format": "currency"
-                        }
-                      },
-                      "A4": {
-                        "input": "Folders"
-                      },
-                      "B4": {
-                        "input": "15"
-                      },
-                      "C4": {
-                        "input": "1.25",
-                        "style": {
-                          "format": "currency"
-                        }
-                      },
-                      "D4": {
-                        "input": "=B4 * C4",
-                        "style": {
-                          "format": "currency"
-                        }
-                      },
-                      "A5": {
-                        "input": "Total",
-                        "style": {
-                          "bold": true
-                        }
-                      },
-                      "B5": {
-                        "input": "=SUM(B2:B4)",
-                        "style": {
-                          "bold": true
-                        }
-                      },
-                      "D5": {
-                        "input": "=SUM(D2:D4)",
-                        "style": {
-                          "format": "currency",
-                          "bold": true,
-                          "borderTop": "thick"
-                        }
-                      },
-                      "A6": {
-                        "input": "Share of pens",
-                        "style": {
-                          "color": "muted"
-                        }
-                      },
-                      "D6": {
-                        "input": "=D3 / D5",
-                        "style": {
-                          "format": "percent",
-                          "decimals": 1,
-                          "color": "accent"
+                      "s2": {
+                        "name": "Summary",
+                        "columnCount": 3,
+                        "rowCount": 4,
+                        "columns": {
+                          "A": {
+                            "width": 140
+                          }
+                        },
+                        "cells": {
+                          "A1": {
+                            "input": "Order total"
+                          },
+                          "B1": {
+                            "input": "=Order!D5",
+                            "style": {
+                              "format": "currency"
+                            }
+                          },
+                          "A2": {
+                            "input": "With 20% tax"
+                          },
+                          "B2": {
+                            "input": "=Order!D5 * 1.2",
+                            "style": {
+                              "format": "currency"
+                            }
+                          }
                         }
                       }
                     }

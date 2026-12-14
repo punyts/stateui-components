@@ -1,5 +1,5 @@
 import { columnIndex, columnName, parseAddress, addressOf, rowKey, rowOfKey } from './address.js';
-import { shiftFormula } from './formula.js';
+import { sameSheet, shiftFormula } from './formula.js';
 
 type Entry = Record<string, unknown>;
 
@@ -13,9 +13,11 @@ export interface SheetContent {
 /**
  * The sheet's content with `count` rows (or columns) inserted before zero-based `at`, or deleted from `at` when
  * `count` is negative: cells, row and column entries move, every formula's references move with them, and cells
- * pushed past `limit` (the most rows or columns) are dropped
+ * pushed past `limit` (the most rows or columns) are dropped. A reference naming the sheet itself (`name`) moves as one
+ * without a sheet does
  */
-export function reshape(content: SheetContent, axis: 'rows' | 'columns', at: number, count: number, limit: number): SheetContent {
+export function reshape(content: SheetContent, axis: 'rows' | 'columns', at: number, count: number, limit: number, name?: string): SheetContent {
+    const own = (sheet: string | undefined): boolean => sheet === undefined || (name !== undefined && sameSheet(sheet, name));
     const move = (index: number): number | undefined => {
         if (index < at) return index;
         if (count < 0 && index < at - count) return undefined;
@@ -30,7 +32,7 @@ export function reshape(content: SheetContent, axis: 'rows' | 'columns', at: num
         if (index === undefined) continue;
         const next = axis === 'rows' ? { column: place.column, row: index } : { column: index, row: place.row };
         const input = cell['input'];
-        cells[addressOf(next)] = typeof input === 'string' ? { ...cell, input: shiftFormula(input, axis, at, count) } : { ...cell };
+        cells[addressOf(next)] = typeof input === 'string' ? { ...cell, input: shiftFormula(input, axis, at, count, own) } : { ...cell };
     }
     const lines = (entries: Record<string, Entry>, indexOf: (key: string) => number, keyOf: (index: number) => string): Record<string, Entry> => {
         const result: Record<string, Entry> = {};
