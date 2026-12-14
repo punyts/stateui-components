@@ -97,6 +97,34 @@ describe('table columns, cells and rows in Chromium', () => {
         expect(columnTexts(mounted, 1)).toEqual(['Customer 0', 'Customer 1', 'Customer 2', 'Customer 3', 'Customer 4']);
     });
 
+    it('should keep its rows when a host writes its node again, as the editor does after a change', async () => {
+        // Arrange: a table in a panel, as a screen holds it
+        const node = { component: 'table', '<-items': '$.data.orders', columns: COLUMNS };
+        const panel = mountComponent('panel', { children: { orders: node } }, { data: { orders: orders(5) } });
+        const deep = (root: ParentNode): Element | undefined => {
+            for (const each of Array.from(root.querySelectorAll('*'))) {
+                if (each.tagName === 'UI-TABLE') return each;
+                const inner = each.shadowRoot ? deep(each.shadowRoot) : undefined;
+                if (inner !== undefined) return inner;
+            }
+            return undefined;
+        };
+        const mounted = { ...panel, element: deep(panel.host) as Element };
+        (mounted.element as HTMLElement).style.blockSize = '300px';
+        await settle();
+        const before = columnTexts(mounted, 0);
+
+        // Act: the node's whole state is written again, which drops what the table wrote in it
+        const errors = panel.writeNode('$.app.children.orders', { ...node, columns: { ...COLUMNS, status: { ...COLUMNS.status, _title: 'State' } } });
+        await settle();
+
+        // Assert
+        expect(errors).toEqual([]);
+        expect(before).toHaveLength(5);
+        expect(titles(mounted)).toEqual(['Customer', 'Total', 'State']);
+        expect(columnTexts(mounted, 0)).toEqual(before);
+    });
+
     it('should update only the changed cell on a data change', async () => {
         // Arrange
         const mounted = await mountTable();

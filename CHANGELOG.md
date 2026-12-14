@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The test harness writes a node again** (`MountedComponent.writeNode`), as a host does when the document changes.
+  Test: `test/composites/table.browser.test.ts` "should keep its rows when a host writes its node again".
 - **A table column shows dates in the locale.** Fix: a column with `format: 'date'` or `'dateTime'` showed the ISO text, because
   the table passed only the number formats to its cells; it now passes every format of the shared formatter.
   Test: `test/composites/table.browser.test.ts` ("should show each format through the shared formatter for the locale").

@@ -58,6 +58,8 @@ export interface MountedComponent {
     setLocale(code: string): void;
     /** `MountedApp.navigate`: shows another screen of an app mounted with `screens`; returns why it cannot, undefined when it moved */
     navigate(screen: string, params?: Readonly<Record<string, unknown>>): string | undefined;
+    /** `MountedApp.writeNode`: writes a node in place of the one at the path, as a host does when the document changes */
+    writeNode(path: string, node: Record<string, unknown>): BuildError[];
     /** Unmounts the application and removes the host; safe to call twice */
     dispose(): void;
 }
@@ -179,6 +181,9 @@ export function createMountComponent(build: ComponentBuild): MountComponent {
             },
             navigate(screen, params) {
                 return app.navigate(screen, params as never);
+            },
+            writeNode(path, node) {
+                return app.writeNode(path, node as never);
             },
             dispose() {
                 if (disposed) return;
