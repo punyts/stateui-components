@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **A stacked table's labels start at the card's edge.** Fix: a column aligned to the end or the centre also aligned
+  its title in each card, so the titles of number columns sat in the middle of the card; the title now starts at the
+  card's edge whatever the column's alignment. Test: `test/stack.browser.test.ts`.
 - **A collapsing toolbar folds every control.** With `overflow: collapse` a toolbar moves every child that does not fit
   into the more menu, in order from the end: buttons, toggle buttons, links and menu items as entries, and any other
   control (a field, a select, a segmented control, a menu) drawn itself at the top of the menu, listed in the new

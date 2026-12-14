@@ -126,6 +126,9 @@ describe('stackBelow in Chromium', () => {
         const label = getComputedStyle(part(row, '.cell'), '::before');
         expect(label.content).toBe('"Name" / ""');
         expect(label.display).toBe('block');
+        const endLabel = getComputedStyle(row.shadowRoot?.querySelectorAll('.cell')[1] as Element, '::before');
+        expect(endLabel.content).toBe('"Total" / ""');
+        expect(endLabel.textAlign).toBe('start');
         expect(line.getBoundingClientRect().height).toBeGreaterThan(2 * part(row, '.cell').getBoundingClientRect().height - 1);
         expect(wide.inner.hasAttribute('stacked')).toBe(false);
         expect(getComputedStyle(part(wide.inner, '.head-row')).display).not.toBe('none');
