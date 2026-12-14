@@ -274,6 +274,29 @@ describe('textField in Chromium', () => {
         expect(part(mounted.element, '.error')?.textContent).toBe('Not a valid code');
     });
 
+    it('should take the error a host writes with the node again over the empty one the field held', async () => {
+        // Arrange: a field in a panel, as the editor's inspector draws one
+        const node = { component: 'textField', _label: 'Expression', value: '{{ x }}', _errors: { expression: 'Type it without braces' } };
+        const panel = mountComponent('panel', { children: { field: node } });
+        const deep = (root: ParentNode): Element | undefined => {
+            for (const each of Array.from(root.querySelectorAll('*'))) {
+                if (each.tagName === 'UI-TEXT-FIELD') return each;
+                const inner = each.shadowRoot ? deep(each.shadowRoot) : undefined;
+                if (inner !== undefined) return inner;
+            }
+            return undefined;
+        };
+
+        // Act: the node is written again with its error set
+        const errors = panel.writeNode('$.app.children.field', { ...node, error: 'expression' });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        // Assert
+        expect(errors).toEqual([]);
+        expect(panel.store.get('$.app.children.field.error')).toBe('expression');
+        expect(control(deep(panel.host) as Element).getAttribute('aria-invalid')).toBe('true');
+    });
+
     it('should show the German label, placeholder and error after switching language', () => {
         // Arrange
         const mounted = mountComponent('textField');
