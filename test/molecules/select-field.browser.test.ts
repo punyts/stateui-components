@@ -104,6 +104,20 @@ describe('selectField in Chromium', () => {
         expect(labels(mounted.element)).toEqual(['Open', 'Done', 'Late']);
     });
 
+    it('should show the new labels of options replaced by others with the same values', async () => {
+        // Arrange
+        const mounted = mountComponent('selectField', { '<-options': '$.data.choices' }, { data: { choices: [] } });
+        mounted.store.set('$.data.choices', [{ value: '', label: 'Choose…' }, { value: 'o1', label: 'Only if' }]);
+        await flush();
+
+        // Act
+        mounted.store.set('$.data.choices', [{ value: '', label: 'Choose…' }, { value: 'o1', label: 'addToCart' }]);
+        await flush();
+
+        // Assert
+        expect(labels(mounted.element)).toEqual(['Choose…', 'addToCart']);
+    });
+
     it('should show a linked map replaced by one with other keys and report no error', async () => {
         // Arrange
         const errors = vi.spyOn(report, 'error').mockImplementation(() => undefined);

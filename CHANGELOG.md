@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Tests of options replaced under the same values and keys.** `selectField` shows new labels for options replaced
+  by others with the same values, and a list row shows its record's new options. Tests:
+  `test/molecules/select-field.browser.test.ts`, `test/composites/list.browser.test.ts`.
 - **A sheet follows what the person may write, and protects ranges.** The sheet checks its linked workbook and
   record fields against `$.runtime.access` (`src/shared/access.ts`): it takes edits only when the person may write the
   workbook, exposes `canEdit`, `viewOnly` and `locked`, and locks (and marks) cells of record fields they may not

@@ -78,6 +78,29 @@ describe('list in Chromium', () => {
         mountComponent.unmountAll();
     });
 
+    it('should show the new options of a row whose record changed under the same key', async () => {
+        // Arrange
+        const choice = { component: 'selectField', '<-options': '$row.options' };
+        const condition = { id: 'l1', options: [{ value: '', label: 'Choose…' }, { value: 'o1', label: 'Only if' }] };
+        const mounted = await mountList([condition], { row: choice });
+        const optionsAt = (index: number): string[] => {
+            const slot = slotElements(mounted).find((each) => !each.hidden && slotPosition(each) === index);
+            const field = slot?.querySelector('ui-select-field') ?? slot?.firstElementChild?.firstElementChild;
+            return Array.from((field as Element | null | undefined)?.shadowRoot?.querySelectorAll('option') ?? []).map((option) => option.text);
+        };
+        const before = optionsAt(0);
+
+        // Act
+        mounted.store.set('$.data.order.lines', [{ id: 'l1', options: [{ value: '', label: 'Choose…' }] }, { id: 'l2', options: condition.options }]);
+        await flush();
+        await frames(2);
+
+        // Assert
+        expect(before).toEqual(['Choose…', 'Only if']);
+        expect(optionsAt(0)).toEqual(['Choose…']);
+        expect(optionsAt(1)).toEqual(['Choose…', 'Only if']);
+    });
+
     it('should render the row template for the records of $.data.order.lines through a recordList body', async () => {
         // Arrange and Act
         const mounted = await mountList(lines(4));
