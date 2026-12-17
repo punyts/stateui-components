@@ -205,3 +205,29 @@
 :host .body[layout-host]:not(:has(> sui-node)) {
     display: none;
 }
+
+/* Stow: out past the edge it names with the theme's motion, then hidden, so it takes no presses or focus */
+:host {
+    transition: transform var(--ui-motion-duration-slow), visibility var(--ui-motion-duration-slow) step-start;
+}
+
+:host(:not([stow=none])) {
+    visibility: hidden;
+    transition: transform var(--ui-motion-duration-slow), visibility var(--ui-motion-duration-slow) step-end;
+}
+
+:host([stow=down]) {
+    transform: translateY(100vh);
+}
+
+:host([stow=up]) {
+    transform: translateY(-100vh);
+}
+
+:host([stow=left]) {
+    transform: translateX(-100vw);
+}
+
+:host([stow=right]) {
+    transform: translateX(100vw);
+}

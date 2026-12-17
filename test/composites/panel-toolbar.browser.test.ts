@@ -619,4 +619,35 @@ describe('toolbar in Chromium', () => {
         expect(b.left).toBeGreaterThan(a.left);
         expect(b.top).toBeCloseTo(a.top, 0);
     });
+
+    it('should move a stowed panel out past its edge and hide it, and bring it back with stow none', async () => {
+        // Arrange
+        const mounted = mountComponent('panel', { bordered: true, children: { a: text('Bar') } });
+        const home = box(mounted.element);
+
+        // Act
+        const moved = (): Promise<void> =>
+            new Promise((resolve) => {
+                const end = (event: TransitionEvent): void => {
+                    if (event.propertyName !== 'transform') return;
+                    mounted.element.removeEventListener('transitionend', end);
+                    resolve();
+                };
+                mounted.element.addEventListener('transitionend', end);
+            });
+        let done = moved();
+        mounted.store.set('$.app.stow', 'down');
+        await done;
+        const stowed = box(mounted.element);
+        const stowedVisibility = getComputedStyle(mounted.element).visibility;
+        done = moved();
+        mounted.store.set('$.app.stow', 'none');
+        await done;
+
+        // Assert
+        expect(stowed.top).toBeGreaterThanOrEqual(window.innerHeight);
+        expect(stowedVisibility).toBe('hidden');
+        expect(box(mounted.element).top).toBeCloseTo(home.top, 0);
+        expect(getComputedStyle(mounted.element).visibility).toBe('visible');
+    });
 });

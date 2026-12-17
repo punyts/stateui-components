@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **A panel can be stowed past an edge.** `stow` (`none | down | up | left | right`, reflected) moves the panel out
+  past the edge it names with the theme's slow motion (none under reduced motion), then hides it so it takes no presses
+  or focus; `none` shows it at once and moves it back in. Test: `test/composites/panel-toolbar.browser.test.ts`
+  ("should move a stowed panel out past its edge …").
 - **Tests of options replaced under the same values and keys.** `selectField` shows new labels for options replaced
   by others with the same values, and a list row shows its record's new options. Tests:
   `test/molecules/select-field.browser.test.ts`, `test/composites/list.browser.test.ts`.
