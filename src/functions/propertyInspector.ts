@@ -107,8 +107,39 @@ function codeOf(section: Section): LogicComputeFunction {
     };
 }
 
-/** `propertyInspector`'s functions: one compute per section of the inspector, each its view and its write */
+/** The last step of a stack of a document write history (`LogicRevision.history`), as the words show it, or undefined */
+function lastStep(stack: unknown): string | undefined {
+    if (!Array.isArray(stack) || stack.length === 0) return undefined;
+    const step = asRecord<Record<string, unknown>>(stack[stack.length - 1]);
+    return step === null ? undefined : typeof step['what'] === 'string' ? step['what'] : '';
+}
+
+const HISTORY_VIEW_ID = '5d0b8e2f-4a7c-4e19-b36d-8f2a1c7e9b40';
+
+/**
+ * Undo and Redo of a document write history: each button's title, the words (`undo`, `redo`, with `{what}` for the
+ * step's own `what`), and whether it hides, while its stack is empty
+ */
+const historyView: LogicComputeFunction = (inputs) => {
+    const history = asRecord<Record<string, unknown>>(inputs['history']);
+    const back = lastStep(history?.['undo']);
+    const again = lastStep(history?.['redo']);
+    const words = (name: string, what: string | undefined): string => (what === undefined || typeof inputs[name] !== 'string' ? '' : (inputs[name] as string).replace('{what}', what));
+    return { undoTitle: words('undo', back), redoTitle: words('redo', again), noUndo: back === undefined, noRedo: again === undefined };
+};
+
+const HISTORY_ENTRY: FunctionEntry = {
+    id: HISTORY_VIEW_ID,
+    path: '$.components.propertyInspector.functions.historyView',
+    kind: 'compute',
+    runs: ['browser'],
+    summary: "Reads a document write history's Undo and Redo stacks into each button's title (the words undo and redo, {what} the step's what) and whether it hides",
+    inputs: { type: 'object', properties: { history: OBJECT, undo: ANY, redo: ANY } },
+    outputs: { type: 'object', properties: { undoTitle: ANY, redoTitle: ANY, noUndo: ANY, noRedo: ANY } }
+};
+
+/** `propertyInspector`'s functions: one compute per section of the inspector, each its view and its write, and Undo and Redo's view */
 export const FUNCTIONS: ComponentFunctions = {
-    entries: SECTIONS.map(entryOf),
-    code: Object.fromEntries(SECTIONS.map((section) => [section.id, codeOf(section)]))
+    entries: [...SECTIONS.map(entryOf), HISTORY_ENTRY],
+    code: { ...Object.fromEntries(SECTIONS.map((section) => [section.id, codeOf(section)])), [HISTORY_VIEW_ID]: historyView }
 };

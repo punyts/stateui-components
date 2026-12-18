@@ -32,6 +32,12 @@
         "xray": { "type": "string", "values": ["", "layout", "data", "logic"], "default": "", "description": "The layer the x-ray of the screen shown reads into xrayView: layout its containers and parts, data what they link to, logic what they run; empty for none" },
         "focus": { "type": "string", "default": "", "description": "The node path of the container the x-ray shows; empty or a path that is not a container shows the screen root" },
         "xrayView": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: the x-ray of the layer xray names, focused at focus, as one record keyed x0: crumbs, cards, parts and chips" },
+        "drop": { "type": "object", "default": {}, "description": "What is being dropped on the app inside: kind part (move names the path of a part moved, which no zone of its own holds) or records; empty for nothing" },
+        "dropAt": { "type": "string", "default": "", "description": "The key of the drop zone the pointer is over; empty for none" },
+        "dropZones": { "type": "array", "default": [], "runtime": true, "exposed": true, "description": "Set by the component: the zones tiling the measured containers for drop, inner after outer: key, box, target, flow, label, and where a part goes (before, after, innerX and innerY, or part)" },
+        "dropSections": { "type": "array", "default": [], "runtime": true, "exposed": true, "description": "Set by the component: the containers or records parts a drop can go in, each with path, box and label" },
+        "dropTarget": { "type": "array", "default": [], "runtime": true, "exposed": true, "description": "Set by the component: the container of the zone dropAt names, with its box and label; empty for none" },
+        "dropLine": { "type": "array", "default": [], "runtime": true, "exposed": true, "description": "Set by the component: the line where a part dropped at dropAt goes; empty in an adhoc layout, for records or with no zone" },
         "_label": { "type": "string", "kind": "content", "default": "App" }
     }
 }

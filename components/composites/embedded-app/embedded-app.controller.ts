@@ -4,6 +4,7 @@ import { storeLibrary } from '@punyts/stateui-app/core';
 import { layoutPaths, screenInfoOf, screenLayout } from '@punyts/stateui-app/document';
 import type { ComponentShapes } from '@punyts/stateui-app/document';
 import { boxRecord, markedOf } from '../shared/embed/marks.js';
+import { dropAsked, dropsOf } from '../shared/embed/drops.js';
 import type { MeasuredNode } from '../shared/embed/marks.js';
 import { XRAY_KINDS, xrayView } from '../shared/embed/xray.js';
 import type { XrayKind } from '../shared/embed/xray.js';
@@ -127,6 +128,16 @@ export default function controller({ element, store, basePath }: ControllerConte
         const { marked, markedLayout } = markedOf(measuredNodes, read('marks'));
         store.set(`${basePath}.marked`, marked as never);
         store.set(`${basePath}.markedLayout`, markedLayout as never);
+        redrop();
+    };
+
+    /** Reads the drop zones of what `drop` asks for over the nodes last measured, and the one `dropAt` names */
+    const redrop = (): void => {
+        const asked = dropAsked(read('drop'));
+        const screen = opening?.screen ?? '';
+        const info = asked?.kind === 'records' && screen !== '' ? screenInfoOf(read('document') as Record<string, unknown>, screen, shapesOf()) : undefined;
+        const drops = dropsOf(measuredNodes, read('drop'), info?.records ?? [], read('dropAt'));
+        for (const [name, value] of Object.entries(drops)) store.set(`${basePath}.${name}`, value as never);
     };
 
     /** Measures the nodes `measure` names in the app that shows, keeping their records in `boxes` */
@@ -269,6 +280,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on([marksAt], remark);
     const xrayAt = [`${basePath}.xray`, `${basePath}.focus`];
     store.on(xrayAt, rexray);
+    const dropPaths = [`${basePath}.drop`, `${basePath}.dropAt`];
+    store.on(dropPaths, redrop);
 
     return {
         onClick: (): void => {
@@ -295,6 +308,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off([measureAt], onMeasure);
             store.off([marksAt], remark);
             store.off(xrayAt, rexray);
+            store.off(dropPaths, redrop);
             close();
             for (const holder of bounded) for (const name of BOUNDARY_EVENTS) holder.removeEventListener(name, stopAtBoundary);
         }

@@ -17,5 +17,5 @@
         },
         "step": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 1, "description": "How far an arrow key moves a draggable shape, in the drawing's units; Shift moves ten steps" }
     },
-    "events": ["press", "hover", "dragEnd"]
+    "events": ["press", "hover", "dragEnd", "drop"]
 }

@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **embeddedApp works out drop zones for placing a part.** Given `drop` (`{ kind: 'part' | 'records', move?, unit }`)
+  it exposes `dropZones` (rects tiling each measured container that takes children: bands between a row's or a
+  column's children, the halves of a grid's cells, an adhoc layout's whole area, one zone for an empty container;
+  never the moved part or its subtree), `dropSections`, and for the zone `dropAt` names `dropTarget` and
+  `dropLine`. Test: `src/shared/embed/drops.test.ts`.
+- **A dragged card follows the pointer on the window.** Past the drag threshold the card lets go of pointer capture, so
+  the drop lands on what is under the pointer (a drawing's `drop`). Shapes list `drop` among their events. Test:
+  `test/graphics.test.ts`.
+- **propertyInspector's `historyView` titles Undo and Redo.** The compute takes a write history and the words
+  "Undo: {what}" and "Redo: {what}" and gives each button's title and whether it is hidden. Checked in Magnetic's
+  editor.
 - **repeat draws a template once per record, each at its own height.** The new molecule `repeat` takes `items` (a map or
   a list) and a `row` template, makes a node per record whose `$row` links follow it and whose events carry it as their
   row, and lays them out by `direction` (`column`, `row`, `wrap`), `gap`, `align` and `equal`. Magnetic's x-ray cards
