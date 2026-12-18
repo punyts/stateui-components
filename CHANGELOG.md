@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Toolbar, tabs, carousel and slideDeck say they take children.** Each state file has `takesChildren: true`, so the
+  catalog marks them as taking children and Magnetic's editor offers to add to them. Covered by the catalog build.
 - **A panel can be stowed past an edge.** `stow` (`none | down | up | left | right`, reflected) moves the panel out
   past the edge it names with the theme's slow motion (none under reduced motion), then hides it so it takes no presses
   or focus; `none` shows it at once and moves it back in. Test: `test/composites/panel-toolbar.browser.test.ts`

@@ -1,6 +1,7 @@
 {
     "summary": "A presentation of slides with keys, full screen, builds and an overview, and slots for its controls and presenter view",
     "category": "content",
+    "takesChildren": true,
     "package": "extended",
     "tokenGroup": "deck",
     "purposes": ["present a slide deck", "show a presentation full screen", "step through a pitch one slide at a time", "see every slide of a talk at a glance"],
