@@ -1,0 +1,9 @@
+{
+    "_groupText": "Texte",
+    "_groupSettings": "Réglages",
+    "_groupOptions": "Options",
+    "_groupLook": "Apparence",
+    "_groupMotion": "Mouvement",
+    "_link": "Lier {label}",
+    "_pluralForms": "Un texte avec des formes plurielles : modifiez-le dans la vue Langues"
+}

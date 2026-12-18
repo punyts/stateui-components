@@ -1,0 +1,56 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.items {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-gap-sm);
+    min-inline-size: 0;
+}
+
+:host([direction=row]) .items {
+    flex-direction: row;
+}
+
+:host([direction=wrap]) .items {
+    flex-flow: row wrap;
+}
+
+:host([gap=none]) .items {
+    gap: 0;
+}
+
+:host([gap=md]) .items {
+    gap: var(--ui-space-gap-md);
+}
+
+:host([gap=lg]) .items {
+    gap: var(--ui-space-gap-lg);
+}
+
+:host([align=start]) .items {
+    align-items: flex-start;
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+/* equal shares the length: each row starts from nothing and takes an equal part */
+:host([equal]) .item {
+    flex: 1 1 0;
+}
+
+.item > sui-node {
+    display: block;
+    flex: 1 1 auto;
+    min-block-size: 0;
+}

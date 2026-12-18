@@ -1,5 +1,5 @@
 import { report } from '@punyts/core';
-import { applyLinks, disposeLinks, resolveRowLinks, runtimePath } from '@punyts/stateui-app/core';
+import { applyLinks, disposeLinks, resolveRowLinks, runtimePath, storeLibrary } from '@punyts/stateui-app/core';
 import type { Link, Node } from '@punyts/stateui-app/core';
 import type { ControllerContext } from '@punyts/stateui';
 import { fitScale, layoutTree, settleRoom } from '@punyts/stateui-2d/diagram/layoutTree.js';
@@ -221,7 +221,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         const made: [Card, string, Link[]][] = [];
         for (const card of next.values()) {
             const nodePath = `${cardBase(card.id)}.node.main`;
-            const rewritten = resolveRowLinks(JSON.parse(templateJson) as Node, `${nodePath}.row`, { path: nodePath });
+            const rewritten = resolveRowLinks(JSON.parse(templateJson) as Node, `${nodePath}.row`, { path: nodePath, library: storeLibrary(store) });
             const tree = rewritten.tree as unknown as Record<string, unknown>;
             removeLinked(tree, nodePath, rewritten.links);
             const { record: _record, given: _given, edge: _edge, ...shown } = card;

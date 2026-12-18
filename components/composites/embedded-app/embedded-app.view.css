@@ -50,6 +50,32 @@
     display: none;
 }
 
+/* The overlay lies over the app at the app's size: the node in it takes the presses over it unless it lets them
+   through, and it shows only while an app is mounted */
+.overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* The overlay's node takes the presses over it; one that lets them through (a passThrough panel) sets its own.
+   overlayZoom lays it out larger by the zoom and shrinks it back, so its sizes hold on screen (its sui-node is display:
+   contents, so the box is the node's own element) */
+.overlay > sui-node > * {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: calc(100% * var(--sui-overlay-zoom, 1));
+    block-size: calc(100% * var(--sui-overlay-zoom, 1));
+    transform: scale(calc(1 / var(--sui-overlay-zoom, 1)));
+    transform-origin: 0 0;
+    pointer-events: auto;
+}
+
+:host(:not([mounted])) .overlay {
+    display: none;
+}
+
 .label {
     position: absolute;
     inset: 0;

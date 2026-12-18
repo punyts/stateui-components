@@ -1,7 +1,8 @@
 :host {
     display: block;
     min-block-size: 0;
-    --sui-row-h: var(--ui-recordlist-row);
+    /* a holder sets --sui-recordlist-row for its own list alone (a board, its card height) */
+    --sui-row-h: var(--sui-recordlist-row, var(--ui-recordlist-row));
 }
 
 /* `rowHeight` md keeps the token; sm and lg follow the small and large control heights at the same density */
@@ -44,6 +45,16 @@
     block-size: var(--sui-row-h);
     visibility: hidden;
     pointer-events: none;
+}
+
+/* What a holder sets for this list is not passed on to the lists inside its rows (a list in a board's card) */
+.slot > * {
+    --sui-recordlist-row: initial;
+    --sui-list-max: initial;
+    --sui-list-gutter: initial;
+    --sui-slot-display: initial;
+    --sui-row-divider: initial;
+    --sui-row-cursor: initial;
 }
 
 .slot {

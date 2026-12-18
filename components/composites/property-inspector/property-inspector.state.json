@@ -1,0 +1,27 @@
+{
+    "summary": "The properties of a node as grouped fields drawn from its component's property shapes",
+    "category": "forms",
+    "package": "standard",
+    "purposes": ["edit the settings of a part of an app", "show a component's properties as fields", "build a properties panel for an editor", "group settings into sections that open and close"],
+    "icon": "adjustments-horizontal",
+    "events": ["change", "link", "toggle"],
+    "properties": {
+        "shapes": { "type": "object", "default": {}, "description": "The property shapes of the node's component, by name (type, values, default, kind), as a component's catalog entry gives them" },
+        "groups": { "type": "object", "default": {}, "description": "The shared set each merged property came from, by name: look or motion puts it in that group" },
+        "values": { "type": "object", "default": {}, "description": "The node's values by property name; a property without one shows its default. A changed field writes its value here" },
+        "hide": { "type": "array", "default": [], "description": "The property names not drawn, such as those another section shows" },
+        "choices": { "type": "object", "default": {}, "description": "By property name, the options shown as a choice in place of its field, keyed by value with a _label each; _unset chooses no value" },
+        "notes": { "type": "object", "default": {}, "description": "By property name, a text shown in place of its field, such as what it is linked to, with a link button" },
+        "replace": { "type": "object", "default": {}, "description": "By property name, a node shown in place of its field in its group, such as a line saying what the property is linked to" },
+        "linkable": { "type": "boolean", "default": false, "description": "Gives every field a link button, which raises link with the property's name" },
+        "open": { "type": "array", "default": ["text", "settings"], "description": "The groups shown open: text, settings, options, look, motion. Opening or closing one writes it here" },
+        "slots": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the node of each group drawn, by group" },
+        "_groupText": { "type": "string", "kind": "content", "default": "Text" },
+        "_groupSettings": { "type": "string", "kind": "content", "default": "Settings" },
+        "_groupOptions": { "type": "string", "kind": "content", "default": "Options" },
+        "_groupLook": { "type": "string", "kind": "content", "default": "Look" },
+        "_groupMotion": { "type": "string", "kind": "content", "default": "Motion" },
+        "_link": { "type": "string", "kind": "content", "default": "Link {label}" },
+        "_pluralForms": { "type": "string", "kind": "content", "default": "A text with plural forms: edit it in the Locale view" }
+    }
+}

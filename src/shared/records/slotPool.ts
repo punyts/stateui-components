@@ -1,5 +1,5 @@
 import { isReported, report } from '@punyts/core';
-import { RUNTIME_PATHS, applyLinks, disposeLinks, resolveRowLinks, runtimePath } from '@punyts/stateui-app/core';
+import { RUNTIME_PATHS, applyLinks, disposeLinks, resolveRowLinks, runtimePath, storeLibrary } from '@punyts/stateui-app/core';
 import type { Link, Node } from '@punyts/stateui-app/core';
 import { isPlaceholderKey } from './placeholder.js';
 import type { RecordIndex, RecordStore } from './recordIndex.js';
@@ -221,7 +221,7 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
     };
 
     const rewrite = (json: string, path: string): { tree: Entry; links: Link[] } => {
-        const rewritten = resolveRowLinks(JSON.parse(json) as Node, rowLink(path), { path });
+        const rewritten = resolveRowLinks(JSON.parse(json) as Node, rowLink(path), { path, library: storeLibrary(store) });
         const tree = rewritten.tree as unknown as Entry;
         removeLinked(tree, path, rewritten.links);
         return { tree, links: rewritten.links };

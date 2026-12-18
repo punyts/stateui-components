@@ -1,5 +1,12 @@
 import { report } from '@punyts/core';
 import type { ControllerContext } from '@punyts/stateui';
+import { storeLibrary } from '@punyts/stateui-app/core';
+import { layoutPaths, screenInfoOf, screenLayout } from '@punyts/stateui-app/document';
+import type { ComponentShapes } from '@punyts/stateui-app/document';
+import { boxRecord, markedOf } from '../shared/embed/marks.js';
+import type { MeasuredNode } from '../shared/embed/marks.js';
+import { XRAY_KINDS, xrayView } from '../shared/embed/xray.js';
+import type { XrayKind } from '../shared/embed/xray.js';
 
 /** The event that asks the page's app host for an app (the `mountApp` of `@punyts/stateui-app` answers it) */
 const APP_OPEN_EVENT = 'ui-app-open';
@@ -21,6 +28,8 @@ const CATEGORY = 'stateui-components.embed';
 /** An app mounted inside this component, as the answer to `ui-app-open` gives it */
 interface EmbeddedApp {
     navigate(screen: string): string | undefined;
+    document?(changed: (document: unknown) => void): () => void;
+    measure?(paths: readonly string[], report: (nodes: readonly MeasuredNode[]) => void): () => void;
     dispose(): void;
 }
 
@@ -53,6 +62,10 @@ interface Opening {
     readonly asked: number;
     screen: string;
     app?: EmbeddedApp;
+    /** Stops following the app's document and measuring its nodes */
+    stops: (() => void)[];
+    /** The paths it measures now, as JSON, so an unchanged list is not asked for again */
+    measured: string;
 }
 
 /**
@@ -65,7 +78,10 @@ interface Opening {
  * context-menu key `menu`, both with `{ app, screen }`. A live app takes its own input: its frame is marked
  * `data-own-gestures="all"`, so a `viewport` around it neither pans on a drag nor scrolls on a wheel over it. The app inside raises
  * `navigated` with `{ screen }` when it moves to another screen itself, and `raised` with `{ id, event, value?, row? }`
- * for each event of one of its nodes that carries an `@id`. Its state is its own: nothing of it is in this app's store
+ * for each event of one of its nodes that carries an `@id`. Its state is its own: nothing of it is in this app's store but
+ * what the host shares: `document`, the app's assembled document, and `boxes`, the boxes of the nodes `measure` names,
+ * in the app's own pixels. `marks` names measured nodes to point out (records with a `path` and fields of their own):
+ * `marked` holds each with its node's box, and `markedLayout` the gaps and grid cells of those with `layout: true`. `overlay` is a node laid over the app at its own size and scale, for what is drawn on its nodes
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
@@ -77,6 +93,15 @@ export default function controller({ element, store, basePath }: ControllerConte
     const raise = (name: string, detail: unknown): void => {
         element.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
     };
+    /** The shapes of the library this app was mounted with, by component, for reading the app inside's layout */
+    let shapes: ComponentShapes | undefined;
+    const shapesOf = (): ComponentShapes => {
+        if (shapes === undefined) {
+            const library = storeLibrary(store) ?? {};
+            shapes = Object.fromEntries(Object.entries(library).flatMap(([name, entry]) => (entry.tier === 'composed' ? [] : [[name, entry.shape]])));
+        }
+        return shapes;
+    };
     const target = (): { app: string; screen: string } => ({ app: text('app'), screen: text('appScreen') });
 
     let opening: Opening | undefined;
@@ -85,7 +110,69 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** The holders that stop the app inside's navigation and app requests at the boundary */
     const bounded = new Set<HTMLElement>();
 
+    /** The node paths to measure, from `measure`: those it lists, or with `screen` every node of the screen shown */
+    const measurePaths = (current: Opening): string[] => {
+        const value = read('measure');
+        if (value === 'screen') {
+            const layout = current.screen === '' ? undefined : screenLayout(read('document'), current.screen, shapesOf());
+            return layout === undefined ? [] : layoutPaths(layout);
+        }
+        return Array.isArray(value) ? value.filter((path): path is string => typeof path === 'string') : [];
+    };
+
+    /** The nodes last measured, for the marks */
+    let measuredNodes: readonly MeasuredNode[] = [];
+    /** Lays the marks over the nodes last measured into `marked` and `markedLayout` */
+    const remark = (): void => {
+        const { marked, markedLayout } = markedOf(measuredNodes, read('marks'));
+        store.set(`${basePath}.marked`, marked as never);
+        store.set(`${basePath}.markedLayout`, markedLayout as never);
+    };
+
+    /** Measures the nodes `measure` names in the app that shows, keeping their records in `boxes` */
+    const remeasure = (current: Opening): void => {
+        const paths = measurePaths(current);
+        const key = JSON.stringify(paths);
+        if (current.app?.measure === undefined || key === current.measured) return;
+        current.measured = key;
+        current.app.measure(paths, (nodes) => {
+            if (opening !== current) return;
+            measuredNodes = nodes;
+            store.set(`${basePath}.boxes`, nodes.map(boxRecord) as never);
+            remark();
+        });
+        if (paths.length === 0) {
+            measuredNodes = [];
+            store.set(`${basePath}.boxes`, [] as never);
+            remark();
+        }
+    };
+
+    /** Reads the x-ray of the screen shown in the layer `xray` names into `xrayView`; empty with none */
+    const rexray = (): void => {
+        const kind = text('xray') as XrayKind;
+        const screen = opening?.screen ?? '';
+        const info = XRAY_KINDS.includes(kind) && screen !== '' ? screenInfoOf(read('document') as Record<string, unknown>, screen, shapesOf()) : undefined;
+        store.set(`${basePath}.xrayView`, (info === undefined ? {} : { x0: xrayView(info, kind, text('focus')) }) as never);
+    };
+
+    /** Follows the document of the app that shows into `document`, and measures its nodes */
+    const attachFollowers = (current: Opening): void => {
+        const app = current.app;
+        if (app?.document !== undefined) {
+            current.stops.push(app.document((document) => {
+                if (opening !== current) return;
+                store.set(`${basePath}.document`, document as never);
+                remeasure(current);
+                rexray();
+            }));
+        }
+        if (app?.measure !== undefined) current.stops.push(() => app.measure?.([], () => undefined));
+        remeasure(current);
+    };
+
     const close = (): void => {
+        for (const stop of opening?.stops.splice(0) ?? []) stop();
         if (opening?.app !== undefined) report(CATEGORY, 'Unmounted app %s from %s', [opening.name, basePath]);
         opening?.app?.dispose();
         opening = undefined;
@@ -98,6 +185,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (current.app === undefined || screen === '' || screen === current.screen) return;
         if (current.app.navigate(screen) === undefined) {
             current.screen = screen;
+            remeasure(current);
             report(CATEGORY, 'Moved app %s of %s to screen %s', [current.name, basePath, screen]);
         }
     };
@@ -124,7 +212,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             for (const name of BOUNDARY_EVENTS) holder.addEventListener(name, stopAtBoundary);
         }
         const screen = text('appScreen');
-        const current: Opening = { key, name: app, live: isLive, asked: performance.now(), screen };
+        const current: Opening = { key, name: app, live: isLive, asked: performance.now(), screen, stops: [], measured: '' };
         report(CATEGORY, 'Asked for app %s in %s: %s, %s', [app, basePath, isLive ? 'live' : 'preview', read('fill') === true ? 'fill' : 'fixed size']);
         opening = current;
         const request: AppOpenRequest = {
@@ -136,6 +224,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             onNavigate: (shown) => {
                 current.screen = shown;
                 raise('navigated', { screen: shown });
+                remeasure(current);
+                rexray();
             },
             respond: (result) => {
                 result.then(
@@ -149,6 +239,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                         element.setAttribute('mounted', '');
                         report(CATEGORY, 'Mounted app %s in %s: %s, in %s ms', [current.name, basePath, current.live ? 'live' : 'preview', Math.round((performance.now() - current.asked) * 10) / 10]);
                         follow(current);
+                        attachFollowers(current);
                     },
                     () => {
                         report(CATEGORY, 'The host refused app %s for %s', [current.name, basePath]);
@@ -169,6 +260,15 @@ export default function controller({ element, store, basePath }: ControllerConte
     const paths = ['app', 'appScreen', 'live', 'active'].map((name) => `${basePath}.${name}`);
     store.on(paths, schedule);
     schedule();
+    const measureAt = `${basePath}.measure`;
+    const onMeasure = (): void => {
+        if (opening !== undefined) remeasure(opening);
+    };
+    store.on([measureAt], onMeasure);
+    const marksAt = `${basePath}.marks`;
+    store.on([marksAt], remark);
+    const xrayAt = [`${basePath}.xray`, `${basePath}.focus`];
+    store.on(xrayAt, rexray);
 
     return {
         onClick: (): void => {
@@ -192,6 +292,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         dispose: (): void => {
             disposed = true;
             store.off(paths, schedule);
+            store.off([measureAt], onMeasure);
+            store.off([marksAt], remark);
+            store.off(xrayAt, rexray);
             close();
             for (const holder of bounded) for (const name of BOUNDARY_EVENTS) holder.removeEventListener(name, stopAtBoundary);
         }

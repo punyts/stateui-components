@@ -1,0 +1,16 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-gap-sm);
+    min-inline-size: 0;
+}
+
+.group {
+    min-inline-size: 0;
+}

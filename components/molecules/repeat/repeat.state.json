@@ -1,0 +1,16 @@
+{
+    "summary": "A node drawn once per record, each at its own size, in a column, a row or wrapping rows; every record is drawn",
+    "category": "layout",
+    "package": "standard",
+    "purposes": ["repeat a part for each record at its own height", "lay out cards made from records in a row or a column", "nest the records of a record inside its card", "draw a short list whose rows differ in height"],
+    "icon": "layout-list",
+    "properties": {
+        "direction": { "type": "string", "values": ["column", "row", "wrap"], "default": "column", "reflect": true, "description": "How the drawn rows sit: column one under another, row side by side, wrap side by side onto further lines" },
+        "gap": { "type": "string", "values": ["sm", "none", "md", "lg"], "default": "sm", "reflect": true, "description": "The space between the rows, from the theme's gaps" },
+        "equal": { "type": "boolean", "default": false, "reflect": true, "description": "Shares the length of a row or a column between the rows equally; off, each row takes its own size" },
+        "align": { "type": "string", "values": ["stretch", "start"], "default": "stretch", "reflect": true, "description": "How the rows sit across the direction: stretch to its full breadth, or start at their own size" },
+        "items": { "type": ["array", "object"], "description": "The records drawn, a list or a keyed map in the order shown, usually linked to data" },
+        "row": { "type": "node", "row": true, "description": "The node drawn for each record, its links reading the record through $row" },
+        "slots": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the node drawn for each record, by its key, in the records' order" }
+    }
+}

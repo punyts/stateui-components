@@ -10,7 +10,7 @@
       "layout": {
         "id": "layout",
         "label": "Layout",
-        "count": 10
+        "count": 11
       },
       "navigation": {
         "id": "navigation",
@@ -20,7 +20,7 @@
       "forms": {
         "id": "forms",
         "label": "Forms",
-        "count": 34
+        "count": 35
       },
       "data": {
         "id": "data",

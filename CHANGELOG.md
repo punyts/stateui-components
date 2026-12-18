@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **repeat draws a template once per record, each at its own height.** The new molecule `repeat` takes `items` (a map or
+  a list) and a `row` template, makes a node per record whose `$row` links follow it and whose events carry it as their
+  row, and lays them out by `direction` (`column`, `row`, `wrap`), `gap`, `align` and `equal`. Magnetic's x-ray cards
+  are drawn with it. Test: `test/molecules/repeat.browser.test.ts`.
+- **embeddedApp lays its overlay out at the board's zoom.** `overlayZoom` (0.05 to 20, default 1) lays the overlay's node
+  out larger by the zoom and scales it back, so a node drawn over a shrunken app keeps its sizes on screen. With `xray`
+  set, the runtime `xrayView` holds the x-ray of the focused container (`focus`) as one record of crumbs, nested items
+  and chips (`src/shared/embed/xray.ts`), for the app to draw. Test: `src/shared/embed/xray.test.ts`.
 - **Toolbar, tabs, carousel and slideDeck say they take children.** Each state file has `takesChildren: true`, so the
   catalog marks them as taking children and Magnetic's editor offers to add to them. Covered by the catalog build.
 - **A panel can be stowed past an edge.** `stow` (`none | down | up | left | right`, reflected) moves the panel out

@@ -1,0 +1,232 @@
+import type { ControllerContext } from '@punyts/stateui';
+import { resolveNode, runtimePath, storeLibrary } from '@punyts/stateui-app/core';
+import type { Node } from '@punyts/stateui-app/core';
+import { GROUPS_OPEN, INSPECTOR_GROUPS, inspectorView, valueFrom } from '../shared/inspector/fields.js';
+import type { FieldWatch, InspectorGroup } from '../shared/inspector/fields.js';
+
+/** How long typing pauses before a typed value is raised */
+const TYPED_MS = 600;
+
+const GROUP_WORDS: Readonly<Record<InspectorGroup, string>> = { text: '_groupText', settings: '_groupSettings', options: '_groupOptions', look: '_groupLook', motion: '_groupMotion' };
+
+/**
+ * Shows the properties of a node of an app as fields in groups that open and close: its texts, settings, options, look
+ * and motion. Each property of `shapes` (a component's property shapes) is drawn by its shape (a switch, a choice, a
+ * number, a text) with its value in `values` or its default. A change of a field writes `values.<name>` and raises
+ * `change` with `{ name, value }`, a typed one once typing pauses; a press of a link button raises `link` with
+ * `{ name }`; a node `replace` gives a property is shown in place of its field; a group opened or closed writes `open` and
+ * raises `toggle` with `{ group, open }`. The fields are drawn again only when what they are changes, not when `values`
+ * alone does, so a field keeps the focus while its value is saved
+ */
+export default function controller({ element, store, basePath }: ControllerContext) {
+    const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
+    const text = (name: string): string => {
+        const value = read(name);
+        return typeof value === 'string' ? value : '';
+    };
+    const raise = (name: string, detail: unknown): void => {
+        element.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+    };
+    const nodesPath = `${runtimePath(basePath)}.nodes`;
+    let signature = '';
+    let fields: readonly FieldWatch[] = [];
+    let watched: [string[], () => void][] = [];
+    /** True while the inspector writes its own fields, whose changes are then not the person's */
+    let writing = false;
+    const timers = new Map<string, { timer: ReturnType<typeof setTimeout>; send: () => void }>();
+
+    const ensure = (path: string): void => {
+        const segments = path.split('.');
+        for (let length = 3; length <= segments.length; length++) {
+            const prefix = segments.slice(0, length).join('.');
+            if (store.get<unknown>(prefix) === undefined) store.set(prefix, {});
+        }
+    };
+
+    const input = () => ({
+        shapes: read('shapes'),
+        groups: read('groups'),
+        values: read('values'),
+        hide: read('hide'),
+        choices: read('choices'),
+        notes: read('notes'),
+        replace: read('replace'),
+        linkable: read('linkable') === true,
+        open: read('open'),
+        words: {
+            groups: Object.fromEntries(INSPECTOR_GROUPS.map((group) => [group, text(GROUP_WORDS[group])])) as Record<InspectorGroup, string>,
+            link: text('_link'),
+            pluralForms: text('_pluralForms')
+        }
+    });
+
+    /** Each group's node merged over its components' defaults, as a document's nodes are when the app is mounted */
+    const resolved = (nodes: Record<string, Record<string, unknown>>): Record<string, unknown> => {
+        const library = storeLibrary(store);
+        if (library === undefined) return nodes;
+        return Object.fromEntries(Object.entries(nodes).map(([group, node]) => [group, resolveNode(node as unknown as Node, library, {}, { path: `${nodesPath}.${group}`, checkNames: false }).node]));
+    };
+
+    const send = (field: FieldWatch, raw: unknown): void => {
+        const value = valueFrom(raw, field.as);
+        const values = read('values');
+        const held = values !== null && typeof values === 'object' && !Array.isArray(values) ? (values as Record<string, unknown>) : {};
+        if (JSON.stringify(held[field.name]) === JSON.stringify(value)) return;
+        if (value === undefined) return;
+        writing = true;
+        try {
+            store.set(`${basePath}.values`, { ...held, [field.name]: value } as never);
+        } finally {
+            writing = false;
+        }
+        raise('change', { name: field.name, value });
+    };
+
+    const flush = (): void => {
+        for (const [name, pending] of Array.from(timers)) {
+            clearTimeout(pending.timer);
+            timers.delete(name);
+            pending.send();
+        }
+    };
+
+    const unwatch = (): void => {
+        for (const [paths, handler] of watched) store.off(paths, handler);
+        watched = [];
+    };
+    const watch = (paths: string[], handler: () => void): void => {
+        store.on(paths, handler);
+        watched.push([paths, handler]);
+    };
+
+    /** Writes each field's value from `values`, leaving a field whose value is already that, or that is being typed in */
+    const fillValues = (): void => {
+        const view = inspectorView(input());
+        writing = true;
+        try {
+            for (const field of view.fields) {
+                if (field.field === '' || timers.has(field.name)) continue;
+                const drawn = store.get<Record<string, unknown>>(`${nodesPath}.${field.field}`);
+                const wanted = view.nodes[field.group] === undefined ? undefined : fieldValue(view.nodes[field.group], field);
+                if (drawn === undefined || wanted === undefined || JSON.stringify(drawn[field.holds]) === JSON.stringify(wanted)) continue;
+                store.set(`${nodesPath}.${field.field}.${field.holds}`, wanted as never);
+            }
+        } finally {
+            writing = false;
+        }
+    };
+
+    const render = (): void => {
+        const given = input();
+        const next = JSON.stringify({ shapes: given.shapes, groups: given.groups, hide: given.hide, choices: given.choices, notes: given.notes, replace: given.replace, linkable: given.linkable, words: given.words, values: Object.keys((given.values as object | null) ?? {}) });
+        if (next === signature) {
+            fillValues();
+            return;
+        }
+        flush();
+        signature = next;
+        unwatch();
+        const drawn = inspectorView(given);
+        fields = drawn.fields;
+        writing = true;
+        try {
+            store.set(nodesPath, resolved(drawn.nodes) as never);
+        } finally {
+            writing = false;
+        }
+        for (const field of fields) {
+            if (field.field !== '') {
+                const at = `${nodesPath}.${field.field}.${field.holds}`;
+                watch([at], () => {
+                    if (writing) return;
+                    const raw = store.get<unknown>(at);
+                    if (!field.typed) {
+                        send(field, raw);
+                        return;
+                    }
+                    const pending = timers.get(field.name);
+                    if (pending) clearTimeout(pending.timer);
+                    const go = (): void => send(field, store.get<unknown>(at));
+                    timers.set(field.name, { timer: setTimeout(() => { timers.delete(field.name); go(); }, TYPED_MS), send: go });
+                });
+            }
+            if (field.link !== undefined) {
+                const pressed = `${nodesPath}.${field.link}.pressed`;
+                watch([pressed], () => raise('link', { name: field.name }));
+            }
+        }
+        for (const group of Object.keys(drawn.nodes)) {
+            const at = `${nodesPath}.${group}.open`;
+            watch([at], () => {
+                if (writing) return;
+                const isOpen = store.get<unknown>(at) === true;
+                const now = Array.isArray(read('open')) ? (read('open') as unknown[]).filter((each): each is string => typeof each === 'string') : [...GROUPS_OPEN];
+                const next = isOpen ? Array.from(new Set([...now, group])) : now.filter((each) => each !== group);
+                writing = true;
+                try {
+                    store.set(`${basePath}.open`, next as never);
+                } finally {
+                    writing = false;
+                }
+                raise('toggle', { group, open: isOpen });
+            });
+        }
+    };
+
+    const slotsPath = `${basePath}.slots`;
+    /**
+     * Points `slots` at the drawn nodes. A host that writes the node again (an editor's write) keeps what `slots` held
+     * as data in place of the alias, so it is pointed again whenever it no longer reaches them
+     */
+    const keepSlots = (): void => {
+        if (store.resolve(slotsPath) === nodesPath) return;
+        if (store.get<unknown>(slotsPath) !== undefined) store.delete(slotsPath);
+        store.link(slotsPath, nodesPath);
+    };
+
+    ensure(nodesPath);
+    keepSlots();
+    const inputs = ['shapes', 'groups', 'values', 'hide', 'choices', 'notes', 'replace', 'linkable'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]).concat(slotsPath);
+    const onInput = (): void => {
+        keepSlots();
+        if (!writing) render();
+    };
+    store.on(inputs, onInput);
+    /**
+     * The drawn nodes taken away under the inspector (a host writing its node again tears the old element down, and
+     * with it the runtime state at its path) are drawn again once that write is done
+     */
+    let disposed = false;
+    const onNodes = (): void => {
+        if (writing) return;
+        queueMicrotask(() => {
+            const held = store.get<unknown>(nodesPath);
+            if (disposed || (held !== null && typeof held === 'object' && Object.keys(held).length > 0) || signature === '') return;
+            signature = '';
+            ensure(nodesPath);
+            keepSlots();
+            render();
+        });
+    };
+    store.on([nodesPath], onNodes);
+    render();
+    return {
+        dispose: () => {
+            disposed = true;
+            store.off([nodesPath], onNodes);
+            flush();
+            store.off(inputs, onInput);
+            unwatch();
+            store.unlink(slotsPath);
+        }
+    };
+}
+
+/** The value a group's node holds for a field, at the field's path below the group */
+function fieldValue(group: Record<string, unknown>, field: FieldWatch): unknown {
+    let holder: unknown = { [field.group]: group };
+    for (const segment of field.field.split('.')) {
+        holder = holder !== null && typeof holder === 'object' ? (holder as Record<string, unknown>)[segment] : undefined;
+    }
+    return holder !== null && typeof holder === 'object' ? (holder as Record<string, unknown>)[field.holds] : undefined;
+}

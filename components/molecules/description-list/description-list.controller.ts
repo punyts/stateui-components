@@ -1,5 +1,5 @@
 import type { ControllerContext } from '@punyts/stateui';
-import { applyLinks, disposeLinks, optionLabels, resolveRowLinks, runtimePath } from '@punyts/stateui-app/core';
+import { applyLinks, disposeLinks, optionLabels, resolveRowLinks, runtimePath, storeLibrary } from '@punyts/stateui-app/core';
 import type { Link, Node } from '@punyts/stateui-app/core';
 import { formatValue } from '../shared/format/format.js';
 import { createStack } from '../shared/stack/stack.js';
@@ -71,7 +71,7 @@ export default function controller(context: ControllerContext) {
         const signature = JSON.stringify(node);
         if (instances.get(key)?.signature === signature) return;
         const path = nodePath(key);
-        const rewritten = resolveRowLinks(JSON.parse(signature) as Node, recordPath, { path });
+        const rewritten = resolveRowLinks(JSON.parse(signature) as Node, recordPath, { path, library: storeLibrary(store) });
         const tree = rewritten.tree as unknown as Entry;
         removeLinked(tree, path, rewritten.links);
         const previous = instances.get(key);
