@@ -26,6 +26,6 @@
         "crumbs": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component while the app runs: the crumbs drawn, links, the current level and the menu of hidden levels" },
         "hiddenCrumbs": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the menu node that holds the levels collapsed out of the middle of the trail" },
         "_label": { "type": "string", "kind": "content", "default": "Breadcrumb" },
-        "_more": { "type": "string", "kind": "content", "default": "Show hidden levels" }
+        "_more": { "wording": true, "type": "string", "kind": "content", "default": "Show hidden levels" }
     }
 }

@@ -4,6 +4,11 @@
     "_groupOptions": "Options",
     "_groupLook": "Apparence",
     "_groupMotion": "Mouvement",
-    "_link": "Lier {label}",
-    "_pluralForms": "Un texte avec des formes plurielles : modifiez-le dans la vue Langues"
+    "_link": "Afficher des données ici",
+    "_pluralForms": "Un texte avec des formes plurielles : modifiez-le dans la vue Langues",
+    "_groupState": "État",
+    "_groupWording": "Libellés",
+    "_appliesWhen": "Inutilisé avec la valeur actuelle de {names}",
+    "_add": "Ajouter",
+    "_startLike": "Commencer ainsi"
 }

@@ -33,7 +33,7 @@
         "iconOnly": { "type": "boolean", "default": false, "reflect": true, "description": "Shows only each segment's icon, with its label as its name and tip" },
         "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "wrap", "reflect": true, "description": "What happens when the segments do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each segment label may take before it ends in an ellipsis; 0 lets it wrap freely" },
-        "value": { "type": "any", "default": "", "description": "The chosen key, or with multiple the list of chosen keys in option order; empty chooses none" },
+        "value": { "state": true, "type": "any", "default": "", "description": "The chosen key, or with multiple the list of chosen keys in option order; empty chooses none" },
         "_label": { "type": "string", "kind": "content", "default": "Options" }
     }
 }

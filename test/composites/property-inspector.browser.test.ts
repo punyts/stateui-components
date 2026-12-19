@@ -57,6 +57,24 @@ describe('propertyInspector in Chromium', () => {
         expect(deep(root, 'ui-switch-field')).toHaveLength(1);
     });
 
+    it('should draw once for inputs written together, with what the last of them says', async () => {
+        // Arrange
+        const mounted = mountComponent('propertyInspector', { shapes, values: {} });
+        await flush();
+        const drawn: unknown[] = [];
+        mounted.store.on(['$.runtime.nodes.app.nodes'], (_path: string, value: unknown) => drawn.push(value));
+
+        // Act
+        mounted.store.set('$.app.shapes', { wrap: { type: 'boolean', default: false } } as never);
+        mounted.store.set('$.app.groups', { wrap: 'look' } as never);
+        await flush();
+
+        // Assert
+        expect(drawn).toHaveLength(1);
+        expect(deep(mounted.element.shadowRoot as ShadowRoot, 'ui-switch-field')).toHaveLength(1);
+        expect(deep(mounted.element.shadowRoot as ShadowRoot, 'ui-text-field')).toHaveLength(0);
+    });
+
     it('should raise change and write the value when a switch is turned on', async () => {
         // Arrange
         const mounted = mountComponent('propertyInspector', { shapes, values: {} });

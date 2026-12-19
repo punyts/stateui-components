@@ -4,7 +4,7 @@
     "package": "standard",
     "purposes": ["edit the settings of a part of an app", "show a component's properties as fields", "build a properties panel for an editor", "group settings into sections that open and close"],
     "icon": "adjustments-horizontal",
-    "events": ["change", "link", "toggle"],
+    "events": ["change", "link", "toggle", "state"],
     "properties": {
         "shapes": { "type": "object", "default": {}, "description": "The property shapes of the node's component, by name (type, values, default, kind), as a component's catalog entry gives them" },
         "groups": { "type": "object", "default": {}, "description": "The shared set each merged property came from, by name: look or motion puts it in that group" },
@@ -13,15 +13,21 @@
         "choices": { "type": "object", "default": {}, "description": "By property name, the options shown as a choice in place of its field, keyed by value with a _label each; _unset chooses no value" },
         "notes": { "type": "object", "default": {}, "description": "By property name, a text shown in place of its field, such as what it is linked to, with a link button" },
         "replace": { "type": "object", "default": {}, "description": "By property name, a node shown in place of its field in its group, such as a line saying what the property is linked to" },
+        "live": { "type": "object", "default": {}, "description": "The node's state as the running app holds it, by property name: each state property named shows this value, and changing it raises state" },
         "linkable": { "type": "boolean", "default": false, "description": "Gives every field a link button, which raises link with the property's name" },
-        "open": { "type": "array", "default": ["text", "settings"], "description": "The groups shown open: text, settings, options, look, motion. Opening or closing one writes it here" },
+        "open": { "type": "array", "default": ["state", "text"], "description": "The groups shown open: state, text, settings, options, look, motion, wording. Opening or closing one writes it here" },
         "slots": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the node of each group drawn, by group" },
+        "_groupState": { "type": "string", "kind": "content", "default": "State" },
         "_groupText": { "type": "string", "kind": "content", "default": "Text" },
         "_groupSettings": { "type": "string", "kind": "content", "default": "Settings" },
         "_groupOptions": { "type": "string", "kind": "content", "default": "Options" },
         "_groupLook": { "type": "string", "kind": "content", "default": "Look" },
         "_groupMotion": { "type": "string", "kind": "content", "default": "Motion" },
-        "_link": { "type": "string", "kind": "content", "default": "Link {label}" },
+        "_groupWording": { "type": "string", "kind": "content", "default": "Wording" },
+        "_appliesWhen": { "type": "string", "kind": "content", "default": "Not used with the current {names}" },
+        "_add": { "type": "string", "kind": "content", "default": "Add" },
+        "_startLike": { "type": "string", "kind": "content", "default": "Start like this" },
+        "_link": { "type": "string", "kind": "content", "default": "Show data here" },
         "_pluralForms": { "type": "string", "kind": "content", "default": "A text with plural forms: edit it in the Locale view" }
     }
 }

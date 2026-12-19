@@ -14,7 +14,7 @@
         "since": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: when the timer last started, in milliseconds since 1970, 0 while it is paused" },
         "clock": { "type": "string", "default": "0:00", "runtime": true, "description": "Set by the component: the time counted, minutes and seconds" },
         "_label": { "type": "string", "kind": "content", "default": "Time since the start" },
-        "_pause": { "type": "string", "kind": "content", "default": "Pause the timer" },
+        "_pause": { "wording": true, "type": "string", "kind": "content", "default": "Pause the timer" },
         "_resume": { "type": "string", "kind": "content", "default": "Start the timer" },
         "_reset": { "type": "string", "kind": "content", "default": "Reset the timer" }
     }

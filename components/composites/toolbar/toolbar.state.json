@@ -17,6 +17,6 @@
         "collapsedKeys": { "type": "array", "default": [], "runtime": true, "description": "Set by the component while the app runs: the keys of the controls that overflow collapse moved into the more menu" },
         "collapsedFields": { "type": "array", "default": [], "runtime": true, "description": "Set by the component while the app runs: the keys in collapsedKeys of controls that are not buttons, drawn at the top of the more menu" },
         "moreOpen": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component while the app runs: true while the more menu of overflow collapse is open" },
-        "_more": { "type": "string", "kind": "content", "default": "More" }
+        "_more": { "appliesWhen": { "property": "overflow", "equals": "collapse" }, "wording": true, "type": "string", "kind": "content", "default": "More" }
     }
 }

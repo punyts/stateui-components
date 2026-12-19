@@ -37,8 +37,8 @@
         "noTiles": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: true when the tile source is empty or refused, so the map shows its no-tiles notice" },
         "_label": { "type": "string", "kind": "content", "default": "Map" },
         "_attribution": { "type": "string", "kind": "content", "default": "" },
-        "_zoomIn": { "type": "string", "kind": "content", "default": "Zoom in" },
-        "_zoomOut": { "type": "string", "kind": "content", "default": "Zoom out" },
+        "_zoomIn": { "wording": true, "type": "string", "kind": "content", "default": "Zoom in" },
+        "_zoomOut": { "wording": true, "type": "string", "kind": "content", "default": "Zoom out" },
         "_noTiles": { "type": "string", "kind": "content", "default": "No map tiles: the map has no tile source" }
     }
 }

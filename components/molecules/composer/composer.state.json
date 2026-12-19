@@ -38,6 +38,7 @@
     },
     "properties": {
         "value": {
+            "state": true,
             "type": "string",
             "default": "",
             "description": "The text of the message being written; cleared when it is sent"
@@ -154,16 +155,19 @@
             "default": "Type a message"
         },
         "_send": {
+            "wording": true,
             "type": "string",
             "kind": "content",
             "default": "Send"
         },
         "_stop": {
+            "wording": true,
             "type": "string",
             "kind": "content",
             "default": "Stop"
         },
         "_attach": {
+            "wording": true,
             "type": "string",
             "kind": "content",
             "default": "Attach files"
@@ -174,11 +178,13 @@
             "default": "Suggestions"
         },
         "_remove": {
+            "wording": true,
             "type": "string",
             "kind": "content",
             "default": "Remove {name}"
         },
         "_errors": {
+            "wording": true,
             "type": "map",
             "items": "string",
             "kind": "content",

@@ -49,8 +49,9 @@
         "_size": { "type": "string", "kind": "content", "default": "Size {value}" },
         "_undo": { "type": "string", "kind": "content", "default": "Undo" },
         "_redo": { "type": "string", "kind": "content", "default": "Redo" },
-        "_clear": { "type": "string", "kind": "content", "default": "Clear" },
+        "_clear": { "wording": true, "type": "string", "kind": "content", "default": "Clear" },
         "_errors": {
+            "wording": true,
             "type": "map",
             "items": "string",
             "kind": "content",

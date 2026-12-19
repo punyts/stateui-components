@@ -45,7 +45,7 @@
             },
             "description": "The workbook: its sheets by key (s1, s2) in tab order, each a page { name, cells, columns, rows, counts, frozen panes, filter }; link it to a workbook record to share it"
         },
-        "activeSheet": { "type": "string", "default": "", "description": "The key of the sheet shown, kept with the document; empty or unknown shows the first. showSheet and a write of shownSheet set it" },
+        "activeSheet": { "state": true, "type": "string", "default": "", "description": "The key of the sheet shown, kept with the document; empty or unknown shows the first. showSheet and a write of shownSheet set it" },
         "editable": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the user may type into cells and format them; false makes a viewer that still selects and copies" },
         "gridlines": { "type": "boolean", "default": true, "reflect": true, "description": "Whether lines are drawn between the cells" },
         "headers": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the column letters and row numbers are shown" },
@@ -74,7 +74,7 @@
         "sheetCount": { "type": "integer", "default": 1, "runtime": true, "exposed": true, "description": "Set by the component: how many sheets the workbook has" },
         "values": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each cell's computed value by address, errors as #ERROR, #REF, #CYCLE, #NUM, #VALUE or #N/A" },
         "_label": { "type": "string", "kind": "content", "default": "Spreadsheet" },
-        "_exportName": { "type": "string", "kind": "content", "default": "Spreadsheet" },
+        "_exportName": { "wording": true, "type": "string", "kind": "content", "default": "Spreadsheet" },
         "_sheetName": { "type": "string", "kind": "content", "default": "Sheet", "description": "The word a new sheet's name starts with, before its number" }
     }
 }

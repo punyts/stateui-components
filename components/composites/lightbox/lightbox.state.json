@@ -16,9 +16,9 @@
     },
     "properties": {
         "images": { "type": ["object", "array"], "default": {}, "description": "The pictures: a list of { id, src, alt, caption } or a keyed map of { src, _alt, _caption }" },
-        "active": { "type": "string", "default": "", "description": "The key of the picture shown" },
+        "active": { "state": true, "type": "string", "default": "", "description": "The key of the picture shown" },
         "loop": { "type": "boolean", "default": false, "description": "Lets previous and next wrap from the last picture to the first and back" },
-        "open": { "type": "boolean", "default": false, "description": "Whether the viewer is shown" },
+        "open": { "state": true, "type": "boolean", "default": false, "description": "Whether the viewer is shown" },
         "dismissible": { "type": "boolean", "default": true, "description": "Lets Escape and a press on the backdrop close the viewer" },
         "index": { "type": "integer", "default": -1, "runtime": true, "description": "Set by the component: the position of the picture shown, from 0, or -1 with none" },
         "count": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component: how many pictures there are" },
@@ -30,12 +30,12 @@
         "atStart": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: true when the first picture is shown and previous cannot go back" },
         "atEnd": { "type": "boolean", "default": true, "runtime": true, "description": "Set by the component: true when the last picture is shown and next cannot go on" },
         "_label": { "type": "string", "kind": "content", "default": "Pictures" },
-        "_previous": { "type": "string", "kind": "content", "default": "Previous picture" },
-        "_next": { "type": "string", "kind": "content", "default": "Next picture" },
-        "_close": { "type": "string", "kind": "content", "default": "Close" },
-        "_zoomIn": { "type": "string", "kind": "content", "default": "Zoom in" },
-        "_zoomOut": { "type": "string", "kind": "content", "default": "Zoom out" },
-        "_zoomReset": { "type": "string", "kind": "content", "default": "Fit to the screen" },
+        "_previous": { "wording": true, "type": "string", "kind": "content", "default": "Previous picture" },
+        "_next": { "wording": true, "type": "string", "kind": "content", "default": "Next picture" },
+        "_close": { "wording": true, "type": "string", "kind": "content", "default": "Close" },
+        "_zoomIn": { "wording": true, "type": "string", "kind": "content", "default": "Zoom in" },
+        "_zoomOut": { "wording": true, "type": "string", "kind": "content", "default": "Zoom out" },
+        "_zoomReset": { "wording": true, "type": "string", "kind": "content", "default": "Fit to the screen" },
         "_progress": { "type": "string", "kind": "content", "default": "{index} of {count}" }
     }
 }

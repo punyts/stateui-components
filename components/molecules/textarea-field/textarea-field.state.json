@@ -30,6 +30,7 @@
     },
     "properties": {
         "value": {
+            "state": true,
             "type": "string",
             "default": "",
             "description": "The text typed in the field"
@@ -157,6 +158,7 @@
             "default": ""
         },
         "_errors": {
+            "wording": true,
             "type": "map",
             "items": "string",
             "kind": "content",

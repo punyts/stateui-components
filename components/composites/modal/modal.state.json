@@ -21,12 +21,12 @@
         "width": { "sm": "{size.width.sm}", "md": "{size.width.md}", "lg": "{size.width.lg}" }
     },
     "properties": {
-        "open": { "type": "boolean", "default": false, "description": "Whether the dialog is shown" },
+        "open": { "state": true, "type": "boolean", "default": false, "description": "Whether the dialog is shown" },
         "side": { "type": "string", "values": ["center", "end", "start", "bottom"], "default": "center", "reflect": true, "description": "Where the dialog shows: center in the middle of the window, or end, start or bottom as a drawer that slides in from that edge, full height (full width at the bottom)" },
         "width": { "type": "string", "values": ["sm", "md", "lg", "fill"], "default": "md", "reflect": true, "description": "How wide the dialog is, a start or end drawer too: sm, md and lg read the width tokens of the same names, fill takes the whole window" },
         "dismissible": { "type": "boolean", "default": true, "description": "Shows the close button and lets Escape and a press on the backdrop close the dialog" },
         "_title": { "type": "string", "kind": "content", "default": "" },
-        "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },
+        "_closeLabel": { "wording": true, "type": "string", "kind": "content", "default": "Close" },
         "header": { "type": "node", "description": "A node shown at the top in place of the title" },
         "body": { "type": "node", "description": "The node shown as the dialog's content" },
         "footer": { "type": "node", "description": "The node shown at the bottom, usually the dialog's buttons" },

@@ -19,7 +19,7 @@
     "events": ["input", "change", "save", "pathChange"],
     "commands": ["focus", "format", "reveal"],
     "properties": {
-        "value": { "type": "string", "default": "", "description": "The text being edited; typing writes it" },
+        "value": { "state": true, "type": "string", "default": "", "description": "The text being edited; typing writes it" },
         "language": { "type": "string", "values": ["json", "text"], "default": "json", "description": "How the text is read: json highlights it and checks that it parses, text leaves it plain" },
         "readonly": { "type": "boolean", "default": false, "reflect": true, "description": "Lets the user read, select and copy the text but not change it" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the editor out and refuses focus and typing" },

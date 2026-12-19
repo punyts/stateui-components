@@ -22,6 +22,6 @@
         "outline": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component: each heading, numbered figure and numbered table in order, keyed e1, e2…, as { kind, level, number, text, label, page }; a list linked to it is a table of contents" },
         "exporting": { "type": "boolean", "default": false, "runtime": true, "exposed": true, "description": "Set by the component: true while an export is being written" },
         "_title": { "type": "string", "kind": "content", "default": "" },
-        "_exportName": { "type": "string", "kind": "content", "default": "Document" }
+        "_exportName": { "wording": true, "type": "string", "kind": "content", "default": "Document" }
     }
 }

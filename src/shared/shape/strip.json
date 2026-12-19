@@ -1,6 +1,7 @@
 {
     "properties": {
         "scrollButtons": {
+            "appliesWhen": { "property": "overflow", "equals": "scroll" },
             "type": "string",
             "values": ["auto", "always", "hidden"],
             "default": "auto",

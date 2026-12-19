@@ -16,17 +16,17 @@
         "column": "calc({size.control.md} * 2)"
     },
     "properties": {
-        "view": { "type": "string", "values": ["month", "week", "day", "agenda", "timeline"], "default": "month", "reflect": true, "description": "How the calendar shows time: a month grid, a week or day of hour rows, an agenda list, or a timeline of resource rows" },
-        "scale": { "type": "string", "values": ["hour", "day", "month"], "default": "hour", "description": "The span of the timeline view: hour shows a day, day shows a month a day at a time, month shows a year a month at a time" },
-        "date": { "type": "string", "validators": { "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, "default": "", "description": "The focused date as YYYY-MM-DD, which sets the period shown; empty means today, and moving around writes it" },
+        "view": { "state": true, "type": "string", "values": ["month", "week", "day", "agenda", "timeline"], "default": "month", "reflect": true, "description": "How the calendar shows time: a month grid, a week or day of hour rows, an agenda list, or a timeline of resource rows" },
+        "scale": { "appliesWhen": { "property": "view", "equals": "timeline" }, "type": "string", "values": ["hour", "day", "month"], "default": "hour", "description": "The span of the timeline view: hour shows a day, day shows a month a day at a time, month shows a year a month at a time" },
+        "date": { "state": true, "type": "string", "validators": { "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, "default": "", "description": "The focused date as YYYY-MM-DD, which sets the period shown; empty means today, and moving around writes it" },
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record" },
         "startField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "start", "description": "The record field holding the start date or date-time of each record" },
         "endField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "end", "description": "The record field holding the end date or date-time of each record; empty makes each record last a day, or a quarter hour in the day views" },
         "titleField": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "title", "description": "The record field shown as each record's title" },
-        "resourceField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "resource", "description": "The record field naming the resource row a record belongs to in the timeline view" },
+        "resourceField": { "appliesWhen": { "property": "view", "equals": "timeline" }, "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "resource", "description": "The record field naming the resource row a record belongs to in the timeline view" },
         "categoryField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field whose value picks its category colour, 1 to 8 by first appearance; empty colours none" },
         "categories": { "type": ["array", "object"], "default": {}, "description": "Fixed category colours: a map from a value to 1 to 8, or the field's closed list of values in order" },
-        "resources": { "type": "map", "default": {}, "items": { "_label": { "type": "string", "kind": "content", "default": "" } }, "description": "The timeline's rows in order, keyed by resource with a label; empty uses the resources the day's records name" },
+        "resources": { "appliesWhen": { "property": "view", "equals": "timeline" }, "type": "map", "default": {}, "items": { "_label": { "type": "string", "kind": "content", "default": "" } }, "description": "The timeline's rows in order, keyed by resource with a label; empty uses the resources the day's records name" },
         "records": { "type": ["array", "object"], "description": "The records shown on the calendar, an array or a keyed map" },
         "heading": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the title of the period shown, such as the month and year" },
         "weekdays": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the weekday headings of the month grid, starting on the locale's first day" },
@@ -40,12 +40,12 @@
         "ticks": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the hour, day or month marks across the timeline" },
         "track": { "type": "object", "default": { "total": 1440, "min": 15, "count": 0 }, "runtime": true, "description": "Set by the component: the timeline's total span, shortest drawn span and tick count" },
         "empty": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: whether the agenda or timeline has nothing to list" },
-        "_previous": { "type": "string", "kind": "content", "default": "Previous" },
-        "_next": { "type": "string", "kind": "content", "default": "Next" },
-        "_today": { "type": "string", "kind": "content", "default": "Today" },
-        "_more": { "type": "string", "kind": "content", "default": "+{count}" },
-        "_moreLabel": { "type": "string", "kind": "content", "default": "More records: {count}" },
-        "_empty": { "type": "string", "kind": "content", "default": "Nothing scheduled" },
-        "_resource": { "type": "string", "kind": "content", "default": "Resource" }
+        "_previous": { "wording": true, "type": "string", "kind": "content", "default": "Previous" },
+        "_next": { "wording": true, "type": "string", "kind": "content", "default": "Next" },
+        "_today": { "wording": true, "type": "string", "kind": "content", "default": "Today" },
+        "_more": { "wording": true, "type": "string", "kind": "content", "default": "+{count}" },
+        "_moreLabel": { "wording": true, "type": "string", "kind": "content", "default": "More records: {count}" },
+        "_empty": { "wording": true, "type": "string", "kind": "content", "default": "Nothing scheduled" },
+        "_resource": { "appliesWhen": { "property": "view", "equals": "timeline" }, "wording": true, "type": "string", "kind": "content", "default": "Resource" }
     }
 }

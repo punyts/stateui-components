@@ -19,7 +19,7 @@
         "src": { "type": "url", "default": "", "description": "The address of the media, an https URL or a path of the app; anything else plays nothing; file wins when set" },
         "file": { "type": "object", "default": {}, "description": "A media record of a video or audio file the app holds, usually linked; played in place of src through Media Source Extensions, following its segments while it is live" },
         "kind": { "type": "string", "values": ["video", "audio"], "default": "video", "reflect": true, "description": "What is played: video shows the picture with a full-screen button, audio only the controls" },
-        "poster": { "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" }, "description": "The picture a video shows before it plays, an https or SVG data URL" },
+        "poster": { "appliesWhen": { "property": "kind", "equals": "video" }, "type": "url", "default": "", "validators": { "pattern": "^(?:data:image/svg\\+xml[;,]|https:|$)" }, "description": "The picture a video shows before it plays, an https or SVG data URL" },
         "tracks": {
             "type": "map",
             "default": {},
@@ -42,13 +42,13 @@
         "duration": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component while the app runs: the length of the media in seconds, 0 until it is known" },
         "timeText": { "type": "string", "default": "0:00 / 0:00", "runtime": true, "description": "Set by the component while the app runs: the position and the length as text, such as 1:05 / 3:20" },
         "_label": { "type": "string", "kind": "content", "default": "Media player" },
-        "_play": { "type": "string", "kind": "content", "default": "Play" },
-        "_pause": { "type": "string", "kind": "content", "default": "Pause" },
-        "_seek": { "type": "string", "kind": "content", "default": "Seek" },
-        "_mute": { "type": "string", "kind": "content", "default": "Mute" },
-        "_unmute": { "type": "string", "kind": "content", "default": "Unmute" },
-        "_captions": { "type": "string", "kind": "content", "default": "Captions" },
-        "_fullscreen": { "type": "string", "kind": "content", "default": "Full screen" },
-        "_failed": { "type": "string", "kind": "content", "default": "This media cannot be played" }
+        "_play": { "wording": true, "type": "string", "kind": "content", "default": "Play" },
+        "_pause": { "wording": true, "type": "string", "kind": "content", "default": "Pause" },
+        "_seek": { "wording": true, "type": "string", "kind": "content", "default": "Seek" },
+        "_mute": { "wording": true, "type": "string", "kind": "content", "default": "Mute" },
+        "_unmute": { "wording": true, "type": "string", "kind": "content", "default": "Unmute" },
+        "_captions": { "appliesWhen": { "property": "kind", "equals": "video" }, "wording": true, "type": "string", "kind": "content", "default": "Captions" },
+        "_fullscreen": { "appliesWhen": { "property": "kind", "equals": "video" }, "wording": true, "type": "string", "kind": "content", "default": "Full screen" },
+        "_failed": { "wording": true, "type": "string", "kind": "content", "default": "This media cannot be played" }
     }
 }

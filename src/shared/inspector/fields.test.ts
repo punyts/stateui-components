@@ -1,7 +1,7 @@
 import { inspectorView, labelFor, valueFrom } from './fields.js';
 import type { InspectorInput } from './fields.js';
 
-const WORDS: InspectorInput['words'] = { groups: { text: 'Text', settings: 'Settings', options: 'Options', look: 'Look', motion: 'Motion' }, link: 'Link {label}', pluralForms: 'Plural' };
+const WORDS: InspectorInput['words'] = { groups: { state: 'State', text: 'Text', settings: 'Settings', options: 'Options', look: 'Look', motion: 'Motion', wording: 'Wording' }, link: 'Link {label}', pluralForms: 'Plural' };
 
 const SHAPES = {
     _text: { type: 'string', kind: 'content', default: '' },
@@ -72,6 +72,40 @@ describe('inspectorView', () => {
         // Assert
         expect((view.nodes['look']['children'] as Record<string, unknown>)['f_tone']).toEqual({ component: 'text', _text: 'Linked' });
         expect(view.fields.find((field) => field.name === 'tone')).toEqual({ name: 'tone', group: 'look', field: '', holds: 'value', as: 'same', typed: false });
+    });
+
+    it('should leave out what does not apply, offer empty parts to add and draw state from the running app', () => {
+        // Arrange
+        const shapes = {
+            open: { type: 'boolean', default: false, state: true },
+            _title: { type: 'string', kind: 'content', default: '', part: true },
+            collapsible: { type: 'boolean', default: false },
+            _toggleLabel: { type: 'string', kind: 'content', default: 'Toggle', appliesWhen: { property: 'collapsible', equals: true }, wording: true },
+            dashed: { type: 'boolean', default: false, appliesWhen: { property: 'collapsible', equals: true } }
+        };
+
+        // Act
+        const view = inspectorView(input({ shapes, groups: {}, values: { dashed: true }, live: { open: true }, words: { ...WORDS, add: 'Add', appliesWhen: 'Not used with the current {names}', startLike: 'Start like this' } }));
+
+        // Assert
+        expect(view.fields.map((field) => field.name)).toEqual(['open', 'collapsible', 'dashed']);
+        expect(view.nodes['state']).toMatchObject({ open: true, children: { f_open: { children: { field: { component: 'switchField', checked: true }, start: { _title: 'Start like this' } } } } });
+        expect(view.fields.find((field) => field.name === 'open')).toMatchObject({ live: true, start: 'state.children.f_open.children.start' });
+        expect(view.nodes['options']['children']).toMatchObject({ f_dashed: { children: { waits: { _text: 'Not used with the current Collapsible' } } } });
+        expect(view.nodes['text']['children']).toMatchObject({ addPart: { component: 'selectField', options: { _title: { _label: 'Title' } } } });
+        expect(view.add).toBe('text.children.addPart');
+    });
+
+    it('should draw an added part while it is empty', () => {
+        // Arrange
+        const shapes = { _title: { type: 'string', kind: 'content', default: '', part: true } };
+
+        // Act
+        const view = inspectorView(input({ shapes, groups: {}, added: ['_title'] }));
+
+        // Assert
+        expect(view.fields.map((field) => field.name)).toEqual(['_title']);
+        expect(view.add).toBeUndefined();
     });
 });
 

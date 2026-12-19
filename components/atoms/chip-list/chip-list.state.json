@@ -62,6 +62,7 @@
             "default": ""
         },
         "_remove": {
+            "wording": true,
             "type": "string",
             "kind": "content",
             "default": "Remove {text}"

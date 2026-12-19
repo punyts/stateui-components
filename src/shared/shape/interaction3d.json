@@ -2,8 +2,9 @@
     "properties": {
         "interactive": { "type": "boolean", "default": false, "description": "Makes the node pressable: it raises press and can be picked" },
         "_label": { "type": "string", "kind": "content", "default": "" },
-        "draggable": { "type": "string", "values": ["x", "z", "ground"], "description": "How the node can be dragged: along x, along z, or anywhere on the ground; leave it out for a node that does not move" },
+        "draggable": { "appliesWhen": { "property": "interactive", "equals": true }, "type": "string", "values": ["x", "z", "ground"], "description": "How the node can be dragged: along x, along z, or anywhere on the ground; leave it out for a node that does not move" },
         "bounds": {
+            "appliesWhen": { "property": "draggable", "set": true },
             "description": "The area on the ground, in scene units, that a dragged node stays inside",
             "type": "object",
             "validators": {
@@ -15,9 +16,9 @@
                 }
             }
         },
-        "step": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 1, "description": "How far an arrow key moves a draggable node, and the grid snap rounds to, in scene units" },
-        "snap": { "type": "boolean", "default": false, "description": "Snaps a dragged node to the step grid" },
-        "gizmo": { "type": "string", "values": ["none", "move", "rotate", "scale"], "default": "none", "description": "The handles drawn on the node for moving, rotating or scaling it; none draws no handles" },
+        "step": { "appliesWhen": { "property": "draggable", "set": true }, "type": "number", "validators": { "range": { "min": 0 } }, "default": 1, "description": "How far an arrow key moves a draggable node, and the grid snap rounds to, in scene units" },
+        "snap": { "appliesWhen": { "property": "interactive", "equals": true }, "type": "boolean", "default": false, "description": "Snaps a dragged node to the step grid" },
+        "gizmo": { "appliesWhen": { "property": "interactive", "equals": true }, "type": "string", "values": ["none", "move", "rotate", "scale"], "default": "none", "description": "The handles drawn on the node for moving, rotating or scaling it; none draws no handles" },
         "velocity": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 0], "description": "The speed of the node in scene units per second along x, y and z while the scene plays" },
         "body": {
             "description": "How the node behaves while the scene plays: what controls it, whether it falls, whether it is solid and what it raises on contact",

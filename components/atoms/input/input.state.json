@@ -16,7 +16,7 @@
     "commands": ["focus", "clear"],
     "properties": {
         "inputType": { "type": "string", "values": ["text", "email", "password", "number", "url", "tel", "search", "date", "time"], "default": "text", "description": "The kind of value typed, which sets the keyboard and the browser's checks: text, email, password, number, url, tel, search, date or time" },
-        "value": { "type": ["string", "number"], "default": "", "description": "The value in the field; typing writes it, as a number for the number type and as text otherwise" },
+        "value": { "state": true, "type": ["string", "number"], "default": "", "description": "The value in the field; typing writes it, as a number for the number type and as text otherwise" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and refuses focus and typing" },
         "readonly": { "type": "boolean", "default": false, "description": "Lets the user read and select the value but not change it" },
         "required": { "type": "boolean", "default": false, "description": "Marks the field as one that must be filled for its form to be valid" },

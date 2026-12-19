@@ -24,6 +24,6 @@
         "disabled": { "type": "boolean", "default": false, "reflect": true, "description": "Greys the chip out and ignores presses on it and its × button" },
         "count": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "A number shown after the text, such as the matches of a filter; unset shows none" },
         "_text": { "type": "string", "kind": "content", "default": "Chip" },
-        "_remove": { "type": "string", "kind": "content", "default": "Remove {text}" }
+        "_remove": { "wording": true, "type": "string", "kind": "content", "default": "Remove {text}" }
     }
 }

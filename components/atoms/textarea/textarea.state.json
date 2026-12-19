@@ -15,7 +15,7 @@
     "events": ["change", "input"],
     "commands": ["focus", "clear"],
     "properties": {
-        "value": { "type": "string", "default": "", "description": "The text in the area; typing writes it" },
+        "value": { "state": true, "type": "string", "default": "", "description": "The text in the area; typing writes it" },
         "rows": { "type": "integer", "default": 3, "validators": { "range": { "min": 1, "max": 50 } }, "description": "How many lines tall the area is" },
         "autoGrow": { "type": "boolean", "default": false, "description": "Grows the area to fit its text instead of scrolling" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and refuses focus and typing" },

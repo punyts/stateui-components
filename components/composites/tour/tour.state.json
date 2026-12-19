@@ -28,7 +28,7 @@
             },
             "description": "The steps of the tour, by key and in order, each with the state path of the node it points at, the side its card sits on, a title and a text"
         },
-        "step": { "type": "string", "default": "", "description": "The key of the step shown; the tour runs while it names a step and done is false" },
+        "step": { "state": true, "type": "string", "default": "", "description": "The key of the step shown; the tour runs while it names a step and done is false" },
         "done": { "type": "boolean", "default": false, "description": "Whether the tour was finished or skipped; the start command sets it back to false" },
         "running": { "type": "boolean", "default": false, "runtime": true, "reflect": true, "description": "Set by the component: whether a step is shown" },
         "found": { "type": "boolean", "default": false, "runtime": true, "reflect": true, "description": "Set by the component: whether the node of the current step was found on screen; when it was not, the card shows in the middle" },
@@ -39,10 +39,10 @@
         "text": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the text of the current step" },
         "progressText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the progress line of the current step, such as 2 of 5" },
         "_label": { "type": "string", "kind": "content", "default": "Tour" },
-        "_next": { "type": "string", "kind": "content", "default": "Next" },
-        "_back": { "type": "string", "kind": "content", "default": "Back" },
-        "_skip": { "type": "string", "kind": "content", "default": "Skip tour" },
-        "_done": { "type": "string", "kind": "content", "default": "Done" },
+        "_next": { "wording": true, "type": "string", "kind": "content", "default": "Next" },
+        "_back": { "wording": true, "type": "string", "kind": "content", "default": "Back" },
+        "_skip": { "wording": true, "type": "string", "kind": "content", "default": "Skip tour" },
+        "_done": { "wording": true, "type": "string", "kind": "content", "default": "Done" },
         "_progress": { "type": "string", "kind": "content", "default": "{index} of {count}" }
     }
 }

@@ -17,7 +17,7 @@
         "_slide": { "type": "string", "kind": "content", "default": "" }
     },
     "properties": {
-        "active": { "type": "string", "default": "", "description": "The key of the slide to show; empty or unknown shows the first" },
+        "active": { "state": true, "type": "string", "default": "", "description": "The key of the slide to show; empty or unknown shows the first" },
         "loop": { "type": "boolean", "default": false, "description": "Whether moving past the last slide goes to the first and back, instead of stopping at either end" },
         "autoplay": { "type": "number", "default": 0, "validators": { "range": { "min": 0, "max": 60 } }, "description": "Seconds between automatic moves to the next slide; 0 turns autoplay off" },
         "shown": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the key of the slide shown" },
@@ -29,10 +29,10 @@
         "_label": { "type": "string", "kind": "content", "default": "Carousel" },
         "_slideLabel": { "type": "string", "kind": "content", "default": "{index} of {count}" },
         "_goTo": { "type": "string", "kind": "content", "default": "Show slide {index}" },
-        "_previous": { "type": "string", "kind": "content", "default": "Previous slide" },
-        "_next": { "type": "string", "kind": "content", "default": "Next slide" },
+        "_previous": { "wording": true, "type": "string", "kind": "content", "default": "Previous slide" },
+        "_next": { "wording": true, "type": "string", "kind": "content", "default": "Next slide" },
         "_slides": { "type": "string", "kind": "content", "default": "Choose a slide" },
-        "_stop": { "type": "string", "kind": "content", "default": "Stop the slide show" },
+        "_stop": { "wording": true, "type": "string", "kind": "content", "default": "Stop the slide show" },
         "_start": { "type": "string", "kind": "content", "default": "Start the slide show" }
     }
 }

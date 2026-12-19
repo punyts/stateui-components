@@ -22,15 +22,15 @@
         "clipName": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the file name of the slide's narration clip, empty when it has none" },
         "clipState": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: uploading while a clip is sent, failed when the last upload was refused, else empty" },
         "_title": { "type": "string", "kind": "content", "default": "Notes" },
-        "_empty": { "type": "string", "kind": "content", "default": "No notes for this slide." },
+        "_empty": { "wording": true, "type": "string", "kind": "content", "default": "No notes for this slide." },
         "_stale": { "type": "string", "kind": "content", "default": "Changed in another language since" },
         "_narrationTitle": { "type": "string", "kind": "content", "default": "Narration" },
         "_autoplay": { "type": "string", "kind": "content", "default": "Play automatically" },
         "_noClip": { "type": "string", "kind": "content", "default": "No clip" },
         "_addClip": { "type": "string", "kind": "content", "default": "Add a clip" },
         "_replaceClip": { "type": "string", "kind": "content", "default": "Replace" },
-        "_removeClip": { "type": "string", "kind": "content", "default": "Remove the clip" },
-        "_uploadingClip": { "type": "string", "kind": "content", "default": "Uploading…" },
+        "_removeClip": { "wording": true, "type": "string", "kind": "content", "default": "Remove the clip" },
+        "_uploadingClip": { "wording": true, "type": "string", "kind": "content", "default": "Uploading…" },
         "_clipFailed": { "type": "string", "kind": "content", "default": "The clip was not taken: use an mp3, m4a or webm" }
     }
 }

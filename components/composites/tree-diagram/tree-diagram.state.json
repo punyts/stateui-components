@@ -30,7 +30,7 @@
         "widthField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field that holds the least width of the card in pixels" },
         "heightField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field that holds the least height of the card in pixels" },
         "edgeField": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "", "description": "The record field that sets how the edge from the parent is drawn: none draws no edge, lit draws it in the selected colour" },
-        "selected": { "type": "string", "default": "", "description": "The id of the selected card, empty for none" },
+        "selected": { "state": true, "type": "string", "default": "", "description": "The id of the selected card, empty for none" },
         "twoSided": { "type": "boolean", "default": false, "description": "Whether the root's branches are split between its left and right sides instead of all going right" },
         "columns": { "type": "integer", "validators": { "range": { "min": 0 } }, "default": 0, "description": "How many levels below the root stand in shared columns as wide as their widest card; deeper cards sit beside their parent; 0 puts every level in a column" },
         "leafBlock": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 0, "description": "The width in pixels of a block in which the wrapping leaves of one card stand in rows instead of one column; 0 makes no blocks" },

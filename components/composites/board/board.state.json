@@ -111,6 +111,7 @@
             "default": "Limit exceeded"
         },
         "_moveAnnouncements": {
+            "wording": true,
             "type": "map",
             "items": "string",
             "kind": "content",

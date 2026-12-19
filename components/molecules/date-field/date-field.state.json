@@ -37,6 +37,7 @@
             "description": "What the field asks for and writes: day an ISO date (YYYY-MM-DD), month a month (YYYY-MM), year a year"
         },
         "value": {
+            "state": true,
             "type": "string",
             "default": "",
             "description": "The chosen date in the form of the precision, empty for none"
@@ -120,6 +121,7 @@
             "default": ""
         },
         "_errors": {
+            "wording": true,
             "type": "map",
             "items": "string",
             "kind": "content",

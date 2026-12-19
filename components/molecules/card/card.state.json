@@ -22,10 +22,10 @@
         "padding": { "type": "string", "values": ["md", "none", "sm", "lg"], "default": "md", "reflect": true, "description": "The space inside the card around its content: none, sm, md or lg, read from the card padding token" },
         "overflow": { "type": "string", "values": ["visible", "scroll"], "default": "visible", "reflect": true, "description": "What happens when the content is taller than the card's place: visible lets the card grow, scroll keeps the header and footer and scrolls the body" },
         "orientation": { "type": "string", "values": ["vertical", "horizontal"], "default": "vertical", "reflect": true, "description": "Where the media sits: vertical puts it above the header, body and footer; horizontal beside them, at the start" },
-        "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "sm", "reflect": true, "description": "The layout width below which a horizontal card draws as a vertical one, its media above; none never does" },
+        "stackBelow": { "appliesWhen": { "property": "orientation", "equals": "horizontal" }, "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "sm", "reflect": true, "description": "The layout width below which a horizontal card draws as a vertical one, its media above; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while a horizontal card's layout is narrower than stackBelow" },
-        "_title": { "type": "string", "kind": "content", "default": "" },
-        "_subtitle": { "type": "string", "kind": "content", "default": "" },
+        "_title": { "part": true, "type": "string", "kind": "content", "default": "" },
+        "_subtitle": { "part": true, "type": "string", "kind": "content", "default": "" },
         "media": { "type": "node", "description": "A node shown at the top of the card, such as an image" },
         "actions": { "type": "node", "description": "A node of buttons shown beside the title" },
         "footer": { "type": "node", "description": "A node shown at the bottom of the card, under the body" }

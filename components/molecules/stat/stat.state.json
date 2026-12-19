@@ -9,6 +9,7 @@
         "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number", "description": "How value and delta are shown: number as the locale writes it, percent from a 0 to 1 value, currency, or duration from seconds" },
         "currency": {
+            "appliesWhen": { "property": "format", "equals": "currency" },
             "type": "string",
             "validators": { "pattern": "^[A-Z]{3}$" },
             "requiredWhen": { "property": "format", "equals": "currency" },

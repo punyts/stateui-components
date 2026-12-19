@@ -16,7 +16,7 @@
     },
     "shared": { "size": { "default": "md" }, "density": {}, "tone": {} },
     "properties": {
-        "value": { "type": ["number", "array", "string"], "default": "", "description": "The number chosen, or a [low, high] pair when range; until the user moves a thumb it sits at the start" },
+        "value": { "state": true, "type": ["number", "array", "string"], "default": "", "description": "The number chosen, or a [low, high] pair when range; until the user moves a thumb it sits at the start" },
         "min": { "type": "number", "default": 0, "description": "The number at the start of the track" },
         "max": { "type": "number", "default": 100, "description": "The number at the end of the track" },
         "step": { "type": "number", "default": 1, "validators": { "range": { "min": 0 } }, "description": "The steps the thumbs move by; every value written lands on one" },
@@ -50,9 +50,10 @@
         "valueText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the value shown beside the track, written with format" },
         "_label": { "type": "string", "kind": "content", "default": "Label" },
         "_help": { "type": "string", "kind": "content", "default": "" },
-        "_low": { "type": "string", "kind": "content", "default": "Minimum" },
-        "_high": { "type": "string", "kind": "content", "default": "Maximum" },
+        "_low": { "appliesWhen": { "property": "range", "equals": true }, "wording": true, "type": "string", "kind": "content", "default": "Minimum" },
+        "_high": { "appliesWhen": { "property": "range", "equals": true }, "wording": true, "type": "string", "kind": "content", "default": "Maximum" },
         "_errors": {
+            "wording": true,
             "type": "map",
             "items": "string",
             "kind": "content",

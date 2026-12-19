@@ -23,7 +23,7 @@
         "lines": { "type": "object", "default": {}, "runtime": true, "description": "Set by the component: the code split into lines, keyed l0, l1 and so on, for the line numbers" },
         "copied": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component: true for two seconds after a copy, while the button says it was copied" },
         "_label": { "type": "string", "kind": "content", "default": "Code" },
-        "_copy": { "type": "string", "kind": "content", "default": "Copy" },
-        "_copied": { "type": "string", "kind": "content", "default": "Copied" }
+        "_copy": { "wording": true, "type": "string", "kind": "content", "default": "Copy" },
+        "_copied": { "wording": true, "type": "string", "kind": "content", "default": "Copied" }
     }
 }

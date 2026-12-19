@@ -16,7 +16,7 @@
     },
     "shared": { "size": { "default": "md" }, "density": {}, "tone": {} },
     "properties": {
-        "checked": { "type": "boolean", "default": false, "description": "Whether the switch is on" },
+        "checked": { "state": true, "type": "boolean", "default": false, "description": "Whether the switch is on" },
         "labelSide": { "type": "string", "values": ["end", "start"], "default": "end", "reflect": true, "description": "Which side of the switch the label sits on: end after it, start before it with the switch at the far end of the line, as in a settings list" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },
@@ -29,6 +29,7 @@
         "_label": { "type": "string", "kind": "content", "default": "Active" },
         "_help": { "type": "string", "kind": "content", "default": "" },
         "_errors": {
+            "wording": true,
             "type": "map",
             "items": "string",
             "kind": "content",

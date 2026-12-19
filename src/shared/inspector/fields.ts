@@ -1,11 +1,11 @@
-import { INSPECTOR_GROUPS, inspectorFieldKey, inspectorGroup } from '@punyts/stateui-app/document';
+import { INSPECTOR_GROUPS, LINKED, filled, inspectorFieldKey, inspectorGroup, propertyApplies, waitsFor } from '@punyts/stateui-app/document';
 import type { InspectorGroup } from '@punyts/stateui-app/document';
 
 export { INSPECTOR_GROUPS };
 export type { InspectorGroup };
 
 /** The groups open while `open` names none */
-export const GROUPS_OPEN: readonly InspectorGroup[] = ['text', 'settings'];
+export const GROUPS_OPEN: readonly InspectorGroup[] = ['state', 'text'];
 
 /** The key of the choice that sets nothing, in `choices` and a select's options */
 export const UNSET = '_unset';
@@ -24,8 +24,22 @@ export interface InspectorInput {
     readonly replace: unknown;
     readonly linkable: boolean;
     readonly open: unknown;
-    /** The words: a group's title by group, the link button's title (`{label}`), the plural forms' note */
-    readonly words: { readonly groups: Readonly<Record<InspectorGroup, string>>; readonly link: string; readonly pluralForms: string };
+    /** The node's state as the running app holds it, by property name: a state property named here shows this value */
+    readonly live?: unknown;
+    /** The optional parts added while they are still empty, so their fields are drawn */
+    readonly added?: readonly string[];
+    /**
+     * The words: a group's title by group, the link button's title (`{label}`), the plural forms' note, the note under a
+     * property set while it does not apply (`{names}`), the Add menu's label and Start like this
+     */
+    readonly words: {
+        readonly groups: Readonly<Record<InspectorGroup, string>>;
+        readonly link: string;
+        readonly pluralForms: string;
+        readonly appliesWhen?: string;
+        readonly add?: string;
+        readonly startLike?: string;
+    };
 }
 
 /** How a property's field is read back: the field's state property that holds the value, and how it becomes a value */
@@ -42,12 +56,18 @@ export interface FieldWatch {
     readonly typed: boolean;
     /** The link button's path below the inspector's nodes, when it has one */
     readonly link?: string;
+    /** True for a state property shown as the running app holds it: a change goes to the app, not the node */
+    readonly live?: boolean;
+    /** The Start like this button's path below the inspector's nodes, when the running app holds another value */
+    readonly start?: string;
 }
 
 export interface InspectorView {
     /** By group, in order: a disclosure node holding the group's fields; groups with none are left out */
     readonly nodes: Record<string, Entry>;
     readonly fields: readonly FieldWatch[];
+    /** The Add menu's path below the inspector's nodes, while an optional part is empty */
+    readonly add?: string;
 }
 
 /** A property's name in words: Font size for fontSize, Text for _text */
@@ -71,6 +91,7 @@ export function textOrNumber(shape: Entry): boolean {
  */
 export function shownAs(shape: Entry): 'field' | 'line' | null {
     if (shape['runtime'] === true) return null;
+    if (shape['written'] === true) return 'line';
     const type = types(shape);
     if (!Array.isArray(shape['type'])) {
         const one = type[0];
@@ -110,7 +131,11 @@ const fill = (text: string, label: string): string => text.split('{label}').join
  * settings, options, look, motion) and each drawn by its shape with the value `values` holds, or its default. A property
  * `choices` names is a choice of those options; one `notes` names shows that text in place of a field; one `replace`
  * names shows that node in place of its field, with no link button; with `linkable`
- * every property gets a link button. A group is open as `open` says, or by default the texts and settings
+ * every property gets a link button. A group is open as `open` says, or by default the state and the texts.
+ * A property whose `appliesWhen` does not hold for the node is left out, unless the node sets it: then it is drawn
+ * with a note naming what it waits for. An empty optional part (`part`) is not drawn but offered in the Text group's
+ * Add menu, until `added` names it. A state property shows its value in `live` when that names it, with Start
+ * like this while that differs from the node's own
  */
 export function inspectorView(input: InspectorInput): InspectorView {
     const shapes = isEntry(input.shapes) ? input.shapes : {};
@@ -121,19 +146,37 @@ export function inspectorView(input: InspectorInput): InspectorView {
     const notes = isEntry(input.notes) ? input.notes : {};
     const replace = isEntry(input.replace) ? input.replace : {};
     const open = Array.isArray(input.open) ? input.open.filter((each): each is string => typeof each === 'string') : [...GROUPS_OPEN];
+    const live = isEntry(input.live) ? input.live : {};
+    const added = new Set(Array.isArray(input.added) ? input.added : []);
     const children: Partial<Record<InspectorGroup, Entry>> = {};
     const fields: FieldWatch[] = [];
+    /** What a condition reads of a property: the node's value, a linked one's LINKED, or the default */
+    const valueOf = (name: string): unknown => {
+        if (Object.hasOwn(values, name)) return values[name];
+        if (isEntry(replace[name]) || typeof notes[name] === 'string') return LINKED;
+        const shape = shapes[name];
+        return isEntry(shape) ? shape['default'] : undefined;
+    };
+    const parts: string[] = [];
     for (const [name, raw] of Object.entries(shapes)) {
         if (!isEntry(raw) || hide.has(name)) continue;
         const shape = raw;
         const note = notes[name];
         const given = isEntry(replace[name]) ? replace[name] : undefined;
+        const own = Object.hasOwn(values, name);
+        const applies = propertyApplies(name, shapes, valueOf);
+        if (!applies && !own) continue;
+        if (shape['part'] === true && given === undefined && typeof note !== 'string' && !filled(values[name]) && !added.has(name)) {
+            parts.push(name);
+            continue;
+        }
         const shown = given !== undefined ? 'replaced' : typeof note === 'string' ? 'note' : shownAs(shape);
         if (shown === null) continue;
         const group = inspectorGroup(name, shape, groups);
         const key = inspectorFieldKey(name);
         const label = labelFor(name);
-        const value = Object.hasOwn(values, name) ? values[name] : shape['default'];
+        const isLive = shape['state'] === true && Object.hasOwn(live, name);
+        const value = isLive ? live[name] : own ? values[name] : shape['default'];
         const at = `${group}.children.${key}`;
         let field: Entry;
         let watch: Omit<FieldWatch, 'name' | 'group' | 'link'> = { field: '', holds: 'value', as: 'same', typed: false };
@@ -163,16 +206,43 @@ export function inspectorView(input: InspectorInput): InspectorView {
             field = { component: 'textField', size: 'sm', _label: label, value: typeof value === 'string' || (either && typeof value === 'number') ? String(value) : '' };
             watch = { field: at, holds: 'value', as: either ? 'textOrNumber' : 'same', typed: true };
         }
-        const linked = shown !== 'replaced' && (input.linkable || shown === 'note' || shown === 'line');
+        const linked = shown !== 'replaced' && (input.linkable || shown === 'note' || shown === 'line') && !isLive;
         const group_ = (children[group] ??= {});
+        // The field's own node sits below these wrappers: the link button's row, then the lines under it
+        let inner = '';
+        let link: string | undefined;
         if (linked) {
             const button = { component: 'button', variant: 'soft', icon: 'link', iconPosition: 'only', size: 'sm', _title: fill(input.words.link, label) };
-            group_[key] = { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'sm', align: 'end' }, children: { field: { ...field, placement: { grow: 1 } }, link: button } };
-            fields.push({ name, group, ...watch, field: watch.field === '' ? '' : `${at}.children.field`, link: `${at}.children.link` });
-        } else {
-            group_[key] = field;
-            fields.push({ name, group, ...watch });
+            field = { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'sm', align: 'end' }, children: { field: { ...field, placement: { grow: 1 } }, link: button } };
+            inner = '.children.field';
+            link = '.children.link';
         }
+        const nodeValue = own ? values[name] : shape['default'];
+        const differs = isLive && JSON.stringify(live[name]) !== JSON.stringify(nodeValue);
+        const lines: Entry = {};
+        if (!applies) lines['waits'] = { component: 'text', muted: true, _text: fill((input.words.appliesWhen ?? '').split('{names}').join(waitsFor(name, shapes, valueOf).map(labelFor).join(', ')), label) };
+        if (differs) lines['start'] = { component: 'button', variant: 'link', size: 'sm', _title: input.words.startLike ?? '' };
+        if (Object.keys(lines).length > 0) {
+            field = { component: 'panel', padding: 'none', layout: { type: 'column', gap: 'xs' }, children: { field, ...lines } };
+            inner = '.children.field' + inner;
+            if (link !== undefined) link = '.children.field' + link;
+        }
+        group_[key] = field;
+        fields.push({
+            name,
+            group,
+            ...watch,
+            field: watch.field === '' ? '' : at + inner,
+            ...(link !== undefined && { link: at + link }),
+            ...(isLive && { live: true }),
+            ...(differs && { start: `${at}.children.start` })
+        });
+    }
+    let add: string | undefined;
+    if (parts.length > 0) {
+        const options = { [UNSET]: { _label: input.words.add ?? '' }, ...Object.fromEntries(parts.map((name) => [name, { _label: labelFor(name) }])) };
+        (children['text'] ??= {})['addPart'] = { component: 'selectField', size: 'sm', _label: input.words.add ?? '', options, value: UNSET };
+        add = 'text.children.addPart';
     }
     const nodes: Record<string, Entry> = {};
     for (const group of INSPECTOR_GROUPS) {
@@ -180,5 +250,5 @@ export function inspectorView(input: InspectorInput): InspectorView {
         if (held === undefined) continue;
         nodes[group] = { component: 'disclosure', open: open.includes(group), _title: input.words.groups[group], layout: { type: 'column', gap: 'sm' }, children: held };
     }
-    return { nodes, fields };
+    return { nodes, fields, ...(add !== undefined && { add }) };
 }

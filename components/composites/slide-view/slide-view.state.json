@@ -19,6 +19,6 @@
         "preview": { "type": "boolean", "default": false, "reflect": true, "description": "Draws the slide as a picture that takes no presses or focus, as for the previous and next slides of a presenter view" },
         "bordered": { "type": "boolean", "default": false, "reflect": true, "description": "Draws a thin line around the slide, so a flat one stands apart from the page" },
         "_label": { "type": "string", "kind": "content", "default": "" },
-        "_empty": { "type": "string", "kind": "content", "default": "" }
+        "_empty": { "wording": true, "type": "string", "kind": "content", "default": "" }
     }
 }

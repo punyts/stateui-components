@@ -4,6 +4,11 @@
     "_groupOptions": "Opciones",
     "_groupLook": "Aspecto",
     "_groupMotion": "Movimiento",
-    "_link": "Vincular {label}",
-    "_pluralForms": "Un texto con formas de plural: edítalo en la vista Idiomas"
+    "_link": "Mostrar datos aquí",
+    "_pluralForms": "Un texto con formas de plural: edítalo en la vista Idiomas",
+    "_groupState": "Estado",
+    "_groupWording": "Textos propios",
+    "_appliesWhen": "Sin uso con el valor actual de {names}",
+    "_add": "Añadir",
+    "_startLike": "Empezar así"
 }

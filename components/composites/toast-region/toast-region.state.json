@@ -30,7 +30,7 @@
             "description": "The toasts the show command can raise, by key, each with a tone, a title, a text and an optional action node"
         },
         "_label": { "type": "string", "kind": "content", "default": "Notifications" },
-        "_closeLabel": { "type": "string", "kind": "content", "default": "Close" },
+        "_closeLabel": { "wording": true, "type": "string", "kind": "content", "default": "Close" },
         "_unsavedText": { "type": "string", "kind": "content", "default": "Not saved: the server is catching up with earlier changes. Try again in a moment." },
         "_rejectedText": { "type": "string", "kind": "content", "default": "This change was not accepted." },
         "_requestedText": { "type": "string", "kind": "content", "default": "Sent for approval." },

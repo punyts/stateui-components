@@ -1,17 +1,20 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { resolveNode, runtimePath, storeLibrary } from '@punyts/stateui-app/core';
 import type { Node } from '@punyts/stateui-app/core';
-import { GROUPS_OPEN, INSPECTOR_GROUPS, inspectorView, valueFrom } from '../shared/inspector/fields.js';
+import { GROUPS_OPEN, INSPECTOR_GROUPS, UNSET, inspectorView, valueFrom } from '../shared/inspector/fields.js';
 import type { FieldWatch, InspectorGroup } from '../shared/inspector/fields.js';
 
 /** How long typing pauses before a typed value is raised */
 const TYPED_MS = 600;
 
-const GROUP_WORDS: Readonly<Record<InspectorGroup, string>> = { text: '_groupText', settings: '_groupSettings', options: '_groupOptions', look: '_groupLook', motion: '_groupMotion' };
+const GROUP_WORDS: Readonly<Record<InspectorGroup, string>> = { state: '_groupState', text: '_groupText', settings: '_groupSettings', options: '_groupOptions', look: '_groupLook', motion: '_groupMotion', wording: '_groupWording' };
 
 /**
- * Shows the properties of a node of an app as fields in groups that open and close: its texts, settings, options, look
- * and motion. Each property of `shapes` (a component's property shapes) is drawn by its shape (a switch, a choice, a
+ * Shows the properties of a node of an app as fields in groups that open and close: its state, texts, settings,
+ * options, look, motion and wording. A property that does not apply to the node as it is set is left out; an empty
+ * optional part is offered in the Add menu, and choosing one draws its field. A state property `live` names shows the
+ * running app's value: changing it raises `state` with `{ name, value }` and writes nothing, and Start like this,
+ * shown while it differs from the node's own, raises `change` with that value. Each property of `shapes` (a component's property shapes) is drawn by its shape (a switch, a choice, a
  * number, a text) with its value in `values` or its default. A change of a field writes `values.<name>` and raises
  * `change` with `{ name, value }`, a typed one once typing pauses; a press of a link button raises `link` with
  * `{ name }`; a node `replace` gives a property is shown in place of its field; a group opened or closed writes `open` and
@@ -34,6 +37,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** True while the inspector writes its own fields, whose changes are then not the person's */
     let writing = false;
     const timers = new Map<string, { timer: ReturnType<typeof setTimeout>; send: () => void }>();
+    /** The optional parts chosen in the Add menu while still empty */
+    const added = new Set<string>();
 
     const ensure = (path: string): void => {
         const segments = path.split('.');
@@ -53,12 +58,18 @@ export default function controller({ element, store, basePath }: ControllerConte
         replace: read('replace'),
         linkable: read('linkable') === true,
         open: read('open'),
+        live: read('live'),
+        added: [...added],
         words: {
             groups: Object.fromEntries(INSPECTOR_GROUPS.map((group) => [group, text(GROUP_WORDS[group])])) as Record<InspectorGroup, string>,
             link: text('_link'),
-            pluralForms: text('_pluralForms')
+            pluralForms: text('_pluralForms'),
+            appliesWhen: text('_appliesWhen'),
+            add: text('_add'),
+            startLike: text('_startLike')
         }
     });
+    const entry = (value: unknown): Record<string, unknown> => (value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
 
     /** Each group's node merged over its components' defaults, as a document's nodes are when the app is mounted */
     const resolved = (nodes: Record<string, Record<string, unknown>>): Record<string, unknown> => {
@@ -69,6 +80,10 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     const send = (field: FieldWatch, raw: unknown): void => {
         const value = valueFrom(raw, field.as);
+        if (field.live === true) {
+            if (value !== undefined && JSON.stringify(entry(read('live'))[field.name]) !== JSON.stringify(value)) raise('state', { name: field.name, value });
+            return;
+        }
         const values = read('values');
         const held = values !== null && typeof values === 'object' && !Array.isArray(values) ? (values as Record<string, unknown>) : {};
         if (JSON.stringify(held[field.name]) === JSON.stringify(value)) return;
@@ -118,7 +133,15 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     const render = (): void => {
         const given = input();
-        const next = JSON.stringify({ shapes: given.shapes, groups: given.groups, hide: given.hide, choices: given.choices, notes: given.notes, replace: given.replace, linkable: given.linkable, words: given.words, values: Object.keys((given.values as object | null) ?? {}) });
+        // What decides the fields drawn: a value set or cleared, an optional part filled or emptied, a condition met,
+        // and which state properties the running app holds otherwise than the node
+        const held = entry(given.values);
+        const live = entry(given.live);
+        const shapes = entry(given.shapes);
+        const filledNow = Object.keys(held).filter((name) => held[name] !== '' && held[name] !== undefined);
+        const conditioned = Object.entries(held).filter(([name]) => Object.values(shapes).some((shape) => JSON.stringify(entry(shape)['appliesWhen'] ?? '').includes(`"${name}"`)));
+        const differs = Object.keys(live).filter((name) => JSON.stringify(live[name]) !== JSON.stringify(Object.hasOwn(held, name) ? held[name] : entry(shapes[name])['default']));
+        const next = JSON.stringify({ shapes: given.shapes, groups: given.groups, hide: given.hide, choices: given.choices, notes: given.notes, replace: given.replace, linkable: given.linkable, words: given.words, values: Object.keys(held), filledNow, conditioned, live: Object.keys(live), differs, added: given.added });
         if (next === signature) {
             fillValues();
             return;
@@ -154,6 +177,32 @@ export default function controller({ element, store, basePath }: ControllerConte
                 const pressed = `${nodesPath}.${field.link}.pressed`;
                 watch([pressed], () => raise('link', { name: field.name }));
             }
+            if (field.start !== undefined) {
+                const pressed = `${nodesPath}.${field.start}.pressed`;
+                watch([pressed], () => {
+                    const value = entry(read('live'))[field.name];
+                    if (value === undefined) return;
+                    writing = true;
+                    try {
+                        store.set(`${basePath}.values`, { ...entry(read('values')), [field.name]: value } as never);
+                    } finally {
+                        writing = false;
+                    }
+                    raise('change', { name: field.name, value });
+                    render();
+                });
+            }
+        }
+        if (drawn.add !== undefined) {
+            const at = `${nodesPath}.${drawn.add}.value`;
+            watch([at], () => {
+                const chosen = store.get<unknown>(at);
+                if (writing || typeof chosen !== 'string' || chosen === UNSET || chosen === '') return;
+                added.add(chosen);
+                queueMicrotask(() => {
+                    if (!disposed) render();
+                });
+            });
         }
         for (const group of Object.keys(drawn.nodes)) {
             const at = `${nodesPath}.${group}.open`;
@@ -186,17 +235,27 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     ensure(nodesPath);
     keepSlots();
-    const inputs = ['shapes', 'groups', 'values', 'hide', 'choices', 'notes', 'replace', 'linkable'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]).concat(slotsPath);
+    const inputs = ['shapes', 'groups', 'values', 'hide', 'choices', 'notes', 'replace', 'linkable', 'live'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]).concat(slotsPath);
+    /**
+     * Inputs written together (a compute's outputs, one write each) are drawn once, after the last of them: drawing on
+     * each would draw every field again for each input
+     */
+    let due = false;
+    let disposed = false;
     const onInput = (): void => {
         keepSlots();
-        if (!writing) render();
+        if (writing || due) return;
+        due = true;
+        queueMicrotask(() => {
+            due = false;
+            if (!disposed) render();
+        });
     };
     store.on(inputs, onInput);
     /**
      * The drawn nodes taken away under the inspector (a host writing its node again tears the old element down, and
      * with it the runtime state at its path) are drawn again once that write is done
      */
-    let disposed = false;
     const onNodes = (): void => {
         if (writing) return;
         queueMicrotask(() => {

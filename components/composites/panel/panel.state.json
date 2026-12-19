@@ -16,9 +16,9 @@
     },
     "properties": {
         "collapsible": { "type": "boolean", "default": false, "reflect": true, "description": "Gives the panel a header button that shows and hides its content" },
-        "collapsed": { "type": "boolean", "default": false, "reflect": true, "description": "Hides the content of a collapsible panel, keeping its header" },
+        "collapsed": { "appliesWhen": { "property": "collapsible", "equals": true }, "state": true, "type": "boolean", "default": false, "reflect": true, "description": "Hides the content of a collapsible panel, keeping its header" },
         "bordered": { "type": "boolean", "default": false, "reflect": true, "description": "Draws a border around the panel" },
-        "dashed": { "type": "boolean", "default": false, "reflect": true, "description": "Draws the border in dashes, for a draft or something not made yet" },
+        "dashed": { "appliesWhen": { "property": "bordered", "equals": true }, "type": "boolean", "default": false, "reflect": true, "description": "Draws the border in dashes, for a draft or something not made yet" },
         "overflow": { "type": "string", "values": ["visible", "scroll"], "default": "visible", "reflect": true, "description": "What happens when the content is taller than the panel's place: visible lets it grow, scroll keeps the panel to its place and scrolls the content" },
         "flow": { "type": "boolean", "default": false, "reflect": true, "description": "Runs the children as inline text that wraps between words, as one sentence; layout settings do not apply" },
         "passThrough": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the panel's own area see-through to presses and drops its surface, while its children take presses as usual" },
@@ -27,10 +27,10 @@
         "landmark": { "type": "string", "values": ["none", "navigation", "region"], "default": "none", "description": "The landmark role of the panel for assistive technology: none, navigation or region" },
         "width": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the width inside the panel's padding and scrollbar, in pixels, for a layout that follows its room" },
         "height": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the height inside the panel's padding, in pixels; its place's height when overflow is scroll" },
-        "_label": { "type": "string", "kind": "content", "default": "" },
-        "_title": { "type": "string", "kind": "content", "default": "" },
-        "_description": { "type": "string", "kind": "content", "default": "" },
-        "_toggleLabel": { "type": "string", "kind": "content", "default": "Toggle section" },
+        "_label": { "appliesWhen": { "property": "landmark", "notEquals": "none" }, "type": "string", "kind": "content", "default": "" },
+        "_title": { "part": true, "type": "string", "kind": "content", "default": "" },
+        "_description": { "part": true, "type": "string", "kind": "content", "default": "" },
+        "_toggleLabel": { "appliesWhen": { "property": "collapsible", "equals": true }, "wording": true, "type": "string", "kind": "content", "default": "Toggle section" },
         "actions": { "type": "node", "description": "A node shown at the end of the header, usually buttons" }
     }
 }

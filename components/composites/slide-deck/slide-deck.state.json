@@ -21,7 +21,7 @@
         "_notes": { "type": "string", "kind": "content", "default": "" }
     },
     "properties": {
-        "active": { "type": "string", "default": "", "description": "The key of the slide shown; empty or unknown shows the first. It syncs, so two windows of one app follow each other" },
+        "active": { "state": true, "type": "string", "default": "", "description": "The key of the slide shown; empty or unknown shows the first. It syncs, so two windows of one app follow each other" },
         "step": { "type": "number", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "How many builds of the shown slide are shown; it syncs like active" },
         "aspect": { "type": "string", "values": ["16:9", "4:3", "16:10"], "default": "16:9", "reflect": true, "description": "The proportions of every slide" },
         "transition": { "type": "string", "values": ["fade", "slide", "none"], "default": "fade", "reflect": true, "description": "How a slide comes in: fade, slide in from the side it comes from, or none; reduced motion always shows none" },
@@ -55,7 +55,7 @@
         "playIcon": { "type": "icon", "default": "player-play", "runtime": true, "exposed": true, "description": "Set by the component: the icon of a play button, player-pause while the shown slide's narration plays" },
         "fullIcon": { "type": "icon", "default": "maximize", "runtime": true, "exposed": true, "description": "Set by the component: the icon of a full screen button, minimize while the deck fills the screen" },
         "_label": { "type": "string", "kind": "content", "default": "Presentation" },
-        "_counter": { "type": "string", "kind": "content", "default": "{index} / {count}" },
+        "_counter": { "wording": true, "type": "string", "kind": "content", "default": "{index} / {count}" },
         "_slideLabel": { "type": "string", "kind": "content", "default": "Slide {index} of {count}" }
     }
 }

@@ -15,7 +15,7 @@
         "active": { "fill": "{color.accent.base}", "on": "{color.accent.on}" }
     },
     "properties": {
-        "open": { "type": "boolean", "default": false, "description": "Whether the palette is open" },
+        "open": { "state": true, "type": "boolean", "default": false, "description": "Whether the palette is open" },
         "commands": {
             "type": "map",
             "default": {},
@@ -35,7 +35,7 @@
         "_title": { "type": "string", "kind": "content", "default": "Command palette" },
         "_search": { "type": "string", "kind": "content", "default": "Search commands" },
         "_placeholder": { "type": "string", "kind": "content", "default": "Type a command" },
-        "_empty": { "type": "string", "kind": "content", "default": "No matching commands" },
+        "_empty": { "wording": true, "type": "string", "kind": "content", "default": "No matching commands" },
         "_found": { "type": "string", "kind": "content", "default": "{count} commands" }
     }
 }

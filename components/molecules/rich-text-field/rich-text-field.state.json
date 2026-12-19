@@ -26,7 +26,7 @@
         "density": {}
     },
     "properties": {
-        "value": { "type": "object", "default": {}, "description": "The text as block JSON, usually linked to a state path; edits write only the blocks they change" },
+        "value": { "state": true, "type": "object", "default": {}, "description": "The text as block JSON, usually linked to a state path; edits write only the blocks they change" },
         "toolbar": { "type": "string", "values": ["full", "compact", "none"], "default": "full", "reflect": true, "description": "Which tools show above the text: full every tool, compact bold, italic, link and lists, none no toolbar" },
         "blocks": {
             "type": "array",
@@ -69,6 +69,7 @@
         "_placeholder": { "type": "string", "kind": "content", "default": "" },
         "_help": { "type": "string", "kind": "content", "default": "" },
         "_errors": {
+            "wording": true,
             "type": "map",
             "items": "string",
             "kind": "content",

@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **The property-inspector draws once for inputs written together, and its link button says "Show data here".** Input
+  changes in one turn draw once, in a microtask, with the last values; the link button's text (`_link`) is "Show data
+  here" in every locale's wording. Test: `test/composites/property-inspector.browser.test.ts`, "should draw once for
+  inputs written together, with what the last of them says".
+- **The inspector shows the node's state and only what applies.** A `state` property is drawn in a State group from
+  the property-inspector's new `live` input, and a change raises `state` instead of writing the node; "Start like this"
+  writes the live value into the node. A property whose `appliesWhen` does not hold is left out, or kept with a note
+  naming what it waits for when the node sets it. Empty optional parts are offered in an Add menu, the component's own
+  wording sits in a closed Wording group, and `written` values are lines that can only be linked. About 95 components
+  and the interaction, paint, transform and strip partials carry the markers; a panel's `aria-label` is set only with a
+  landmark. Breaking: the inspector's `open` default is State and Text. Test: `src/shared/inspector/fields.test.ts`.
 - **Theme view functions: `themeLayers`, `themeDrill`, `appThemes` and `appThemeWrite`.** `themeLayers` makes each layer's
   cards with the values they draw: the eight colour roles with their on and soft colours, the twelve plain colours and
   the eight data colours, in light (`l…`) and dark (`d…`), and each elevation's shadow rings and colour on a light
