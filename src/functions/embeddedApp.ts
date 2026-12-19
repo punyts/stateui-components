@@ -2,13 +2,44 @@ import { layoutPaths, screenLayout } from '@punyts/stateui-app/document';
 import type { ComponentShapes } from '@punyts/stateui-app/document';
 import type { LogicComputeFunction } from '@punyts/stateui-app/core';
 import type { ComponentFunctions } from './types.js';
+import { appThemes, appThemeWrite, THEME_DRILL_WORDS, THEME_LAYER_WORDS, THEME_LAYERS, themeDrill, themeFacetWrite, themeLayers } from '../shared/views/themeLayers.js';
+import { viewRead } from '../shared/views/viewRead.js';
 
 /** The GUID of `screenLayout`, kept for its life whatever its path becomes */
 const SCREEN_LAYOUT_ID = '3f0b6c52-8d1e-4a7f-9c25-6e4b1d0a7c93';
 
-const OBJECT = { type: 'object' } as const;
+const VIEW_READ_ID = 'b6d4f1a2-3c8e-4b7d-9a05-2e6f8c1d7b34';
+const THEME_LAYERS_ID = '9d3e7b1c-5a2f-4c86-b0e4-1f7a6c3d8e52';
+const THEME_DRILL_ID = '2c8f4a6e-1b7d-4e39-a5c2-8d0f3b6e9a14';
+const THEME_FACET_WRITE_ID = 'f6a1d3c8-4e2b-4a97-8c5d-0b7e2f9a4c61';
+const APP_THEMES_ID = '7b2e9d4a-6c1f-4f83-9a5e-3d8c0b1f7e26';
+const APP_THEME_WRITE_ID = 'c4f8a2e6-9d3b-4c71-8e5a-2f6b0d9c3a18';
 
-/** `embeddedApp`'s function: `screenLayout`, a screen of the document it shares read as a layout tree */
+const OBJECT = { type: 'object' } as const;
+const ANY = {} as const;
+const TEXT = { type: 'string' } as const;
+/** An input schema whose properties are all optional: a view's words come as inputs of their own */
+const anyInputs = (properties: Record<string, object>) => ({ type: 'object' as const, properties });
+/** A compute entry of an editor view's function */
+const viewEntry = (id: string, name: string, summary: string, properties: Record<string, object>, outputs: Record<string, object>) => ({
+    id,
+    path: `$.components.embeddedApp.functions.${name}`,
+    kind: 'compute' as const,
+    runs: ['browser' as const],
+    summary,
+    inputs: anyInputs(properties),
+    outputs: { type: 'object' as const, properties: outputs }
+});
+/** Each word an input of text */
+const texts = (names: readonly string[]): Record<string, object> => Object.fromEntries(names.map((name) => [name, TEXT]));
+const words = (inputs: Readonly<Record<string, unknown>>): Record<string, string> =>
+    Object.fromEntries(Object.entries(inputs).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+
+/**
+ * `embeddedApp`'s functions: `screenLayout`, a screen of the document it shares read as a layout tree, and the reads
+ * and writes of the editor's views as pages of their own (docs/design/editor-all-stateui.md, stage 5): `viewRead`,
+ * `themeLayers`, `themeDrill`, `themeFacetWrite`, `appThemes` and `appThemeWrite`
+ */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
         {
@@ -33,9 +64,51 @@ export const FUNCTIONS: ComponentFunctions = {
                     paths: { type: 'array', items: { type: 'string' } }
                 }
             }
-        }
+        },
+        viewEntry(VIEW_READ_ID, 'viewRead', 'Makes a view read request from the inputs that have a value, or null while app has none; a stamp input reads again', { app: TEXT, stale: { type: 'number' }, theme: TEXT }, { request: { type: ['object', 'null'] } }),
+        viewEntry(
+            THEME_LAYERS_ID,
+            'themeLayers',
+            "Makes the editor's Theme view's layers from the theme read: for each layer (themes and each kind of facet) its cards, each the values it draws and a note of what it names or what names it, and each layer's title with its count",
+            { read: ANY, ...texts(THEME_LAYER_WORDS) },
+            { ...Object.fromEntries(THEME_LAYERS.map(([layer]) => [layer, OBJECT])), titles: OBJECT }
+        ),
+        viewEntry(
+            THEME_DRILL_ID,
+            'themeDrill',
+            "Opens one theme of the editor's Theme view from the theme read: its title and note, the card of each of its parts drawn from its own values, and for the part open the facets of that kind to choose from and the one it holds",
+            { read: ANY, chosen: TEXT, part: TEXT, ...texts(THEME_DRILL_WORDS) },
+            { title: TEXT, note: TEXT, parts: OBJECT, partTitle: TEXT, options: OBJECT, choice: TEXT, noPart: { type: 'boolean' } }
+        ),
+        viewEntry(
+            THEME_FACET_WRITE_ID,
+            'themeFacetWrite',
+            "Makes the write of a facet chosen in the Theme view's edit panel, at the theme's revision, when it is another than the theme holds; null otherwise",
+            { app: TEXT, read: ANY, chosen: TEXT, part: TEXT, choice: TEXT },
+            { request: { type: ['object', 'null'] } }
+        ),
+        viewEntry(
+            APP_THEMES_ID,
+            'appThemes',
+            "Makes the editor rail's Themes panel from the theme read: every theme of the workspace, the app's own first with its default, and the choices of the theme the screens show",
+            { read: ANY, shown: TEXT, isDefault: TEXT, include: TEXT, takeOut: TEXT },
+            { rows: { type: 'array' }, shownOptions: OBJECT, shownName: TEXT, shownKey: TEXT }
+        ),
+        viewEntry(
+            APP_THEME_WRITE_ID,
+            'appThemeWrite',
+            "Makes the write of the editor rail's Themes panel: a theme made the default, or taken in or out of the app, when it still applies; null otherwise",
+            { app: TEXT, read: ANY, makeDefault: TEXT, toggle: TEXT },
+            { request: { type: ['object', 'null'] } }
+        )
     ],
     code: {
+        [VIEW_READ_ID]: ((inputs) => ({ request: viewRead(inputs) as never })) satisfies LogicComputeFunction,
+        [THEME_LAYERS_ID]: ((inputs) => themeLayers(inputs['read'], words(inputs))) satisfies LogicComputeFunction,
+        [THEME_DRILL_ID]: ((inputs) => themeDrill(inputs['read'], inputs['chosen'], inputs['part'], words(inputs))) satisfies LogicComputeFunction,
+        [APP_THEMES_ID]: ((inputs) => appThemes(inputs['read'], inputs['shown'], words(inputs))) satisfies LogicComputeFunction,
+        [APP_THEME_WRITE_ID]: ((inputs) => ({ request: appThemeWrite(inputs['app'], inputs['read'], inputs['makeDefault'], inputs['toggle']) })) satisfies LogicComputeFunction,
+        [THEME_FACET_WRITE_ID]: ((inputs) => ({ request: themeFacetWrite(inputs['app'], inputs['read'], inputs['chosen'], inputs['part'], inputs['choice']) })) satisfies LogicComputeFunction,
         [SCREEN_LAYOUT_ID]: ((inputs) => {
             const shapes = (typeof inputs['shapes'] === 'object' && inputs['shapes'] !== null ? inputs['shapes'] : {}) as ComponentShapes;
             const layout = typeof inputs['screen'] === 'string' ? screenLayout(inputs['document'], inputs['screen'], shapes) : undefined;
