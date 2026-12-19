@@ -18,7 +18,7 @@
         "content": { "type": "node", "description": "The node that is panned and zoomed" },
         "x": { "type": "number", "default": 0, "description": "Where the content's origin stands across the viewport, in pixels; dragging changes it and writing it moves the view" },
         "y": { "type": "number", "default": 0, "description": "Where the content's origin stands down the viewport, in pixels; dragging changes it and writing it moves the view" },
-        "zoom": { "state": true, "type": "number", "default": 1, "validators": { "range": { "min": 0.01, "max": 100 } }, "description": "The scale the content is drawn at, kept between minZoom and maxZoom" },
+        "zoom": { "writtenOn": ["change"], "type": "number", "default": 1, "validators": { "range": { "min": 0.01, "max": 100 } }, "description": "The scale the content is drawn at, kept between minZoom and maxZoom" },
         "minZoom": { "type": "number", "default": 0.1, "validators": { "range": { "min": 0.01, "max": 100 } }, "description": "The smallest zoom the viewport allows" },
         "maxZoom": { "type": "number", "default": 4, "validators": { "range": { "min": 0.01, "max": 100 } }, "description": "The largest zoom the viewport allows" },
         "inset": { "type": "object", "default": {}, "description": "The part of the viewport something covers, as { top, right, bottom, left } in pixels; fit, center and zoom commands work in the area left free" },

@@ -25,7 +25,7 @@
         "optionValue": { "type": "string", "default": "value", "description": "The field of a data record that holds its value" },
         "optionLabel": { "type": "string", "default": "label", "description": "The field of a data record that holds its label" },
         "multiple": { "type": "boolean", "default": false, "description": "Lets the user choose several options, making value a list" },
-        "value": { "state": true, "type": "any", "default": "", "description": "The value of the chosen option, or a list of values when multiple" },
+        "value": { "writtenOn": ["change"], "type": "any", "default": "", "description": "The value of the chosen option, or a list of values when multiple" },
         "icon": { "type": "icon", "default": "", "description": "The icon shown at the start of the box; none when empty" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },

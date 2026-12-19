@@ -27,13 +27,13 @@
         "striped": { "type": "boolean", "default": false, "reflect": true, "description": "Whether every other row has a shaded background" },
         "resizable": { "type": "boolean", "default": false, "reflect": true, "description": "Whether each column header has a handle to drag or key its width, which writes the column's width" },
         "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true, "description": "Whether rows can be picked: none, single for one record at a time, multi for several; the keys go to selected" },
-        "sortBy": { "state": true, "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "", "description": "The field the rows are sorted by; empty keeps the records in their own order" },
-        "sortDir": { "state": true, "type": "string", "values": ["asc", "desc"], "default": "asc", "description": "The sort direction of sortBy: asc from smallest to largest, desc the reverse" },
-        "filter": { "state": true, "type": "string", "default": "", "description": "The quick filter text: a record shows when any column with a field holds it, ignoring case and accents" },
+        "sortBy": { "writtenOn": ["sort"], "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "", "description": "The field the rows are sorted by; empty keeps the records in their own order" },
+        "sortDir": { "writtenOn": ["sort"], "type": "string", "values": ["asc", "desc"], "default": "asc", "description": "The sort direction of sortBy: asc from smallest to largest, desc the reverse" },
+        "filter": { "writtenOn": ["filter"], "type": "string", "default": "", "description": "The quick filter text: a record shows when any column with a field holds it, ignoring case and accents" },
         "filters": { "type": "map", "items": "string", "default": {}, "description": "The filter value of each column by column key, written by the filter row of columns that set filter" },
         "where": { "type": "map", "items": "scalar", "default": {}, "description": "Fixed field values by field name: only records whose fields equal them are shown, with no control for the user" },
         "groupBy": { "type": "string", "validators": { "pattern": "^$|^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" }, "default": "", "description": "The field the records are grouped by, each group under a row with its value, count and column totals; empty for no groups" },
-        "collapsedGroups": { "appliesWhen": { "property": "groupBy", "set": true }, "written": true, "type": "array", "default": [], "description": "The values of the groups whose records are folded away; a press on a group row writes it" },
+        "collapsedGroups": { "writtenOn": ["groupToggle"], "appliesWhen": { "property": "groupBy", "set": true }, "type": "array", "default": [], "description": "The values of the groups whose records are folded away; a press on a group row writes it" },
         "columns": {
             "type": "map",
             "items": {
@@ -66,7 +66,7 @@
             "description": "The columns by key, each with its title, field, width, alignment, format, sort, pin, edit, filter and total settings"
         },
         "items": { "type": ["array", "object"], "description": "The records the rows show, an array or a map keyed by record key, usually linked to a dataset" },
-        "selected": { "appliesWhen": { "property": "selectable", "notEquals": "none" }, "state": true, "type": ["string", "number", "array"], "description": "The key of the selected record, or a list of keys when selectable is multi" },
+        "selected": { "writtenOn": ["select"], "appliesWhen": { "property": "selectable", "notEquals": "none" }, "type": ["string", "number", "array"], "description": "The key of the selected record, or a list of keys when selectable is multi" },
         "total": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "The number of records of a paged source; when set the records are read by position and the source sorts, filters and groups" },
         "window": { "type": "object", "description": "The positions of the rows in view, { first, count }, written by the table for a paged source to load; writing it does not scroll" },
         "empty": { "type": "node", "description": "The node shown in place of the rows when there are no records, instead of the empty text" },

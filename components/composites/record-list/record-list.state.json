@@ -23,7 +23,7 @@
         "groups": { "type": "object", "description": "The group rows by group key, shown where order names a group key; set by a table that groups its records" },
         "role": { "type": "string", "values": ["list", "listbox", "table", "rowgroup", "tree"], "default": "list", "reflect": true, "description": "The accessible role of the list and its rows: list, listbox for picking options, table or rowgroup for rows, tree for a tree" },
         "rowIndexOffset": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "How many rows come before the first record in a table, such as a header row, added to each row's index" },
-        "selected": { "appliesWhen": { "property": "selectable", "equals": true }, "state": true, "type": ["string", "number", "array"], "description": "The key of the selected record, or a list of keys; the rows of those records show as selected" },
+        "selected": { "appliesWhen": { "property": "selectable", "equals": true }, "type": ["string", "number", "array"], "description": "The key of the selected record, or a list of keys; the rows of those records show as selected" },
         "multiselectable": { "type": "boolean", "default": false, "description": "Whether a listbox or tree says several rows can be selected at once" },
         "selectable": { "type": "boolean", "default": false, "description": "Whether table, rowgroup and tree rows say whether they are selected" },
         "loading": { "type": "boolean", "default": false, "reflect": true, "description": "Whether placeholder rows are shown over the visible rows while records load" },

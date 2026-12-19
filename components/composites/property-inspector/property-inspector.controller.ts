@@ -1,20 +1,23 @@
 import type { ControllerContext } from '@punyts/stateui';
 import { resolveNode, runtimePath, storeLibrary } from '@punyts/stateui-app/core';
 import type { Node } from '@punyts/stateui-app/core';
+import { withStyle } from '@punyts/stateui-app/document';
 import { GROUPS_OPEN, INSPECTOR_GROUPS, UNSET, inspectorView, valueFrom } from '../shared/inspector/fields.js';
 import type { FieldWatch, InspectorGroup } from '../shared/inspector/fields.js';
 
 /** How long typing pauses before a typed value is raised */
 const TYPED_MS = 600;
 
-const GROUP_WORDS: Readonly<Record<InspectorGroup, string>> = { state: '_groupState', text: '_groupText', settings: '_groupSettings', options: '_groupOptions', look: '_groupLook', motion: '_groupMotion', wording: '_groupWording' };
+const GROUP_WORDS: Readonly<Record<InspectorGroup, string>> = { values: '_groupValues', text: '_groupText', settings: '_groupSettings', options: '_groupOptions', look: '_groupLook', motion: '_groupMotion', wording: '_groupWording', style: '_groupStyle' };
 
 /**
- * Shows the properties of a node of an app as fields in groups that open and close: its state, texts, settings,
- * options, look, motion and wording. A property that does not apply to the node as it is set is left out; an empty
- * optional part is offered in the Add menu, and choosing one draws its field. A state property `live` names shows the
- * running app's value: changing it raises `state` with `{ name, value }` and writes nothing, and Start like this,
- * shown while it differs from the node's own, raises `change` with that value. Each property of `shapes` (a component's property shapes) is drawn by its shape (a switch, a choice, a
+ * Shows a node of an app as fields in groups that open and close. `show` picks what: its properties (texts, settings,
+ * options, look, motion and wording), the values its events write, or its style. A property that does not apply to the
+ * node as it is set is left out; an empty optional part is offered in the Add menu, and choosing one draws its field. A
+ * value its events write, which `live` names, shows the running app's value: changing it raises `state` with
+ * `{ name, value }` and writes nothing, and Start like this, shown while it differs from the node's own, raises
+ * `change` with that value. The style draws a choice for each of `tokens`; a change writes `overrides` (the node's theme) and raises
+ * `style` with `{ theme }`, the node's new theme. Each property of `shapes` (a component's property shapes) is drawn by its shape (a switch, a choice, a
  * number, a text) with its value in `values` or its default. A change of a field writes `values.<name>` and raises
  * `change` with `{ name, value }`, a typed one once typing pauses; a press of a link button raises `link` with
  * `{ name }`; a node `replace` gives a property is shown in place of its field; a group opened or closed writes `open` and
@@ -58,6 +61,9 @@ export default function controller({ element, store, basePath }: ControllerConte
         replace: read('replace'),
         linkable: read('linkable') === true,
         open: read('open'),
+        show: (['properties', 'events', 'style'] as const).find((each) => each === read('show')) ?? 'properties',
+        tokens: read('tokens'),
+        theme: read('overrides'),
         live: read('live'),
         added: [...added],
         words: {
@@ -66,7 +72,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             pluralForms: text('_pluralForms'),
             appliesWhen: text('_appliesWhen'),
             add: text('_add'),
-            startLike: text('_startLike')
+            startLike: text('_startLike'),
+            writtenOn: text('_writtenOn'),
+            styleDefault: text('_styleDefault')
         }
     });
     const entry = (value: unknown): Record<string, unknown> => (value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
@@ -80,6 +88,18 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     const send = (field: FieldWatch, raw: unknown): void => {
         const value = valueFrom(raw, field.as);
+        if (field.token === true) {
+            const theme = withStyle(read('overrides'), field.name, typeof value === 'string' && value !== '' ? value : undefined);
+            if (JSON.stringify(theme) === JSON.stringify(entry(read('overrides')))) return;
+            writing = true;
+            try {
+                store.set(`${basePath}.overrides`, theme as never);
+            } finally {
+                writing = false;
+            }
+            raise('style', { theme });
+            return;
+        }
         if (field.live === true) {
             if (value !== undefined && JSON.stringify(entry(read('live'))[field.name]) !== JSON.stringify(value)) raise('state', { name: field.name, value });
             return;
@@ -141,7 +161,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         const filledNow = Object.keys(held).filter((name) => held[name] !== '' && held[name] !== undefined);
         const conditioned = Object.entries(held).filter(([name]) => Object.values(shapes).some((shape) => JSON.stringify(entry(shape)['appliesWhen'] ?? '').includes(`"${name}"`)));
         const differs = Object.keys(live).filter((name) => JSON.stringify(live[name]) !== JSON.stringify(Object.hasOwn(held, name) ? held[name] : entry(shapes[name])['default']));
-        const next = JSON.stringify({ shapes: given.shapes, groups: given.groups, hide: given.hide, choices: given.choices, notes: given.notes, replace: given.replace, linkable: given.linkable, words: given.words, values: Object.keys(held), filledNow, conditioned, live: Object.keys(live), differs, added: given.added });
+        const next = JSON.stringify({ show: given.show, tokens: given.tokens, theme: given.show === 'style' ? given.theme : null, shapes: given.shapes, groups: given.groups, hide: given.hide, choices: given.choices, notes: given.notes, replace: given.replace, linkable: given.linkable, words: given.words, values: Object.keys(held), filledNow, conditioned, live: Object.keys(live), differs, added: given.added });
         if (next === signature) {
             fillValues();
             return;
@@ -235,7 +255,7 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     ensure(nodesPath);
     keepSlots();
-    const inputs = ['shapes', 'groups', 'values', 'hide', 'choices', 'notes', 'replace', 'linkable', 'live'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]).concat(slotsPath);
+    const inputs = ['show', 'tokens', 'overrides', 'shapes', 'groups', 'values', 'hide', 'choices', 'notes', 'replace', 'linkable', 'live'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]).concat(slotsPath);
     /**
      * Inputs written together (a compute's outputs, one write each) are drawn once, after the last of them: drawing on
      * each would draw every field again for each input

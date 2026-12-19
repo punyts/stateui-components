@@ -1,7 +1,7 @@
-import { inspectorView, labelFor, valueFrom } from './fields.js';
+import { UNSET, inspectorView, labelFor, tokenLabel, valueFrom } from './fields.js';
 import type { InspectorInput } from './fields.js';
 
-const WORDS: InspectorInput['words'] = { groups: { state: 'State', text: 'Text', settings: 'Settings', options: 'Options', look: 'Look', motion: 'Motion', wording: 'Wording' }, link: 'Link {label}', pluralForms: 'Plural' };
+const WORDS: InspectorInput['words'] = { groups: { values: 'Values', text: 'Text', settings: 'Settings', options: 'Options', look: 'Look', motion: 'Motion', wording: 'Wording', style: 'Style' }, link: 'Link {label}', pluralForms: 'Plural' };
 
 const SHAPES = {
     _text: { type: 'string', kind: 'content', default: '' },
@@ -74,26 +74,47 @@ describe('inspectorView', () => {
         expect(view.fields.find((field) => field.name === 'tone')).toEqual({ name: 'tone', group: 'look', field: '', holds: 'value', as: 'same', typed: false });
     });
 
-    it('should leave out what does not apply, offer empty parts to add and draw state from the running app', () => {
+    it('should leave out what does not apply and the values events write, and offer empty parts to add', () => {
         // Arrange
         const shapes = {
-            open: { type: 'boolean', default: false, state: true },
+            open: { type: 'boolean', default: false, writtenOn: ['open', 'close'] },
             _title: { type: 'string', kind: 'content', default: '', part: true },
             collapsible: { type: 'boolean', default: false },
             _toggleLabel: { type: 'string', kind: 'content', default: 'Toggle', appliesWhen: { property: 'collapsible', equals: true }, wording: true },
             dashed: { type: 'boolean', default: false, appliesWhen: { property: 'collapsible', equals: true } }
         };
+        const words = { ...WORDS, add: 'Add', appliesWhen: 'Not used with the current {names}', startLike: 'Start like this', writtenOn: 'Written on {events}' };
 
         // Act
-        const view = inspectorView(input({ shapes, groups: {}, values: { dashed: true }, live: { open: true }, words: { ...WORDS, add: 'Add', appliesWhen: 'Not used with the current {names}', startLike: 'Start like this' } }));
+        const view = inspectorView(input({ shapes, groups: {}, values: { dashed: true }, live: { open: true }, words }));
+        const events = inspectorView(input({ shapes, groups: {}, values: { dashed: true }, live: { open: true }, words, show: 'events' }));
 
         // Assert
-        expect(view.fields.map((field) => field.name)).toEqual(['open', 'collapsible', 'dashed']);
-        expect(view.nodes['state']).toMatchObject({ open: true, children: { f_open: { children: { field: { component: 'switchField', checked: true }, start: { _title: 'Start like this' } } } } });
-        expect(view.fields.find((field) => field.name === 'open')).toMatchObject({ live: true, start: 'state.children.f_open.children.start' });
+        expect(view.fields.map((field) => field.name)).toEqual(['collapsible', 'dashed']);
+        expect(events.fields.map((field) => field.name)).toEqual(['open']);
+        expect(events.nodes['values']).toMatchObject({ open: true, children: { f_open: { children: { field: { component: 'switchField', checked: true }, on: { _text: 'Written on open, close' }, start: { _title: 'Start like this' } } } } });
+        expect(events.fields[0]).toMatchObject({ live: true, start: 'values.children.f_open.children.start' });
         expect(view.nodes['options']['children']).toMatchObject({ f_dashed: { children: { waits: { _text: 'Not used with the current Collapsible' } } } });
         expect(view.nodes['text']['children']).toMatchObject({ addPart: { component: 'selectField', options: { _title: { _label: 'Title' } } } });
         expect(view.add).toBe('text.children.addPart');
+    });
+
+    it('should draw the style as a choice per token, set to the node theme or left to the theme', () => {
+        // Arrange
+        const tokens = [{ path: 'button.radius', type: 'dimension', default: '{radius.md}' }, { path: 'button.font.size', type: 'dimension', default: '{text.label.size}' }];
+
+        // Act
+        const view = inspectorView(input({ show: 'style', tokens, theme: { button: { radius: '{radius.lg}' } }, words: { ...WORDS, styleDefault: 'Theme ({value})' } }));
+
+        // Assert
+        expect(view.fields.map((field) => field.name)).toEqual(['button.radius', 'button.font.size']);
+        expect(view.fields[0]).toMatchObject({ group: 'style', as: 'choice', token: true, field: 'style.children.f_button_radius' });
+        expect(view.nodes['style']['children']).toMatchObject({
+            f_button_radius: { component: 'selectField', _label: 'Radius', value: '{radius.lg}' },
+            f_button_font_size: { _label: 'Font size', value: UNSET }
+        });
+        expect((view.nodes['style']['children'] as Record<string, { options: unknown[] }>)['f_button_font_size']?.options[0]).toEqual({ value: UNSET, label: 'Theme ({text.label.size})' });
+        expect(tokenLabel('table.row.height')).toBe('Row height');
     });
 
     it('should draw an added part while it is empty', () => {

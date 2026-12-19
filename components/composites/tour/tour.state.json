@@ -28,7 +28,7 @@
             },
             "description": "The steps of the tour, by key and in order, each with the state path of the node it points at, the side its card sits on, a title and a text"
         },
-        "step": { "state": true, "type": "string", "default": "", "description": "The key of the step shown; the tour runs while it names a step and done is false" },
+        "step": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the step shown; the tour runs while it names a step and done is false" },
         "done": { "type": "boolean", "default": false, "description": "Whether the tour was finished or skipped; the start command sets it back to false" },
         "running": { "type": "boolean", "default": false, "runtime": true, "reflect": true, "description": "Set by the component: whether a step is shown" },
         "found": { "type": "boolean", "default": false, "runtime": true, "reflect": true, "description": "Set by the component: whether the node of the current step was found on screen; when it was not, the card shows in the middle" },

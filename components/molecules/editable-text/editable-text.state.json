@@ -12,7 +12,7 @@
         "radius": "{radius.sm}"
     },
     "properties": {
-        "value": { "state": true, "type": "string", "default": "", "description": "The text shown; a press turns it into an input, and Enter or leaving it writes the trimmed text here" },
+        "value": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The text shown; a press turns it into an input, and Enter or leaving it writes the trimmed text here" },
         "level": { "type": "string", "values": ["body", "title", "heading"], "default": "body", "reflect": true, "description": "The type style of the text: body, title or heading" },
         "required": { "type": "boolean", "default": false, "description": "Drops an edit that leaves the text empty, keeping the last value" },
         "maxLength": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "The most characters the input takes; 0 for no limit" },

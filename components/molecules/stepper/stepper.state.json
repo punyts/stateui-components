@@ -28,8 +28,8 @@
             },
             "description": "The steps in order, a keyed map whose entries hold a _label and an optional _description"
         },
-        "active": { "state": true, "type": "string", "default": "", "description": "The key of the current step; a press on a step writes it, and the first step is current while it is empty" },
-        "completed": { "state": true, "type": "array", "default": [], "description": "The keys of the steps that are done, shown with a check; the complete command adds one" },
+        "active": { "writtenOn": ["select"], "type": "string", "default": "", "description": "The key of the current step; a press on a step writes it, and the first step is current while it is empty" },
+        "completed": { "writtenOn": ["select"], "type": "array", "default": [], "description": "The keys of the steps that are done, shown with a check; the complete command adds one" },
         "linear": { "type": "boolean", "default": true, "description": "Blocks the steps after the first one that is not completed, so they are taken in order" },
         "markers": { "type": "string", "values": ["numbers", "dots"], "default": "numbers", "reflect": true, "description": "What marks each step: numbers shows its number in a circle (a check once done), dots a small dot, larger for the current step" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "How the steps are laid out: horizontal in a row, vertical one under another" },

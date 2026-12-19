@@ -16,7 +16,7 @@
     },
     "shared": { "size": { "default": "md" }, "density": {}, "tone": {} },
     "properties": {
-        "value": { "state": true, "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "The rating, a whole number from 0 for not rated up to max" },
+        "value": { "writtenOn": ["change"], "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "The rating, a whole number from 0 for not rated up to max" },
         "max": { "type": "integer", "default": 5, "validators": { "range": { "min": 1, "max": 10 } }, "description": "How many stars there are, from 1 to 10" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out, ignores input and takes the stars out of the tab order" },
         "readonly": { "type": "boolean", "default": false, "reflect": true, "description": "Shows the value without letting it be changed" },

@@ -16,7 +16,7 @@
     },
     "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
     "properties": {
-        "value": { "state": true, "type": ["number", "string"], "default": "", "description": "The number entered, or an empty string for none" },
+        "value": { "writtenOn": ["change"], "type": ["number", "string"], "default": "", "description": "The number entered, or an empty string for none" },
         "min": { "type": "number", "description": "The lowest number allowed: the buttons and arrow keys stop there and a lower value fails the min rule" },
         "max": { "type": "number", "description": "The highest number allowed: the buttons and arrow keys stop there and a higher value fails the max rule" },
         "step": { "type": "number", "default": 0, "validators": { "range": { "min": 0 } }, "description": "How much the buttons and arrow keys add or take away (1 when 0), and the steps from min a value must land on" },

@@ -16,7 +16,7 @@
     },
     "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
     "properties": {
-        "value": { "state": true, "type": "string", "default": "", "description": "The chosen moment as an ISO date-time with the offset of the time zone, such as 2026-11-21T14:30:00+01:00; empty for none" },
+        "value": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The chosen moment as an ISO date-time with the offset of the time zone, such as 2026-11-21T14:30:00+01:00; empty for none" },
         "timeZone": { "type": "string", "default": "", "validators": { "pattern": "^$|^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$" }, "description": "The IANA time zone the user picks the time in, such as Europe/Berlin; empty uses the zone of the viewer" },
         "min": { "type": "string", "default": "", "description": "The earliest moment that may be chosen, as an ISO date-time with an offset; empty for none" },
         "max": { "type": "string", "default": "", "description": "The latest moment that may be chosen, as an ISO date-time with an offset; empty for none" },

@@ -36,9 +36,7 @@
             "reflect": true,
             "description": "What the field asks for and writes: day an ISO date (YYYY-MM-DD), month a month (YYYY-MM), year a year"
         },
-        "value": {
-            "state": true,
-            "type": "string",
+        "value": { "writtenOn": ["change"], "type": "string",
             "default": "",
             "description": "The chosen date in the form of the precision, empty for none"
         },

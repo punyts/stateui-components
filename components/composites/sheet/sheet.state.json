@@ -45,7 +45,7 @@
             },
             "description": "The workbook: its sheets by key (s1, s2) in tab order, each a page { name, cells, columns, rows, counts, frozen panes, filter }; link it to a workbook record to share it"
         },
-        "activeSheet": { "state": true, "type": "string", "default": "", "description": "The key of the sheet shown, kept with the document; empty or unknown shows the first. showSheet and a write of shownSheet set it" },
+        "activeSheet": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the sheet shown, kept with the document; empty or unknown shows the first. showSheet and a write of shownSheet set it" },
         "editable": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the user may type into cells and format them; false makes a viewer that still selects and copies" },
         "gridlines": { "type": "boolean", "default": true, "reflect": true, "description": "Whether lines are drawn between the cells" },
         "headers": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the column letters and row numbers are shown" },

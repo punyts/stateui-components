@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The property-inspector draws the Properties, Events or Style tab by `show`, and properties name their events.**
+  Breaking: `"state": true` became `"writtenOn"` on 67 properties in 58 components (a field's value on change, a
+  modal's open on open and close, a list's selected on select); `record-list.selected` is `written`. `show: events`
+  draws only the written-on values with "Written on {events}"; `show: properties` leaves them out; `show: style`
+  draws a choice per token of `tokens` over the node theme `overrides`, writes it and raises `style` with
+  `{ theme }`. Words `_groupValues`, `_groupStyle`, `_writtenOn`, `_styleDefault` in every locale. Test:
+  `src/shared/inspector/fields.test.ts`.
 - **The property-inspector draws once for inputs written together, and its link button says "Show data here".** Input
   changes in one turn draw once, in a microtask, with the last values; the link button's text (`_link`) is "Show data
   here" in every locale's wording. Test: `test/composites/property-inspector.browser.test.ts`, "should draw once for

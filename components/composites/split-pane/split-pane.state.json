@@ -14,7 +14,7 @@
         "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "md", "reflect": true, "description": "The layout width below which the component puts the panes one above the other and hides the divider; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "How the panes are laid out: horizontal puts them side by side, vertical puts one above the other" },
-        "split": { "state": true, "type": "number", "default": 40, "validators": { "range": { "min": 0, "max": 100 } }, "description": "The start pane's share of the space in percent, kept between min and max; a drag or an arrow key writes it" },
+        "split": { "writtenOn": ["resize"], "type": "number", "default": 40, "validators": { "range": { "min": 0, "max": 100 } }, "description": "The start pane's share of the space in percent, kept between min and max; a drag or an arrow key writes it" },
         "min": { "type": "number", "default": 20, "validators": { "range": { "min": 0, "max": 100 } }, "description": "The smallest share in percent the start pane can be dragged to" },
         "max": { "type": "number", "default": 80, "validators": { "range": { "min": 0, "max": 100 } }, "description": "The largest share in percent the start pane can be dragged to" },
         "collapsible": { "type": "boolean", "default": false, "description": "Whether Enter on the divider folds the start pane away and brings it back" },

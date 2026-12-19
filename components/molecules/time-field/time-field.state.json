@@ -16,7 +16,7 @@
     },
     "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
     "properties": {
-        "value": { "state": true, "type": "string", "default": "", "validators": { "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?)?$" }, "description": "The time chosen as 24-hour HH:MM or HH:MM:SS, or an empty string for none" },
+        "value": { "writtenOn": ["change"], "type": "string", "default": "", "validators": { "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?)?$" }, "description": "The time chosen as 24-hour HH:MM or HH:MM:SS, or an empty string for none" },
         "min": { "type": "string", "default": "", "validators": { "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?)?$" }, "description": "The earliest time allowed as HH:MM; an earlier time fails the min rule" },
         "max": { "type": "string", "default": "", "validators": { "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?)?$" }, "description": "The latest time allowed as HH:MM; a later time fails the max rule" },
         "step": { "type": "integer", "default": 60, "validators": { "range": { "min": 1 } }, "description": "The step of the time control in seconds: 60 picks minutes, under 60 shows seconds too" },

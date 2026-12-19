@@ -15,7 +15,7 @@
         "active": { "fill": "{color.accent.base}", "on": "{color.accent.on}" }
     },
     "properties": {
-        "open": { "state": true, "type": "boolean", "default": false, "description": "Whether the palette is open" },
+        "open": { "writtenOn": ["open", "close"], "type": "boolean", "default": false, "description": "Whether the palette is open" },
         "commands": {
             "type": "map",
             "default": {},

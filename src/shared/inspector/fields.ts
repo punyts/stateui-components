@@ -1,11 +1,17 @@
-import { INSPECTOR_GROUPS, LINKED, filled, inspectorFieldKey, inspectorGroup, propertyApplies, waitsFor } from '@punyts/stateui-app/document';
+import { INSPECTOR_GROUPS, LINKED, filled, inspectorFieldKey, inspectorGroup, propertyApplies, styleLines, waitsFor } from '@punyts/stateui-app/document';
 import type { InspectorGroup } from '@punyts/stateui-app/document';
 
 export { INSPECTOR_GROUPS };
 export type { InspectorGroup };
 
 /** The groups open while `open` names none */
-export const GROUPS_OPEN: readonly InspectorGroup[] = ['state', 'text'];
+export const GROUPS_OPEN: readonly InspectorGroup[] = ['values', 'text', 'style'];
+
+/**
+ * What an inspector shows of a node: its properties (what is set), the values its events write (`writtenOn`, as the
+ * running app holds them), or its style (its component's tokens, overridden in the node's `theme`)
+ */
+export type InspectorShow = 'properties' | 'events' | 'style';
 
 /** The key of the choice that sets nothing, in `choices` and a select's options */
 export const UNSET = '_unset';
@@ -24,6 +30,12 @@ export interface InspectorInput {
     readonly replace: unknown;
     readonly linkable: boolean;
     readonly open: unknown;
+    /** What is shown; properties when absent */
+    readonly show?: InspectorShow;
+    /** The component's tokens (`{ path, type, default }`), for the style */
+    readonly tokens?: unknown;
+    /** The node's `theme`, whose values override the tokens */
+    readonly theme?: unknown;
     /** The node's state as the running app holds it, by property name: a state property named here shows this value */
     readonly live?: unknown;
     /** The optional parts added while they are still empty, so their fields are drawn */
@@ -39,6 +51,10 @@ export interface InspectorInput {
         readonly appliesWhen?: string;
         readonly add?: string;
         readonly startLike?: string;
+        /** The line under a value its events write, with `{events}` */
+        readonly writtenOn?: string;
+        /** A token's choice that leaves it to the theme, with `{value}` the component's default */
+        readonly styleDefault?: string;
     };
 }
 
@@ -60,6 +76,8 @@ export interface FieldWatch {
     readonly live?: boolean;
     /** The Start like this button's path below the inspector's nodes, when the running app holds another value */
     readonly start?: string;
+    /** True for a token of the style: `name` is its path, and a change sets the node's `theme` */
+    readonly token?: boolean;
 }
 
 export interface InspectorView {
@@ -134,10 +152,13 @@ const fill = (text: string, label: string): string => text.split('{label}').join
  * every property gets a link button. A group is open as `open` says, or by default the state and the texts.
  * A property whose `appliesWhen` does not hold for the node is left out, unless the node sets it: then it is drawn
  * with a note naming what it waits for. An empty optional part (`part`) is not drawn but offered in the Text group's
- * Add menu, until `added` names it. A state property shows its value in `live` when that names it, with Start
- * like this while that differs from the node's own
+ * Add menu, until `added` names it. `show` says what is drawn: the properties, leaving out the values the events
+ * write; those values alone (events), each with the events it is written on and its value in `live` when that names
+ * it, with Start like this while that differs from the node's own; or the style (styleView)
  */
 export function inspectorView(input: InspectorInput): InspectorView {
+    const show = input.show ?? 'properties';
+    if (show === 'style') return styleView(input);
     const shapes = isEntry(input.shapes) ? input.shapes : {};
     const groups = isEntry(input.groups) ? input.groups : {};
     const values = isEntry(input.values) ? input.values : {};
@@ -161,6 +182,8 @@ export function inspectorView(input: InspectorInput): InspectorView {
     for (const [name, raw] of Object.entries(shapes)) {
         if (!isEntry(raw) || hide.has(name)) continue;
         const shape = raw;
+        const events = Array.isArray(shape['writtenOn']) ? shape['writtenOn'].filter((each): each is string => typeof each === 'string') : undefined;
+        if ((show === 'events') !== (events !== undefined)) continue;
         const note = notes[name];
         const given = isEntry(replace[name]) ? replace[name] : undefined;
         const own = Object.hasOwn(values, name);
@@ -175,7 +198,7 @@ export function inspectorView(input: InspectorInput): InspectorView {
         const group = inspectorGroup(name, shape, groups);
         const key = inspectorFieldKey(name);
         const label = labelFor(name);
-        const isLive = shape['state'] === true && Object.hasOwn(live, name);
+        const isLive = events !== undefined && Object.hasOwn(live, name);
         const value = isLive ? live[name] : own ? values[name] : shape['default'];
         const at = `${group}.children.${key}`;
         let field: Entry;
@@ -220,6 +243,7 @@ export function inspectorView(input: InspectorInput): InspectorView {
         const nodeValue = own ? values[name] : shape['default'];
         const differs = isLive && JSON.stringify(live[name]) !== JSON.stringify(nodeValue);
         const lines: Entry = {};
+        if (events !== undefined && input.words.writtenOn) lines['on'] = { component: 'text', muted: true, textRole: 'caption', _text: input.words.writtenOn.split('{events}').join(events.join(', ')) };
         if (!applies) lines['waits'] = { component: 'text', muted: true, _text: fill((input.words.appliesWhen ?? '').split('{names}').join(waitsFor(name, shapes, valueOf).map(labelFor).join(', ')), label) };
         if (differs) lines['start'] = { component: 'button', variant: 'link', size: 'sm', _title: input.words.startLike ?? '' };
         if (Object.keys(lines).length > 0) {
@@ -251,4 +275,29 @@ export function inspectorView(input: InspectorInput): InspectorView {
         nodes[group] = { component: 'disclosure', open: open.includes(group), _title: input.words.groups[group], layout: { type: 'column', gap: 'sm' }, children: held };
     }
     return { nodes, fields, ...(add !== undefined && { add }) };
+}
+
+/** A token's name in words, its path below the component's group: Font size for button.font.size */
+export function tokenLabel(path: string): string {
+    return labelFor(path.split('.').slice(1).join(' ').replace(/ ([a-z])/g, (_, letter: string) => letter.toUpperCase()));
+}
+
+/**
+ * The style: a choice for each of the component's tokens, of the theme's tokens of its type, set to the node's own
+ * value or to the first choice, which leaves it to the theme and names the component's default
+ */
+function styleView(input: InspectorInput): InspectorView {
+    const open = Array.isArray(input.open) ? input.open.filter((each): each is string => typeof each === 'string') : [...GROUPS_OPEN];
+    const children: Entry = {};
+    const fields: FieldWatch[] = [];
+    for (const line of styleLines(input.tokens, input.theme)) {
+        const key = inspectorFieldKey(line.path.replace(/\./g, '_'));
+        const choices = line.own !== undefined && !line.choices.includes(line.own) ? [...line.choices, line.own] : line.choices;
+        // A list, not a keyed map: a token reference ({radius.md}) holds dots, which a key would split as a path
+        const options = [{ value: UNSET, label: (input.words.styleDefault ?? '{value}').split('{value}').join(line.default) }, ...choices.map((choice) => ({ value: choice, label: choice }))];
+        children[key] = { component: 'selectField', size: 'sm', _label: tokenLabel(line.path), options, value: line.own ?? UNSET };
+        fields.push({ name: line.path, group: 'style', field: `style.children.${key}`, holds: 'value', as: 'choice', typed: false, token: true });
+    }
+    if (fields.length === 0) return { nodes: {}, fields };
+    return { nodes: { style: { component: 'disclosure', open: open.includes('style'), _title: input.words.groups.style, layout: { type: 'column', gap: 'sm' }, children } }, fields };
 }

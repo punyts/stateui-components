@@ -37,9 +37,7 @@
         "error": "{color.danger.base}"
     },
     "properties": {
-        "value": {
-            "state": true,
-            "type": "string",
+        "value": { "writtenOn": ["send"], "type": "string",
             "default": "",
             "description": "The text of the message being written; cleared when it is sent"
         },

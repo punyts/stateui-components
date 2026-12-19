@@ -20,7 +20,7 @@
         "busy": { "type": "boolean", "default": false, "description": "Shows a spinner in place of the label and ignores presses while work runs; the button stays focusable" },
         "width": { "type": "string", "values": ["auto", "fill"], "default": "auto", "reflect": true, "description": "How wide the button is: auto as wide as its label, fill as wide as its place" },
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
-        "pressed": { "written": true, "type": "object", "default": {}, "description": "Set by the component on each press to its time and device, so logic can trigger on it; shared, never stored" },
+        "pressed": { "writtenOn": ["press"], "type": "object", "default": {}, "description": "Set by the component on each press to its time and device, so logic can trigger on it; shared, never stored" },
         "shortcut": { "type": "string", "default": "", "description": "A key hint in an icon-only tip, such as Ctrl+B" },
         "_title": { "type": "string", "kind": "content", "default": "Button" }
     },

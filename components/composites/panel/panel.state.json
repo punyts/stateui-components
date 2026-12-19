@@ -16,7 +16,7 @@
     },
     "properties": {
         "collapsible": { "type": "boolean", "default": false, "reflect": true, "description": "Gives the panel a header button that shows and hides its content" },
-        "collapsed": { "appliesWhen": { "property": "collapsible", "equals": true }, "state": true, "type": "boolean", "default": false, "reflect": true, "description": "Hides the content of a collapsible panel, keeping its header" },
+        "collapsed": { "writtenOn": ["toggle"], "appliesWhen": { "property": "collapsible", "equals": true }, "type": "boolean", "default": false, "reflect": true, "description": "Hides the content of a collapsible panel, keeping its header" },
         "bordered": { "type": "boolean", "default": false, "reflect": true, "description": "Draws a border around the panel" },
         "dashed": { "appliesWhen": { "property": "bordered", "equals": true }, "type": "boolean", "default": false, "reflect": true, "description": "Draws the border in dashes, for a draft or something not made yet" },
         "overflow": { "type": "string", "values": ["visible", "scroll"], "default": "visible", "reflect": true, "description": "What happens when the content is taller than the panel's place: visible lets it grow, scroll keeps the panel to its place and scrolls the content" },

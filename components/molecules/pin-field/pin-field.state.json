@@ -16,7 +16,7 @@
     },
     "shared": { "size": { "default": "md" }, "density": {} },
     "properties": {
-        "value": { "state": true, "type": "string", "default": "", "validators": { "pattern": "^[0-9A-Za-z]{0,8}$" }, "description": "The code typed so far, one character per box, with no gaps" },
+        "value": { "writtenOn": ["change", "complete"], "type": "string", "default": "", "validators": { "pattern": "^[0-9A-Za-z]{0,8}$" }, "description": "The code typed so far, one character per box, with no gaps" },
         "length": { "type": "integer", "default": 6, "validators": { "range": { "min": 4, "max": 8 } }, "description": "How many boxes the code has, from 4 to 8" },
         "alphanumeric": { "type": "boolean", "default": false, "description": "Lets the boxes take letters as well as digits" },
         "masked": { "type": "boolean", "default": false, "description": "Hides the typed characters as a password field does" },

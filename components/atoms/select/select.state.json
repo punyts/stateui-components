@@ -24,7 +24,7 @@
         "optionValue": { "type": "string", "default": "value", "description": "The field of each record in an options array that holds its value" },
         "optionLabel": { "type": "string", "default": "label", "description": "The field of each record in an options array that holds the text shown" },
         "multiple": { "type": "boolean", "default": false, "description": "Lets several options be chosen; value is then a list" },
-        "value": { "state": true, "type": "any", "default": "", "description": "The chosen value, or with multiple the list of chosen values; empty chooses none" },
+        "value": { "writtenOn": ["change"], "type": "any", "default": "", "description": "The chosen value, or with multiple the list of chosen values; empty chooses none" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the select out and refuses changes" },
         "required": { "type": "boolean", "default": false, "description": "Marks the select as one that must have a choice for its form to be valid" },
         "_label": { "type": "string", "kind": "content", "default": "Select" }

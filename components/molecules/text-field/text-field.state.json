@@ -16,7 +16,7 @@
     },
     "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
     "properties": {
-        "value": { "state": true, "type": "string", "default": "", "description": "The text typed in the field" },
+        "value": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The text typed in the field" },
         "inputType": { "type": "string", "values": ["text", "email", "password", "url", "tel", "search"], "default": "text", "description": "What the field takes: text, email, password, url, tel or search, which sets the keyboard phones show" },
         "icon": { "type": "icon", "default": "", "description": "The icon shown at the start of the box; none when empty" },
         "reveal": { "appliesWhen": { "property": "inputType", "equals": "password" }, "type": "boolean", "default": true, "description": "Shows a button that shows and hides a password, when inputType is password" },

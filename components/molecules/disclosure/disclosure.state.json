@@ -12,7 +12,7 @@
         "gap": "{space.gap.md}"
     },
     "properties": {
-        "open": { "state": true, "type": "boolean", "default": false, "reflect": true, "description": "Whether the body shows; the header button and the open, close and toggle commands set it, and each change raises toggle" },
+        "open": { "writtenOn": ["toggle"], "type": "boolean", "default": false, "reflect": true, "description": "Whether the body shows; the header button and the open, close and toggle commands set it, and each change raises toggle" },
         "icon": { "type": "icon", "default": "", "description": "The icon before the title; empty shows a chevron that turns as the section opens" },
         "disabled": { "type": "boolean", "default": false, "reflect": true, "description": "Greys out the header button so the user cannot open or close the section; commands still work" },
         "_title": { "type": "string", "kind": "content", "default": "Details" },

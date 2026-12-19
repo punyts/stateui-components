@@ -27,7 +27,7 @@
         "allowCustom": { "type": "boolean", "default": false, "description": "Keeps typed text that matches no option as the value, instead of going back to the last choice" },
         "minChars": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "How many characters the user must type before the list opens and a query is raised" },
         "maxResults": { "type": "integer", "default": 50, "validators": { "range": { "min": 1 } }, "description": "The most matching options the list shows; more matches show a hint to keep typing" },
-        "value": { "state": true, "type": "any", "default": "", "description": "The value of the chosen option, or the typed text with allowCustom; empty for none" },
+        "value": { "writtenOn": ["change"], "type": "any", "default": "", "description": "The value of the chosen option, or the typed text with allowCustom; empty for none" },
         "icon": { "type": "icon", "default": "", "description": "The icon at the start of the input; empty for none" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },

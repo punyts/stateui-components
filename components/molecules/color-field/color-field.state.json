@@ -16,7 +16,7 @@
     },
     "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
     "properties": {
-        "value": { "state": true, "type": "string", "default": "", "validators": { "pattern": "^(?:#[0-9a-fA-F]{6})?$" }, "description": "The chosen colour as #rrggbb, empty for none; typed text is normalized when the user commits it" },
+        "value": { "writtenOn": ["change"], "type": "string", "default": "", "validators": { "pattern": "^(?:#[0-9a-fA-F]{6})?$" }, "description": "The chosen colour as #rrggbb, empty for none; typed text is normalized when the user commits it" },
         "swatches": { "type": "array", "default": [], "description": "Preset colours as #rrggbb strings, shown as buttons that set the value; other entries are left out" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },

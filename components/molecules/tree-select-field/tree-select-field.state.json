@@ -23,7 +23,7 @@
         "leafOnly": { "type": "boolean", "default": false, "description": "Lets only options without children be chosen; an option with children only opens and closes" },
         "showPath": { "type": "boolean", "default": false, "description": "Shows the chosen option's path of labels from the top instead of its label alone" },
         "expanded": { "type": "array", "default": [], "description": "The keys of the options shown open in the tree; opening and closing writes it" },
-        "value": { "state": true, "type": "string", "default": "", "description": "The key of the chosen option" },
+        "value": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the chosen option" },
         "icon": { "type": "icon", "default": "", "description": "The icon shown at the start of the box; none when empty" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out and ignores input" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },

@@ -51,9 +51,7 @@
             },
             "description": "The steps taken, a keyed map in order, each with a _label, a status of pending, running, done or error and a _detail"
         },
-        "open": {
-            "state": true,
-            "type": "boolean",
+        "open": { "writtenOn": ["toggle"], "type": "boolean",
             "default": false,
             "reflect": true,
             "description": "Shows the list of steps; while false the steps are folded to a line of progress"

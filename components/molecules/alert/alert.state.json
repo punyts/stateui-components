@@ -10,7 +10,7 @@
     "properties": {
         "icon": { "type": "icon", "default": "", "description": "The icon at the start of the message; empty uses the default icon of the tone" },
         "dismissible": { "type": "boolean", "default": false, "description": "Shows a close button that hides the alert and raises close" },
-        "open": { "state": true, "type": "boolean", "default": true, "reflect": true, "description": "Whether the alert shows; the close button and the close command set it to false, the open command to true" },
+        "open": { "writtenOn": ["close"], "type": "boolean", "default": true, "reflect": true, "description": "Whether the alert shows; the close button and the close command set it to false, the open command to true" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "_text": { "type": "string", "kind": "content", "default": "Message" },
         "_closeLabel": { "appliesWhen": { "property": "dismissible", "equals": true }, "wording": true, "type": "string", "kind": "content", "default": "Close" },

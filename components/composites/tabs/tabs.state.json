@@ -21,7 +21,7 @@
         "disabled": { "type": "boolean", "default": false, "description": "Whether the child's tab is greyed out and cannot be chosen by a press, a key or the select command" }
     },
     "properties": {
-        "active": { "state": true, "type": "string", "default": "", "description": "The key of the child whose tab is chosen; the first enabled child is shown while it is empty or names no child" },
+        "active": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the child whose tab is chosen; the first enabled child is shown while it is empty or names no child" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Where the tabs sit: horizontal in a row above the panels, vertical in a column beside them" },
         "appearance": { "type": "string", "values": ["line", "pill"], "default": "line", "reflect": true, "description": "How the tabs look: line underlines the chosen tab over a rule, pill gives each tab a rounded shape and fills the chosen one" },
         "strip": { "type": "string", "values": ["visible", "hidden"], "default": "visible", "reflect": true, "description": "Whether the row of tabs is shown; hidden keeps only the chosen panel, for tabs switched by other controls" },
