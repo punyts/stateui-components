@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **Theme view functions: `themeLayers`, `themeDrill`, `appThemes` and `appThemeWrite`.** `themeLayers` makes each layer's
+  cards with the values they draw: the eight colour roles with their on and soft colours, the twelve plain colours and
+  the eight data colours, in light (`l…`) and dark (`d…`), and each elevation's shadow rings and colour on a light
+  (`e…`) and a dark (`n…`) surface; a shadow's text names its dark value when it differs. `themeDrill` opens one
+  theme's parts; `appThemes` and `appThemeWrite` list and change the themes an app includes, its default and the one
+  the screens show. Test: `src/shared/views/themeLayers.test.ts`.
 - **embeddedApp works out drop zones for placing a part.** Given `drop` (`{ kind: 'part' | 'records', move?, unit }`)
   it exposes `dropZones` (rects tiling each measured container that takes children: bands between a row's or a
   column's children, the halves of a grid's cells, an adhoc layout's whole area, one zone for an empty container;
