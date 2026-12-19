@@ -82,7 +82,8 @@ function boxOf(value: unknown, payload: unknown): Box | undefined {
  * never pans, and with `data-own-gestures="all"` neither does the wheel. A drag selects no text and drags nothing out of the content. While a gesture runs the view is written at most once a frame, and `change` ({ x, y, zoom }) is raised when
  * it ends, and after each command. A press on the empty area, not the content, that does not pan raises `press`.
  * With `hand` on (a held Space, a hand tool) every press pans: the content, marked or not, gets neither the press nor
- * the click after it, and the focus stays where it was.
+ * the click after it, and the focus stays where it was. The wheel is the viewport's too, over content with its own
+ * gestures as well: it pans, and with Ctrl it zooms.
  *
  * `inset` ({ top, right, bottom, left } in pixels) is the part of the viewport something covers, such as a floating
  * panel: the commands work in the area it leaves free. `zoomIn` and `zoomOut` zoom by a step around the middle of that
@@ -377,7 +378,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         onPointerMove,
         onPointerUp: onPointerEnd,
         onWheel: (event: WheelEvent) => {
-            if (read('pannable') === false || inside(event, OWN_WHEEL)) return;
+            // With the hand on the wheel is the board's everywhere, as every press is: it pans, and with Ctrl it zooms
+            if (read('pannable') === false || (read('hand') !== true && inside(event, OWN_WHEEL))) return;
             event.preventDefault();
             const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
             const from = current();

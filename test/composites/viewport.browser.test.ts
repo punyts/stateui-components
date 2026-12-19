@@ -170,6 +170,29 @@ describe('viewport in Chromium', () => {
         expect(viewOf(mounted)).toEqual([0, -40, 1]);
     });
 
+    it('should pan and zoom with the wheel over content marked all while hand is on', async () => {
+        // Arrange
+        const mounted = await mountViewport({ '<-hand': '$.data.hand' });
+        const world = root(mounted).querySelector('.world') as HTMLElement;
+        const own = world.appendChild(document.createElement('div'));
+        own.style.cssText = 'position: absolute; inset: 0';
+        own.setAttribute('data-own-gestures', 'all');
+        const wheel = (init: WheelEventInit): void => void own.dispatchEvent(new WheelEvent('wheel', { clientX: 10, clientY: 10, bubbles: true, composed: true, cancelable: true, ...init }));
+        mounted.store.set('$.data.hand', true);
+        await settle();
+
+        // Act
+        wheel({ deltaY: 40 });
+        await settle();
+        const panned = viewOf(mounted);
+        wheel({ deltaY: -300, ctrlKey: true });
+        await settle();
+
+        // Assert
+        expect(panned).toEqual([0, -40, 1]);
+        expect(viewOf(mounted)[2]).toBeGreaterThan(1);
+    });
+
     it('should pan from a press on marked content while hand is on, keeping the press and the click from the content', async () => {
         // Arrange
         const mounted = await mountViewport({ '<-hand': '$.data.hand' });
