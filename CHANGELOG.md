@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The Components view's board: marks, lanes, a filter and names only.** Breaking. `componentLayers` is replaced by
+  `componentCards`: the chosen category's components (built in, library, universal and the workspace's), each marked
+  with where it comes from (Built in, Library, Universal, Org, Personal, This app or another app's), placed in a lane
+  and a row of a board of one to eight lanes (three unless asked), narrowed by a text and a mark, with each card's
+  short name for when the board is zoomed out, each category's title and count and the board's size.
+  `componentDrill` gives the component's scope; `componentWrite` makes a component in the shown category, for the app
+  or the owner. Test: `src/shared/views/componentsView.test.ts`.
 - **The Components view's functions.** `embeddedApp` gains `componentLayers` (the owner's components with their summary,
   size and users, and each library category's, with each layer counted), `componentDrill` (one component opened: its
   tree as JSON, its search fields, exposed paths and users) and `componentWrite` (create, details, tree or delete at the

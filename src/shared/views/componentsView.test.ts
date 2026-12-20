@@ -1,7 +1,10 @@
-import { componentDrill, componentLayers, componentWrite, nodeCount } from './componentsView.js';
+import { componentCards, componentDrill, componentWrite, nodeCount } from './componentsView.js';
 
-const WORDS = { title_mine: 'Yours', title_layout: 'Layout', byName: 'Found by name only', size: '{parts} parts · {exposed} exposed', usedBy: 'Used by', unused: 'Not used yet' };
+const WORDS = { title_content: 'Content', title_layout: 'Layout', title_none: 'Other', mark_builtin: 'Built in', mark_library: 'Library', mark_universal: 'Universal', mark_org: 'Org', mark_personal: 'Personal', mark_app: 'This app', mark_otherApp: 'App {app}', byName: 'Found by name only', size: '{parts} parts · {exposed} exposed', usedBy: 'Used by', unused: 'Not used yet' };
 const READ = {
+    app: 'shop',
+    owner: 'org',
+    universal: [{ name: 'universal.bpmn.task', category: 'graphics', summary: 'A task' }, { name: 'universal.panel-frame', category: 'layout', summary: 'A frame' }],
     components: [
         {
             name: 'price-card',
@@ -11,27 +14,63 @@ const READ = {
             summary: 'A price with a buy button',
             category: 'content',
             purposes: ['show a price', 'buy a product'],
+            app: 'shop',
             usedBy: ['shop'],
             usedIn: []
         },
-        { name: 'note-box', revision: 1, tree: { component: 'panel', children: {} }, exposes: [], usedBy: [], usedIn: [] }
+        { name: 'note-box', revision: 1, tree: { component: 'panel', children: {} }, exposes: [], usedBy: [], usedIn: [] },
+        { name: 'other-box', revision: 1, category: 'content', app: 'blog', tree: { component: 'panel' }, exposes: [], usedBy: [], usedIn: [] }
     ]
 };
-const LIBRARY = { components: [{ name: 'panel', category: 'layout', summary: 'A box', icon: 'layout' }, { name: 'button', category: 'forms', summary: 'A press' }] };
+const LIBRARY = { components: [{ name: 'panel', category: 'layout', summary: 'A box', icon: 'layout', tier: 'root' }, { name: 'tabs-card', category: 'content', summary: 'Tabs', tier: 'composed' }] };
 
 describe('componentsView', () => {
-    it('should make a card for each component of the owner and of each library category, with each layer counted', () => {
+    it('should put every component in its category, marked with where it comes from, three lanes to a row', () => {
         // Arrange
         // Act
-        const layers = componentLayers(READ, LIBRARY, WORDS) as Record<string, Record<string, Record<string, unknown>>>;
+        const content = componentCards(READ, LIBRARY, 'content', {}, WORDS);
+        const layout = componentCards(READ, LIBRARY, 'layout', {}, WORDS);
+        const none = componentCards(READ, LIBRARY, 'none', {}, WORDS);
 
         // Assert
-        expect(layers['mine']!['c_price_card']).toEqual({ id: 'c_price_card', name: 'price-card', label: 'price-card', note: 'A price with a buy button', size: '3 parts · 1 exposed', used: 'Used by shop' });
-        expect(layers['mine']!['c_note_box']).toMatchObject({ note: 'Found by name only', size: '1 parts · 0 exposed', used: 'Not used yet' });
-        expect(layers['layout']).toEqual({ c_panel: { id: 'c_panel', name: 'panel', label: 'panel', note: 'A box', icon: 'layout' } });
-        expect(layers['forms']!['c_button']!['icon']).toBe('box');
-        expect(layers['titles']).toMatchObject({ mine: 'Yours · 2', layout: 'Layout · 1' });
+        const cards = content['cards'] as Record<string, Record<string, unknown>>;
+        expect(cards['c_price_card']).toMatchObject({ name: 'price-card', mark: 'app', markLabel: 'This app', note: 'A price with a buy button', size: '3 parts · 1 exposed', used: 'Used by shop', noOwn: false });
+        expect(cards['c_other_box']).toMatchObject({ mark: 'otherApp', markLabel: 'App blog' });
+        expect(cards['c_tabs_card']).toMatchObject({ mark: 'library', noOwn: true, size: '' });
+        expect(Object.values(cards).map((card) => [card['column'], card['row']])).toEqual([['l0', 0], ['l1', 0], ['l2', 0]]);
+        expect(Object.keys(layout['cards'] as object)).toEqual(['c_universal_panel_frame', 'c_panel']);
+        expect((layout['cards'] as Record<string, Record<string, unknown>>)['c_panel']!['mark']).toBe('builtin');
+        expect((layout['cards'] as Record<string, Record<string, unknown>>)['c_universal_panel_frame']).toMatchObject({ mark: 'universal', short: 'panel-frame' });
+        expect((none['cards'] as Record<string, Record<string, unknown>>)['c_note_box']).toMatchObject({ mark: 'org', note: 'Found by name only' });
+        expect(content['titles']).toMatchObject({ content: 'Content · 3', layout: 'Layout · 2', none: 'Other · 1' });
+        expect(content['theme']).toMatchObject({ board: { height: '200px' } });
         expect(nodeCount(READ.components[0]!.tree)).toBe(3);
+    });
+
+    it('should lay the cards in as many lanes as asked, from one to eight, else three', () => {
+        // Act
+        const two = componentCards(READ, LIBRARY, 'content', {}, WORDS, false, 2);
+        const wild = componentCards(READ, LIBRARY, 'content', {}, WORDS, true, 12);
+
+        // Assert
+        expect(Object.values(two['cards'] as Record<string, Record<string, unknown>>).map((card) => [card['column'], card['row']])).toEqual([['l0', 0], ['l1', 0], ['l0', 1]]);
+        expect(two['columns']).toEqual({ l0: { _title: '' }, l1: { _title: '' } });
+        expect(Object.keys(wild['columns'] as object)).toEqual(['l0', 'l1', 'l2']);
+        expect(Object.values(wild['cards'] as Record<string, Record<string, unknown>>)[0]).toMatchObject({ brief: true, full: false });
+    });
+
+    it('should narrow the cards to a mark and a text', () => {
+        // Arrange
+        // Act
+        const yours = componentCards(READ, LIBRARY, 'content', { mark: 'app' }, WORDS);
+        const typed = componentCards(READ, LIBRARY, 'content', { text: 'TABS' }, WORDS);
+        const empty = componentCards(READ, LIBRARY, 'content', { mark: 'universal' }, WORDS);
+
+        // Assert
+        expect(Object.keys(yours['cards'] as object)).toEqual(['c_other_box', 'c_price_card']);
+        expect(Object.keys(typed['cards'] as object)).toEqual(['c_tabs_card']);
+        expect(empty).toMatchObject({ empty: true, cards: {} });
+        expect(empty['titles']).toMatchObject({ graphics: ' · 1' });
     });
 
     it('should open a component with its tree as JSON, its purposes one per line, and no Delete while it is used', () => {
@@ -42,7 +81,7 @@ describe('componentsView', () => {
         const none = componentDrill(READ, 'gone', WORDS);
 
         // Assert
-        expect(used).toMatchObject({ found: true, title: 'price-card', summary: 'A price with a buy button', category: 'content', purposes: 'show a price\nbuy a product', used: 'Used by shop', noDelete: true });
+        expect(used).toMatchObject({ found: true, title: 'price-card', note: 'This app · A price with a buy button', scope: 'app', summary: 'A price with a buy button', category: 'content', purposes: 'show a price\nbuy a product', used: 'Used by shop', noDelete: true });
         expect(JSON.parse(used['tree'] as string)).toEqual(READ.components[0]!.tree);
         expect(used['exposes']).toEqual({ x1: { path: 'children.title._text', description: 'title text' } });
         expect(free['noDelete']).toBe(false);
@@ -61,7 +100,8 @@ describe('componentsView', () => {
         const remove = componentWrite('a1', READ, 'note-box', 'delete', form);
 
         // Assert
-        expect(create).toEqual({ app: 'a1', action: 'create', name: 'card-two' });
+        expect(create).toEqual({ app: 'a1', action: 'create', name: 'card-two', scope: 'app' });
+        expect(componentWrite('a1', READ, '', 'create', { name: 'x', scope: 'owner' }, 'forms')).toEqual({ app: 'a1', action: 'create', name: 'x', scope: 'owner', category: 'forms' });
         expect(details).toEqual({ app: 'a1', name: 'price-card', revision: 3, action: 'details', summary: 'Shows a price', category: 'content', purposes: ['show a price', 'buy it'] });
         expect(tree).toEqual({ app: 'a1', name: 'price-card', revision: 3, action: 'tree', tree: { component: 'panel' } });
         expect(bad).toBeNull();
