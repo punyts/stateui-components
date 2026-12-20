@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The Components view's functions.** `embeddedApp` gains `componentLayers` (the owner's components with their summary,
+  size and users, and each library category's, with each layer counted), `componentDrill` (one component opened: its
+  tree as JSON, its search fields, exposed paths and users) and `componentWrite` (create, details, tree or delete at the
+  revision read; none for a tree that is not JSON), in `src/shared/views/componentsView.ts`. Test:
+  `src/shared/views/componentsView.test.ts`.
 - **`propertyInspector`'s `componentMake` function.** It hides Make component for a root and builds the request
   from the app, the selected part and the name given. Test: `npm test` (the function catalog).
 - **A panel draws no header.** Breaking. `panel` loses `_title`, `_description`, `_toggleLabel`, `actions`,

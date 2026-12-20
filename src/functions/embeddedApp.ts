@@ -4,6 +4,7 @@ import type { LogicComputeFunction } from '@punyts/stateui-app/core';
 import type { ComponentFunctions } from './types.js';
 import { appThemes, appThemeWrite, THEME_DRILL_WORDS, THEME_LAYER_WORDS, THEME_LAYERS, themeDrill, themeFacetWrite, themeLayers } from '../shared/views/themeLayers.js';
 import { viewRead } from '../shared/views/viewRead.js';
+import { COMPONENT_VIEW_LAYERS, COMPONENT_VIEW_WORDS, componentDrill, componentLayers, componentWrite } from '../shared/views/componentsView.js';
 
 /** The GUID of `screenLayout`, kept for its life whatever its path becomes */
 const SCREEN_LAYOUT_ID = '3f0b6c52-8d1e-4a7f-9c25-6e4b1d0a7c93';
@@ -14,6 +15,9 @@ const THEME_DRILL_ID = '2c8f4a6e-1b7d-4e39-a5c2-8d0f3b6e9a14';
 const THEME_FACET_WRITE_ID = 'f6a1d3c8-4e2b-4a97-8c5d-0b7e2f9a4c61';
 const APP_THEMES_ID = '7b2e9d4a-6c1f-4f83-9a5e-3d8c0b1f7e26';
 const APP_THEME_WRITE_ID = 'c4f8a2e6-9d3b-4c71-8e5a-2f6b0d9c3a18';
+const COMPONENT_LAYERS_ID = 'e3b7c1d9-2f4a-4e68-9b0c-5a1d7f3e8c42';
+const COMPONENT_DRILL_ID = '8a4d2f6c-0e1b-4d93-a7c5-3f9e1b6d2a70';
+const COMPONENT_WRITE_ID = '5f1c8e3a-7b2d-4a06-9e4f-1c6a3d8b0e95';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -38,7 +42,8 @@ const words = (inputs: Readonly<Record<string, unknown>>): Record<string, string
 /**
  * `embeddedApp`'s functions: `screenLayout`, a screen of the document it shares read as a layout tree, and the reads
  * and writes of the editor's views as pages of their own (docs/design/editor-all-stateui.md, stage 5): `viewRead`,
- * `themeLayers`, `themeDrill`, `themeFacetWrite`, `appThemes` and `appThemeWrite`
+ * `themeLayers`, `themeDrill`, `themeFacetWrite`, `appThemes` and `appThemeWrite`; the Components view's `componentLayers`,
+ * `componentDrill` and `componentWrite` (docs/design/components-view.md)
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -100,6 +105,27 @@ export const FUNCTIONS: ComponentFunctions = {
             "Makes the write of the editor rail's Themes panel: a theme made the default, or taken in or out of the app, when it still applies; null otherwise",
             { app: TEXT, read: ANY, makeDefault: TEXT, toggle: TEXT },
             { request: { type: ['object', 'null'] } }
+        ),
+        viewEntry(
+            COMPONENT_LAYERS_ID,
+            'componentLayers',
+            "Makes the editor's Components view's layers from its reads: the owner's components, each with its summary, size and what uses it, and each library category's components, with each layer's title and count",
+            { read: ANY, library: ANY, ...texts(COMPONENT_VIEW_WORDS) },
+            { ...Object.fromEntries(COMPONENT_VIEW_LAYERS.map((layer) => [layer, OBJECT])), titles: OBJECT }
+        ),
+        viewEntry(
+            COMPONENT_DRILL_ID,
+            'componentDrill',
+            "Opens one of the owner's components in the editor's Components view: its tree as JSON, its search fields, its exposed paths, what uses it and whether it can be deleted",
+            { read: ANY, chosen: TEXT, ...texts(COMPONENT_VIEW_WORDS) },
+            { found: { type: 'boolean' }, title: TEXT, note: TEXT, tree: TEXT, summary: TEXT, category: TEXT, purposes: TEXT, exposes: OBJECT, used: TEXT, noDelete: { type: 'boolean' } }
+        ),
+        viewEntry(
+            COMPONENT_WRITE_ID,
+            'componentWrite',
+            "Makes the Components view's write the person asked for (create, details, tree or delete) at the component's revision as read; null while nothing is asked or the tree typed is not JSON",
+            { app: TEXT, read: ANY, chosen: TEXT, go: TEXT, form: ANY },
+            { request: { type: ['object', 'null'] } }
         )
     ],
     code: {
@@ -108,6 +134,9 @@ export const FUNCTIONS: ComponentFunctions = {
         [THEME_DRILL_ID]: ((inputs) => themeDrill(inputs['read'], inputs['chosen'], inputs['part'], words(inputs))) satisfies LogicComputeFunction,
         [APP_THEMES_ID]: ((inputs) => appThemes(inputs['read'], inputs['shown'], words(inputs))) satisfies LogicComputeFunction,
         [APP_THEME_WRITE_ID]: ((inputs) => ({ request: appThemeWrite(inputs['app'], inputs['read'], inputs['makeDefault'], inputs['toggle']) })) satisfies LogicComputeFunction,
+        [COMPONENT_LAYERS_ID]: ((inputs) => componentLayers(inputs['read'], inputs['library'], words(inputs))) satisfies LogicComputeFunction,
+        [COMPONENT_DRILL_ID]: ((inputs) => componentDrill(inputs['read'], inputs['chosen'], words(inputs))) satisfies LogicComputeFunction,
+        [COMPONENT_WRITE_ID]: ((inputs) => ({ request: componentWrite(inputs['app'], inputs['read'], inputs['chosen'], inputs['go'], inputs['form']) })) satisfies LogicComputeFunction,
         [THEME_FACET_WRITE_ID]: ((inputs) => ({ request: themeFacetWrite(inputs['app'], inputs['read'], inputs['chosen'], inputs['part'], inputs['choice']) })) satisfies LogicComputeFunction,
         [SCREEN_LAYOUT_ID]: ((inputs) => {
             const shapes = (typeof inputs['shapes'] === 'object' && inputs['shapes'] !== null ? inputs['shapes'] : {}) as ComponentShapes;
