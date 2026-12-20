@@ -16,8 +16,11 @@ type Kind = 'list' | 'recordGrid';
 
 const viewPath = (kind: Kind): string => (kind === 'list' ? '$.runtime.nodes.app.body' : '$.runtime.nodes.app');
 
-/** A panel carries German default content (`_toggleLabel`), which a row template without its own text relies on */
-const rowTemplate = { component: 'panel', collapsible: true, '<-_description': '$row.description' };
+/** An info tip carries German default content (`_label`), which a row template without its own text relies on */
+const rowTemplate = {
+    component: 'panel',
+    children: { tip: { component: 'infoTip' }, description: { component: 'text', '<-_text': '$row.description' } }
+};
 
 const records = (count: number): { id: string; description: string }[] =>
     Array.from({ length: count }, (_v, i) => ({ id: `r${i}`, description: `Row ${i}` }));
@@ -31,16 +34,16 @@ const deepAll = (root: ParentNode, selector: string): Element[] => {
     return found;
 };
 
-/** The aria-label of the toggle button of every panel that is shown: the panel's own default content */
+/** The aria-label of the toggle button of every info tip that is shown: the tip's own default content */
 const toggleLabels = (mounted: MountedComponent): string[] =>
-    deepAll(mounted.host, 'ui-panel')
-        .filter((panel) => !panel.closest('[hidden]') && panel.getAttribute('state') !== null)
-        .flatMap((panel) => Array.from(panel.shadowRoot?.querySelectorAll('button.toggle') ?? []))
+    deepAll(mounted.host, 'ui-info-tip')
+        .filter((tip) => !tip.closest('[hidden]') && tip.getAttribute('state') !== null)
+        .flatMap((tip) => Array.from(tip.shadowRoot?.querySelectorAll('button.toggle') ?? []))
         .map((button) => button.getAttribute('aria-label') ?? '');
 
 const shownDescriptions = (mounted: MountedComponent): string[] =>
-    deepAll(mounted.host, 'ui-panel')
-        .map((panel) => panel.shadowRoot?.querySelector('.description')?.textContent?.trim() ?? '')
+    deepAll(mounted.host, 'ui-text')
+        .map((text) => text.shadowRoot?.textContent?.trim() ?? '')
         .filter((text) => text !== '');
 
 const missing = (spy: { mock: { calls: unknown[][] } }): unknown[][] =>
@@ -72,7 +75,7 @@ const mountView = async (kind: Kind, count: number): Promise<MountedComponent> =
     return mounted;
 };
 
-describe.each<Kind>(['list', 'recordGrid'])('%s with a panel row template and a language switch', (kind) => {
+describe.each<Kind>(['list', 'recordGrid'])('%s with an info tip row template and a language switch', (kind) => {
     afterEach(() => {
         vi.restoreAllMocks();
         mountComponent.unmountAll();
@@ -94,10 +97,10 @@ describe.each<Kind>(['list', 'recordGrid'])('%s with a panel row template and a 
 
         // Assert
         expect(before.length).toBeGreaterThan(0);
-        expect(new Set(before)).toEqual(new Set(['Toggle section']));
+        expect(new Set(before)).toEqual(new Set(['More information']));
         expect(german.length).toBe(before.length);
-        expect(new Set(german)).toEqual(new Set(['Bereich umschalten']));
-        expect(new Set(english)).toEqual(new Set(['Toggle section']));
+        expect(new Set(german)).toEqual(new Set(['Weitere Informationen']));
+        expect(new Set(english)).toEqual(new Set(['More information']));
         expect(missing(error)).toEqual([]);
     });
 
@@ -119,8 +122,8 @@ describe.each<Kind>(['list', 'recordGrid'])('%s with a panel row template and a 
         // Assert
         expect(slotCount(mounted, kind)).toBeGreaterThan(slotsBefore);
         expect(german.length).toBeGreaterThan(0);
-        expect(new Set(german)).toEqual(new Set(['Bereich umschalten']));
-        expect(new Set(toggleLabels(mounted))).toEqual(new Set(['Toggle section']));
+        expect(new Set(german)).toEqual(new Set(['Weitere Informationen']));
+        expect(new Set(toggleLabels(mounted))).toEqual(new Set(['More information']));
         expect(missing(error)).toEqual([]);
     });
 
@@ -140,7 +143,7 @@ describe.each<Kind>(['list', 'recordGrid'])('%s with a panel row template and a 
         expect(scroller(mounted).scrollTop).toBeGreaterThan(0);
         expect(shownDescriptions(mounted)).not.toContain('Row 0');
         expect(german.length).toBeGreaterThan(0);
-        expect(new Set(german)).toEqual(new Set(['Bereich umschalten']));
+        expect(new Set(german)).toEqual(new Set(['Weitere Informationen']));
         expect(missing(error)).toEqual([]);
     });
 });

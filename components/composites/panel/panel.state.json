@@ -1,13 +1,11 @@
 {
-    "summary": "Flat box; bordered or elevation raised makes a card; padding none for a layout-only box; header, actions, collapse",
+    "summary": "Flat box that lays out its children; bordered or elevation raised makes a card; padding none for a layout-only box",
     "category": "layout",
     "package": "core",
-    "purposes": ["group content in a box with a header", "lay out children in a row, column or grid", "make a bordered or raised section", "place sections side by side in columns", "split a screen into a sidebar and a main area", "arrange children by the room the panel has"],
+    "purposes": ["group content in a box", "lay out children in a row, column or grid", "make a bordered or raised section", "place sections side by side in columns", "split a screen into a sidebar and a main area", "arrange children by the room the panel has"],
     "icon": "layout",
     "shared": { "corners": {}, "elevation": { "default": "flat" }, "density": {} },
     "layout": true,
-    "events": ["toggle"],
-    "commands": ["expand", "collapse", "toggle"],
     "tokens": {
         "radius": "{radius.md}",
         "padding": "{space.inset.md} {space.inset.md}",
@@ -15,8 +13,6 @@
         "border": { "width": "{border.width.thin}" }
     },
     "properties": {
-        "collapsible": { "type": "boolean", "default": false, "reflect": true, "description": "Gives the panel a header button that shows and hides its content" },
-        "collapsed": { "writtenOn": ["toggle"], "appliesWhen": { "property": "collapsible", "equals": true }, "type": "boolean", "default": false, "reflect": true, "description": "Hides the content of a collapsible panel, keeping its header" },
         "bordered": { "type": "boolean", "default": false, "reflect": true, "description": "Draws a border around the panel" },
         "dashed": { "appliesWhen": { "property": "bordered", "equals": true }, "type": "boolean", "default": false, "reflect": true, "description": "Draws the border in dashes, for a draft or something not made yet" },
         "overflow": { "type": "string", "values": ["visible", "scroll"], "default": "visible", "reflect": true, "description": "What happens when the content is taller than the panel's place: visible lets it grow, scroll keeps the panel to its place and scrolls the content" },
@@ -27,10 +23,6 @@
         "landmark": { "type": "string", "values": ["none", "navigation", "region"], "default": "none", "description": "The landmark role of the panel for assistive technology: none, navigation or region" },
         "width": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the width inside the panel's padding and scrollbar, in pixels, for a layout that follows its room" },
         "height": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the height inside the panel's padding, in pixels; its place's height when overflow is scroll" },
-        "_label": { "appliesWhen": { "property": "landmark", "notEquals": "none" }, "type": "string", "kind": "content", "default": "" },
-        "_title": { "part": true, "type": "string", "kind": "content", "default": "" },
-        "_description": { "part": true, "type": "string", "kind": "content", "default": "" },
-        "_toggleLabel": { "appliesWhen": { "property": "collapsible", "equals": true }, "wording": true, "type": "string", "kind": "content", "default": "Toggle section" },
-        "actions": { "type": "node", "description": "A node shown at the end of the header, usually buttons" }
+        "_label": { "appliesWhen": { "property": "landmark", "notEquals": "none" }, "type": "string", "kind": "content", "default": "" }
     }
 }

@@ -93,8 +93,8 @@ const TEXT: Children = {
 };
 
 const SURFACES: Children = {
-    bordered: { component: 'panel', bordered: true, _title: 'Bordered panel', children: { t: text('body') } },
-    raised: { component: 'panel', elevation: 'raised', bordered: true, _title: 'Raised panel', children: { t: text('body') } },
+    bordered: { component: 'panel', bordered: true, children: { h: text('heading', { _text: 'Bordered panel' }), t: text('body') } },
+    raised: { component: 'panel', elevation: 'raised', bordered: true, children: { h: text('heading', { _text: 'Raised panel' }), t: text('body') } },
     pill: { component: 'panel', elevation: 'raised', bordered: true, corners: 'pill', padding: 'sm', layout: { type: 'row', gap: 'sm', align: 'center' }, children: { t: text('body', { _text: 'A pill bar' }), b: button('Go', { size: 'sm', corners: 'pill' }) } },
     card: { component: 'card', _title: 'Card', _subtitle: 'With a subtitle', children: { t: text('caption', { _text: 'Card body' }) } },
     alert: { component: 'alert', tone: 'warning', _title: 'Heads up', _text: 'Something to know' },

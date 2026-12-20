@@ -74,7 +74,6 @@ const options = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }];
 
 /** Components whose catalog example draws no icon: the icons appear only with content, so these states show them */
 const populated: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
-    ['panel', { collapsible: true, _title: 'Details' }],
     ['breadcrumb', { items: crumbs }],
     ['multiSelectField', { _label: 'Tags', options, value: ['a', 'b'] }],
     ['numberField', { _label: 'Amount', value: 1 }],

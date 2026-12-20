@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- **A panel draws no header.** Breaking. `panel` loses `_title`, `_description`, `_toggleLabel`, `actions`,
+  `collapsible`, `collapsed`, its `toggle` event and its `expand`, `collapse` and `toggle` commands, and its locale
+  texts. A titled section is a panel whose first child is a `text` with `textRole: heading`, then a muted `caption` text
+  for a description, and a `toolbar` (`align: between`) when the heading has actions beside it; folding is
+  `disclosure`'s. Test: `test/composites/panel-toolbar.browser.test.ts`, `test/catalog.test.ts`;
+  `record-view-locale.browser.test.ts` now checks an info tip's default content in a row template.
+- **propertyInspector no longer has a `historyView` function.** Breaking. The editor dropped its Undo and Redo buttons,
+  the only users of the titles it computed. Test: `src/functions` tests.
+- **propertyInspector draws the style as a plain column of choices.** With `show: style` the token choices sit in a
+  panel, not in a Style disclosure that opens and closes. Test: `src/shared/inspector/fields.test.ts`.
 - **The properties section's compute gives Show data.** `propertiesSection` outputs `linksHidden`, `links`,
   `linkOptions` and `linkChosen` beside the inspector's view, for the editor's Data tab. Test: `npm test`.
 - **The property-inspector draws the Properties, Events or Style tab by `show`, and properties name their events.**

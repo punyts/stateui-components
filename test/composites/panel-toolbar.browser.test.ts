@@ -1,4 +1,3 @@
-import { userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 
@@ -11,34 +10,20 @@ const texts = (element: Element, selector: string): string[] =>
 const boxes = (element: Element, selector: string): DOMRect[] => all(element, selector).map((item) => box(item.firstElementChild as Element));
 const text = (value: string, extra: Record<string, unknown> = {}): Record<string, unknown> => ({ component: 'text', _text: value, ...extra });
 const box = (element: Element): DOMRect => element.getBoundingClientRect();
-const toggles = (element: Element): boolean[] => {
-    const seen: boolean[] = [];
-    element.addEventListener('toggle', (event) => seen.push((event as CustomEvent<{ collapsed: boolean }>).detail.collapsed));
-    return seen;
-};
-const command = (element: Element, name: string): void => {
-    (element as Element & { commands: Record<string, () => void> }).commands[name]?.();
-};
-
 describe('panel in Chromium', () => {
     afterEach(() => {
         mountComponent.unmountAll();
     });
 
-    it('should render the title, description, actions and children in key order', () => {
+    it('should render its children in key order and draw no header of its own', () => {
         // Arrange
         const mounted = mountComponent('panel', {
-            _title: 'Details',
-            _description: 'About the order',
-            actions: { component: 'button', _title: 'Edit' },
-            children: { b: text('Second'), a: text('First') }
+            children: { heading: text('Details', { textRole: 'heading' }), b: text('Second'), a: text('First') }
         });
 
         // Assert
-        expect(part(mounted.element, '.title')?.textContent?.trim()).toBe('Details');
-        expect(part(mounted.element, '.description')?.textContent?.trim()).toBe('About the order');
-        expect(part(mounted.element, '.actions ui-button')).not.toBeNull();
-        expect(texts(mounted.element, '.body > sui-node')).toEqual(['Second', 'First']);
+        expect(part(mounted.element, '.header')).toBeNull();
+        expect(texts(mounted.element, '.body > sui-node')).toEqual(['Details', 'Second', 'First']);
     });
 
     it('should name a landmark panel by its label, and give a plain panel no role', () => {
@@ -57,12 +42,11 @@ describe('panel in Chromium', () => {
         expect(plainBox?.hasAttribute('aria-label')).toBe(false);
     });
 
-    it('should render no header for a panel with no title, description, actions or collapse control and no body for no children', () => {
+    it('should hide the body of a panel with no children', () => {
         // Arrange
         const mounted = mountComponent('panel', {});
 
         // Assert
-        expect(part(mounted.element, '.header')).toBeNull();
         expect(getComputedStyle(part(mounted.element, '.body') as HTMLElement).display).toBe('none');
     });
 
@@ -224,11 +208,10 @@ describe('panel in Chromium', () => {
     it('should render nested panels with their own layouts', () => {
         // Arrange
         const mounted = mountComponent('panel', {
-            _title: 'Outer',
             children: {
+                heading: text('Outer', { textRole: 'heading' }),
                 inner: {
                     component: 'panel',
-                    _title: 'Inner',
                     layout: { type: 'row' },
                     children: { a: text('A'), b: text('B') }
                 }
@@ -236,12 +219,12 @@ describe('panel in Chromium', () => {
         });
         const inner = part(mounted.element, '.body ui-panel') as HTMLElement;
         const [a, b] = all(inner, '.body ui-text').map(box);
+        const heading = part(mounted.element, '.body > sui-node > ui-text') as HTMLElement;
 
         // Assert
-        expect(part(inner, '.title')?.textContent?.trim()).toBe('Inner');
         expect(b?.left).toBeGreaterThan(a?.left ?? 0);
         expect(b?.top).toBe(a?.top);
-        expect(box(inner).top).toBeGreaterThan(box(part(mounted.element, '.title') as HTMLElement).top);
+        expect(box(inner).top).toBeGreaterThan(box(heading).top);
     });
 
     it('should fill the height a column gives it with grow, so its own growing child fills it in turn', () => {
@@ -310,109 +293,6 @@ describe('panel in Chromium', () => {
         // Assert
         expect(texts(mounted.element, '.body > sui-node')).toEqual(['Late']);
         expect(getComputedStyle(part(mounted.element, '.body') as HTMLElement).display).not.toBe('none');
-    });
-
-    it('should have a header control with aria-expanded only when collapsible', () => {
-        // Arrange
-        const plain = mountComponent('panel', { _title: 'Plain' });
-        const collapsible = mountComponent('panel', { _title: 'Open', collapsible: true });
-
-        // Assert
-        expect(part(plain.element, '.toggle')).toBeNull();
-        expect(part(collapsible.element, '.toggle')?.getAttribute('aria-expanded')).toBe('true');
-    });
-
-    it('should hide a collapsed body but keep the children in the DOM with their state', async () => {
-        // Arrange
-        const mounted = mountComponent('panel', {
-            _title: 'Notes',
-            collapsible: true,
-            children: { note: { component: 'input', value: 'draft' } }
-        });
-        const child = part(mounted.element, '.body ui-input') as HTMLElement;
-        mounted.store.set('$.app.children.note.value', 'edited');
-
-        // Act
-        await userEvent.click(part(mounted.element, '.toggle') as HTMLElement);
-
-        // Assert
-        expect(mounted.element.hasAttribute('collapsed')).toBe(true);
-        expect(part(mounted.element, '.toggle')?.getAttribute('aria-expanded')).toBe('false');
-        expect(part(mounted.element, '.body ui-input')).toBe(child);
-        expect(box(child).height).toBe(0);
-        expect(mounted.store.get('$.app.children.note.value')).toBe('edited');
-    });
-
-    it('should start collapsed with collapsed true and expand again from the control', async () => {
-        // Arrange
-        const mounted = mountComponent('panel', { _title: 'Notes', collapsible: true, collapsed: true, children: { a: text('A') } });
-        expect(box(part(mounted.element, '.body ui-text') as HTMLElement).height).toBe(0);
-
-        // Act
-        await userEvent.click(part(mounted.element, '.toggle') as HTMLElement);
-
-        // Assert
-        expect(mounted.store.get('$.app.collapsed')).toBe(false);
-        expect(box(part(mounted.element, '.body ui-text') as HTMLElement).height).toBeGreaterThan(0);
-    });
-
-    it('should expand, collapse and toggle through the commands and raise toggle on each change', () => {
-        // Arrange
-        const mounted = mountComponent('panel', { collapsible: true, children: { a: text('A') } });
-        const seen = toggles(mounted.element);
-
-        // Act
-        command(mounted.element, 'collapse');
-        command(mounted.element, 'collapse');
-        command(mounted.element, 'expand');
-        command(mounted.element, 'toggle');
-        command(mounted.element, 'toggle');
-
-        // Assert
-        expect(seen).toEqual([true, false, true, false]);
-        expect(mounted.store.get('$.app.collapsed')).toBe(false);
-    });
-
-    it('should raise toggle with the new state from the header control', async () => {
-        // Arrange
-        const mounted = mountComponent('panel', { _title: 'Notes', collapsible: true });
-        const seen = toggles(mounted.element);
-
-        // Act
-        await userEvent.click(part(mounted.element, '.toggle') as HTMLElement);
-        await userEvent.keyboard('{Enter}');
-
-        // Assert
-        expect(seen).toEqual([true, false]);
-    });
-
-    it('should name a collapse control that has no title by _toggleLabel, in German too', () => {
-        // Arrange
-        const mounted = mountComponent('panel', { collapsible: true });
-
-        // Act
-        const english = part(mounted.element, '.toggle')?.getAttribute('aria-label');
-        mounted.setLocale('de');
-
-        // Assert
-        expect(english).toBe('Toggle section');
-        expect(part(mounted.element, '.toggle')?.getAttribute('aria-label')).toBe('Bereich umschalten');
-    });
-
-    it('should show the German title and description from the document overlay', () => {
-        // Arrange
-        const mounted = mountComponent(
-            'panel',
-            { _title: 'Details', _description: 'About' },
-            { locales: { de: { _title: 'Einzelheiten', _description: 'Über' } } }
-        );
-
-        // Act
-        mounted.setLocale('de');
-
-        // Assert
-        expect(part(mounted.element, '.title')?.textContent?.trim()).toBe('Einzelheiten');
-        expect(part(mounted.element, '.description')?.textContent?.trim()).toBe('Über');
     });
 
     it("should run a flow panel's children as one line of text", () => {
@@ -585,7 +465,7 @@ describe('toolbar in Chromium', () => {
         // Arrange
         const layouts = [{ type: 'row' }, { type: 'grid', cols: 3 }, { type: 'region' }, { type: 'row', collapseBelow: 'xl' }];
         const components: [string, Record<string, unknown>][] = [
-            ['panel', { _title: 'Empty' }],
+            ['panel', {}],
             ['card', { _title: 'Empty' }],
             ['form', {}],
             ['disclosure', { _title: 'Empty', open: true }],

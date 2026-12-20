@@ -120,74 +120,7 @@
     border-style: dashed;
 }
 
-/* the actions wrap under the title when both do not fit on one line, and keep to the end */
-.header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--ui-panel-gap);
-}
-
-.heading {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-}
-
-.title {
-    font-family: var(--ui-text-heading-family);
-    font-size: var(--ui-text-heading-size);
-    font-weight: var(--ui-text-heading-weight);
-    line-height: var(--ui-text-heading-leading);
-}
-
-.toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ui-space-gap-sm);
-    max-inline-size: 100%;
-    margin: 0;
-    padding: 0;
-    color: inherit;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    text-align: start;
-}
-
-.chevron {
-    flex: none;
-    transition: transform var(--ui-motion-duration-fast);
-}
-
-:host([collapsed]) .chevron {
-    transform: rotate(-90deg);
-}
-
-.description {
-    color: var(--ui-color-text-muted);
-    font-size: var(--ui-text-caption-size);
-    line-height: var(--ui-text-caption-leading);
-}
-
-.actions {
-    flex: 0 1 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--ui-space-gap-sm);
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    margin-inline-start: auto;
-}
-
-:host([collapsed]) .content {
-    display: none;
-}
-
-/* The content takes the height a panel has below its header, so a layout in a panel of fixed height (a desktop surface
+/* The content takes the panel's height, so a layout in a panel of fixed height (a desktop surface
    of windows, a window) fills it; a panel of auto height is as tall as its content, as before */
 .content {
     display: flex;
