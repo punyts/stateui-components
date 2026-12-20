@@ -99,7 +99,7 @@ describe('inspectorView', () => {
         expect(view.add).toBe('text.children.addPart');
     });
 
-    it('should draw the style as a choice per token, set to the node theme or left to the theme', () => {
+    it('should draw the style as a column of choices, one per token, set to the node theme or left to the theme', () => {
         // Arrange
         const tokens = [{ path: 'button.radius', type: 'dimension', default: '{radius.md}' }, { path: 'button.font.size', type: 'dimension', default: '{text.label.size}' }];
 
@@ -109,6 +109,7 @@ describe('inspectorView', () => {
         // Assert
         expect(view.fields.map((field) => field.name)).toEqual(['button.radius', 'button.font.size']);
         expect(view.fields[0]).toMatchObject({ group: 'style', as: 'choice', token: true, field: 'style.children.f_button_radius' });
+        expect(view.nodes['style']).toMatchObject({ component: 'panel', padding: 'none' });
         expect(view.nodes['style']['children']).toMatchObject({
             f_button_radius: { component: 'selectField', _label: 'Radius', value: '{radius.lg}' },
             f_button_font_size: { _label: 'Font size', value: UNSET }

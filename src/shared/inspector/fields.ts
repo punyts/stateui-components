@@ -284,10 +284,10 @@ export function tokenLabel(path: string): string {
 
 /**
  * The style: a choice for each of the component's tokens, of the theme's tokens of its type, set to the node's own
- * value or to the first choice, which leaves it to the theme and names the component's default
+ * value or to the first choice, which leaves it to the theme and names the component's default. The style is the one
+ * thing shown, so its choices sit in a plain column, not in a group that opens and closes
  */
 function styleView(input: InspectorInput): InspectorView {
-    const open = Array.isArray(input.open) ? input.open.filter((each): each is string => typeof each === 'string') : [...GROUPS_OPEN];
     const children: Entry = {};
     const fields: FieldWatch[] = [];
     for (const line of styleLines(input.tokens, input.theme)) {
@@ -299,5 +299,5 @@ function styleView(input: InspectorInput): InspectorView {
         fields.push({ name: line.path, group: 'style', field: `style.children.${key}`, holds: 'value', as: 'choice', typed: false, token: true });
     }
     if (fields.length === 0) return { nodes: {}, fields };
-    return { nodes: { style: { component: 'disclosure', open: open.includes('style'), _title: input.words.groups.style, layout: { type: 'column', gap: 'sm' }, children } }, fields };
+    return { nodes: { style: { component: 'panel', padding: 'none', layout: { type: 'column', gap: 'sm' }, children } }, fields };
 }
