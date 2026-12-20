@@ -1,4 +1,4 @@
-import { EVENTS_WORDS, PROPERTIES_WORDS, dataView, dataWrite, eventsView, eventsWrite, layoutView, layoutWrite, nameView, nameWrite, propertiesView, propertiesWrite } from '@punyts/stateui-app/document';
+import { EVENTS_WORDS, PROPERTIES_WORDS, componentMakeRequest, makeable, dataView, dataWrite, eventsView, eventsWrite, layoutView, layoutWrite, nameView, nameWrite, propertiesView, propertiesWrite } from '@punyts/stateui-app/document';
 import type { NodeRead, Scope, SectionProblem, SectionWrite } from '@punyts/stateui-app/document';
 import type { FunctionEntry, JsonValue, LogicComputeFunction } from '@punyts/stateui-app/core';
 import type { ComponentFunctions } from './types.js';
@@ -107,8 +107,24 @@ function codeOf(section: Section): LogicComputeFunction {
     };
 }
 
-/** `propertyInspector`'s functions: one compute per section of the inspector, each its view and its write */
+/** Make component's compute (docs/design/make-component.md): whether the part can be made one, and the request of a name asked for */
+const COMPONENT_MAKE: FunctionEntry = {
+    id: '5d8b2f61-0c3e-4a97-b1d4-7e2f9a6c3b08',
+    path: '$.components.propertyInspector.functions.componentMake',
+    kind: 'compute',
+    runs: ['browser'],
+    summary: 'Reads whether the selected part can be made a component of the owner (hidden for a root or nothing selected) and makes the request of Make component from the app, the part and the name asked for (go); null with no name',
+    inputs: { type: 'object', properties: { app: ANY, info: OBJECT, go: ANY } },
+    outputs: { type: 'object', properties: { hidden: ANY, request: ANY } }
+};
+
+const componentMake: LogicComputeFunction = (inputs) => {
+    const info = asRecord<NodeRead>(inputs['info']);
+    return { hidden: !makeable(info?.path), request: componentMakeRequest(inputs['app'], info, inputs['go']) as JsonValue };
+};
+
+/** `propertyInspector`'s functions: one compute per section of the inspector, each its view and its write, and Make component's */
 export const FUNCTIONS: ComponentFunctions = {
-    entries: SECTIONS.map(entryOf),
-    code: Object.fromEntries(SECTIONS.map((section) => [section.id, codeOf(section)]))
+    entries: [...SECTIONS.map(entryOf), COMPONENT_MAKE],
+    code: { ...Object.fromEntries(SECTIONS.map((section) => [section.id, codeOf(section)])), [COMPONENT_MAKE.id]: componentMake }
 };

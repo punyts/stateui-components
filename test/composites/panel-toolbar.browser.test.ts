@@ -508,8 +508,8 @@ describe('toolbar in Chromium', () => {
         // Act
         const moved = (): Promise<void> =>
             new Promise((resolve) => {
-                const end = (event: TransitionEvent): void => {
-                    if (event.propertyName !== 'transform') return;
+                const end = (event: Event): void => {
+                    if ((event as TransitionEvent).propertyName !== 'transform') return;
                     mounted.element.removeEventListener('transitionend', end);
                     resolve();
                 };

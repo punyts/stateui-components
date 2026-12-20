@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **`propertyInspector`'s `componentMake` function.** It hides Make component for a root and builds the request
+  from the app, the selected part and the name given. Test: `npm test` (the function catalog).
 - **A panel draws no header.** Breaking. `panel` loses `_title`, `_description`, `_toggleLabel`, `actions`,
   `collapsible`, `collapsed`, its `toggle` event and its `expand`, `collapse` and `toggle` commands, and its locale
   texts. A titled section is a panel whose first child is a `text` with `textRole: heading`, then a muted `caption` text
