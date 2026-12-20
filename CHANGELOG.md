@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The properties section's compute gives Show data.** `propertiesSection` outputs `linksHidden`, `links`,
+  `linkOptions` and `linkChosen` beside the inspector's view, for the editor's Data tab. Test: `npm test`.
 - **The property-inspector draws the Properties, Events or Style tab by `show`, and properties name their events.**
   Breaking: `"state": true` became `"writtenOn"` on 67 properties in 58 components (a field's value on change, a
   modal's open on open and close, a list's selected on select); `record-list.selected` is `written`. `show: events`

@@ -1,0 +1,25 @@
+{
+  "@part": {
+    "id": "8bf4ce24-cca7-5ca8-869e-45ed3bbcdfc5",
+    "kind": "models",
+    "createdAt": "2026-11-06T00:00:00.000Z"
+  },
+  "fields": {
+    "id": {
+      "type": "string",
+      "required": true
+    },
+    "aspect": {
+      "type": "string",
+      "default": "16:9"
+    },
+    "accent": {
+      "type": "string",
+      "default": "theme"
+    },
+    "narration": {
+      "type": "string",
+      "default": "auto"
+    }
+  }
+}

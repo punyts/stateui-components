@@ -69,7 +69,7 @@ const SECTIONS: readonly Section[] = [
         id: 'e3a1f6c2-8d4b-4f0e-9a57-6b2c1d8e4f93',
         name: 'propertiesSection',
         summary: "Reads a node's properties for the property inspector (shapes, values, choices) with, in place of a field, what a linked property reads, the rule that computes it, the Link chooser and a text's translations, and makes the write of a change made to them (intent: { link }, { cancel }, { from, value }, { field, value }, { apply, value }, { unlink }, { remove }, { removeSure }, { keep }, { logic }, { openData }, { own, value } or { translate, code, value }; in place of value, typed names the key of typed, the texts its fields typed)",
-        outputs: ['hidden', 'shapes', 'groups', 'values', 'hide', 'choices', 'replace'],
+        outputs: ['hidden', 'shapes', 'groups', 'values', 'hide', 'choices', 'replace', 'linksHidden', 'links', 'linkOptions', 'linkChosen'],
         words: PROPERTIES_WORDS,
         more: ['languages', 'typed'],
         view: (info, scope, words, held, more) => propertiesView(info, scope, held, more['languages'], words),

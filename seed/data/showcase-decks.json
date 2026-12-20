@@ -1,0 +1,18 @@
+{
+  "@part": {
+    "id": "8059ff70-5b3a-5c1f-b7bd-47af89ae9069",
+    "kind": "data",
+    "createdAt": "2026-11-06T00:00:00.000Z"
+  },
+  "model": "showcase-deck",
+  "data": {
+    "records": {
+      "talk": {
+        "id": "talk",
+        "aspect": "16:9",
+        "accent": "theme",
+        "narration": "auto"
+      }
+    }
+  }
+}
