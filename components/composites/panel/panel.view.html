@@ -1,7 +1,9 @@
 <section class="panel" role="{{ $.landmark === 'none' ? null : $.landmark }}" aria-label="{{ $._label === '' || $.landmark === 'none' ? null : $._label }}">
-    <div class="content" id="content">
+    <div class="content" id="content" onscroll="{{ onContentScroll }}">
         <div class="body" layout-host="">
             <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}"></sui-node>
         </div>
     </div>
+    <div class="step" data-step="up" aria-hidden="true" if="{{ $.overflow === 'steps' }}" onclick="{{ onStepUp }}"><ui-icon size="sm" name="chevron-up"></ui-icon></div>
+    <div class="step" data-step="down" aria-hidden="true" if="{{ $.overflow === 'steps' }}" onclick="{{ onStepDown }}"><ui-icon size="sm" name="chevron-down"></ui-icon></div>
 </section>

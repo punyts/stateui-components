@@ -83,6 +83,84 @@
     overscroll-behavior: contain;
 }
 
+/* overflow: steps: the content scrolls inside the panel's padding with no scrollbar, as a row of tabs scrolls sideways
+   (strip.css). The controller marks the content with data-more-start and data-more-end while more lies past that edge;
+   that edge fades and an arrow over it scrolls by most of the panel's height */
+:host([overflow=steps]) {
+    min-block-size: 0;
+    --sui-panel-step: var(--ui-size-control-sm);
+}
+
+:host([overflow=steps]) .panel {
+    position: relative;
+    min-block-size: 0;
+    overflow: hidden;
+}
+
+:host([overflow=steps]) .content {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+/* The mask reads only alpha, so black stands for any opaque colour. A side with more is clear under its arrow and fades
+   in over one more arrow's height */
+:host([overflow=steps]) .content[data-more-end] {
+    mask-image: linear-gradient(to bottom, black calc(100% - 2 * var(--sui-panel-step)), transparent calc(100% - var(--sui-panel-step)));
+}
+
+:host([overflow=steps]) .content[data-more-start] {
+    mask-image: linear-gradient(to bottom, transparent var(--sui-panel-step), black calc(2 * var(--sui-panel-step)));
+}
+
+:host([overflow=steps]) .content[data-more-start][data-more-end] {
+    mask-image: linear-gradient(to bottom, transparent var(--sui-panel-step), black calc(2 * var(--sui-panel-step)), black calc(100% - 2 * var(--sui-panel-step)), transparent calc(100% - var(--sui-panel-step)));
+}
+
+.step {
+    display: none;
+    position: absolute;
+    inset-inline: var(--sui-panel-pad);
+    box-sizing: border-box;
+    block-size: var(--sui-panel-step);
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+    border-radius: var(--ui-radius-sm);
+    transition: color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard), background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+}
+
+.step:hover {
+    color: var(--ui-color-text-base);
+    background: var(--ui-color-surface-sunken);
+}
+
+.step[data-step=up] {
+    top: var(--sui-panel-pad);
+}
+
+.step[data-step=down] {
+    bottom: var(--sui-panel-pad);
+}
+
+:host([padding=none]) .step[data-step=up] { top: 0px; }
+:host([padding=none]) .step[data-step=down] { bottom: 0px; }
+:host([padding=none]) .step { inset-inline: 0px; }
+:host([padding=sm]) .step[data-step=up] { top: var(--ui-space-inset-sm); }
+:host([padding=sm]) .step[data-step=down] { bottom: var(--ui-space-inset-sm); }
+:host([padding=sm]) .step { inset-inline: var(--ui-space-inset-sm); }
+:host([padding=lg]) .step[data-step=up] { top: var(--ui-space-inset-lg); }
+:host([padding=lg]) .step[data-step=down] { bottom: var(--ui-space-inset-lg); }
+:host([padding=lg]) .step { inset-inline: var(--ui-space-inset-lg); }
+
+.content[data-more-start] ~ .step[data-step=up],
+.content[data-more-end] ~ .step[data-step=down] {
+    display: flex;
+}
+
 /* flow: the children run as inline text and wrap between words, not between children (a sentence made of several
    texts); a flow panel inside it runs inline too. Its layout settings do not apply */
 :host([flow]) {
