@@ -1,6 +1,6 @@
 import { componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite, nodeCount } from './componentsView.js';
 
-const WORDS = { title_content: 'Content', title_layout: 'Layout', title_none: 'Other', mark_builtin: 'Built in', mark_library: 'Library', mark_universal: 'Universal', mark_org: 'Org', mark_personal: 'Personal', mark_app: 'This app', mark_otherApp: 'App {app}', byName: 'Found by name only', size: '{parts} parts · {exposed} exposed', usedBy: 'Used by', unused: 'Not used yet' };
+const WORDS = { title_content: 'Content', title_layout: 'Layout', title_none: 'Other', mark_builtin: 'Built in', mark_library: 'Library', mark_universal: 'Universal', mark_org: 'Org', mark_own: 'Your own', mark_app: 'This app', mark_otherApp: 'App {app}', byName: 'Found by name only', size: '{parts} parts · {exposed} exposed', usedBy: 'Used by', unused: 'Not used yet' };
 const READ = {
     app: 'shop',
     owner: 'org',

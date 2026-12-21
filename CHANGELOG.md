@@ -5,6 +5,8 @@
   scrolls inside its padding with no scrollbar; while more lies past an edge, that edge fades and an up or down arrow over
   it scrolls by most of the panel's height. The panel's controller marks the edges (`data-more-start`,
   `data-more-end`) on a scroll, a resize and a change of its children. Checked in Magnetic's editor rail; no browser test yet.
+- **The Components view's mark `own`.** A component of a person's own workspace is marked `own` instead of
+  `personal`, with the word `mark_own`. Breaking. Test: `src/shared/views/componentsView.test.ts`.
 - **`nodePreview`: a node drawn smaller in a fixed box.** A new content component: `content` (a node held in state)
   drawn at `scale` (0.1 to 1, 0.5 by default), laid out as wide as the box at that scale and cut off at its edge.
   Unless `live` it is inert, one picture named by `_label`. Test: `test/molecules/node-preview.browser.test.ts`.

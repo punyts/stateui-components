@@ -1,7 +1,7 @@
 /**
  * The editor's Components view (docs/design/components-view.md): every component the app may use, by category, each
  * card marked with where it comes from (built in, the library org's, the universal org's, the workspace's, this app's,
- * personal), as board cards; one component of the workspace's opened (the drill), and each write's request. The page's
+ * own), as board cards; one component of the workspace's opened (the drill), and each write's request. The page's
  * logic runs these in the browser from its two reads: statenet's `GET views/components` (the workspace's components with
  * what uses each, the app, whose the workspace is and the universal org's components) and the editor's `GET components`
  * (the library's)
@@ -17,14 +17,14 @@ export const COMPONENT_VIEW_CATEGORIES = ['layout', 'navigation', 'forms', 'data
 export const COMPONENT_VIEW_LAYERS = [...COMPONENT_VIEW_CATEGORIES, 'none'] as const;
 
 /** Where a component comes from, the mark on its card */
-export const COMPONENT_VIEW_MARKS = ['builtin', 'library', 'universal', 'org', 'personal', 'app', 'otherApp'] as const;
+export const COMPONENT_VIEW_MARKS = ['builtin', 'library', 'universal', 'org', 'own', 'app', 'otherApp'] as const;
 
-/** The groups of marks the filter shows or hides, each a checkbox: `yours` is the workspace's own, org or personal, `app` this app's and other apps' */
+/** The groups of marks the filter shows or hides, each a checkbox: `yours` is the workspace's own components (an org's, or a person's own), `app` this app's and other apps' */
 export const COMPONENT_VIEW_FILTERS = ['builtin', 'library', 'universal', 'yours', 'app'] as const;
 
 /** The filter's group of a mark */
 function groupOf(mark: string): string {
-    return mark === 'org' || mark === 'personal' ? 'yours' : mark === 'otherApp' ? 'app' : mark;
+    return mark === 'org' || mark === 'own' ? 'yours' : mark === 'otherApp' ? 'app' : mark;
 }
 
 /** The words the cards, the rail and the drill say, each an input */
@@ -87,7 +87,7 @@ function usedLine(component: Record_, words: Readonly<Record<string, string>>): 
 function ownMark(component: Record_, read: Record_): (typeof COMPONENT_VIEW_MARKS)[number] {
     const app = text(component['app']);
     if (app !== '') return app === text(read['app']) ? 'app' : 'otherApp';
-    return read['owner'] === 'org' ? 'org' : 'personal';
+    return read['owner'] === 'org' ? 'org' : 'own';
 }
 
 /** The layer a category puts a card in: one of the nine, else none */
