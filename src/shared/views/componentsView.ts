@@ -19,8 +19,13 @@ export const COMPONENT_VIEW_LAYERS = [...COMPONENT_VIEW_CATEGORIES, 'none'] as c
 /** Where a component comes from, the mark on its card */
 export const COMPONENT_VIEW_MARKS = ['builtin', 'library', 'universal', 'org', 'personal', 'app', 'otherApp'] as const;
 
-/** What the filter narrows a layer to: every mark, or one; `yours` is the workspace's own, org or personal */
-export const COMPONENT_VIEW_FILTERS = ['all', 'builtin', 'library', 'universal', 'yours', 'app'] as const;
+/** The groups of marks the filter shows or hides, each a checkbox: `yours` is the workspace's own, org or personal, `app` this app's and other apps' */
+export const COMPONENT_VIEW_FILTERS = ['builtin', 'library', 'universal', 'yours', 'app'] as const;
+
+/** The filter's group of a mark */
+function groupOf(mark: string): string {
+    return mark === 'org' || mark === 'personal' ? 'yours' : mark === 'otherApp' ? 'app' : mark;
+}
 
 /** The words the cards, the rail and the drill say, each an input */
 export const COMPONENT_VIEW_WORDS = [
@@ -39,7 +44,14 @@ export const COMPONENT_VIEW_ACTIONS = ['create', 'details', 'tree', 'delete'] as
 const LANES = 3;
 const MOST_LANES = 8;
 const CARD_WIDTH = 336;
-const CARD_HEIGHT = 176;
+const CARD_HEIGHT = 300;
+/** Where a card of the board stands below the board's top: the heading above it */
+const BOARD_TOP = 56;
+/** The screen the previews are asked for, at most: larger than most windows, so a card coming in is there */
+const SEEN_WIDTH = 2400;
+const SEEN_HEIGHT = 1600;
+/** The most cards whose previews one read asks for (statenet's MOST_PREVIEWS) */
+const MOST_PREVIEWS = 48;
 const CARD_GAP = 24;
 
 const isRecord = (value: unknown): value is Record_ => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -112,11 +124,11 @@ function allCards(read: unknown, library: unknown, words: Readonly<Record<string
     ];
 }
 
-/** Whether a card passes the filter: its mark (`yours` the workspace's own) and a text in its name or note */
+/** Whether a card passes the filter: its mark's group not unticked in `show`, and a text in its name or note */
 function passes(card: Card, filter: unknown): boolean {
     const value = isRecord(filter) ? filter : {};
-    const mark = text(value['mark']) || 'all';
-    const wanted = mark === 'all' || mark === card.mark || (mark === 'yours' && (card.mark === 'org' || card.mark === 'personal')) || (mark === 'app' && card.mark === 'otherApp');
+    const show = isRecord(value['show']) ? value['show'] : {};
+    const wanted = show[groupOf(card.mark)] !== false;
     const needle = text(value['text']).trim().toLowerCase();
     return wanted && (needle === '' || card.name.toLowerCase().includes(needle) || card.note.toLowerCase().includes(needle));
 }
@@ -128,7 +140,8 @@ function passes(card: Card, filter: unknown): boolean {
  * which grows with its rows, and `lanes` the board's columns (`lanes` asked for, 1 to 8, else three). With `names` (the
  * board zoomed out) each card says its name alone (`brief`), large
  */
-export function componentCards(read: unknown, library: unknown, layer: unknown, filter: unknown, words: Readonly<Record<string, string>>, names: unknown = false, lanes: unknown = LANES): Record<string, Json> {
+export function componentCards(read: unknown, library: unknown, layer: unknown, filter: unknown, words: Readonly<Record<string, string>>, names: unknown = false, lanes: unknown = LANES, previews: unknown = {}): Record<string, Json> {
+    const drawn = isRecord(previews) && isRecord(previews['previews']) ? previews['previews'] : {};
     const count = typeof lanes === 'number' && Math.round(lanes) >= 1 && Math.round(lanes) <= MOST_LANES ? Math.round(lanes) : LANES;
     const shown = allCards(read, library, words).filter((card) => passes(card, filter));
     const titles: Record<string, Json> = {};
@@ -150,6 +163,9 @@ export function componentCards(read: unknown, library: unknown, layer: unknown, 
             size: own === undefined ? '' : filled(words['size'] ?? '', { parts: nodeCount(own['tree']), exposed: exposes }),
             used: own === undefined ? '' : usedLine(own, words),
             noOwn: own === undefined,
+            // the component drawn, once the read of the cards on screen has it
+            preview: (isRecord(drawn[card.name]) ? drawn[card.name] : null) as Json,
+            noPreview: names === true || !isRecord(drawn[card.name]),
             brief: names === true,
             full: names !== true,
             column: `l${index % count}`,
@@ -169,19 +185,80 @@ export function componentCards(read: unknown, library: unknown, layer: unknown, 
 }
 
 /**
+ * The read of the previews of the cards on screen, or null with none: the names of the board's cards whose place,
+ * at the view's pan and zoom, falls on a screen of at most `SEEN_WIDTH` by `SEEN_HEIGHT`, in their order, at most
+ * `MOST_PREVIEWS`. Zoomed out past the names line (`names`) no card is drawn, so nothing is asked
+ */
+export function componentPreviewAsk(app: unknown, cards: unknown, view: unknown, names: unknown): Record<string, Json> | null {
+    if (typeof app !== 'string' || app === '' || names === true || !isRecord(cards)) return null;
+    const at = isRecord(view) ? view : {};
+    const zoom = typeof at['zoom'] === 'number' && at['zoom'] > 0 ? at['zoom'] : 1;
+    const x = typeof at['x'] === 'number' ? at['x'] : 0;
+    const y = typeof at['y'] === 'number' ? at['y'] : 0;
+    const seen: string[] = [];
+    for (const card of Object.values(cards)) {
+        if (!isRecord(card) || typeof card['name'] !== 'string') continue;
+        const lane = Number(text(card['column']).slice(1)) || 0;
+        const row = typeof card['row'] === 'number' ? card['row'] : 0;
+        const left = x + lane * (CARD_WIDTH + CARD_GAP) * zoom;
+        const top = y + (BOARD_TOP + row * (CARD_HEIGHT + CARD_GAP)) * zoom;
+        if (left + CARD_WIDTH * zoom < 0 || left > SEEN_WIDTH || top + CARD_HEIGHT * zoom < 0 || top > SEEN_HEIGHT) continue;
+        seen.push(card['name']);
+        if (seen.length === MOST_PREVIEWS) break;
+    }
+    return seen.length === 0 ? null : { app, names: JSON.stringify(seen) };
+}
+
+/** A copy of a node with a value set at a dotted path, the records on the way made when missing */
+function withValue(node: Json, path: string, value: Json): Json {
+    const keys = path.split('.');
+    const top: Record_ = isRecord(node) ? { ...node } : {};
+    let at = top;
+    for (const key of keys.slice(0, -1)) {
+        const next: Record_ = isRecord(at[key]) ? { ...(at[key] as Record_) } : {};
+        at[key] = next;
+        at = next;
+    }
+    at[keys.at(-1)!] = value;
+    return top as Json;
+}
+
+/**
+ * The component the drill draws: the drawn node of the read (`focus`, the server's preview of one component) with
+ * each setting's value at its path, so a setting changed redraws it; null while the read has none
+ */
+export function componentTrial(focus: unknown, settings: unknown): Record<string, Json> {
+    const read = isRecord(focus) ? focus : {};
+    const noSettings = !isRecord(settings) || Object.keys(settings).length === 0;
+    if (!isRecord(read['preview'])) return { node: null, none: true, noSettings };
+    let node = read['preview'] as Json;
+    for (const setting of Object.values(isRecord(settings) ? settings : {})) {
+        if (!isRecord(setting) || typeof setting['path'] !== 'string' || setting['value'] === undefined) continue;
+        const value = setting['kind'] === 'number' && typeof setting['value'] === 'string' ? Number(setting['value']) : setting['value'];
+        node = withValue(node, setting['path'], value as Json);
+    }
+    return { node, none: false, noSettings };
+}
+
+/**
  * One component of the workspace's opened: its title and note (with its mark), its tree as JSON laid out, its search
  * fields (purposes one per line), its scope (`app`: this app's alone, `owner`: every app's, `other`: another app's),
  * its exposed paths, what uses it, and whether Delete is offered (nothing uses it). `found` is false while the read
  * holds no component of that name
  */
-export function componentDrill(read: unknown, chosen: unknown, words: Readonly<Record<string, string>>): Record<string, Json> {
+export function componentDrill(read: unknown, chosen: unknown, words: Readonly<Record<string, string>>, library: unknown = {}): Record<string, Json> {
     const component = ownComponents(read).find((each) => each['name'] === chosen);
-    if (component === undefined) return { found: false, title: '', note: '', tree: '', summary: '', category: '', purposes: '', scope: 'owner', exposes: {}, used: '', noDelete: true };
+    // one of the library's or the universal org's: its preview and settings alone
+    const shown = component === undefined ? allCards(read, library, words).find((each) => each.name === chosen) : undefined;
+    if (shown !== undefined) return { found: true, own: false, notOwn: true, title: shown.name, note: `${words[`mark_${shown.mark}`] ?? ''} · ${shown.note}`, tree: '', summary: '', category: '', purposes: '', scope: 'owner', exposes: {}, used: '', noDelete: true };
+    if (component === undefined) return { found: false, own: false, notOwn: true, title: '', note: '', tree: '', summary: '', category: '', purposes: '', scope: 'owner', exposes: {}, used: '', noDelete: true };
     const mark = ownMark(component, isRecord(read) ? read : {});
     const exposes = Array.isArray(component['exposes']) ? component['exposes'].filter(isRecord) : [];
     const users = [...list(component['usedBy']), ...list(component['usedIn'])];
     return {
         found: true,
+        own: true,
+        notOwn: false,
         title: text(component['name']),
         note: `${filled(words[`mark_${mark}`] ?? '', { app: text(component['app']) })} · ${text(component['summary']) || (words['byName'] ?? '')}`,
         tree: JSON.stringify(component['tree'] ?? {}, null, 2),

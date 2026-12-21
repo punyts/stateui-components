@@ -1,0 +1,5 @@
+<div class="frame" role="{{ $.live === true ? 'group' : 'img' }}" aria-label="{{ $._label }}" inert="{{ $.live === true ? null : '' }}" style="--sui-node-preview-scale: {{ $.scale }}">
+    <div class="stage" if="{{ $.content }}">
+        <sui-node state=".content"></sui-node>
+    </div>
+</div>

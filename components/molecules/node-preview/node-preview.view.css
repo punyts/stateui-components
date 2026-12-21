@@ -1,0 +1,26 @@
+:host {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.frame {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+}
+
+/* laid out as wide as the box at the scale, then drawn smaller from its top start corner */
+.stage {
+    inline-size: calc(100% / var(--sui-node-preview-scale, 0.5));
+    transform: scale(var(--sui-node-preview-scale, 0.5));
+    transform-origin: top left;
+}
+
+:host(:not([live])) .stage {
+    pointer-events: none;
+    user-select: none;
+}

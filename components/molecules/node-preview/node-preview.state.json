@@ -1,0 +1,13 @@
+{
+    "summary": "A node drawn smaller in a fixed box and cut off at its edge, inert unless live: a thumbnail of a component",
+    "category": "content",
+    "package": "extended",
+    "purposes": ["show a thumbnail of a component", "draw a node smaller in a fixed box", "preview a part without it taking presses", "try a component live at full size"],
+    "icon": "eye",
+    "properties": {
+        "content": { "type": "node", "description": "The node drawn: resolved, with no links of its own" },
+        "scale": { "type": "number", "default": 0.5, "validators": { "range": { "min": 0.1, "max": 1 } }, "description": "The scale the node is drawn at, from 0.1 to 1; it is laid out as wide as the box at that scale" },
+        "live": { "type": "boolean", "default": false, "reflect": true, "description": "Lets the node take presses and typing; off, it is a picture that a press passes through" },
+        "_label": { "wording": true, "type": "string", "kind": "content", "default": "Preview" }
+    }
+}

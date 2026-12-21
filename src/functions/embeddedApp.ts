@@ -4,7 +4,7 @@ import type { LogicComputeFunction } from '@punyts/stateui-app/core';
 import type { ComponentFunctions } from './types.js';
 import { appThemes, appThemeWrite, THEME_DRILL_WORDS, THEME_LAYER_WORDS, THEME_LAYERS, themeDrill, themeFacetWrite, themeLayers } from '../shared/views/themeLayers.js';
 import { viewRead } from '../shared/views/viewRead.js';
-import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentWrite } from '../shared/views/componentsView.js';
+import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
 
 /** The GUID of `screenLayout`, kept for its life whatever its path becomes */
 const SCREEN_LAYOUT_ID = '3f0b6c52-8d1e-4a7f-9c25-6e4b1d0a7c93';
@@ -18,6 +18,8 @@ const APP_THEME_WRITE_ID = 'c4f8a2e6-9d3b-4c71-8e5a-2f6b0d9c3a18';
 const COMPONENT_LAYERS_ID = 'e3b7c1d9-2f4a-4e68-9b0c-5a1d7f3e8c42';
 const COMPONENT_DRILL_ID = '8a4d2f6c-0e1b-4d93-a7c5-3f9e1b6d2a70';
 const COMPONENT_WRITE_ID = '5f1c8e3a-7b2d-4a06-9e4f-1c6a3d8b0e95';
+const COMPONENT_PREVIEW_ASK_ID = 'a2c6e0f4-8b3d-4f17-9c6a-5e1b7d3f0a28';
+const COMPONENT_TRIAL_ID = 'd9e3b7a1-4c5f-4e82-b6d0-7a2f8c4e1b63';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -70,7 +72,7 @@ export const FUNCTIONS: ComponentFunctions = {
                 }
             }
         },
-        viewEntry(VIEW_READ_ID, 'viewRead', 'Makes a view read request from the inputs that have a value, or null while app has none; a stamp input reads again', { app: TEXT, stale: { type: 'number' }, theme: TEXT }, { request: { type: ['object', 'null'] } }),
+        viewEntry(VIEW_READ_ID, 'viewRead', 'Makes a view read request from the inputs that have a value, or null while app has none; a stamp input reads again', { app: TEXT, stale: { type: 'number' }, theme: TEXT, name: TEXT }, { request: { type: ['object', 'null'] } }),
         viewEntry(
             THEME_LAYERS_ID,
             'themeLayers',
@@ -110,15 +112,29 @@ export const FUNCTIONS: ComponentFunctions = {
             COMPONENT_LAYERS_ID,
             'componentCards',
             "Makes the editor's Components view's board from its reads: the chosen category's components, built in, the library's, the universal org's and the workspace's, each marked with where it comes from and placed in a lane and a row (as many lanes as asked), the filter applied, with each category's title and count and the board's size",
-            { read: ANY, library: ANY, layer: TEXT, filter: ANY, names: { type: 'boolean' }, lanes: {}, ...texts(COMPONENT_VIEW_WORDS) },
+            { read: ANY, library: ANY, layer: TEXT, filter: ANY, names: { type: 'boolean' }, lanes: {}, previews: ANY, ...texts(COMPONENT_VIEW_WORDS) },
             { cards: OBJECT, titles: OBJECT, title: TEXT, empty: { type: 'boolean' }, some: { type: 'boolean' }, columns: OBJECT, theme: OBJECT }
         ),
         viewEntry(
             COMPONENT_DRILL_ID,
             'componentDrill',
             "Opens one of the owner's components in the editor's Components view: its tree as JSON, its search fields, its exposed paths, what uses it and whether it can be deleted",
-            { read: ANY, chosen: TEXT, ...texts(COMPONENT_VIEW_WORDS) },
-            { found: { type: 'boolean' }, title: TEXT, note: TEXT, tree: TEXT, summary: TEXT, category: TEXT, purposes: TEXT, scope: TEXT, exposes: OBJECT, used: TEXT, noDelete: { type: 'boolean' } }
+            { read: ANY, chosen: TEXT, library: ANY, ...texts(COMPONENT_VIEW_WORDS) },
+            { found: { type: 'boolean' }, own: { type: 'boolean' }, notOwn: { type: 'boolean' }, title: TEXT, note: TEXT, tree: TEXT, summary: TEXT, category: TEXT, purposes: TEXT, scope: TEXT, exposes: OBJECT, used: TEXT, noDelete: { type: 'boolean' } }
+        ),
+        viewEntry(
+            COMPONENT_PREVIEW_ASK_ID,
+            'componentPreviewAsk',
+            "Makes the read of the previews of the Components view's cards on screen at the board's pan and zoom; null with none, or zoomed out to names",
+            { app: TEXT, cards: ANY, view: ANY, names: { type: 'boolean' } },
+            { request: { type: ['object', 'null'] } }
+        ),
+        viewEntry(
+            COMPONENT_TRIAL_ID,
+            'componentTrial',
+            "Draws the component opened in the Components view with the settings as the person set them",
+            { focus: ANY, settings: ANY },
+            { node: {}, none: { type: 'boolean' }, noSettings: { type: 'boolean' } }
         ),
         viewEntry(
             COMPONENT_WRITE_ID,
@@ -134,8 +150,10 @@ export const FUNCTIONS: ComponentFunctions = {
         [THEME_DRILL_ID]: ((inputs) => themeDrill(inputs['read'], inputs['chosen'], inputs['part'], words(inputs))) satisfies LogicComputeFunction,
         [APP_THEMES_ID]: ((inputs) => appThemes(inputs['read'], inputs['shown'], words(inputs))) satisfies LogicComputeFunction,
         [APP_THEME_WRITE_ID]: ((inputs) => ({ request: appThemeWrite(inputs['app'], inputs['read'], inputs['makeDefault'], inputs['toggle']) })) satisfies LogicComputeFunction,
-        [COMPONENT_LAYERS_ID]: ((inputs) => componentCards(inputs['read'], inputs['library'], inputs['layer'], inputs['filter'], words(inputs), inputs['names'], inputs['lanes'])) satisfies LogicComputeFunction,
-        [COMPONENT_DRILL_ID]: ((inputs) => componentDrill(inputs['read'], inputs['chosen'], words(inputs))) satisfies LogicComputeFunction,
+        [COMPONENT_LAYERS_ID]: ((inputs) => componentCards(inputs['read'], inputs['library'], inputs['layer'], inputs['filter'], words(inputs), inputs['names'], inputs['lanes'], inputs['previews'])) satisfies LogicComputeFunction,
+        [COMPONENT_DRILL_ID]: ((inputs) => componentDrill(inputs['read'], inputs['chosen'], words(inputs), inputs['library'])) satisfies LogicComputeFunction,
+        [COMPONENT_PREVIEW_ASK_ID]: ((inputs) => ({ request: componentPreviewAsk(inputs['app'], inputs['cards'], inputs['view'], inputs['names']) })) satisfies LogicComputeFunction,
+        [COMPONENT_TRIAL_ID]: ((inputs) => componentTrial(inputs['focus'], inputs['settings'])) satisfies LogicComputeFunction,
         [COMPONENT_WRITE_ID]: ((inputs) => ({ request: componentWrite(inputs['app'], inputs['read'], inputs['chosen'], inputs['go'], inputs['form'], inputs['layer']) })) satisfies LogicComputeFunction,
         [THEME_FACET_WRITE_ID]: ((inputs) => ({ request: themeFacetWrite(inputs['app'], inputs['read'], inputs['chosen'], inputs['part'], inputs['choice']) })) satisfies LogicComputeFunction,
         [SCREEN_LAYOUT_ID]: ((inputs) => {

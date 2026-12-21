@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- **`nodePreview`: a node drawn smaller in a fixed box.** A new content component: `content` (a node held in state)
+  drawn at `scale` (0.1 to 1, 0.5 by default), laid out as wide as the box at that scale and cut off at its edge.
+  Unless `live` it is inert, one picture named by `_label`. Test: `test/molecules/node-preview.browser.test.ts`.
+- **The Components view's previews, trial and checkbox filter.** `componentCards` takes the previews read and gives
+  each card its `preview` (`noPreview` zoomed out or until drawn); cards are 300px high. `componentPreviewAsk` makes
+  the read of the previews of the cards on screen at the board's pan and zoom, at most 48. `componentDrill` opens
+  every component (`own`, `notOwn`), a built-in or universal one with its title and note alone.
+  `componentTrial` draws the opened component with each setting at its path. The filter's `show` holds a checkbox
+  per group (`builtin`, `library`, `universal`, `yours`, `app`) in place of one mark. `viewRead` takes `name`.
+  Test: `src/shared/views/componentsView.test.ts`.
 - **The Components view's board: marks, lanes, a filter and names only.** Breaking. `componentLayers` is replaced by
   `componentCards`: the chosen category's components (built in, library, universal and the workspace's), each marked
   with where it comes from (Built in, Library, Universal, Org, Personal, This app or another app's), placed in a lane
