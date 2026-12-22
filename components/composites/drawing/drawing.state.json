@@ -4,7 +4,7 @@
     "package": "graphics",
     "purposes": ["draw a diagram from shapes", "show a seat map or floor plan", "draw custom graphics and icons in the page", "place pressable shapes on a picture"],
     "icon": "brush",
-    "events": ["connect"],
+    "events": ["connect", "key"],
     "commands": ["arrange"],
     "commandNeeds": { "arrange": "value" },
     "tokenGroup": "drawing",
@@ -52,6 +52,24 @@
             "type": "object",
             "validators": { "fields": { "grid": { "type": "number", "validators": { "range": { "min": 0 } } }, "shapes": { "type": "boolean" } } },
             "description": "Snapping while shapes are dragged: grid, a step in the drawing's units the shapes land on, and shapes: true to line them up with the others"
+        },
+        "keys": {
+            "type": "array",
+            "default": [],
+            "validators": {
+                "eachOf": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Enter", "Escape", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+            },
+            "description": "The keys the drawing takes while focused, each raising the key event instead of scrolling the page, for games"
+        },
+        "play": {
+            "type": "object",
+            "validators": {
+                "fields": {
+                    "running": { "type": "boolean" },
+                    "gravity": { "type": "array", "validators": { "vector": 2 } }
+                }
+            },
+            "description": "The game loop: while running is true bodies move by their velocity, held control keys and gravity ([x, y] in drawing units per second squared, y down; twice the viewBox height by default)"
         },
         "_title": { "type": "string", "kind": "content", "default": "Drawing" },
         "_description": { "type": "string", "kind": "content", "default": "" }

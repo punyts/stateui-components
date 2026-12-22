@@ -4,8 +4,7 @@
         "_label": { "type": "string", "kind": "content", "default": "" },
         "draggable": { "appliesWhen": { "property": "interactive", "equals": true }, "type": "string", "values": ["x", "y", "both"], "description": "The axes the shape can be dragged along: x, y or both; leave it out for a shape that does not move" },
         "bounds": {
-            "appliesWhen": { "property": "draggable", "set": true },
-            "description": "The box, in the drawing's units, that a dragged shape stays inside",
+            "description": "The box, in the drawing's units, that a dragged shape, or a body while the drawing plays, stays inside",
             "type": "object",
             "validators": {
                 "fields": {
@@ -16,7 +15,20 @@
                 }
             }
         },
-        "step": { "appliesWhen": { "property": "draggable", "set": true }, "type": "number", "validators": { "range": { "min": 0 } }, "default": 1, "description": "How far an arrow key moves a draggable shape, in the drawing's units; Shift moves ten steps" }
+        "step": { "appliesWhen": { "property": "draggable", "set": true }, "type": "number", "validators": { "range": { "min": 0 } }, "default": 1, "description": "How far an arrow key moves a draggable shape, in the drawing's units; Shift moves ten steps" },
+        "velocity": { "type": "array", "validators": { "vector": 2 }, "default": [0, 0], "description": "The speed of the shape in drawing units per second along x and y (down) while the drawing plays" },
+        "body": {
+            "description": "How the shape behaves while the drawing plays: the keys that move it ({ \"ArrowLeft\": [-200, 0] }), whether it falls, whether it is solid and what it does on contact",
+            "type": "object",
+            "validators": {
+                "fields": {
+                    "control": { "type": "object" },
+                    "falls": { "type": "boolean" },
+                    "solid": { "type": "boolean" },
+                    "onContact": { "type": "string", "values": ["stop", "bounce", "pass"] }
+                }
+            }
+        }
     },
-    "events": ["press", "hover", "dragEnd", "drop"]
+    "events": ["press", "hover", "dragEnd", "drop", "contact"]
 }

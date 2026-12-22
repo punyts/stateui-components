@@ -15,6 +15,9 @@ import { readMedia } from '../shared/field/files.js';
 import { isReducedMotion } from '@punyts/stateui-2d/drawing/scheduler.js';
 import { locateShape, readShapeTree, shapeProperties } from '@punyts/stateui-2d/drawing/tree.js';
 import type { ShapeTree } from '@punyts/stateui-2d/drawing/tree.js';
+import { readViewBox, shapeBounds, treeBounds } from '@punyts/stateui-2d/drawing/geometry.js';
+import { SceneLoop, drawingReader, keyName, readBody, readSceneKeys, takenKey } from '@punyts/stateui-game';
+import type { PlayContact } from '@punyts/stateui-game';
 
 /** What the drawing's commands need of its element */
 interface CommandHost {
@@ -25,6 +28,14 @@ const rendererOf = (value: unknown): RendererKind => (isRendererKind(value) ? va
 
 /** The paths of the theme a mode, brand or motion switch writes; the drawing is pending until the next frame after one */
 const THEME_PATHS = ['$.theme.active', '$.theme.active.$all'];
+
+/** True when a copy of a repeat may move in a game: it has a speed, falls or has keys */
+function mayMove(copy: ShapeTree): boolean {
+    const body = readBody(copy.properties.body);
+    if (body === undefined) return false;
+    const velocity = copy.properties.velocity;
+    return body.falls || Object.keys(body.control).length > 0 || (Array.isArray(velocity) && velocity.some((value) => typeof value === 'number' && value !== 0));
+}
 
 /** True when a shape of the tree (a group's children and a repeat's copies included) has `interactive: true` */
 const hasInteractive = (shapes: readonly ShapeTree[]): boolean =>
@@ -72,13 +83,22 @@ const hasInteractive = (shapes: readonly ShapeTree[]): boolean =>
  * opening windows for segments held as references; an unanswered one is `offline`). The drawing stays
  * `pending` until its pictures are decoded and drawn; a picture that cannot be read or decoded is not drawn and is
  * reported once as `SUI-RUN-FILE` with the node's path, and the other shapes draw
+ *
+ * Play (docs/design/stateui-game-2d.md): while `play.running` is true, the shapes with a `body` move by their
+ * `velocity`, the keys held on their `control` and `play.gravity` (`SceneLoop` of stateui-game with its drawing
+ * reader), and the renderer gets each frame's positions; the store hears of a body's `x`, `y` and `velocity` only at a
+ * contact, when it comes to rest and when the game stops. A contact raises `contact` with
+ * `detail: { shape, key, with, repeat?, side }` on each body. The keys the bodies' `control` and `keys` name are taken
+ * while the drawing has focus (it is focusable then), a `keys` one raising `key`. While bodies move the element has
+ * `data-play="moving"`. A repeat copy that may move needs `$row` links for its `x` and `y`; one without them is not a
+ * body, and the repeat is reported once (`SUI-RUN-DRAW`)
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const host = element as Element & CommandHost;
     const childrenPath = `${basePath}.children`;
     const read = (name: string): JsonValue | undefined => store.get<JsonValue | undefined>(`${basePath}.${name}`) ?? undefined;
     const watched = [
-        ...['children', 'paints', 'viewBox', 'fit', 'colors'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]),
+        ...['children', 'paints', 'viewBox', 'fit', 'colors', 'play'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]),
         ...THEME_PATHS
     ];
     const rendererPath = `${basePath}.renderer`;
@@ -98,6 +118,104 @@ export default function controller({ element, store, basePath }: ControllerConte
     let drawnTree: readonly ShapeTree[] = [];
     /** Reduced motion as last read from the theme; undefined until read, and again after a theme switch */
     let reduced: boolean | undefined;
+    const keysPath = `${basePath}.keys`;
+    const keysWatched = [keysPath, `${keysPath}.$all`];
+    /** True when the controller gave the drawing box its `tabindex` for the keys it takes */
+    let ownTabIndex = false;
+
+    /** The shape at a path of the tree last drawn, and whether it is in a repeat copy */
+    const shapeAt = (path: string): { shape: ShapeTree; inCopy: boolean } | undefined => {
+        const chain = locateShape(drawnTree, path);
+        const shape = chain?.[chain.length - 1];
+        return chain === undefined || shape === undefined ? undefined : { shape, inCopy: chain.slice(0, -1).some((ancestor) => ancestor.kind === 'drawRepeat') };
+    };
+
+    /** The game loop of `play` and the shapes' `body` (docs/design/stateui-game-2d.md) */
+    const loop = new SceneLoop<ShapeTree>({
+        reader: drawingReader<ShapeTree>({
+            measure: (path) => {
+                const found = shapeAt(path);
+                return found === undefined ? undefined : shapeBounds(found.shape);
+            },
+            viewHeight: () => readViewBox(read('viewBox'))?.height ?? treeBounds(drawnTree)?.height ?? 0
+        }),
+        write: (path, value) => {
+            const cut = path.lastIndexOf('.');
+            const found = shapeAt(path.slice(0, cut));
+            if (found === undefined) return false;
+            const name = path.slice(cut + 1);
+            // A copy's property with no $row link has nowhere to go; its game value lives in the drawing until it stops
+            const target = found.inCopy ? targetOf(found.shape, name) : `${found.shape.path}.${name}`;
+            if (target === undefined) return false;
+            store.set(target, value);
+            return true;
+        },
+        contact: (contact: PlayContact) => {
+            if (disposed) return;
+            const detail = { shape: contact.path, key: contact.key, with: contact.with, ...(contact.repeat !== undefined && { repeat: contact.repeat }), side: contact.side };
+            element.dispatchEvent(new CustomEvent('contact', { detail, bubbles: true, composed: true }));
+        },
+        draw: (tree) => {
+            if (!disposed) renderer?.update(tree);
+        },
+        problem: (reason, path) => {
+            const at = path === '' ? basePath : path;
+            const error = drawingIssueError({ code: 'SUI-RUN-DRAW', path: at, reason });
+            reportOnce(`${at}\u0000${reason}`, error.message, error.code, at);
+        },
+        frame: (callback) => requestAnimationFrame(callback),
+        cancel: (handle) => cancelAnimationFrame(handle),
+        // `data-play="moving"` while bodies move, so a check (ui_interact) can wait for the game to come to rest
+        moving: (on) => {
+            if (disposed) return;
+            if (on) element.setAttribute('data-play', 'moving');
+            else element.removeAttribute('data-play');
+        }
+    });
+
+    /** The keys the drawing takes: those `keys` lists and those a body's `control` names while the game runs */
+    const takenKeys = (): string[] => [...new Set([...readSceneKeys(read('keys')), ...loop.controlKeys()])];
+
+    /** Makes the drawing box focusable and names the keys while it takes some; gives back a `tabindex` it set */
+    const syncKeys = (): void => {
+        const box = element.shadowRoot?.querySelector<HTMLElement>('.drawing');
+        if (disposed || !box) return;
+        const keys = takenKeys();
+        if (keys.length > 0) {
+            if (!box.hasAttribute('tabindex')) {
+                box.setAttribute('tabindex', '0');
+                ownTabIndex = true;
+            }
+            const names = keys.join(' ');
+            if (box.getAttribute('aria-keyshortcuts') !== names) box.setAttribute('aria-keyshortcuts', names);
+            return;
+        }
+        if (ownTabIndex) box.removeAttribute('tabindex');
+        ownTabIndex = false;
+        box.removeAttribute('aria-keyshortcuts');
+    };
+
+    /** Takes a key the drawing takes on its way down, before a shape's arrow-key nudge: holds it for the game, raises `key` for a `keys` one */
+    const onKeyDown = (event: KeyboardEvent): void => {
+        if (disposed) return;
+        const origin = event.composedPath()[0];
+        const name = takenKey(event, takenKeys(), origin instanceof HTMLButtonElement);
+        if (name === undefined) return;
+        event.preventDefault();
+        event.stopPropagation();
+        loop.keyDown(name);
+        if (readSceneKeys(read('keys')).includes(name)) element.dispatchEvent(new CustomEvent('key', { detail: { key: name }, bubbles: true, composed: true }));
+    };
+
+    /** A key the game loop holds came up */
+    const onKeyUp = (event: KeyboardEvent): void => {
+        if (!disposed) loop.keyUp(keyName(event.key));
+    };
+
+    /** Focus left the drawing: the loop lets go of every key */
+    const onFocusOut = (event: FocusEvent): void => {
+        if (!disposed && !(event.relatedTarget instanceof Node && element.contains(event.relatedTarget))) loop.releaseAll();
+    };
 
     /** True while motion is reduced: read on mount and after a theme switch, not on every update */
     const reducedMotion = (): boolean => {
@@ -223,7 +341,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** The role of the drawing: `group` while a shape is interactive, so the shapes are reached as buttons, else `img` */
     const syncRole = (shapes: readonly ShapeTree[]): void => {
         const box = element.shadowRoot?.querySelector('.drawing');
-        const role = hasInteractive(shapes) ? 'group' : 'img';
+        const role = hasInteractive(shapes) || takenKeys().length > 0 ? 'group' : 'img';
         if (box && box.getAttribute('role') !== role) box.setAttribute('role', role);
     };
 
@@ -287,6 +405,31 @@ export default function controller({ element, store, basePath }: ControllerConte
         return locked;
     };
 
+    /**
+     * Leaves out of the game the repeat copies that may move but have no record path for `x` or `y` (a literal
+     * position, or none), reporting each such repeat once (`SUI-RUN-DRAW`): they would move and never keep where they went
+     */
+    const unstick = (shapes: readonly ShapeTree[]): readonly ShapeTree[] =>
+        shapes.map((shape) => {
+            if (shape.kind === 'drawRepeat') {
+                let changed = false;
+                const copies = shape.children.map((copy) => {
+                    if (!mayMove(copy) || (targetOf(copy, 'x') !== undefined && targetOf(copy, 'y') !== undefined)) return copy;
+                    changed = true;
+                    const { body: _body, ...properties } = copy.properties;
+                    return { ...copy, properties };
+                });
+                if (changed) {
+                    const error = drawingIssueError({ code: 'SUI-RUN-DRAW', path: shape.path, reason: 'the copies move in the game but their "x" and "y" are not linked to fields of their record ($row), so they are not bodies' });
+                    reportOnce(`${shape.path}\u0000play`, error.message, error.code, shape.path);
+                }
+                return changed ? { ...shape, children: copies } : shape;
+            }
+            if (shape.kind !== 'drawGroup') return shape;
+            const children = unstick(shape.children);
+            return children.every((child, index) => child === shape.children[index]) ? shape : { ...shape, children };
+        });
+
     const draw = (): void => {
         scheduled = false;
         if (disposed) return;
@@ -310,8 +453,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             }
             const tree = lockCopies(bindRepeats(shapes));
             drawnTree = tree;
-            renderer.update(tree);
+            renderer.update(loop.sync(unstick(tree), store.get<JsonValue | undefined>(`${basePath}.play`) ?? undefined));
             syncRole(tree);
+            syncKeys();
             shown = renderer.drawn();
         }
         shown ??= new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -331,6 +475,10 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     element.setAttribute('data-render', 'pending');
+    store.on(keysWatched, syncKeys);
+    element.addEventListener('keydown', onKeyDown, true);
+    element.addEventListener('keyup', onKeyUp, true);
+    element.addEventListener('focusout', onFocusOut);
     store.on(THEME_PATHS, onTheme);
     store.on(watched, request);
     store.on(rendererPath, request);
@@ -353,6 +501,11 @@ export default function controller({ element, store, basePath }: ControllerConte
     return {
         dispose: () => {
             disposed = true;
+            loop.dispose();
+            element.removeEventListener('keydown', onKeyDown, true);
+            element.removeEventListener('keyup', onKeyUp, true);
+            element.removeEventListener('focusout', onFocusOut);
+            store.off(keysWatched, syncKeys);
             observer?.disconnect();
             store.off(THEME_PATHS, onTheme);
             store.off(watched, request);

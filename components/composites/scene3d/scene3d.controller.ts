@@ -8,7 +8,7 @@ import { readMedia, uploadMedia } from '../shared/field/files.js';
 import { isReducedMotion } from '@punyts/stateui-2d/drawing/scheduler.js';
 import { requestScene3dChunk } from '../shared/scene3d/load.js';
 import { Repeat3dFeeder } from '../shared/scene3d/repeat.js';
-import { SceneLoop, keyName, readSceneKeys, takenKey } from '@punyts/stateui-game';
+import { SceneLoop, keyName, readSceneKeys, scene3dReader, takenKey } from '@punyts/stateui-game';
 import { MeshHistory, historyKey } from '../shared/scene3d/history.js';
 import { runEditRequests } from '../shared/scene3d/editRequest.js';
 import { SceneExport } from '../shared/scene3d/glbExport.js';
@@ -191,6 +191,12 @@ export default function controller({ element, store, basePath }: ControllerConte
 
     /** The game loop of `play` and the nodes' `body` (docs/design/stateui-game-loop.md) */
     const loop = new SceneLoop<Scene3dTree>({
+        reader: scene3dReader<Scene3dTree>({
+            measure: (path) => {
+                const box = scene?.boundsOf(path);
+                return box === undefined ? undefined : (box.max.map((max, axis) => (max - (box.min[axis] as number)) / 2) as Vec3);
+            }
+        }),
         write: (path, value) => {
             // A copy's velocity with no $row link has nowhere to go; its game value lives in the scene until it stops
             if (repeats.writesNowhere(path)) return false;
@@ -204,10 +210,6 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         draw: (tree) => {
             if (!disposed) scene?.update(tree);
-        },
-        measure: (path) => {
-            const box = scene?.boundsOf(path);
-            return box === undefined ? undefined : (box.max.map((max, axis) => (max - (box.min[axis] as number)) / 2) as Vec3);
         },
         problem: (reason, path) => {
             const at = path === '' ? basePath : path;

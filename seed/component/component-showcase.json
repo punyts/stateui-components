@@ -5425,37 +5425,108 @@
                 "children": {
                   "example": {
                     "component": "drawing",
-                    "_title": "Circles; drag the large one",
+                    "@id": "court",
+                    "_title": "Circles at play: focus the court, press Space to serve, steer the paddle with the arrow keys",
                     "viewBox": {
                       "x": 0,
                       "y": 0,
                       "width": 240,
                       "height": 80
                     },
+                    "keys": [
+                      "Space"
+                    ],
+                    "play": {
+                      "running": false,
+                      "gravity": [
+                        0,
+                        0
+                      ]
+                    },
+                    "on": {
+                      "key": {
+                        "command": "set",
+                        "target": "#court.play.running",
+                        "value": true
+                      }
+                    },
                     "children": {
+                      "back": {
+                        "component": "rect",
+                        "width": 240,
+                        "height": 80,
+                        "radius": 6,
+                        "fill": "{color.data.categorical.1.base}",
+                        "opacity": 0.15
+                      },
                       "small": {
                         "component": "circle",
                         "cx": 30,
-                        "cy": 40,
-                        "r": 14,
-                        "fill": "{color.data.categorical.1.base}"
+                        "cy": 24,
+                        "r": 10,
+                        "fill": "{color.data.categorical.2.base}",
+                        "body": {
+                          "solid": true
+                        }
                       },
                       "middle": {
                         "component": "circle",
-                        "cx": 80,
-                        "cy": 40,
-                        "r": 22,
-                        "fill": "{color.data.categorical.2.base}"
+                        "cx": 200,
+                        "cy": 26,
+                        "r": 14,
+                        "fill": "{color.data.categorical.4.base}",
+                        "body": {
+                          "solid": true
+                        }
                       },
-                      "large": {
+                      "ball": {
                         "component": "circle",
-                        "cx": 160,
-                        "cy": 40,
-                        "r": 32,
+                        "x": 120,
+                        "y": 40,
+                        "r": 5,
                         "fill": "{color.data.categorical.3.base}",
-                        "interactive": true,
-                        "draggable": "both",
-                        "_label": "A circle you can drag"
+                        "velocity": [
+                          70,
+                          -60
+                        ],
+                        "bounds": {
+                          "x": 0,
+                          "y": 0,
+                          "width": 240,
+                          "height": 80
+                        },
+                        "body": {
+                          "solid": true,
+                          "onContact": "bounce"
+                        }
+                      },
+                      "paddle": {
+                        "component": "rect",
+                        "x": 100,
+                        "y": 70,
+                        "width": 40,
+                        "height": 6,
+                        "radius": 3,
+                        "fill": "{color.accent.base}",
+                        "bounds": {
+                          "x": 0,
+                          "y": 0,
+                          "width": 240,
+                          "height": 80
+                        },
+                        "body": {
+                          "solid": true,
+                          "control": {
+                            "ArrowLeft": [
+                              -120,
+                              0
+                            ],
+                            "ArrowRight": [
+                              120,
+                              0
+                            ]
+                          }
+                        }
                       }
                     }
                   }

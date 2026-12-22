@@ -80,7 +80,7 @@ describe('the drawing and the 2D shapes in the catalog', () => {
         expect(entry.tag).toBe('ui-drawing');
         expect(entry.size).toBe('composite');
         expect(entry.category).toBe('graphics');
-        expect(entry.own).toEqual(['renderer', 'viewBox', 'fit', 'colors', 'passThrough', 'paints', 'snap', '_title', '_description']);
+        expect(entry.own).toEqual(['renderer', 'viewBox', 'fit', 'colors', 'passThrough', 'paints', 'snap', 'keys', 'play', '_title', '_description']);
         expect(entry.commands).toEqual(['arrange']);
         expect(entry.shape.properties.renderer?.default).toBe('svg');
         expect(entry.shape.properties.fit?.values).toEqual(['contain', 'cover', 'stretch', 'width']);
@@ -99,7 +99,7 @@ describe('the drawing and the 2D shapes in the catalog', () => {
         expect(entry.size).toBe(size);
         expect(entry.category).toBe('graphics');
         expect(entry.purposes?.length).toBeGreaterThanOrEqual(3);
-        expect(entry.events).toEqual(['press', 'hover', 'dragEnd', 'drop']);
+        expect(entry.events).toEqual(['press', 'hover', 'dragEnd', 'drop', 'contact']);
         expect(Object.keys(entry.shape.properties)).toEqual(
             expect.arrayContaining(['fill', 'stroke', 'strokeWidth', 'opacity', 'dash', 'cap', 'join', 'x', 'y', 'rotate', 'scale', 'origin', 'interactive', '_label', 'draggable', 'bounds', 'step', 'transition', 'animate'])
         );
@@ -112,7 +112,7 @@ describe('the drawing and the 2D shapes in the catalog', () => {
 
         // Assert
         expect(entry.tier).toBe('shape');
-        expect(entry.events).toEqual(['connect', 'press', 'hover', 'dragEnd', 'drop']);
+        expect(entry.events).toEqual(['connect', 'press', 'hover', 'dragEnd', 'drop', 'contact']);
         expect(entry.shape.properties.route?.values).toEqual(['straight', 'orthogonal', 'curved']);
         expect(entry.shape.properties.end?.default).toBe('arrowFilled');
         expect(entry.shape.properties.x).toBeUndefined();

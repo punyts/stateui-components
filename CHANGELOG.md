@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **A drawing plays: bodies move by speed, keys and gravity, and raise `contact`.** `drawing` has `play`
+  (`running`, `gravity`) and `keys`; every 2D shape has `velocity`, `body` and the event `contact`, and `bounds`
+  applies to a body as well as a drag. The controller runs stateui-game's `SceneLoop` with its drawing reader, hands
+  the renderer each frame, writes `x`, `y` and `velocity` only at a contact, at rest and at stop, takes the control
+  and listed keys while focused, raises `key`, and marks `data-play="moving"`. A repeat copy that may move without
+  `$row` links for `x` and `y` is not a body (`SUI-RUN-DRAW`). `scene3d` passes `scene3dReader`. Test:
+  `test/composites/drawing-play.browser.test.ts`.
+- **`panel`'s `overflow` description fits the catalog's 200 characters.** Fix: `test/catalog.test.ts` failed on it.
 - **`panel` overflow `steps`: scrolling with arrows, as a row of tabs does.** Content taller than the panel's place
   scrolls inside its padding with no scrollbar; while more lies past an edge, that edge fades and an up or down arrow over
   it scrolls by most of the panel's height. The panel's controller marks the edges (`data-more-start`,
