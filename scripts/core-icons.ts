@@ -11,11 +11,11 @@ const ICONS_OWNER = '7';
 
 /**
  * One path of a core icon: path data, or `{ d, fill?, stroke?, opacity? }` for a path the icon styles on its own (an
- * icon part's `outline` or `filled` entry)
+ * icon asset's `outline` or `filled` entry)
  */
 export type CoreIconPath = string | { readonly d: string; readonly fill?: true; readonly stroke?: false; readonly opacity?: number };
 
-/** The path data of one core icon: an icon part of the icons org without its category, tags and release */
+/** The path data of one core icon: an icon asset of the icons org without its type, taxonomy, tags and release */
 export interface CoreIcon {
     readonly outline: readonly CoreIconPath[];
     readonly filled?: readonly CoreIconPath[];
@@ -44,15 +44,15 @@ export function findIconSeed(from: string = PACKAGE_ROOT): string {
  * missing from the runtime
  */
 export async function buildCoreIcons(seedDir: string = findIconSeed()): Promise<Record<string, CoreIcon>> {
-    const pack = JSON.parse(await readFile(join(seedDir, 'bundle', 'core.json'), 'utf8')) as { parts?: { icons?: unknown } };
-    const names = Array.isArray(pack.parts?.icons) ? (pack.parts.icons as unknown[]).filter((name): name is string => typeof name === 'string') : [];
+    const pack = JSON.parse(await readFile(join(seedDir, 'bundle', 'core.json'), 'utf8')) as { parts?: { assets?: unknown } };
+    const names = Array.isArray(pack.parts?.assets) ? (pack.parts.assets as unknown[]).filter((name): name is string => typeof name === 'string') : [];
     const missing = CORE_ICON_NAMES.filter((name) => !names.includes(name));
     if (missing.length > 0) {
         throw new Error(`The icons org's core pack lacks icons the components draw: ${missing.join(', ')}. Run npm run icons:build -w @punyts/stateui-mcp`);
     }
     const icons: Record<string, CoreIcon> = {};
     for (const name of [...names].sort()) {
-        const part = JSON.parse(await readFile(join(seedDir, 'icon', `${name}.json`), 'utf8')) as { outline?: CoreIconPath[]; filled?: CoreIconPath[] };
+        const part = JSON.parse(await readFile(join(seedDir, 'asset', `${name}.json`), 'utf8')) as { outline?: CoreIconPath[]; filled?: CoreIconPath[] };
         if (!Array.isArray(part.outline) || part.outline.length === 0) throw new Error(`The core icon "${name}" has no outline paths`);
         icons[name] = Array.isArray(part.filled) ? { outline: part.outline, filled: part.filled } : { outline: part.outline };
     }

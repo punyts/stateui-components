@@ -65,12 +65,12 @@ const EPIC_8_COMPONENTS = [
 
 const FIELDS = ['textField', 'textareaField', 'selectField', 'treeSelectField', 'checkField', 'switchField', 'radioField', 'dateField', 'numberField', 'comboboxField', 'multiSelectField', 'sliderField', 'dateRangeField', 'fileField', 'paintField', 'timeField', 'rating', 'colorField', 'pinField'] as const;
 
-/** The icons org's icon names, from its seed (`statenet/seed/7/icon/<name>.json`) */
+/** The icons org's icon names, from its seed (`statenet/seed/7/asset/<name>.json`, every asset of it an icon) */
 let iconNames: ReadonlySet<string>;
 const isIconName = (name: string): boolean => iconNames.has(name);
 
 beforeAll(async () => {
-    iconNames = new Set((await readdir(join(findIconSeed(), 'icon'))).map((file) => file.replace(/\.json$/, '')));
+    iconNames = new Set((await readdir(join(findIconSeed(), 'asset'))).map((file) => file.replace(/\.json$/, '')));
 });
 
 const documentOf = (node: Record<string, unknown>): Record<string, unknown> => ({ locale: 'en', app: node });

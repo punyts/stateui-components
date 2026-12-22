@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The core icons are read from the icons org's assets.** `scripts/core-icons.ts` reads the core pack's
+  `parts.assets` and `asset/<name>.json`. Covered by the build, which fails when a core name is missing.
 - **`embeddedApp`'s overlay lets presses through a node marked `pass-through`.** Fix: the outer tree's
   `pointer-events: auto` on the overlay's nodes won over a node's own `:host([pass-through])`, so the Boxes layer
   took the presses meant for the app in Use mode. Covered by the e2e `inspector.spec.ts` presses on the run page.
