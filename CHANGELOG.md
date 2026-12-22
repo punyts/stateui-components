@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **`embeddedApp`'s overlay lets presses through a node marked `pass-through`.** Fix: the outer tree's
+  `pointer-events: auto` on the overlay's nodes won over a node's own `:host([pass-through])`, so the Boxes layer
+  took the presses meant for the app in Use mode. Covered by the e2e `inspector.spec.ts` presses on the run page.
 - **A text or number field with `keepTyped` keeps what is typed while it has the focus.** `textField` and `numberField` gain `keepTyped` (the field base, `src/shared/field/field.ts`): a value set from elsewhere while the control has the focus, logic run between the input's own listeners included, is replaced by the value typed, which raises no `change`; once the control is left, cleared or reset, values show as set, and a value whose place is gone is left alone. `test/molecules/text-field.browser.test.ts`. `propertyInspector`'s section computes give each view the intent, so a view may show what was just done before its write is made.
 - **`propertyInspector` keeps what is typed until the field is left; `drop` lets go of it.** Fix: a later
   `values` (another revision of the node) or a redraw replaced the text of a field the person was typing in. A field
