@@ -451,7 +451,6 @@ describe('toolbar in Chromium', () => {
     it('should work as a child of a panel', () => {
         // Arrange
         const mounted = mountComponent('panel', {
-            _title: 'Orders',
             children: { bar: { component: 'toolbar', align: 'end', children: buttons } }
         });
         const bar = part(mounted.element, '.body ui-toolbar') as HTMLElement;

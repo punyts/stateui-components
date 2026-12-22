@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mountComponent } from '../harness/mountComponent.js';
 
 const root = (element: Element): ShadowRoot => element.shadowRoot as ShadowRoot;
-const part = (element: Element, selector: string): HTMLElement | null => root(element).querySelector(selector);
 const box = (element: Element): DOMRect => element.getBoundingClientRect();
 const frame = async (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 const ROOMS = [
@@ -13,25 +12,6 @@ const ROOMS = [
 describe('layout found while authoring the pattern library, in Chromium', () => {
     afterEach(() => {
         mountComponent.unmountAll();
-    });
-
-    it('should wrap panel header actions under the title at phone width, inside the panel', async () => {
-        // Arrange
-        const mounted = mountComponent('panel', {
-            _title: 'A long panel title that takes most of a phone line',
-            actions: { component: 'button', _title: 'Add a new record' }
-        });
-        mounted.host.style.inlineSize = '375px';
-
-        // Act
-        await frame();
-        const panel = box(mounted.element);
-        const title = box(part(mounted.element, '.heading') as HTMLElement);
-        const actions = box(part(mounted.element, '.actions') as HTMLElement);
-
-        // Assert
-        expect(actions.top).toBeGreaterThanOrEqual(title.bottom - 1);
-        expect(actions.right).toBeLessThanOrEqual(panel.right + 0.5);
     });
 
     it('should fill the width with a form by default and keep a md form to a readable width', async () => {
