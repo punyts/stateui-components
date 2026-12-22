@@ -22,7 +22,9 @@ const GROUP_WORDS: Readonly<Record<InspectorGroup, string>> = { values: '_groupV
  * `change` with `{ name, value }`, a typed one once typing pauses; a press of a link button raises `link` with
  * `{ name }`; a node `replace` gives a property is shown in place of its field; a group opened or closed writes `open` and
  * raises `toggle` with `{ group, open }`. The fields are drawn again only when what they are changes, not when `values`
- * alone does, so a field keeps the focus while its value is saved
+ * alone does, so a field keeps the focus while its value is saved. A text typed into a field is kept, as typed, over a
+ * later `values` (a revision read, a write's answer) until the focus leaves the field, which then shows what `values`
+ * holds; the `drop` command lets go of it at once (the host's write of it was not made)
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
@@ -40,6 +42,51 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** True while the inspector writes its own fields, whose changes are then not the person's */
     let writing = false;
     const timers = new Map<string, { timer: ReturnType<typeof setTimeout>; send: () => void }>();
+    /** The fields typed into since the focus came to them, by name: `values` does not overwrite what they show */
+    const typing = new Set<string>();
+    /** The nodes last drawn, as drawn: what a field of a node `replace` gives shows once the person lets go of it */
+    let lastDrawn: unknown = {};
+
+    /** The state path of the drawn field an event passed through (the innermost node with state), or of the one with the focus */
+    const fieldAt = (path: readonly EventTarget[]): string | undefined => {
+        for (const each of path) {
+            if (!(each instanceof Element) || each === element) continue;
+            const state = each.getAttribute('state');
+            if (state === null) continue;
+            const at = store.resolve(state);
+            return at.startsWith(`${nodesPath}.`) ? at : undefined;
+        }
+        return undefined;
+    };
+    const focusedField = (): string | undefined => {
+        const chain: Element[] = [];
+        let active = element.shadowRoot?.activeElement ?? null;
+        while (active !== null) {
+            chain.unshift(active);
+            active = active.shadowRoot?.activeElement ?? null;
+        }
+        return fieldAt(chain);
+    };
+    /** What a field at a state path below the drawn nodes was drawn with */
+    const drawnAt = (at: string): unknown => {
+        let holder: unknown = lastDrawn;
+        for (const segment of at.slice(nodesPath.length + 1).split('.')) holder = holder !== null && typeof holder === 'object' ? (holder as Record<string, unknown>)[segment] : undefined;
+        return holder;
+    };
+    /** Shows in a field of a node `replace` gives, at a state path, what it was drawn with, when it shows a text other than that */
+    const showDrawn = (at: string | undefined): void => {
+        // The inspector's own fields show values (fillValues); only a node replace gives shows what it was drawn with
+        if (at === undefined || fields.some((field) => field.field !== '' && at === `${nodesPath}.${field.field}`)) return;
+        const shown = store.get<unknown>(`${at}.value`);
+        const wanted = drawnAt(`${at}.value`);
+        if (typeof shown !== 'string' || typeof wanted !== 'string' || shown === wanted) return;
+        writing = true;
+        try {
+            store.set(`${at}.value`, wanted as never);
+        } finally {
+            writing = false;
+        }
+    };
     /** The optional parts chosen in the Add menu while still empty */
     const added = new Set<string>();
 
@@ -140,7 +187,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         writing = true;
         try {
             for (const field of view.fields) {
-                if (field.field === '' || timers.has(field.name)) continue;
+                if (field.field === '' || timers.has(field.name) || typing.has(field.name)) continue;
                 const drawn = store.get<Record<string, unknown>>(`${nodesPath}.${field.field}`);
                 const wanted = view.nodes[field.group] === undefined ? undefined : fieldValue(view.nodes[field.group], field);
                 if (drawn === undefined || wanted === undefined || JSON.stringify(drawn[field.holds]) === JSON.stringify(wanted)) continue;
@@ -168,12 +215,25 @@ export default function controller({ element, store, basePath }: ControllerConte
         }
         flush();
         signature = next;
+        // What the fields being typed in show, drawn again as typed
+        const typed = fields.filter((field) => typing.has(field.name) && field.field !== '').map((field) => ({ name: field.name, value: store.get<unknown>(`${nodesPath}.${field.field}.${field.holds}`) }));
+        // The text of the field with the focus (one of a node `replace` gives included), drawn again as typed
+        const focused = focusedField();
+        const focusedText = focused === undefined ? undefined : store.get<unknown>(`${focused}.value`);
         unwatch();
         const drawn = inspectorView(given);
         fields = drawn.fields;
         writing = true;
         try {
-            store.set(nodesPath, resolved(drawn.nodes) as never);
+            const nodes = resolved(drawn.nodes);
+            lastDrawn = JSON.parse(JSON.stringify(nodes ?? {})) as unknown;
+            store.set(nodesPath, nodes as never);
+            if (focused !== undefined && typeof focusedText === 'string' && typeof store.get<unknown>(`${focused}.value`) === 'string') store.set(`${focused}.value`, focusedText as never);
+            for (const each of typed) {
+                const field = fields.find((one) => one.name === each.name && one.field !== '');
+                if (field === undefined || each.value === undefined) typing.delete(each.name);
+                else if (store.get<unknown>(`${nodesPath}.${field.field}`) !== undefined) store.set(`${nodesPath}.${field.field}.${field.holds}`, each.value as never);
+            }
         } finally {
             writing = false;
         }
@@ -187,6 +247,7 @@ export default function controller({ element, store, basePath }: ControllerConte
                         send(field, raw);
                         return;
                     }
+                    typing.add(field.name);
                     const pending = timers.get(field.name);
                     if (pending) clearTimeout(pending.timer);
                     const go = (): void => send(field, store.get<unknown>(at));
@@ -288,10 +349,32 @@ export default function controller({ element, store, basePath }: ControllerConte
         });
     };
     store.on([nodesPath], onNodes);
+    /** The fields show what `values` holds and the field with the focus what it was drawn with, the text typed let go of */
+    const drop = (): void => {
+        typing.clear();
+        fillValues();
+        showDrawn(focusedField());
+    };
+    // The focus leaving a field lets go of its text once its value is sent; moving within a field (its own shadow DOM)
+    // is not leaving it
+    const onFocusOut = (event: FocusEvent): void => {
+        const from = event.composedPath()[0];
+        const to = event.relatedTarget;
+        if (to instanceof globalThis.Node && from instanceof globalThis.Node && from.getRootNode() === to.getRootNode()) return;
+        flush();
+        typing.clear();
+        fillValues();
+        showDrawn(fieldAt(event.composedPath()));
+    };
+    element.addEventListener('focusout', onFocusOut as EventListener);
+    const host = element as Element & { commands?: Record<string, () => void> };
+    host.commands = { drop };
     render();
     return {
         dispose: () => {
             disposed = true;
+            element.removeEventListener('focusout', onFocusOut as EventListener);
+            delete host.commands;
             store.off([nodesPath], onNodes);
             flush();
             store.off(inputs, onInput);

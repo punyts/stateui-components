@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **A text or number field with `keepTyped` keeps what is typed while it has the focus.** `textField` and `numberField` gain `keepTyped` (the field base, `src/shared/field/field.ts`): a value set from elsewhere while the control has the focus, logic run between the input's own listeners included, is replaced by the value typed, which raises no `change`; once the control is left, cleared or reset, values show as set, and a value whose place is gone is left alone. `test/molecules/text-field.browser.test.ts`. `propertyInspector`'s section computes give each view the intent, so a view may show what was just done before its write is made.
+- **`propertyInspector` keeps what is typed until the field is left; `drop` lets go of it.** Fix: a later
+  `values` (another revision of the node) or a redraw replaced the text of a field the person was typing in. A field
+  typed in keeps its text, and the field with the focus, a node `replace` gives included, is drawn again as typed;
+  once the focus leaves it, it shows `values` (or what its node was drawn with). The new command `drop` lets go of
+  every typed text at once, for a write of it that was refused or not made. Test:
+  `test/composites/property-inspector.browser.test.ts`.
 - **A drawing plays: bodies move by speed, keys and gravity, and raise `contact`.** `drawing` has `play`
   (`running`, `gravity`) and `keys`; every 2D shape has `velocity`, `body` and the event `contact`, and `bounds`
   applies to a body as well as a drag. The controller runs stateui-game's `SceneLoop` with its drawing reader, hands

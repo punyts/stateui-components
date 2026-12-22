@@ -5,6 +5,7 @@
     "purposes": ["edit the settings of a part of an app", "show a component's properties as fields", "build a properties panel for an editor", "group settings into sections that open and close"],
     "icon": "adjustments-horizontal",
     "events": ["change", "link", "toggle", "state", "style"],
+    "commands": ["drop"],
     "properties": {
         "shapes": { "type": "object", "default": {}, "description": "The property shapes of the node's component, by name (type, values, default, kind), as a component's catalog entry gives them" },
         "groups": { "type": "object", "default": {}, "description": "The shared set each merged property came from, by name: look or motion puts it in that group" },

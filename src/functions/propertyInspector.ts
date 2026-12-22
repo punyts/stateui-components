@@ -23,8 +23,11 @@ interface Section {
     readonly words: readonly string[];
     /** What else it reads, each an input by name, given to view and write as it is */
     readonly more?: readonly string[];
-    /** What it shows; `words` are the texts its composition gives it (a choice of Nothing), by name */
-    readonly view: (info: NodeRead | null, scope: Scope | null, words: Readonly<Record<string, string>>, held: unknown, more: Readonly<Record<string, unknown>>) => object;
+    /**
+     * What it shows; `words` are the texts its composition gives it (a choice of Nothing), by name, and `intent` what the
+     * person just did, which a view may show before its write is made
+     */
+    readonly view: (info: NodeRead | null, scope: Scope | null, words: Readonly<Record<string, string>>, held: unknown, more: Readonly<Record<string, unknown>>, intent: unknown) => object;
     readonly write: (info: NodeRead | null, scope: Scope | null, intent: unknown, held: unknown, words: Readonly<Record<string, string>>, more: Readonly<Record<string, unknown>>) => SectionWrite | SectionProblem | null;
 }
 
@@ -62,7 +65,7 @@ const SECTIONS: readonly Section[] = [
         summary: "Reads what the events of a node do (each a list of actions as sentences, the logic units its state triggers, Save a record) and makes the write of a change made to them, with what the section holds while the person works (intent: { pick, event, n, value }, { up, event, n }, { remove, event, n }, { add, kind }, { open }, { save, … }, { editSave }, { openUnit }, { removeUnits, sure })",
         outputs: ['eventsHidden', 'lines', 'moreHidden', 'moreOptions', 'saveHidden', 'noDataHidden', 'intoHidden', 'intoOptions', 'intoValue', 'formHidden', 'formChecked', 'sources', 'guard', 'guardHidden', 'clearChecked', 'thenOptions', 'thenValue', 'names', 'applyDisabled'],
         words: EVENTS_WORDS,
-        view: (info, scope, words, held) => eventsView(info, scope, held, words),
+        view: (info, scope, words, held, _more, intent) => eventsView(info, scope, held, words, intent),
         write: (info, scope, intent, held) => eventsWrite(info, scope, intent, held)
     },
     {
@@ -99,7 +102,7 @@ function codeOf(section: Section): LogicComputeFunction {
         const held = inputs['held'];
         const words: Record<string, string> = Object.fromEntries(section.words.filter((word) => typeof inputs[word] === 'string').map((word) => [word, inputs[word] as string]));
         const more: Record<string, unknown> = Object.fromEntries((section.more ?? []).map((name) => [name, inputs[name]]));
-        const view = asRecord<Record<string, JsonValue>>(section.view(info, scope, words, held, more)) ?? {};
+        const view = asRecord<Record<string, JsonValue>>(section.view(info, scope, words, held, more, intent)) ?? {};
         return {
             ...Object.fromEntries(section.outputs.map((output) => [output, view[output] ?? null])),
             write: (intent === undefined || intent === null ? null : (section.write(info, scope, intent, held, words, more) ?? null)) as JsonValue

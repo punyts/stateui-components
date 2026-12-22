@@ -47,6 +47,56 @@ describe('textField in Chromium', () => {
         expect(mounted.store.get('$.data.order.customer')).toBe('Ada');
     });
 
+    it('should keep the text typed over a data write while it has the focus with keepTyped, and show writes once left', async () => {
+        // Arrange
+        const mounted = mountComponent('textField', { keepTyped: true, '<-value': '$.data.order.customer' }, { data: { order: { customer: '' } } });
+        const input = control(mounted.element);
+        await userEvent.type(input, 'Ad');
+
+        // Act: an older value written while the field has the focus
+        mounted.store.set('$.data.order.customer', 'A');
+
+        // Assert
+        expect(input.value).toBe('Ad');
+        expect(mounted.store.get('$.data.order.customer')).toBe('Ad');
+
+        // Act: typing goes on, then the field is left and a value written
+        await userEvent.type(input, 'a');
+        input.blur();
+        mounted.store.set('$.data.order.customer', 'Bea');
+
+        // Assert
+        expect(mounted.store.get('$.data.order.customer')).toBe('Bea');
+        expect(input.value).toBe('Bea');
+    });
+
+    it('should keep the text typed with keepTyped when a value is written from elsewhere during the input itself', async () => {
+        // Arrange: logic that writes the data back as the input is heard, as a compute drawn again does
+        const mounted = mountComponent('textField', { keepTyped: true, '<-value': '$.data.order.customer' }, { data: { order: { customer: '' } } });
+        const input = control(mounted.element);
+        input.addEventListener('input', () => mounted.store.set('$.data.order.customer', ''));
+
+        // Act
+        await userEvent.type(input, 'Ada');
+
+        // Assert
+        expect(input.value).toBe('Ada');
+        expect(mounted.store.get('$.data.order.customer')).toBe('Ada');
+    });
+
+    it('should show a data write in the input while it has the focus without keepTyped', async () => {
+        // Arrange
+        const mounted = mountComponent('textField', { '<-value': '$.data.order.customer' }, { data: { order: { customer: '' } } });
+        const input = control(mounted.element);
+        await userEvent.type(input, 'Ad');
+
+        // Act
+        mounted.store.set('$.data.order.customer', '');
+
+        // Assert
+        expect(input.value).toBe('');
+    });
+
     it('should show a data write in the input', () => {
         // Arrange
         const mounted = mountComponent('textField', { '<-value': '$.data.order.customer' }, { data: { order: { customer: 'One' } } });

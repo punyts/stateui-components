@@ -183,7 +183,9 @@ export function fieldDescribedBy(help: unknown, message: unknown): string | null
  * a validation passes after one failed; `options.entryRule` adds a rule that is checked first; it answers the commands `focus` and `clear`; and on attach it dispatches the
  * bubbling, composed `ui-field-connect` event whose detail is a `FieldConnect`, so a form finds it. With no form
  * listening nothing happens. On dispose the connect interface is released (`onRelease` callbacks run once). Its
- * `settle` is `options.settle` (nothing to settle without it, and after dispose)
+ * `settle` is `options.settle` (nothing to settle without it, and after dispose).
+ * With `keepTyped` true, a value set from elsewhere while the control has the focus does not replace what was typed
+ * in it: the value typed is set again. Once the control is left, or the field is cleared or reset, values show as set
  */
 export function createField({ element, store, basePath }: ControllerContext, valueName = 'value', options: FieldOptions = {}): FieldMembers {
     const iconPath = `${basePath}.icon`;
@@ -242,7 +244,20 @@ export function createField({ element, store, basePath }: ControllerContext, val
         if (control.tabIndex >= 0) control.focus();
         else (control.querySelector<HTMLElement>('input:checked:not(:disabled)') ?? control.querySelector<HTMLElement>('input:not(:disabled)'))?.focus();
     };
+    // What was typed into the control while it has the focus (keepTyped), null when nothing was or once it is left. The
+    // control's input reaches the host (composed), where a capture listener runs before the control writes the value:
+    // the first change of the value after it is what is typed. Logic may run between the input's listeners, so a
+    // later change in the same input is a value from elsewhere
+    let typed: { value: unknown } | null = null;
+    let inputting = false;
+    const letGo = (): void => {
+        typed = null;
+    };
+    element.addEventListener('input', () => (inputting = true), true);
+    element.addEventListener('input', () => (inputting = false));
+    element.addEventListener('focusout', letGo);
     const clear = (): void => {
+        letGo();
         const empty: unknown = options.empty ? options.empty() : emptyLike(baseline);
         store.set(valuePath, empty as never);
         store.set(`${basePath}.error`, '');
@@ -252,6 +267,7 @@ export function createField({ element, store, basePath }: ControllerContext, val
         store.set(`${basePath}.dirty`, false);
     };
     const reset = (): void => {
+        letGo();
         options.onReset?.();
         store.set(`${basePath}.touched`, false);
         store.set(`${basePath}.error`, '');
@@ -260,9 +276,16 @@ export function createField({ element, store, basePath }: ControllerContext, val
     };
     const onValue = (): void => {
         const value = store.get<unknown>(valuePath);
-        const snapshot = JSON.stringify(value);
-        if (snapshot === announced) return;
-        announced = snapshot;
+        if (inputting) {
+            inputting = false;
+            if (read('keepTyped') === true) typed = { value: snapshot(value) };
+        } else if (typed && value !== undefined && element.shadowRoot?.activeElement && !same(value, typed.value)) {
+            store.set(valuePath, snapshot(typed.value) as never);
+            return;
+        }
+        const shown = JSON.stringify(value);
+        if (shown === announced) return;
+        announced = shown;
         store.set(`${basePath}.dirty`, !same(value, baseline));
         if (read('touched') === true && managed === 'none') validate();
         raise('change', { value: Array.isArray(value) ? [...(value as unknown[])] : isPlain(value) ? { ...value } : value });

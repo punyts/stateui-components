@@ -112,6 +112,42 @@ describe('propertyInspector in Chromium', () => {
         expect(deep(mounted.element.shadowRoot as ShadowRoot, 'ui-text-field')[0]).toBe(field);
     });
 
+    it('should keep a typed text over a later values until the field is left, and let go of it on drop', async () => {
+        // Arrange: Hello typed into the text and raised
+        const mounted = mountComponent('propertyInspector', { shapes, values: { _text: 'Hi' } });
+        await flush();
+        const input = (deep(mounted.element.shadowRoot as ShadowRoot, 'ui-text-field')[0] as Element).shadowRoot?.querySelector('input') as HTMLInputElement;
+        input.focus();
+        input.value = 'Hello';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush(700);
+
+        // Act: another revision of the node, with a size set
+        mounted.store.set('$.app.values', { _text: 'Hola', size: 'sm' });
+        await flush();
+
+        // Assert: the field keeps what was typed
+        const typed = (deep(mounted.element.shadowRoot as ShadowRoot, 'ui-text-field')[0] as Element).shadowRoot?.querySelector('input') as HTMLInputElement;
+        expect(typed.value).toBe('Hello');
+
+        // Act and Assert: drop shows what values holds
+        (mounted.element as Element & { commands: Record<string, () => void> }).commands['drop']?.();
+        await flush();
+        expect(typed.value).toBe('Hola');
+
+        // Act and Assert: typed again, then left, the field shows values
+        typed.focus();
+        typed.value = 'Hey';
+        typed.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush(700);
+        mounted.store.set('$.app.values', { _text: 'Hallo', size: 'sm' });
+        await flush();
+        expect(typed.value).toBe('Hey');
+        typed.blur();
+        await flush();
+        expect(typed.value).toBe('Hallo');
+    });
+
     it('should show a value written from outside in its field', async () => {
         // Arrange
         const mounted = mountComponent('propertyInspector', { shapes, values: {} });
@@ -155,7 +191,7 @@ describe('propertyInspector in Chromium', () => {
 
         // Assert
         expect(toggles).toEqual([{ group: 'options', open: true }]);
-        expect(mounted.store.get('$.app.open')).toEqual(['text', 'settings', 'options']);
+        expect(mounted.store.get('$.app.open')).toEqual(['values', 'text', 'style', 'options']);
     });
 
     it('should keep drawing its groups when the host writes the node again', async () => {
