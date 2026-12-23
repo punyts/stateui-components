@@ -89,15 +89,13 @@ describe('statenetPick', () => {
 });
 
 describe('statenetSaid', () => {
-    it('should say what the editor said, and why the tree could not be read over it', () => {
+    it('should say why the tree could not be read, and nothing while it reads', () => {
         // Act
-        const saved = statenetSaid({ status: 'Saved', refusal: '' }, { state: 'ready' }, undefined, WORDS);
-        const refused = statenetSaid({ status: '', refusal: 'No such field' }, { state: 'ready' }, undefined, WORDS);
-        const failed = statenetSaid({ status: 'Saved' }, { state: 'error' }, { reason: 'http', value: { message: 'Not found' } }, WORDS);
+        const read = statenetSaid({ state: 'ready' }, undefined, WORDS);
+        const failed = statenetSaid({ state: 'error' }, { reason: 'http', value: { message: 'Not found' } }, WORDS);
 
         // Assert
-        expect(saved).toEqual({ status: 'Saved', noStatus: false, refusal: '', noRefusal: true, refusalOpen: false });
-        expect(refused).toMatchObject({ status: '', noStatus: true, refusal: 'No such field', noRefusal: false, refusalOpen: true });
-        expect(failed).toMatchObject({ status: '', refusal: 'Not found' });
+        expect(read).toEqual({ status: '', noStatus: true, refusal: '', noRefusal: true, refusalOpen: false });
+        expect(failed).toEqual({ status: '', noStatus: true, refusal: 'Not found', noRefusal: false, refusalOpen: true });
     });
 });

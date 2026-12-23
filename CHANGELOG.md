@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **`embeddedApp` gives the side panel's functions.** `sideWords` gathers the panel's texts; `sideReads` says what
+  to read for the card or unit opened; `sideShow` draws every section of the panel for it (a part's notes and buttons,
+  its links, the + forms, JSON, a dataset's records, a model's fields, a connection, a logic unit as a form);
+  `sideAct` turns a press into the write it makes, the question a removal asks first and where the editor goes;
+  `sideSaid` says the line; `sideMade` keeps the parts made this visit; `sideUnit` runs the logic unit forms (choose,
+  add, move, remove, JSON and back, save with the Undo step, a refusal on its line, saved, a change elsewhere). The
+  unit forms (`logicForms.ts`) and `recordLabel` moved here from statenet. Breaking: `statenetSaid` and `logicSaid`
+  take no `outside` line, since the side says its own. Tests in `src/shared/views/sidePanel.test.ts`,
+  `sideUnit.test.ts`, `logicForms.test.ts` and `recordLabel.test.ts`.
 - **embeddedApp has the Statenet view's functions.** `statenetView` draws the owner's tree from its read: the parts the app uses, six unused ones per branch with a pill for the rest, every part of the branch opened, the parts made this visit, and the links between the cards shown. `statenetPick` says what the card chosen asks (open it, close the side, or open or close a branch from its pill), `statenetSaid` the view's line. Test: `src/shared/views/statenetView.test.ts`.
 - **`embeddedApp` gives the Logic view's functions.** `logicView` draws a card per unit in its lane and a line per
   handler from the logic read; `logicWrite` makes the write of a unit moved to the other lane (by its button or a drag)

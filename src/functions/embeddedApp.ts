@@ -6,6 +6,8 @@ import { appThemes, appThemeWrite, THEME_DRILL_WORDS, THEME_LAYER_WORDS, THEME_L
 import { viewRead } from '../shared/views/viewRead.js';
 import { LOGIC_WORDS, logicNew, logicSaid, logicView, logicWrite } from '../shared/views/logicView.js';
 import { STATENET_WORDS, statenetPick, statenetSaid, statenetView } from '../shared/views/statenetView.js';
+import { sideAct, sideMade, sideReads, sideSaid, sideShow } from '../shared/views/sidePanel.js';
+import { sideUnit } from '../shared/views/sideUnit.js';
 import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
 
@@ -35,6 +37,13 @@ const LOCALE_SAID_ID = '0f6b9d3c-2e8a-4b74-a1c5-9e3d7f0b6c12';
 const STATENET_VIEW_ID = '7d2c5e91-3f8a-4b06-9e14-6a0d8c3f2b57';
 const STATENET_PICK_ID = 'c58e1a3d-0b6f-4e29-8d73-2f9a4c6e1b08';
 const STATENET_SAID_ID = '1e9b4f7a-6d2c-4a83-b5f0-8c3e1a7d9f24';
+const SIDE_WORDS_ID = '3a7e1c95-4d2b-4f60-8b19-6e5c0a2d7f43';
+const SIDE_READS_ID = 'b8d2f604-7a1e-4c39-95b7-1f4e8a3c6d20';
+const SIDE_SHOW_ID = '5e0c7a3b-9f14-4d86-a2e5-8b6d1c4f0e97';
+const SIDE_ACT_ID = 'd47a1e9c-2b6f-4083-9c5d-3a8e7f1b0c64';
+const SIDE_SAID_ID = '0c9f3e6a-5d71-4b2e-8f04-7a1d9c5e3b82';
+const SIDE_MADE_ID = '9a5b2d70-e3c8-4f16-b4a9-2d7e0c8f1a35';
+const SIDE_UNIT_ID = '6f3d8b1a-c0e4-4a57-9d26-5b1e7c3a9f08';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -58,12 +67,17 @@ const texts = (names: readonly string[]): Record<string, object> => Object.fromE
 const words = (inputs: Readonly<Record<string, unknown>>): Record<string, string> =>
     Object.fromEntries(Object.entries(inputs).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
 
+/** The words gathered by `sideWords`, as one input */
+const wordsOf = (inputs: Readonly<Record<string, unknown>>): Record<string, string> =>
+    typeof inputs['words'] === 'object' && inputs['words'] !== null ? words(inputs['words'] as Record<string, unknown>) : {};
+
 /**
  * `embeddedApp`'s functions: `screenLayout`, a screen of the document it shares read as a layout tree, and the reads
  * and writes of the editor's views as pages of their own (docs/design/editor-all-stateui.md, stage 5): `viewRead`,
  * `themeLayers`, `themeDrill`, `themeFacetWrite`, `appThemes` and `appThemeWrite`; the Components view's `componentCards`,
  * `componentDrill` and `componentWrite` (docs/design/components-view.md); the Logic view's `logicView`, `logicWrite`, `logicNew` and `logicSaid`; the Locale view's `localeView`, `localeAct`,
- * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`
+ * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`; the side panel's `sideWords`,
+ * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -169,7 +183,7 @@ export const FUNCTIONS: ComponentFunctions = {
             request: { type: ['object', 'null'] }, refusal: TEXT, question: TEXT
         }),
         viewEntry(LOGIC_NEW_ID, 'logicNew', "Says the group and name of the Logic view's new unit as typed, or why it cannot be made", { read: ANY, kind: TEXT, typed: TEXT, ...texts(LOGIC_WORDS) }, { group: TEXT, name: TEXT, refusal: TEXT }),
-        viewEntry(LOGIC_SAID_ID, 'logicSaid', "Says the Logic view's line: saving, saved, or why a write, a move or a new unit was refused", { write: ANY, writeError: ANY, mine: TEXT, mineAt: { type: 'number' }, outside: ANY, ...texts(LOGIC_WORDS) }, {
+        viewEntry(LOGIC_SAID_ID, 'logicSaid', "Says the Logic view's line: saving, saved, or why a write, a move or a new unit was refused", { write: ANY, writeError: ANY, mine: TEXT, mineAt: { type: 'number' }, ...texts(LOGIC_WORDS) }, {
             status: TEXT, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG
         }),
         viewEntry(LOCALE_VIEW_ID, 'localeView', "Makes the editor's Locale view from the locale read and the choice: the languages with their counts, the choices, the rows of texts shown and the choices as they settle", { read: ANY, pick: ANY, board: TEXT, ...texts(LOCALE_WORDS) }, {
@@ -184,16 +198,39 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(LOCALE_SAID_ID, 'localeSaid', "Says the Locale view's line: saving, saved, or why a change or an added language was refused, in the person's words", { save: ANY, saveError: ANY, change: ANY, changeError: ANY, addRefusal: TEXT, addAt: { type: 'number' }, pick: ANY, read: ANY, ...texts(LOCALE_WORDS) }, { status: TEXT, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG }),
         viewEntry(STATENET_VIEW_ID, 'statenetView', "Makes the editor's Statenet view from the graph read: the tree's cards shown, a pill per branch with parts left out, and the links between them", { read: ANY, opened: TEXT, made: ARRAY, ...texts(STATENET_WORDS) }, { nodes: ARRAY, links: ARRAY }),
         viewEntry(STATENET_PICK_ID, 'statenetPick', "Says what the Statenet view's card chosen asks: open it at the side, close the side, or show a branch's parts", { selected: TEXT, opened: TEXT }, { open: { type: ['string', 'null'] }, toggle: { type: ['string', 'null'] } }),
-        viewEntry(STATENET_SAID_ID, 'statenetSaid', "Says the Statenet view's line: what the editor said last of a change at the side, or why the tree could not be read", { outside: ANY, readStatus: ANY, readError: ANY, ...texts(STATENET_WORDS) }, { status: TEXT, noStatus: FLAG, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG })
+        viewEntry(STATENET_SAID_ID, 'statenetSaid', "Says the Statenet view's line: why the tree could not be read", { readStatus: ANY, readError: ANY, ...texts(STATENET_WORDS) }, { status: TEXT, noStatus: FLAG, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG }),
+        // Its inputs are the side's words, as many as it says: a schema without properties takes any input
+        { ...viewEntry(SIDE_WORDS_ID, 'sideWords', "Gathers the side panel's words, each an input named for its key, into one object the side's other functions read", {}, { words: OBJECT }), inputs: OBJECT },
+        viewEntry(SIDE_READS_ID, 'sideReads', "Says what the side panel reads for the node of Statenet's tree it opened: the part or the running state it shows, or the screen it goes to", { app: TEXT, open: ANY, graph: ANY, again: { type: 'number' } }, {
+            part: { type: ['object', 'null'] }, state: { type: ['object', 'null'] }, go: { type: ['object', 'null'] }
+        }),
+        viewEntry(SIDE_SHOW_ID, 'sideShow', "Makes what the side panel shows, by namespace: the editor of the node of Statenet's tree opened or added to, or the logic unit open", {
+            open: ANY, graph: ANY, read: ANY, state: ANY, tried: ANY, chose: ANY, unitState: ANY, words: OBJECT
+        }, { part: OBJECT, links: OBJECT, form: OBJECT, unit: OBJECT, code: OBJECT, dataset: OBJECT, model: OBJECT, connection: OBJECT }),
+        viewEntry(SIDE_ACT_ID, 'sideAct', "Says what a button of the side panel asks for: a write of the app, a part or the screens, a new app, a question first, somewhere to go or why nothing is sent", { act: ANY, confirmed: { type: 'number' }, words: OBJECT }, {
+            appWrite: { type: ['object', 'null'] }, partWrite: { type: ['object', 'null'] }, screenWrite: { type: ['object', 'null'] }, newApp: { type: ['object', 'null'] }, ask: { type: ['object', 'null'] }, go: { type: ['object', 'null'] }, note: { type: ['object', 'null'] }, after: { type: ['object', 'null'] }
+        }),
+        viewEntry(SIDE_SAID_ID, 'sideSaid', "Says the side panel's line: saving, saved, or why a write was refused or nothing was sent", { event: ANY, note: ANY, words: OBJECT }, { status: TEXT, noStatus: FLAG, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG }),
+        viewEntry(SIDE_MADE_ID, 'sideMade', "Adds the part a write of the side made to those made this visit, so Statenet draws it", { made: ARRAY, done: ANY }, { next: ARRAY }),
+        viewEntry(SIDE_UNIT_ID, 'sideUnit', "Applies an edit of the logic unit open at the side to its state (a line chosen, added, moved or removed, JSON, a save checked and asked for, a refusal) and draws it", { base: ANY, edit: ANY, words: OBJECT }, {
+            unit: OBJECT, request: { type: ['object', 'null'] }
+        })
     ],
     code: {
         [STATENET_VIEW_ID]: ((inputs) => statenetView(inputs['read'], inputs['opened'], inputs['made'], words(inputs)) as never) satisfies LogicComputeFunction,
         [STATENET_PICK_ID]: ((inputs) => statenetPick(inputs['selected'], inputs['opened'])) satisfies LogicComputeFunction,
-        [STATENET_SAID_ID]: ((inputs) => statenetSaid(inputs['outside'], inputs['readStatus'], inputs['readError'], words(inputs))) satisfies LogicComputeFunction,
+        [STATENET_SAID_ID]: ((inputs) => statenetSaid(inputs['readStatus'], inputs['readError'], words(inputs))) satisfies LogicComputeFunction,
+        [SIDE_WORDS_ID]: ((inputs) => ({ words: words(inputs) })) satisfies LogicComputeFunction,
+        [SIDE_READS_ID]: ((inputs) => sideReads(inputs['app'], inputs['open'], inputs['graph'], inputs['again']) as never) satisfies LogicComputeFunction,
+        [SIDE_SHOW_ID]: ((inputs) => sideShow(inputs['open'], inputs['graph'], inputs['read'], inputs['state'], inputs['tried'], inputs['chose'], inputs['unitState'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [SIDE_ACT_ID]: ((inputs) => sideAct(inputs['act'], inputs['confirmed'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [SIDE_SAID_ID]: ((inputs) => sideSaid(inputs['event'], inputs['note'], wordsOf(inputs))) satisfies LogicComputeFunction,
+        [SIDE_MADE_ID]: ((inputs) => sideMade(inputs['made'], inputs['done'])) satisfies LogicComputeFunction,
+        [SIDE_UNIT_ID]: ((inputs) => sideUnit(inputs['base'], inputs['edit'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [LOGIC_VIEW_ID]: ((inputs) => logicView(inputs['read'], inputs['chosen'], inputs['redraw'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_WRITE_ID]: ((inputs) => logicWrite(inputs['app'], inputs['read'], inputs['cards'], inputs['deleting'], inputs['go'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_NEW_ID]: ((inputs) => logicNew(inputs['read'], inputs['kind'], inputs['typed'], words(inputs))) satisfies LogicComputeFunction,
-        [LOGIC_SAID_ID]: ((inputs) => logicSaid(inputs['write'], inputs['writeError'], inputs['mine'], inputs['mineAt'], inputs['outside'], words(inputs))) satisfies LogicComputeFunction,
+        [LOGIC_SAID_ID]: ((inputs) => logicSaid(inputs['write'], inputs['writeError'], inputs['mine'], inputs['mineAt'], words(inputs))) satisfies LogicComputeFunction,
         [LOCALE_VIEW_ID]: ((inputs) => localeView(inputs['read'], inputs['pick'], inputs['board'], words(inputs)) as never) satisfies LogicComputeFunction,
         [LOCALE_ACT_ID]: ((inputs) => localeAct(inputs['read'], inputs['pick'], inputs['removing'], words(inputs)) as never) satisfies LogicComputeFunction,
         [LOCALE_CHANGE_ID]: ((inputs) => ({ request: localeChange(inputs['app'], inputs['read'], inputs['pick'], inputs['go'], inputs['removing']) })) satisfies LogicComputeFunction,

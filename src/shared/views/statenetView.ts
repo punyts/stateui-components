@@ -44,10 +44,10 @@ const fill = (word: unknown, values: Readonly<Record<string, string | number>>):
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((each): each is string => typeof each === 'string') : []);
 
 /** One node of the graph read (`GET /edit/<id>/views/graph`), as the server gives it */
-type GraphNode = Record_ & { readonly id: string; readonly parent: string | null; readonly kind: string; readonly label: string };
+export type GraphNode = Record_ & { readonly id: string; readonly parent: string | null; readonly kind: string; readonly label: string };
 
 /** The nodes of the graph read, a parent before its children; empty before it */
-function graphNodes(read: unknown): GraphNode[] {
+export function graphNodes(read: unknown): GraphNode[] {
     if (!isRecord(read) || !Array.isArray(read['nodes'])) return [];
     return read['nodes'].filter((node): node is GraphNode => isRecord(node) && typeof node['id'] === 'string').map((node) => ({
         ...node,
@@ -214,13 +214,10 @@ export function statenetPick(selected: unknown, opened: unknown): { open: string
 }
 
 /**
- * The page's line: what the editor said last (`outside` { status, refusal }, a change at the side) or why the tree
- * could not be read (its read's status an error); a refusal the person closed opens again for the next one
+ * The page's line: why the tree could not be read (its read's status an error); a refusal the person closed opens
+ * again for the next one. The side panel says its own changes
  */
-export function statenetSaid(outside: unknown, readStatus: unknown, readError: unknown, words: Readonly<Record<string, string>>): { status: string; noStatus: boolean; refusal: string; noRefusal: boolean; refusalOpen: boolean } {
-    const said = isRecord(outside) ? outside : {};
-    const failed = isRecord(readStatus) && readStatus['state'] === 'error' && isRecord(readError) ? (isRecord(readError['value']) ? text(readError['value']['message']) : '') || text(readError['reason']) || text(words['refused']) : '';
-    const refusal = failed || text(said['refusal']);
-    const status = refusal === '' ? text(said['status']) : '';
-    return { status, noStatus: status === '', refusal, noRefusal: refusal === '', refusalOpen: refusal !== '' };
+export function statenetSaid(readStatus: unknown, readError: unknown, words: Readonly<Record<string, string>>): { status: string; noStatus: boolean; refusal: string; noRefusal: boolean; refusalOpen: boolean } {
+    const refusal = isRecord(readStatus) && readStatus['state'] === 'error' && isRecord(readError) ? (isRecord(readError['value']) ? text(readError['value']['message']) : '') || text(readError['reason']) || text(words['refused']) : '';
+    return { status: '', noStatus: true, refusal, noRefusal: refusal === '', refusalOpen: refusal !== '' };
 }

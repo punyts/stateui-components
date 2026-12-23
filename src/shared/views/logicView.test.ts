@@ -101,21 +101,19 @@ describe('logicNew', () => {
 });
 
 describe('logicSaid', () => {
-    it('should say the last thing that happened: a write under way, answered or refused, a refusal of its own, or what the editor said', () => {
+    it('should say the last thing that happened: a write under way, answered or refused, or a refusal of its own', () => {
         // Act
-        const saving = logicSaid({ state: 'loading', at: 5 }, null, '', 0, {}, EN);
-        const saved = logicSaid({ state: 'ready', at: 5 }, null, 'Give it a name first.', 3, {}, EN);
-        const own = logicSaid({ state: 'ready', at: 5 }, null, 'Give it a name first.', 7, {}, EN);
-        const conflict = logicSaid({ state: 'error', at: 5 }, { status: 409 }, '', 0, {}, EN);
-        const outside = logicSaid({ state: 'ready', at: 5 }, null, '', 0, { status: '', refusal: 'Not valid', at: 9 }, EN);
-        const nothing = logicSaid(undefined, undefined, '', 0, undefined, EN);
+        const saving = logicSaid({ state: 'loading', at: 5 }, null, '', 0, EN);
+        const saved = logicSaid({ state: 'ready', at: 5 }, null, 'Give it a name first.', 3, EN);
+        const own = logicSaid({ state: 'ready', at: 5 }, null, 'Give it a name first.', 7, EN);
+        const conflict = logicSaid({ state: 'error', at: 5 }, { status: 409 }, '', 0, EN);
+        const nothing = logicSaid(undefined, undefined, '', 0, EN);
 
         // Assert
         expect(saving).toEqual({ status: 'Saving…', refusal: '', noRefusal: true, refusalOpen: false });
         expect(saved).toMatchObject({ status: 'Saved', refusal: '' });
         expect(own).toMatchObject({ status: '', refusal: 'Give it a name first.', noRefusal: false, refusalOpen: true });
         expect(conflict).toMatchObject({ refusal: EN['changedElsewhere'] });
-        expect(outside).toMatchObject({ refusal: 'Not valid' });
         expect(nothing).toEqual({ status: '', refusal: '', noRefusal: true, refusalOpen: false });
     });
 });

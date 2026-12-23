@@ -189,23 +189,17 @@ const stateOf = (status: unknown): { state: string; at: number } => (isRecord(st
 
 /**
  * The line the Logic view says, from the last thing that happened: its write under way (Saving…), answered (Saved) or
- * refused (changed elsewhere, else the route's message), a refusal of its own (`refusal` at `refusalAt`: a move or a
- * new unit refused), or what the editor said of the unit open at the side (`outside`: `{ status, refusal, at }`).
+ * refused (changed elsewhere, else the route's message), or a refusal of its own (`refusal` at `refusalAt`: a move or
+ * a new unit refused); the side panel says its own.
  * `refusal` shows in the alert, `status` in the line at the top
  */
-export function logicSaid(write: unknown, writeError: unknown, refusal: unknown, refusalAt: unknown, outside: unknown, words: Readonly<Record<string, string>>): Record<string, Json> {
+export function logicSaid(write: unknown, writeError: unknown, refusal: unknown, refusalAt: unknown, words: Readonly<Record<string, string>>): Record<string, Json> {
     const said = (status: string, refused: string): Record<string, Json> => ({ status, refusal: refused, noRefusal: refused === '', refusalOpen: refused !== '' });
     const written = stateOf(write);
     if (written.state === 'loading') return said(text(words['saving']), '');
-    const besides = isRecord(outside) ? outside : {};
     const events = [
         { ...written, said: (): Record<string, Json> => (written.state === 'error' ? said('', refusedText(writeError, words)) : said(text(words['saved']), '')) },
-        { state: text(refusal) === '' ? '' : 'refused', at: typeof refusalAt === 'number' ? refusalAt : 0, said: (): Record<string, Json> => said('', text(refusal)) },
-        {
-            state: text(besides['status']) === '' && text(besides['refusal']) === '' ? '' : 'outside',
-            at: typeof besides['at'] === 'number' ? besides['at'] : 0,
-            said: (): Record<string, Json> => said(text(besides['status']), text(besides['refusal']))
-        }
+        { state: text(refusal) === '' ? '' : 'refused', at: typeof refusalAt === 'number' ? refusalAt : 0, said: (): Record<string, Json> => said('', text(refusal)) }
     ].filter((each) => each.state !== '');
     const last = events.sort((a, b) => b.at - a.at)[0];
     return last === undefined ? said('', '') : last.said();
