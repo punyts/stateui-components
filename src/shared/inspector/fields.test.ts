@@ -74,6 +74,18 @@ describe('inspectorView', () => {
         expect(view.fields.find((field) => field.name === 'tone')).toEqual({ name: 'tone', group: 'look', field: '', holds: 'value', as: 'same', typed: false });
     });
 
+    it('should draw a node given for a value events write where it was given, without the line of its events', () => {
+        // Arrange
+        const shapes = { value: { type: 'string', default: '', writtenOn: ['change'] } };
+        const chooser = { component: 'panel', children: { from: { component: 'selectField' } } };
+
+        // Act
+        const view = inspectorView(input({ shapes, groups: {}, replace: { value: chooser }, words: { ...WORDS, writtenOn: 'Written on {events}' }, show: 'events' }));
+
+        // Assert
+        expect((view.nodes['values']['children'] as Record<string, unknown>)['f_value']).toEqual(chooser);
+    });
+
     it('should leave out what does not apply and the values events write, and offer empty parts to add', () => {
         // Arrange
         const shapes = {

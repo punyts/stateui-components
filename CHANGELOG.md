@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **A replaced field of the values an event writes keeps its place.** Fix: in `show: 'events'`, the property
+  inspector wrapped a node `replace` gave (such as a link chooser) with the "Written on" line, one level below where
+  its commands read its fields, so a choice in it was not heard. A replaced field is now drawn as given. Test:
+  `src/shared/inspector/fields.test.ts`; the workspace's `e2e/build-by-hand.spec.ts`.
+- **`breadcrumb` takes `allLinks`: every level a link, none current.** For a trail that leads up to a place shown
+  elsewhere, such as the inspector's parents of a selected part: without it the last level is current and cannot be
+  pressed. Test: `test/molecules/breadcrumb.browser.test.ts`.
 - **The core icons are read from the icons org's assets.** `scripts/core-icons.ts` reads the core pack's
   `parts.assets` and `asset/<name>.json`. Covered by the build, which fails when a core name is missing.
 - **`embeddedApp`'s overlay lets presses through a node marked `pass-through`.** Fix: the outer tree's

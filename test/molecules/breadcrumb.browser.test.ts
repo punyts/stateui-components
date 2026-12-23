@@ -75,6 +75,21 @@ describe('breadcrumb in Chromium', () => {
         expect(all(mounted.element, 'button.link').map((button) => button.textContent)).toEqual(['Home', 'Orders', 'Order 42']);
     });
 
+    it('should make every item a button and none current with allLinks, and raise select for the last one', async () => {
+        // Arrange
+        const mounted = mountComponent('breadcrumb', { items: orders, allLinks: true });
+        await flush();
+        const selected = events(mounted.element, 'select');
+
+        // Act
+        await userEvent.click(all(mounted.element, 'button.link')[3] as Element);
+
+        // Assert
+        expect(all(mounted.element, '[aria-current="page"]')).toEqual([]);
+        expect(all(mounted.element, 'button.link').map((button) => button.textContent)).toEqual(['Home', 'Shop', 'Orders', 'Order 42']);
+        expect(selected).toEqual(['o42']);
+    });
+
     it('should raise select with the key of a pressed item and nothing for the current item', async () => {
         // Arrange
         const mounted = mountComponent('breadcrumb', { items: orders });

@@ -84,7 +84,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             const content = isEntry(entry) ? text(entry['_label']) : '';
             return content !== '' ? content : key;
         };
-        const current = currentKey(keys, read('current'));
+        // With allLinks every level is a link: the trail leads up to a place shown elsewhere, so none is current
+        const current = read('allLinks') === true ? '' : currentKey(keys, read('current'));
         const crumbs: Record<string, Crumb> = {};
         let hidden: Array<{ key: string; label: string }> = [];
         planCrumbs(keys, current, read('maxVisible')).forEach((slot, index) => {
@@ -108,7 +109,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             draw();
         });
     };
-    const watched = [`${basePath}.items`, `${basePath}.items.$all`, `${basePath}.current`, `${basePath}.maxVisible`, `${basePath}._more`, '$.locale'];
+    const watched = [`${basePath}.items`, `${basePath}.items.$all`, `${basePath}.current`, `${basePath}.allLinks`, `${basePath}.maxVisible`, `${basePath}._more`, '$.locale'];
     store.on(watched, schedule);
     draw();
     //the controller runs while the node renders, and removing the default of `hiddenCrumbs` there would render the node again

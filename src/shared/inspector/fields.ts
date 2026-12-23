@@ -246,7 +246,8 @@ export function inspectorView(input: InspectorInput): InspectorView {
         if (events !== undefined && input.words.writtenOn) lines['on'] = { component: 'text', muted: true, textRole: 'caption', _text: input.words.writtenOn.split('{events}').join(events.join(', ')) };
         if (!applies) lines['waits'] = { component: 'text', muted: true, _text: fill((input.words.appliesWhen ?? '').split('{names}').join(waitsFor(name, shapes, valueOf).map(labelFor).join(', ')), label) };
         if (differs) lines['start'] = { component: 'button', variant: 'link', size: 'sm', _title: input.words.startLike ?? '' };
-        if (Object.keys(lines).length > 0) {
+        // A node `replace` gives stays where it was given: its commands read its own fields by their paths below the inspector
+        if (Object.keys(lines).length > 0 && shown !== 'replaced') {
             field = { component: 'panel', padding: 'none', layout: { type: 'column', gap: 'xs' }, children: { field, ...lines } };
             inner = '.children.field' + inner;
             if (link !== undefined) link = '.children.field' + link;
