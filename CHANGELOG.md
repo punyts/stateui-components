@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **A field whose state is replaced stays pristine.** Fix: replacing a form's `children` kept a remaining field's
+  element but wiped its state, and the field took the missing value for an edit, so it and the form went `dirty`. A
+  value that is gone is left alone. Test: `test/composites/form.browser.test.ts` ("should drop a field that is removed").
 - **A replaced field of the values an event writes keeps its place.** Fix: in `show: 'events'`, the property
   inspector wrapped a node `replace` gave (such as a link chooser) with the "Written on" line, one level below where
   its commands read its fields, so a choice in it was not heard. A replaced field is now drawn as given. Test:

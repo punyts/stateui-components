@@ -276,6 +276,8 @@ export function createField({ element, store, basePath }: ControllerContext, val
     };
     const onValue = (): void => {
         const value = store.get<unknown>(valuePath);
+        //a value whose place is gone (the node's state replaced) is no edit: the field stays as it was
+        if (value === undefined) return;
         if (inputting) {
             inputting = false;
             if (read('keepTyped') === true) typed = { value: snapshot(value) };
