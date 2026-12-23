@@ -4,6 +4,7 @@ import type { LogicComputeFunction } from '@punyts/stateui-app/core';
 import type { ComponentFunctions } from './types.js';
 import { appThemes, appThemeWrite, THEME_DRILL_WORDS, THEME_LAYER_WORDS, THEME_LAYERS, themeDrill, themeFacetWrite, themeLayers } from '../shared/views/themeLayers.js';
 import { viewRead } from '../shared/views/viewRead.js';
+import { LOGIC_WORDS, logicNew, logicSaid, logicView, logicWrite } from '../shared/views/logicView.js';
 import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
 
@@ -21,6 +22,10 @@ const COMPONENT_DRILL_ID = '8a4d2f6c-0e1b-4d93-a7c5-3f9e1b6d2a70';
 const COMPONENT_WRITE_ID = '5f1c8e3a-7b2d-4a06-9e4f-1c6a3d8b0e95';
 const COMPONENT_PREVIEW_ASK_ID = 'a2c6e0f4-8b3d-4f17-9c6a-5e1b7d3f0a28';
 const COMPONENT_TRIAL_ID = 'd9e3b7a1-4c5f-4e82-b6d0-7a2f8c4e1b63';
+const LOGIC_VIEW_ID = '4b0f89d7-8840-4c44-91db-3d8b2a353744';
+const LOGIC_WRITE_ID = '982fa212-7c13-4a9c-b939-3771fb9e82ae';
+const LOGIC_NEW_ID = '38d141fc-cdbb-48be-bd57-395a029edc01';
+const LOGIC_SAID_ID = 'd286a327-98f2-4487-aa1e-595c5ff86e98';
 const LOCALE_VIEW_ID = '4e9a2c7f-1d6b-4f38-a0e5-8c3b7d1f6a29';
 const LOCALE_ACT_ID = 'b1d7f3a9-6c2e-4a85-9f0b-2e8d4c6a1f73';
 const LOCALE_CHANGE_ID = '6c3f8b1e-9a4d-4d27-b5e0-7f2a9c1e4b86';
@@ -53,7 +58,7 @@ const words = (inputs: Readonly<Record<string, unknown>>): Record<string, string
  * `embeddedApp`'s functions: `screenLayout`, a screen of the document it shares read as a layout tree, and the reads
  * and writes of the editor's views as pages of their own (docs/design/editor-all-stateui.md, stage 5): `viewRead`,
  * `themeLayers`, `themeDrill`, `themeFacetWrite`, `appThemes` and `appThemeWrite`; the Components view's `componentCards`,
- * `componentDrill` and `componentWrite` (docs/design/components-view.md); the Locale view's `localeView`, `localeAct`,
+ * `componentDrill` and `componentWrite` (docs/design/components-view.md); the Logic view's `logicView`, `logicWrite`, `logicNew` and `logicSaid`; the Locale view's `localeView`, `localeAct`,
  * `localeChange`, `localeSave` and `localeSaid`
  */
 export const FUNCTIONS: ComponentFunctions = {
@@ -153,6 +158,16 @@ export const FUNCTIONS: ComponentFunctions = {
             { request: { type: ['object', 'null'] } }
         )
 ,
+        viewEntry(LOGIC_VIEW_ID, 'logicView', "Makes the editor's Logic view from the logic read: a card per unit in its lane and a line per handler of the screens", { read: ANY, chosen: TEXT, redraw: { type: 'number' }, ...texts(LOGIC_WORDS) }, {
+            units: ARRAY, handlers: ARRAY, hasUnits: FLAG, noHandlers: FLAG
+        }),
+        viewEntry(LOGIC_WRITE_ID, 'logicWrite', "Makes the Logic view's write of a unit moved to the other lane or deleted, with its Undo step, or says why a move is refused", { app: TEXT, read: ANY, cards: ANY, deleting: TEXT, go: TEXT, ...texts(LOGIC_WORDS) }, {
+            request: { type: ['object', 'null'] }, refusal: TEXT, question: TEXT
+        }),
+        viewEntry(LOGIC_NEW_ID, 'logicNew', "Says the group and name of the Logic view's new unit as typed, or why it cannot be made", { read: ANY, kind: TEXT, typed: TEXT, ...texts(LOGIC_WORDS) }, { group: TEXT, name: TEXT, refusal: TEXT }),
+        viewEntry(LOGIC_SAID_ID, 'logicSaid', "Says the Logic view's line: saving, saved, or why a write, a move or a new unit was refused", { write: ANY, writeError: ANY, mine: TEXT, mineAt: { type: 'number' }, outside: ANY, ...texts(LOGIC_WORDS) }, {
+            status: TEXT, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG
+        }),
         viewEntry(LOCALE_VIEW_ID, 'localeView', "Makes the editor's Locale view from the locale read and the choice: the languages with their counts, the choices, the rows of texts shown and the choices as they settle", { read: ANY, pick: ANY, board: TEXT, ...texts(LOCALE_WORDS) }, {
             languages: ARRAY, addOptions: OBJECT, noOther: FLAG, defaultOptions: OBJECT, stale: TEXT, noStale: FLAG, languageOptions: OBJECT, whereOptions: OBJECT, rows: ARRAY,
             hasRows: FLAG, noRows: FLAG, empty: TEXT, noMore: FLAG, linked: TEXT, noLinked: FLAG, previewOptions: OBJECT, settled: OBJECT
@@ -165,6 +180,10 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(LOCALE_SAID_ID, 'localeSaid', "Says the Locale view's line: saving, saved, or why a change or an added language was refused, in the person's words", { save: ANY, saveError: ANY, change: ANY, changeError: ANY, addRefusal: TEXT, addAt: { type: 'number' }, pick: ANY, read: ANY, ...texts(LOCALE_WORDS) }, { status: TEXT, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG })
     ],
     code: {
+        [LOGIC_VIEW_ID]: ((inputs) => logicView(inputs['read'], inputs['chosen'], inputs['redraw'], words(inputs))) satisfies LogicComputeFunction,
+        [LOGIC_WRITE_ID]: ((inputs) => logicWrite(inputs['app'], inputs['read'], inputs['cards'], inputs['deleting'], inputs['go'], words(inputs))) satisfies LogicComputeFunction,
+        [LOGIC_NEW_ID]: ((inputs) => logicNew(inputs['read'], inputs['kind'], inputs['typed'], words(inputs))) satisfies LogicComputeFunction,
+        [LOGIC_SAID_ID]: ((inputs) => logicSaid(inputs['write'], inputs['writeError'], inputs['mine'], inputs['mineAt'], inputs['outside'], words(inputs))) satisfies LogicComputeFunction,
         [LOCALE_VIEW_ID]: ((inputs) => localeView(inputs['read'], inputs['pick'], inputs['board'], words(inputs)) as never) satisfies LogicComputeFunction,
         [LOCALE_ACT_ID]: ((inputs) => localeAct(inputs['read'], inputs['pick'], inputs['removing'], words(inputs)) as never) satisfies LogicComputeFunction,
         [LOCALE_CHANGE_ID]: ((inputs) => ({ request: localeChange(inputs['app'], inputs['read'], inputs['pick'], inputs['go'], inputs['removing']) })) satisfies LogicComputeFunction,

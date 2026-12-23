@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **`embeddedApp` gives the Logic view's functions.** `logicView` draws a card per unit in its lane and a line per
+  handler from the logic read; `logicWrite` makes the write of a unit moved to the other lane (by its button or a drag)
+  or deleted, with the Undo step that sets it back, and says why a module's unit or one that must stay on the server
+  is not moved; `logicNew` names a new unit as typed or says why it cannot; `logicSaid` says the line. Tests in
+  `src/shared/views/logicView.test.ts`.
 - **`embeddedApp` gives the Locale view's functions.** `localeView` draws the languages, the choices and the rows of
   texts from the locale read and the person's choice, with the choices as they settle; `localeAct` says what Add and
   Remove do; `localeChange` and `localeSave` make the change of the app asked for and the save of the translations
