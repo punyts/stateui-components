@@ -29,8 +29,9 @@ describe('nodePreview in Chromium', () => {
     it('should draw the node at its scale, as wide as the box at that scale', async () => {
         // Arrange
         const mounted = mountComponent('nodePreview', { content: button, scale: 0.25 });
-        mounted.element.style.width = '200px';
-        mounted.element.style.height = '100px';
+        const host = mounted.element as HTMLElement;
+        host.style.width = '200px';
+        host.style.height = '100px';
 
         // Act
         await flush();
