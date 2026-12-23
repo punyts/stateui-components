@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **`embeddedApp` takes `inputs` and `outputs`.** Each binds data of the app inside to data of the app around it, an
+  object of a path inside to a path here, both below `$.data` (`bindingsOf` leaves out any other). An input's value
+  is written into the app inside when it mounts and whenever it changes, as a change its logic hears; a change the app
+  inside makes at an output's path is written here, where its host lets it be followed. A value already there is not
+  written again, so a path bound both ways settles. Tests: `src/shared/embed/bindings.test.ts`,
+  `test/composites/embedded-app.browser.test.ts` ("should write its inputs into the app inside").
 - **A field whose state is replaced stays pristine.** Fix: replacing a form's `children` kept a remaining field's
   element but wiped its state, and the field took the missing value for an edit, so it and the form went `dirty`. A
   value that is gone is left alone. Test: `test/composites/form.browser.test.ts` ("should drop a field that is removed").

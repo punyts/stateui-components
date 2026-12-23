@@ -671,6 +671,12 @@ Neither field is `required` here, because either one signs; whoever handles the 
   both with `{ app, screen }`; `navigated` with `{ screen }` when the live app moves itself; `raised` with
   `{ id, event, value?, row? }` for each event of a node of the app inside that carries an `@id`. The app inside keeps its own store; the page reaches it only
   through these properties and events. Tests: `test/composites/embedded-app.browser.test.ts`.
+- Data in and out: `inputs` and `outputs` each bind an object of a path of the app inside to a path of this app, both
+  below `$.data` (`{ "$.data.theme.app": "$.data.app.id" }`). An input's value here is written into the app inside when
+  it mounts and whenever it changes, as a change its logic hears (the host's `EmbeddedApp.write`); a change the app inside
+  makes at an output's path, or below it, is written here at the path it is bound to (the host's `state.follow`). A
+  value already there is not written again, so a path bound both ways settles. Tests: `src/shared/embed/bindings.test.ts`,
+  `test/composites/embedded-app.browser.test.ts`.
 - The `app` root component leaves the document title alone in an app mounted this way (`$.runtime.embedded`).
 - The app's `sui-navigate` and `ui-app-open` events stop at the holder: they never move the page's route or reach the
   page's app host.

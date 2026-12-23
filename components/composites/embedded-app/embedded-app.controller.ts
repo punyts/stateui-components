@@ -5,6 +5,8 @@ import { layoutPaths, screenInfoOf, screenLayout } from '@punyts/stateui-app/doc
 import type { ComponentShapes } from '@punyts/stateui-app/document';
 import { boxRecord, markedOf } from '../shared/embed/marks.js';
 import { dropAsked, dropsOf } from '../shared/embed/drops.js';
+import { bindingsOf, outputPath, sameJson } from '../shared/embed/bindings.js';
+import type { EmbedBinding } from '../shared/embed/bindings.js';
 import type { MeasuredNode } from '../shared/embed/marks.js';
 import { XRAY_KINDS, xrayView } from '../shared/embed/xray.js';
 import type { XrayKind } from '../shared/embed/xray.js';
@@ -31,6 +33,11 @@ interface EmbeddedApp {
     navigate(screen: string): string | undefined;
     document?(changed: (document: unknown) => void): () => void;
     measure?(paths: readonly string[], report: (nodes: readonly MeasuredNode[]) => void): () => void;
+    write?(writes: readonly { readonly path: string; readonly value: unknown }[]): void;
+    readonly state?: {
+        get(path: string): unknown;
+        follow(root: string, changed: (path: string, value: unknown) => void): () => void;
+    };
     dispose(): void;
 }
 
@@ -82,7 +89,13 @@ interface Opening {
  * for each event of one of its nodes that carries an `@id`. Its state is its own: nothing of it is in this app's store but
  * what the host shares: `document`, the app's assembled document, and `boxes`, the boxes of the nodes `measure` names,
  * in the app's own pixels. `marks` names measured nodes to point out (records with a `path` and fields of their own):
- * `marked` holds each with its node's box, and `markedLayout` the gaps and grid cells of those with `layout: true`. `overlay` is a node laid over the app at its own size and scale, for what is drawn on its nodes
+ * `marked` holds each with its node's box, and `markedLayout` the gaps and grid cells of those with `layout: true`. `overlay` is a node laid over the app at its own size and scale, for what is drawn on its nodes.
+ *
+ * `inputs` and `outputs` bind data of the app inside to data of this app, each an object of a path inside
+ * (`$.data.theme.app`) to a path here (`$.data.app.id`), both below `$.data`. An input's value here is written into the
+ * app inside when it mounts and whenever it changes, as a change its logic hears; an output's value inside is written
+ * here whenever the app inside changes it, where the host lets it be followed. A value already there is not written
+ * again, so a path bound both ways settles
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
@@ -167,9 +180,47 @@ export default function controller({ element, store, basePath }: ControllerConte
         store.set(`${basePath}.xrayView`, (info === undefined ? {} : { x0: xrayView(info, kind, text('focus')) }) as never);
     };
 
+    /** The bindings of `inputs` and `outputs` */
+    const inputs = (): EmbedBinding[] => bindingsOf(read('inputs'));
+    const outputs = (): EmbedBinding[] => bindingsOf(read('outputs'));
+    /** The paths here the inputs read, as followed now, so a new `inputs` follows its own */
+    let inputPaths: string[] = [];
+    /** Writes the inputs into the app that shows: all of them, or those reading `changed` here */
+    const writeInputs = (changed?: string): void => {
+        const app = opening?.app;
+        if (app?.write === undefined) return;
+        const writes = inputs()
+            .filter(({ here }) => changed === undefined || changed === here || changed.startsWith(`${here}.`))
+            .map(({ inside, here }) => ({ path: inside, value: store.get<unknown>(here) }))
+            .filter(({ path, value }) => value !== undefined && !sameJson(app.state?.get(path), value));
+        if (writes.length > 0) app.write(writes);
+    };
+    const onInput = (path: string): void => writeInputs(path);
+    /** Follows the paths here the inputs read, and writes them all */
+    const rebind = (): void => {
+        if (inputPaths.length > 0) store.off(inputPaths, onInput);
+        inputPaths = inputs().flatMap(({ here }) => [here, `${here}.$all`]);
+        if (inputPaths.length > 0) store.on(inputPaths, onInput);
+        writeInputs();
+    };
+    /** Writes a change the app inside made at a path an output binds here, unless it is there already */
+    const onOutput = (path: string, value: unknown): void => {
+        const here = outputPath(outputs(), path);
+        if (here === undefined || value === undefined || sameJson(store.get<unknown>(here), value)) return;
+        store.set(here, value as never);
+    };
+
     /** Follows the document of the app that shows into `document`, and measures its nodes */
     const attachFollowers = (current: Opening): void => {
         const app = current.app;
+        if (app?.state !== undefined) {
+            const state = app.state;
+            current.stops.push(state.follow('$.data', (path, value) => {
+                if (opening === current) onOutput(path, value);
+            }));
+            for (const { inside } of outputs()) onOutput(inside, state.get(inside));
+        }
+        writeInputs();
         if (app?.document !== undefined) {
             current.stops.push(app.document((document) => {
                 if (opening !== current) return;
@@ -282,6 +333,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(xrayAt, rexray);
     const dropPaths = [`${basePath}.drop`, `${basePath}.dropAt`];
     store.on(dropPaths, redrop);
+    const inputsAt = [`${basePath}.inputs`];
+    store.on(inputsAt, rebind);
+    rebind();
 
     return {
         onClick: (): void => {
@@ -309,6 +363,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off([marksAt], remark);
             store.off(xrayAt, rexray);
             store.off(dropPaths, redrop);
+            store.off(inputsAt, rebind);
+            if (inputPaths.length > 0) store.off(inputPaths, onInput);
             close();
             for (const holder of bounded) for (const name of BOUNDARY_EVENTS) holder.removeEventListener(name, stopAtBoundary);
         }
