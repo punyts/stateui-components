@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **`embeddedApp` gives the Locale view's functions.** `localeView` draws the languages, the choices and the rows of
+  texts from the locale read and the person's choice, with the choices as they settle; `localeAct` says what Add and
+  Remove do; `localeChange` and `localeSave` make the change of the app asked for and the save of the translations
+  typed that differ from the app's (writes across trees); `localeSaid` says the line: saving, saved or why it was
+  refused, in the person's words. The words come as inputs. Tests in `src/shared/views/localeView.test.ts`.
 - **`embeddedApp` takes `inputs` and `outputs`.** Each binds data of the app inside to data of the app around it, an
   object of a path inside to a path here, both below `$.data` (`bindingsOf` leaves out any other). An input's value
   is written into the app inside when it mounts and whenever it changes, as a change its logic hears; a change the app

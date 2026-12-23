@@ -4,6 +4,7 @@ import type { LogicComputeFunction } from '@punyts/stateui-app/core';
 import type { ComponentFunctions } from './types.js';
 import { appThemes, appThemeWrite, THEME_DRILL_WORDS, THEME_LAYER_WORDS, THEME_LAYERS, themeDrill, themeFacetWrite, themeLayers } from '../shared/views/themeLayers.js';
 import { viewRead } from '../shared/views/viewRead.js';
+import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
 
 /** The GUID of `screenLayout`, kept for its life whatever its path becomes */
@@ -20,10 +21,17 @@ const COMPONENT_DRILL_ID = '8a4d2f6c-0e1b-4d93-a7c5-3f9e1b6d2a70';
 const COMPONENT_WRITE_ID = '5f1c8e3a-7b2d-4a06-9e4f-1c6a3d8b0e95';
 const COMPONENT_PREVIEW_ASK_ID = 'a2c6e0f4-8b3d-4f17-9c6a-5e1b7d3f0a28';
 const COMPONENT_TRIAL_ID = 'd9e3b7a1-4c5f-4e82-b6d0-7a2f8c4e1b63';
+const LOCALE_VIEW_ID = '4e9a2c7f-1d6b-4f38-a0e5-8c3b7d1f6a29';
+const LOCALE_ACT_ID = 'b1d7f3a9-6c2e-4a85-9f0b-2e8d4c6a1f73';
+const LOCALE_CHANGE_ID = '6c3f8b1e-9a4d-4d27-b5e0-7f2a9c1e4b86';
+const LOCALE_SAVE_ID = 'e8a5c2f0-3b7d-4e61-8c9a-1d4f6b2e7a05';
+const LOCALE_SAID_ID = '0f6b9d3c-2e8a-4b74-a1c5-9e3d7f0b6c12';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
 const TEXT = { type: 'string' } as const;
+const ARRAY = { type: 'array' } as const;
+const FLAG = { type: 'boolean' } as const;
 /** An input schema whose properties are all optional: a view's words come as inputs of their own */
 const anyInputs = (properties: Record<string, object>) => ({ type: 'object' as const, properties });
 /** A compute entry of an editor view's function */
@@ -45,7 +53,8 @@ const words = (inputs: Readonly<Record<string, unknown>>): Record<string, string
  * `embeddedApp`'s functions: `screenLayout`, a screen of the document it shares read as a layout tree, and the reads
  * and writes of the editor's views as pages of their own (docs/design/editor-all-stateui.md, stage 5): `viewRead`,
  * `themeLayers`, `themeDrill`, `themeFacetWrite`, `appThemes` and `appThemeWrite`; the Components view's `componentCards`,
- * `componentDrill` and `componentWrite` (docs/design/components-view.md)
+ * `componentDrill` and `componentWrite` (docs/design/components-view.md); the Locale view's `localeView`, `localeAct`,
+ * `localeChange`, `localeSave` and `localeSaid`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -143,8 +152,24 @@ export const FUNCTIONS: ComponentFunctions = {
             { app: TEXT, read: ANY, chosen: TEXT, go: TEXT, form: ANY, layer: TEXT },
             { request: { type: ['object', 'null'] } }
         )
+,
+        viewEntry(LOCALE_VIEW_ID, 'localeView', "Makes the editor's Locale view from the locale read and the choice: the languages with their counts, the choices, the rows of texts shown and the choices as they settle", { read: ANY, pick: ANY, board: TEXT, ...texts(LOCALE_WORDS) }, {
+            languages: ARRAY, addOptions: OBJECT, noOther: FLAG, defaultOptions: OBJECT, stale: TEXT, noStale: FLAG, languageOptions: OBJECT, whereOptions: OBJECT, rows: ARRAY,
+            hasRows: FLAG, noRows: FLAG, empty: TEXT, noMore: FLAG, linked: TEXT, noLinked: FLAG, previewOptions: OBJECT, settled: OBJECT
+        }),
+        viewEntry(LOCALE_ACT_ID, 'localeAct', "Says what the Locale view's Add and Remove do: the languages held, the one Add adds or why it is refused, and the question that confirms a removal", { read: ANY, pick: ANY, removing: TEXT, ...texts(LOCALE_WORDS) }, {
+            held: ARRAY, addCode: { type: ['string', 'null'] }, addRefusal: TEXT, addedWith: ARRAY, removeHeld: FLAG, addedWithout: ARRAY, removeQuestion: TEXT, removeFor: TEXT
+        }),
+        viewEntry(LOCALE_CHANGE_ID, 'localeChange', "Makes the Locale view's change of the app the person asked for (remove a language, make one the default, remove the stale translations); null while none is asked", { app: TEXT, read: ANY, pick: ANY, go: TEXT, removing: TEXT }, { request: { type: ['object', 'null'] } }),
+        viewEntry(LOCALE_SAVE_ID, 'localeSave', "Makes the Locale view's save of the translations typed that differ from the app's; null while none differs", { app: TEXT, read: ANY, typed: ANY, language: TEXT, retry: { type: 'number' } }, { request: { type: ['object', 'null'] } }),
+        viewEntry(LOCALE_SAID_ID, 'localeSaid', "Says the Locale view's line: saving, saved, or why a change or an added language was refused, in the person's words", { save: ANY, saveError: ANY, change: ANY, changeError: ANY, addRefusal: TEXT, addAt: { type: 'number' }, pick: ANY, read: ANY, ...texts(LOCALE_WORDS) }, { status: TEXT, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG })
     ],
     code: {
+        [LOCALE_VIEW_ID]: ((inputs) => localeView(inputs['read'], inputs['pick'], inputs['board'], words(inputs)) as never) satisfies LogicComputeFunction,
+        [LOCALE_ACT_ID]: ((inputs) => localeAct(inputs['read'], inputs['pick'], inputs['removing'], words(inputs)) as never) satisfies LogicComputeFunction,
+        [LOCALE_CHANGE_ID]: ((inputs) => ({ request: localeChange(inputs['app'], inputs['read'], inputs['pick'], inputs['go'], inputs['removing']) })) satisfies LogicComputeFunction,
+        [LOCALE_SAVE_ID]: ((inputs) => ({ request: localeSave(inputs['app'], inputs['read'], inputs['typed'], inputs['language'], inputs['retry']) })) satisfies LogicComputeFunction,
+        [LOCALE_SAID_ID]: ((inputs) => localeSaid(inputs['save'], inputs['saveError'], inputs['change'], inputs['changeError'], inputs['addRefusal'], inputs['addAt'], inputs['pick'], inputs['read'], words(inputs))) satisfies LogicComputeFunction,
         [VIEW_READ_ID]: ((inputs) => ({ request: viewRead(inputs) as never })) satisfies LogicComputeFunction,
         [THEME_LAYERS_ID]: ((inputs) => themeLayers(inputs['read'], words(inputs))) satisfies LogicComputeFunction,
         [THEME_DRILL_ID]: ((inputs) => themeDrill(inputs['read'], inputs['chosen'], inputs['part'], words(inputs))) satisfies LogicComputeFunction,
