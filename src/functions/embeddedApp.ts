@@ -5,6 +5,7 @@ import type { ComponentFunctions } from './types.js';
 import { appThemes, appThemeWrite, THEME_DRILL_WORDS, THEME_LAYER_WORDS, THEME_LAYERS, themeDrill, themeFacetWrite, themeLayers } from '../shared/views/themeLayers.js';
 import { viewRead } from '../shared/views/viewRead.js';
 import { LOGIC_WORDS, logicNew, logicSaid, logicView, logicWrite } from '../shared/views/logicView.js';
+import { STATENET_WORDS, statenetPick, statenetSaid, statenetView } from '../shared/views/statenetView.js';
 import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
 
@@ -31,6 +32,9 @@ const LOCALE_ACT_ID = 'b1d7f3a9-6c2e-4a85-9f0b-2e8d4c6a1f73';
 const LOCALE_CHANGE_ID = '6c3f8b1e-9a4d-4d27-b5e0-7f2a9c1e4b86';
 const LOCALE_SAVE_ID = 'e8a5c2f0-3b7d-4e61-8c9a-1d4f6b2e7a05';
 const LOCALE_SAID_ID = '0f6b9d3c-2e8a-4b74-a1c5-9e3d7f0b6c12';
+const STATENET_VIEW_ID = '7d2c5e91-3f8a-4b06-9e14-6a0d8c3f2b57';
+const STATENET_PICK_ID = 'c58e1a3d-0b6f-4e29-8d73-2f9a4c6e1b08';
+const STATENET_SAID_ID = '1e9b4f7a-6d2c-4a83-b5f0-8c3e1a7d9f24';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -59,7 +63,7 @@ const words = (inputs: Readonly<Record<string, unknown>>): Record<string, string
  * and writes of the editor's views as pages of their own (docs/design/editor-all-stateui.md, stage 5): `viewRead`,
  * `themeLayers`, `themeDrill`, `themeFacetWrite`, `appThemes` and `appThemeWrite`; the Components view's `componentCards`,
  * `componentDrill` and `componentWrite` (docs/design/components-view.md); the Logic view's `logicView`, `logicWrite`, `logicNew` and `logicSaid`; the Locale view's `localeView`, `localeAct`,
- * `localeChange`, `localeSave` and `localeSaid`
+ * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -177,9 +181,15 @@ export const FUNCTIONS: ComponentFunctions = {
         }),
         viewEntry(LOCALE_CHANGE_ID, 'localeChange', "Makes the Locale view's change of the app the person asked for (remove a language, make one the default, remove the stale translations); null while none is asked", { app: TEXT, read: ANY, pick: ANY, go: TEXT, removing: TEXT }, { request: { type: ['object', 'null'] } }),
         viewEntry(LOCALE_SAVE_ID, 'localeSave', "Makes the Locale view's save of the translations typed that differ from the app's; null while none differs", { app: TEXT, read: ANY, typed: ANY, language: TEXT, retry: { type: 'number' } }, { request: { type: ['object', 'null'] } }),
-        viewEntry(LOCALE_SAID_ID, 'localeSaid', "Says the Locale view's line: saving, saved, or why a change or an added language was refused, in the person's words", { save: ANY, saveError: ANY, change: ANY, changeError: ANY, addRefusal: TEXT, addAt: { type: 'number' }, pick: ANY, read: ANY, ...texts(LOCALE_WORDS) }, { status: TEXT, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG })
+        viewEntry(LOCALE_SAID_ID, 'localeSaid', "Says the Locale view's line: saving, saved, or why a change or an added language was refused, in the person's words", { save: ANY, saveError: ANY, change: ANY, changeError: ANY, addRefusal: TEXT, addAt: { type: 'number' }, pick: ANY, read: ANY, ...texts(LOCALE_WORDS) }, { status: TEXT, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG }),
+        viewEntry(STATENET_VIEW_ID, 'statenetView', "Makes the editor's Statenet view from the graph read: the tree's cards shown, a pill per branch with parts left out, and the links between them", { read: ANY, opened: TEXT, made: ARRAY, ...texts(STATENET_WORDS) }, { nodes: ARRAY, links: ARRAY }),
+        viewEntry(STATENET_PICK_ID, 'statenetPick', "Says what the Statenet view's card chosen asks: open it at the side, close the side, or show a branch's parts", { selected: TEXT, opened: TEXT }, { open: { type: ['string', 'null'] }, toggle: { type: ['string', 'null'] } }),
+        viewEntry(STATENET_SAID_ID, 'statenetSaid', "Says the Statenet view's line: what the editor said last of a change at the side, or why the tree could not be read", { outside: ANY, readStatus: ANY, readError: ANY, ...texts(STATENET_WORDS) }, { status: TEXT, noStatus: FLAG, refusal: TEXT, noRefusal: FLAG, refusalOpen: FLAG })
     ],
     code: {
+        [STATENET_VIEW_ID]: ((inputs) => statenetView(inputs['read'], inputs['opened'], inputs['made'], words(inputs)) as never) satisfies LogicComputeFunction,
+        [STATENET_PICK_ID]: ((inputs) => statenetPick(inputs['selected'], inputs['opened'])) satisfies LogicComputeFunction,
+        [STATENET_SAID_ID]: ((inputs) => statenetSaid(inputs['outside'], inputs['readStatus'], inputs['readError'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_VIEW_ID]: ((inputs) => logicView(inputs['read'], inputs['chosen'], inputs['redraw'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_WRITE_ID]: ((inputs) => logicWrite(inputs['app'], inputs['read'], inputs['cards'], inputs['deleting'], inputs['go'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_NEW_ID]: ((inputs) => logicNew(inputs['read'], inputs['kind'], inputs['typed'], words(inputs))) satisfies LogicComputeFunction,

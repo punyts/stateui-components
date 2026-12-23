@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- **embeddedApp has the Statenet view's functions.** `statenetView` draws the owner's tree from its read: the parts the app uses, six unused ones per branch with a pill for the rest, every part of the branch opened, the parts made this visit, and the links between the cards shown. `statenetPick` says what the card chosen asks (open it, close the side, or open or close a branch from its pill), `statenetSaid` the view's line. Test: `src/shared/views/statenetView.test.ts`.
 - **`embeddedApp` gives the Logic view's functions.** `logicView` draws a card per unit in its lane and a line per
   handler from the logic read; `logicWrite` makes the write of a unit moved to the other lane (by its button or a drag)
   or deleted, with the Undo step that sets it back, and says why a module's unit or one that must stay on the server
