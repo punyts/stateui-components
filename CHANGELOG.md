@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **A panel measures its children.** `measure` on a panel keeps its width and height and each shown child's box by its
+  key (x, y, width, height from the panel's top left) in `boxes`, an exposed runtime property, so logic can place things
+  around them (`#<id>.boxes`); it follows the children's sizes, the window and the panel's transitions.
+- **The editor's canvas.** `canvasShown` (embeddedApp's functions, from `src/shared/views/editorCanvas.ts`) gives from
+  a stage's boxes and the view the board's areas and Statenet's inset, the frame turned, the zoom shown, each view's
+  page shown alone, the chat's chips, the way back to Statenet and whether the window is narrow or short; `keptReads`
+  also asks for the view kept per app. Covered by `editorCanvas.test.ts` and `editorPlace.test.ts`.
+
 - **The editor's address step.** `addressStep` and `addressShown` (embeddedApp's functions, from
   `src/shared/views/editorAddress.ts`) keep an editor's address (`/edit/<id>/screens/<name>?open=…#x,y,zoom`) as held
   and next: the first read opens what it names and places the board, a panel or sheet opened pushes an entry that

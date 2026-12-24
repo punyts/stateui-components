@@ -23,6 +23,8 @@
         "landmark": { "type": "string", "values": ["none", "navigation", "region"], "default": "none", "description": "The landmark role of the panel for assistive technology: none, navigation or region" },
         "width": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the width inside the panel's padding and scrollbar, in pixels, for a layout that follows its room" },
         "height": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the height inside the panel's padding, in pixels; its place's height when overflow is scroll" },
+        "measure": { "type": "boolean", "default": false, "reflect": true, "description": "Keeps where the panel's children are in boxes, for logic that places things around them" },
+        "boxes": { "type": "object", "default": {}, "runtime": true, "exposed": true, "description": "Set by the component while measure is on: the panel's own width and height and, in children, each shown child's box by its key (x, y, width, height), in pixels from the panel's top left" },
         "_label": { "appliesWhen": { "property": "landmark", "notEquals": "none" }, "type": "string", "kind": "content", "default": "" }
     }
 }
