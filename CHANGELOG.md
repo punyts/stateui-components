@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **`embeddedApp` gives the editor's address its function.** `openShown` names what is open in the editor as its
+  address does (`?open=`): the side panel beside the rail when the address can name it, then each sheet shown. Test in
+  `src/shared/views/editorPlace.test.ts`.
 - **`embeddedApp` gives the editor's frame's functions.** `frameShown` gives the frame's device's common sizes as
   the size picker's options and the frame among them (the device's default for one it does not have); `hintShown`
   whether the blank app's hint shows. Test in `src/shared/views/editorFrame.test.ts`.
