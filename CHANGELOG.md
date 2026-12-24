@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The inspector's selection has its functions.** `inspectRead` reads the part an editor selects from the live app's
+  document, the app's source and the editor library: the node and what it may name, the breadcrumb to its parent, the
+  heading, the Style tab's tokens and theme, and the mark on the live card; a part the document does not hold is no
+  selection. `inspectCrumb` turns a crumb pressed into the part it selects. Test: `src/shared/views/inspectView.test.ts`.
+
 - **The screens board has its functions.** `boardStep` folds what the board hears (the screens listed, the frame,
   the areas, the address, the settings, a card pressed or moved, the view, a pan, the menu, the Screens panel's asks,
   Escape, the screens route's answer, the kept view) into what it holds, each source only when it changed;
