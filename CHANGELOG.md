@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **`embeddedApp` gives the editor's sheets' functions.** `shareRows` draws the Share sheet's links and whether the app
+  is in an org and open to it; `branchRows` the branches shared with people of the org and the people to choose from;
+  `mountRows` the Mounts sheet's layers, the shares that may be mounted and the order of those that move; `askRows` the
+  Connections or Shared data panel's rows, each with what pressing it asks the agent. `sheetAct` turns a press into the
+  request of its route, the question a revoke asks first, where the editor goes (copy a link, open or leave for a page,
+  ask the agent) or a line; `sheetSaid` says the line once a request is answered. Test: `src/shared/views/editorSheets.test.ts`.
+
 - **`embeddedApp` gives the side panel's functions.** `sideWords` gathers the panel's texts; `sideReads` says what
   to read for the card or unit opened; `sideShow` draws every section of the panel for it (a part's notes and buttons,
   its links, the + forms, JSON, a dataset's records, a model's fields, a connection, a logic unit as a form);

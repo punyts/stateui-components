@@ -8,6 +8,7 @@ import { LOGIC_WORDS, logicNew, logicSaid, logicView, logicWrite } from '../shar
 import { STATENET_WORDS, statenetPick, statenetSaid, statenetView } from '../shared/views/statenetView.js';
 import { sideAct, sideMade, sideReads, sideSaid, sideShow } from '../shared/views/sidePanel.js';
 import { sideUnit } from '../shared/views/sideUnit.js';
+import { askRows, branchRows, mountRows, shareRows, sheetAct, sheetSaid, SHEET_WRITES } from '../shared/views/editorSheets.js';
 import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
 
@@ -44,6 +45,12 @@ const SIDE_ACT_ID = 'd47a1e9c-2b6f-4083-9c5d-3a8e7f1b0c64';
 const SIDE_SAID_ID = '0c9f3e6a-5d71-4b2e-8f04-7a1d9c5e3b82';
 const SIDE_MADE_ID = '9a5b2d70-e3c8-4f16-b4a9-2d7e0c8f1a35';
 const SIDE_UNIT_ID = '6f3d8b1a-c0e4-4a57-9d26-5b1e7c3a9f08';
+const SHARE_ROWS_ID = '2d8e5b17-4c9a-4f03-b6e1-7a3c0d9f5e28';
+const BRANCH_ROWS_ID = 'a6f0c3e9-1b5d-4a72-8e4c-9d2b7f1a0c56';
+const MOUNT_ROWS_ID = '5c1a9e7d-3f6b-4d28-a0e5-2b8d4c7f9a13';
+const ASK_ROWS_ID = 'e7b3d0a5-8c2f-4e19-9b6d-4a1f3c8e2d70';
+const SHEET_ACT_ID = '1f6c4a8e-d2b9-4c57-a3e0-6b9d5f2c8a41';
+const SHEET_SAID_ID = '8d2a6f0c-5e3b-4b91-9c7a-0f4e1d6b3a85';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -77,7 +84,8 @@ const wordsOf = (inputs: Readonly<Record<string, unknown>>): Record<string, stri
  * `themeLayers`, `themeDrill`, `themeFacetWrite`, `appThemes` and `appThemeWrite`; the Components view's `componentCards`,
  * `componentDrill` and `componentWrite` (docs/design/components-view.md); the Logic view's `logicView`, `logicWrite`, `logicNew` and `logicSaid`; the Locale view's `localeView`, `localeAct`,
  * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`; the side panel's `sideWords`,
- * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`
+ * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`; the editor's sheets' `shareRows`, `branchRows`,
+ * `mountRows`, `askRows`, `sheetAct` and `sheetSaid`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -214,7 +222,15 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(SIDE_MADE_ID, 'sideMade', "Adds the part a write of the side made to those made this visit, so Statenet draws it", { made: ARRAY, done: ANY }, { next: ARRAY }),
         viewEntry(SIDE_UNIT_ID, 'sideUnit', "Applies an edit of the logic unit open at the side to its state (a line chosen, added, moved or removed, JSON, a save checked and asked for, a refusal) and draws it", { base: ANY, edit: ANY, words: OBJECT }, {
             unit: OBJECT, request: { type: ['object', 'null'] }
-        })
+        }),
+        viewEntry(SHARE_ROWS_ID, 'shareRows', "Makes the Share sheet's links from what its route answered, and whether the app is in an org and open to it", { read: ANY, words: OBJECT }, { links: OBJECT, notInOrg: FLAG, orgOpen: FLAG }),
+        viewEntry(BRANCH_ROWS_ID, 'branchRows', "Makes the Share sheet's branch shares and the people of the org to share with from what its route answered", { read: ANY, words: OBJECT }, { branches: OBJECT, people: OBJECT, first: TEXT, noPeople: FLAG, hasPeople: FLAG }),
+        viewEntry(MOUNT_ROWS_ID, 'mountRows', "Makes the Mounts sheet's layers, the shares that may be mounted and the order of those that move", { read: ANY, words: OBJECT }, { layers: OBJECT, mountable: OBJECT, order: ARRAY }),
+        viewEntry(ASK_ROWS_ID, 'askRows', "Makes the Connections or Shared data panel's rows, each with what pressing it asks the agent, its line and the page that manages them", { read: ANY, words: OBJECT }, { rows: OBJECT, status: TEXT, noStatus: FLAG, manage: TEXT, cannotManage: FLAG }),
+        viewEntry(SHEET_ACT_ID, 'sheetAct', "Says what a press of the editor's sheets asks for: a request of its route, a question first, somewhere to go or a line", { act: ANY, confirmed: { type: 'number' }, words: OBJECT }, {
+            ...Object.fromEntries(SHEET_WRITES.map((name) => [name, { type: ['object', 'null'] }])), ask: { type: ['object', 'null'] }, go: { type: ['object', 'null'] }, note: { type: ['object', 'null'] }
+        }),
+        viewEntry(SHEET_SAID_ID, 'sheetSaid', "Says the line a sheet shows once a request is answered: done, the route's reason for a refusal, or that a read failed", { answered: ANY, words: OBJECT }, { said: { type: ['object', 'null'] } })
     ],
     code: {
         [STATENET_VIEW_ID]: ((inputs) => statenetView(inputs['read'], inputs['opened'], inputs['made'], words(inputs)) as never) satisfies LogicComputeFunction,
@@ -227,6 +243,12 @@ export const FUNCTIONS: ComponentFunctions = {
         [SIDE_SAID_ID]: ((inputs) => sideSaid(inputs['event'], inputs['note'], wordsOf(inputs))) satisfies LogicComputeFunction,
         [SIDE_MADE_ID]: ((inputs) => sideMade(inputs['made'], inputs['done'])) satisfies LogicComputeFunction,
         [SIDE_UNIT_ID]: ((inputs) => sideUnit(inputs['base'], inputs['edit'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [SHARE_ROWS_ID]: ((inputs) => shareRows(inputs['read'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [BRANCH_ROWS_ID]: ((inputs) => branchRows(inputs['read'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [MOUNT_ROWS_ID]: ((inputs) => mountRows(inputs['read'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [ASK_ROWS_ID]: ((inputs) => askRows(inputs['read'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [SHEET_ACT_ID]: ((inputs) => sheetAct(inputs['act'], inputs['confirmed'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [SHEET_SAID_ID]: ((inputs) => sheetSaid(inputs['answered'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [LOGIC_VIEW_ID]: ((inputs) => logicView(inputs['read'], inputs['chosen'], inputs['redraw'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_WRITE_ID]: ((inputs) => logicWrite(inputs['app'], inputs['read'], inputs['cards'], inputs['deleting'], inputs['go'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_NEW_ID]: ((inputs) => logicNew(inputs['read'], inputs['kind'], inputs['typed'], words(inputs))) satisfies LogicComputeFunction,
