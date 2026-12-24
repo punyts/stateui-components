@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The chat folds the editor's streaming read.** Breaking. `chatFold` takes the time of an event from its `at` (an ISO
+  time, shown as 24-hour hours and minutes in the browser's time) rather than a `time` text the page gave it. Covered by
+  `src/shared/views/editorChat.test.ts`.
 - **The Blocks and placing have their functions.** `blocksStep` folds the component catalog, each library layer read,
   the layer, group and words typed, a card pressed or grabbed, a drag let go, Cancel, Escape, the tool, what the board
   relays (a drop zone, a board zone, a + of the Layout layer) and the answers of its writes; a drag let go off a zone is

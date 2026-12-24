@@ -1,5 +1,8 @@
 import { budgetShown, chatFocusOut, chatFocusShown, chatFold, chatSend, chatShown } from './editorChat.js';
 
+/** An ISO time at the hour and minute of this browser's time */
+const at = (hour: number, minute: number): string => new Date(2026, 11, 24, hour, minute).toISOString();
+
 const WORDS = {
     editor_you: 'You',
     editor_agent: 'Agent',
@@ -17,12 +20,12 @@ describe('chatFold', () => {
     it("should fold a turn's events into the person's message, the agent's words, its calls and its end", () => {
         // Arrange
         const inbox = [
-            { seq: 1, time: '10:00', type: 'person', text: 'Add a list' },
-            { seq: 2, time: '10:00', type: 'say', delta: 'Adding ' },
-            { seq: 3, time: '10:00', type: 'tool', id: 't1', name: 'ui_nodes_write', summary: 'home' },
-            { seq: 4, time: '10:00', type: 'toolDone', id: 't1', ok: true, result: 'written' },
-            { seq: 5, time: '10:01', type: 'say', delta: 'it.' },
-            { seq: 6, time: '10:01', type: 'done', outcome: 'limit' }
+            { seq: 1, at: at(10, 0), type: 'person', text: 'Add a list' },
+            { seq: 2, at: at(10, 0), type: 'say', delta: 'Adding ' },
+            { seq: 3, at: at(10, 0), type: 'tool', id: 't1', name: 'ui_nodes_write', summary: 'home' },
+            { seq: 4, at: at(10, 0), type: 'toolDone', id: 't1', ok: true, result: 'written' },
+            { seq: 5, at: at(10, 1), type: 'say', delta: 'it.' },
+            { seq: 6, at: at(10, 1), type: 'done', outcome: 'limit' }
         ];
 
         // Act
@@ -54,7 +57,7 @@ describe('chatFold', () => {
         const history = [{ role: 'person', text: 'Make a form' }, { role: 'agent', text: 'Made it.', tools: ['a', 'b'], outcome: 'finished' }];
 
         // Act
-        const { next } = chatFold(held, [{ seq: 2, time: '9:00', type: 'state', history, running: false }]);
+        const { next } = chatFold(held, [{ seq: 2, at: at(9, 0), type: 'state', history, running: false }]);
 
         // Assert
         expect(next.messages.map((message) => message.text)).toEqual(['Make a form', 'Made it.']);

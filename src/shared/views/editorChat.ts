@@ -25,6 +25,12 @@ const VIEW_CONTEXT: Readonly<Record<string, string>> = { theme: 'theme', compone
 
 const isRecord = (value: unknown): value is Record_ => typeof value === 'object' && value !== null && !Array.isArray(value);
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+/** The hour and minute, in this browser's time, of an event heard at `at` (an ISO time); none when it is not one */
+function clockOf(at: unknown): string {
+    const when = new Date(text(at));
+    if (Number.isNaN(when.getTime())) return '';
+    return `${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
+}
 const count = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 const records = (value: unknown): Record_[] => (Array.isArray(value) ? value.filter(isRecord) : []);
 /** A word by its key: the page's word is the key with `_` for each `.` */
@@ -124,9 +130,9 @@ function finish(state: Folding, entry: Record_, time: string): void {
 }
 
 /**
- * Folds the agent's events the page has heard and not yet folded into the conversation. Each event carries the number
- * the page gave it (`seq`) and the time it was heard (`time`); one already folded changes nothing, so the page may hand
- * the same events again. `state` starts the conversation from its history, `person` starts a turn, `say` adds to the
+ * Folds the agent's events the editor's streaming read has heard and not yet folded into the conversation. Each event
+ * carries the number the read gave it (`seq`) and the time it was heard (`at`); one already folded changes nothing, so
+ * the read may hand the same events again. `state` starts the conversation from its history, `person` starts a turn, `say` adds to the
  * agent's words, `note` to what it notes, `tool` and `toolDone` to its calls, and `done` ends the turn
  */
 export function chatFold(held: unknown, inbox: unknown): { next: ChatHeld } {
@@ -136,7 +142,7 @@ export function chatFold(held: unknown, inbox: unknown): { next: ChatHeld } {
         const seq = count(event['seq']);
         if (seq <= state.seq) continue;
         state.seq = seq;
-        const time = text(event['time']);
+        const time = clockOf(event['at']);
         switch (event['type']) {
             case 'state':
                 state.messages = [];
