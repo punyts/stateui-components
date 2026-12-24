@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The inspector's writes have their functions.** `inspectStep` folds a person's asks of the selected part (a
+  section's write, a property, the theme, a part removed or moved before or after its sibling) into a queue and sends
+  them one at a time through two write effects, the first write of a change with its Undo step; it reads each answer
+  and says Saved, or a refusal in the person's words by its code, drops the rest of the change and has the part read
+  again. `inspectShown` gives the requests, what is said and what follows a write (a part selected or let go of, a
+  view, unit or tab to show, what a section holds). `refusalText` says a node write's refusal. Registered in
+  `embeddedApp`. Test: `src/shared/views/inspectWrites.test.ts`.
+
 - **The inspector's selection has its functions.** `inspectRead` reads the part an editor selects from the live app's
   document, the app's source and the editor library: the node and what it may name, the breadcrumb to its parent, the
   heading, the Style tab's tokens and theme, and the mark on the live card; a part the document does not hold is no
