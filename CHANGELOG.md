@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The editor's Code mode has its functions.** `codeStep` folds each event of the Code pane (entering, leaving,
+  a part chosen, typing, the cursor, Reload, Save, the view route's answers, the app's revision moving) into what it
+  holds, keeping a draft per part; `codeShown` draws the pane and makes the route's list, read and write requests.
+  `codePlaceOf` and `nodePathOf` map a selected node to its part and back. Covered by
+  `src/shared/views/editorCode.test.ts`.
 - **The editor's kept values have their functions.** `keptReads` asks what the editor kept in this browser for its app
   (the frame, the layers, the agent's model, the screens' mode); `keptModel` keeps the model kept while it is offered.
   Test: `src/shared/views/editorPlace.test.ts`.
