@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **`embeddedApp` gives the editor's frame's functions.** `frameShown` gives the frame's device's common sizes as
+  the size picker's options and the frame among them (the device's default for one it does not have); `hintShown`
+  whether the blank app's hint shows. Test in `src/shared/views/editorFrame.test.ts`.
 - **`embeddedApp` gives the editor's chat's functions.** `chatFold` folds the agent's events the page heard
   (numbered, skipping those folded already) into the conversation; `chatShown` draws its messages, the agent's calls,
   whether a turn runs, Continue and the chat bar's line; `chatSend` makes the request of the agent's route from what the

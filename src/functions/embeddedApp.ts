@@ -9,6 +9,7 @@ import { STATENET_WORDS, statenetPick, statenetSaid, statenetView } from '../sha
 import { sideAct, sideMade, sideReads, sideSaid, sideShow } from '../shared/views/sidePanel.js';
 import { sideUnit } from '../shared/views/sideUnit.js';
 import { budgetShown, chatFocusOut, chatFocusShown, chatFold, chatSend, chatShown } from '../shared/views/editorChat.js';
+import { frameShown, hintShown } from '../shared/views/editorFrame.js';
 import { askRows, branchRows, mountRows, shareRows, sheetAct, sheetSaid, SHEET_WRITES } from '../shared/views/editorSheets.js';
 import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
@@ -58,6 +59,8 @@ const CHAT_SEND_ID = '9a05d6e2-b84c-4f17-a3e9-5c2d1b7f6084';
 const CHAT_FOCUS_SHOWN_ID = '61e4b8a3-2d9f-4c05-97b1-ad3e5f0c8247';
 const CHAT_FOCUS_OUT_ID = 'f2a9c047-7b3e-41d6-8e52-3c6d9b0a1f75';
 const BUDGET_SHOWN_ID = '0d8b3e6f-4a12-49c7-b6e0-8f5a2c1d9e36';
+const FRAME_SHOWN_ID = '5e2c8a17-9d4b-4f60-a3e8-b1c7d6f0e942';
+const HINT_SHOWN_ID = 'a7d03f5b-2e6c-48a1-9f74-c5b8e1d2063a';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -93,7 +96,7 @@ const wordsOf = (inputs: Readonly<Record<string, unknown>>): Record<string, stri
  * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`; the side panel's `sideWords`,
  * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`; the editor's sheets' `shareRows`, `branchRows`,
  * `mountRows`, `askRows`, `sheetAct` and `sheetSaid`; the chat's `chatFold`, `chatShown`, `chatSend`,
- * `chatFocusShown`, `chatFocusOut` and `budgetShown`
+ * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -248,7 +251,9 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(CHAT_FOCUS_OUT_ID, 'chatFocusOut', 'Drops the chip removed from what the next request is about', { focus: ANY, out: ANY }, { next: ARRAY }),
         viewEntry(BUDGET_SHOWN_ID, 'budgetShown', "Shows the person's agent use: the ring's line, value and tone, and whether they may not ask now", { read: ANY, words: OBJECT }, {
             line: TEXT, noBudget: FLAG, chatOff: FLAG, used: { type: 'number' }, total: { type: 'number' }, tone: TEXT
-        })
+        }),
+        viewEntry(FRAME_SHOWN_ID, 'frameShown', "Shows the editor's frame: its device's common sizes as the size picker's options, and the frame among them", { size: ANY, frame: ANY }, { frames: OBJECT, next: TEXT }),
+        viewEntry(HINT_SHOWN_ID, 'hintShown', "Says whether the blank app's hint shows: over a blank app with screens, the chat closed, in the Screens view, until closed and while nothing is placed", { closed: ANY, chatHidden: ANY, blank: ANY, noScreens: ANY, appView: ANY, tool: ANY }, { hidden: FLAG })
     ],
     code: {
         [STATENET_VIEW_ID]: ((inputs) => statenetView(inputs['read'], inputs['opened'], inputs['made'], words(inputs)) as never) satisfies LogicComputeFunction,
@@ -273,6 +278,8 @@ export const FUNCTIONS: ComponentFunctions = {
         [CHAT_FOCUS_SHOWN_ID]: ((inputs) => chatFocusShown(inputs['focus'])) satisfies LogicComputeFunction,
         [CHAT_FOCUS_OUT_ID]: ((inputs) => chatFocusOut(inputs['focus'], inputs['out']) as never) satisfies LogicComputeFunction,
         [BUDGET_SHOWN_ID]: ((inputs) => budgetShown(inputs['read'], wordsOf(inputs))) satisfies LogicComputeFunction,
+        [FRAME_SHOWN_ID]: ((inputs) => frameShown(inputs['size'], inputs['frame'])) satisfies LogicComputeFunction,
+        [HINT_SHOWN_ID]: ((inputs) => hintShown(inputs)) satisfies LogicComputeFunction,
         [LOGIC_VIEW_ID]: ((inputs) => logicView(inputs['read'], inputs['chosen'], inputs['redraw'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_WRITE_ID]: ((inputs) => logicWrite(inputs['app'], inputs['read'], inputs['cards'], inputs['deleting'], inputs['go'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_NEW_ID]: ((inputs) => logicNew(inputs['read'], inputs['kind'], inputs['typed'], words(inputs))) satisfies LogicComputeFunction,
