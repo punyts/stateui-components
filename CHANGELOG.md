@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **`embeddedApp` gives the editor's chat's functions.** `chatFold` folds the agent's events the page heard
+  (numbered, skipping those folded already) into the conversation; `chatShown` draws its messages, the agent's calls,
+  whether a turn runs, Continue and the chat bar's line; `chatSend` makes the request of the agent's route from what the
+  editor held when it was sent (the view's context, the model, what it is about, the language translated into);
+  `chatFocusShown` and `chatFocusOut` the chips of what the next request is about; `budgetShown` the agent use. Test
+  in `src/shared/views/editorChat.test.ts`.
 - **`embeddedApp` gives the editor's sheets' functions.** `shareRows` draws the Share sheet's links and whether the app
   is in an org and open to it; `branchRows` the branches shared with people of the org and the people to choose from;
   `mountRows` the Mounts sheet's layers, the shares that may be mounted and the order of those that move; `askRows` the

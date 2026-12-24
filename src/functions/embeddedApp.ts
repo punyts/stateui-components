@@ -8,6 +8,7 @@ import { LOGIC_WORDS, logicNew, logicSaid, logicView, logicWrite } from '../shar
 import { STATENET_WORDS, statenetPick, statenetSaid, statenetView } from '../shared/views/statenetView.js';
 import { sideAct, sideMade, sideReads, sideSaid, sideShow } from '../shared/views/sidePanel.js';
 import { sideUnit } from '../shared/views/sideUnit.js';
+import { budgetShown, chatFocusOut, chatFocusShown, chatFold, chatSend, chatShown } from '../shared/views/editorChat.js';
 import { askRows, branchRows, mountRows, shareRows, sheetAct, sheetSaid, SHEET_WRITES } from '../shared/views/editorSheets.js';
 import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
@@ -51,6 +52,12 @@ const MOUNT_ROWS_ID = '5c1a9e7d-3f6b-4d28-a0e5-2b8d4c7f9a13';
 const ASK_ROWS_ID = 'e7b3d0a5-8c2f-4e19-9b6d-4a1f3c8e2d70';
 const SHEET_ACT_ID = '1f6c4a8e-d2b9-4c57-a3e0-6b9d5f2c8a41';
 const SHEET_SAID_ID = '8d2a6f0c-5e3b-4b91-9c7a-0f4e1d6b3a85';
+const CHAT_FOLD_ID = '4b7e2c90-6a1d-4f38-b5c2-e9d03a8f1b64';
+const CHAT_SHOWN_ID = 'c3f81a5d-0e7b-4269-8d4a-17b6e2c9f053';
+const CHAT_SEND_ID = '9a05d6e2-b84c-4f17-a3e9-5c2d1b7f6084';
+const CHAT_FOCUS_SHOWN_ID = '61e4b8a3-2d9f-4c05-97b1-ad3e5f0c8247';
+const CHAT_FOCUS_OUT_ID = 'f2a9c047-7b3e-41d6-8e52-3c6d9b0a1f75';
+const BUDGET_SHOWN_ID = '0d8b3e6f-4a12-49c7-b6e0-8f5a2c1d9e36';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -85,7 +92,8 @@ const wordsOf = (inputs: Readonly<Record<string, unknown>>): Record<string, stri
  * `componentDrill` and `componentWrite` (docs/design/components-view.md); the Logic view's `logicView`, `logicWrite`, `logicNew` and `logicSaid`; the Locale view's `localeView`, `localeAct`,
  * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`; the side panel's `sideWords`,
  * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`; the editor's sheets' `shareRows`, `branchRows`,
- * `mountRows`, `askRows`, `sheetAct` and `sheetSaid`
+ * `mountRows`, `askRows`, `sheetAct` and `sheetSaid`; the chat's `chatFold`, `chatShown`, `chatSend`,
+ * `chatFocusShown`, `chatFocusOut` and `budgetShown`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -230,7 +238,17 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(SHEET_ACT_ID, 'sheetAct', "Says what a press of the editor's sheets asks for: a request of its route, a question first, somewhere to go or a line", { act: ANY, confirmed: { type: 'number' }, words: OBJECT }, {
             ...Object.fromEntries(SHEET_WRITES.map((name) => [name, { type: ['object', 'null'] }])), ask: { type: ['object', 'null'] }, go: { type: ['object', 'null'] }, note: { type: ['object', 'null'] }
         }),
-        viewEntry(SHEET_SAID_ID, 'sheetSaid', "Says the line a sheet shows once a request is answered: done, the route's reason for a refusal, or that a read failed", { answered: ANY, words: OBJECT }, { said: { type: ['object', 'null'] } })
+        viewEntry(SHEET_SAID_ID, 'sheetSaid', "Says the line a sheet shows once a request is answered: done, the route's reason for a refusal, or that a read failed", { answered: ANY, words: OBJECT }, { said: { type: ['object', 'null'] } }),
+        viewEntry(CHAT_FOLD_ID, 'chatFold', "Folds the agent's events the page heard into the editor's conversation: messages, the agent's calls, whether a turn runs and how the last ended", { held: ANY, inbox: ANY }, { next: OBJECT }),
+        viewEntry(CHAT_SHOWN_ID, 'chatShown', "Shows the editor's conversation: its messages and calls, whether a turn runs, Continue, what the agent notes and the chat bar's line", { held: ANY, said: ANY, words: OBJECT }, {
+            messages: OBJECT, calls: OBJECT, hasMessages: FLAG, noMessages: FLAG, working: FLAG, notWorking: FLAG, noContinue: FLAG, note: TEXT, status: TEXT, noStatus: FLAG
+        }),
+        viewEntry(CHAT_SEND_ID, 'chatSend', 'Makes the request a send asks of the agent: the text, the context of the view, the model, what it is about and the language translated into', { ask: ANY }, { request: { type: ['object', 'null'] } }),
+        viewEntry(CHAT_FOCUS_SHOWN_ID, 'chatFocusShown', 'Shows a chip per thing the next request is about, by its place', { focus: ANY }, { items: OBJECT, noFocus: FLAG }),
+        viewEntry(CHAT_FOCUS_OUT_ID, 'chatFocusOut', 'Drops the chip removed from what the next request is about', { focus: ANY, out: ANY }, { next: ARRAY }),
+        viewEntry(BUDGET_SHOWN_ID, 'budgetShown', "Shows the person's agent use: the ring's line, value and tone, and whether they may not ask now", { read: ANY, words: OBJECT }, {
+            line: TEXT, noBudget: FLAG, chatOff: FLAG, used: { type: 'number' }, total: { type: 'number' }, tone: TEXT
+        })
     ],
     code: {
         [STATENET_VIEW_ID]: ((inputs) => statenetView(inputs['read'], inputs['opened'], inputs['made'], words(inputs)) as never) satisfies LogicComputeFunction,
@@ -249,6 +267,12 @@ export const FUNCTIONS: ComponentFunctions = {
         [ASK_ROWS_ID]: ((inputs) => askRows(inputs['read'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [SHEET_ACT_ID]: ((inputs) => sheetAct(inputs['act'], inputs['confirmed'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [SHEET_SAID_ID]: ((inputs) => sheetSaid(inputs['answered'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [CHAT_FOLD_ID]: ((inputs) => chatFold(inputs['held'], inputs['inbox']) as never) satisfies LogicComputeFunction,
+        [CHAT_SHOWN_ID]: ((inputs) => chatShown(inputs['held'], inputs['said'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [CHAT_SEND_ID]: ((inputs) => chatSend(inputs['ask']) as never) satisfies LogicComputeFunction,
+        [CHAT_FOCUS_SHOWN_ID]: ((inputs) => chatFocusShown(inputs['focus'])) satisfies LogicComputeFunction,
+        [CHAT_FOCUS_OUT_ID]: ((inputs) => chatFocusOut(inputs['focus'], inputs['out']) as never) satisfies LogicComputeFunction,
+        [BUDGET_SHOWN_ID]: ((inputs) => budgetShown(inputs['read'], wordsOf(inputs))) satisfies LogicComputeFunction,
         [LOGIC_VIEW_ID]: ((inputs) => logicView(inputs['read'], inputs['chosen'], inputs['redraw'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_WRITE_ID]: ((inputs) => logicWrite(inputs['app'], inputs['read'], inputs['cards'], inputs['deleting'], inputs['go'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_NEW_ID]: ((inputs) => logicNew(inputs['read'], inputs['kind'], inputs['typed'], words(inputs))) satisfies LogicComputeFunction,
