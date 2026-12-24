@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The editor's kept values have their functions.** `keptReads` asks what the editor kept in this browser for its app
+  (the frame, the layers, the agent's model, the screens' mode); `keptModel` keeps the model kept while it is offered.
+  Test: `src/shared/views/editorPlace.test.ts`.
+
 - **`embeddedApp` gives the editor's address its function.** `openShown` names what is open in the editor as its
   address does (`?open=`): the side panel beside the rail when the address can name it, then each sheet shown. Test in
   `src/shared/views/editorPlace.test.ts`.
