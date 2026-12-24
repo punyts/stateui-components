@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The screens board has its functions.** `boardStep` folds what the board hears (the screens listed, the frame,
+  the areas, the address, the settings, a card pressed or moved, the view, a pan, the menu, the Screens panel's asks,
+  Escape, the screens route's answer, the kept view) into what it holds, each source only when it changed;
+  `boardShown` draws the cards, lanes, names, theme, menu and the panel's rows from it, and asks for the address, the
+  zoom, the screen to zoom into, a screens write and the view kept. `keptReads` also reads the board's settings.
+  Tests: `src/shared/views/boardView.test.ts`, `editorPlace.test.ts`.
+
 - **The editor's Code mode has its functions.** `codeStep` folds each event of the Code pane (entering, leaving,
   a part chosen, typing, the cursor, Reload, Save, the view route's answers, the app's revision moving) into what it
   holds, keeping a draft per part; `codeShown` draws the pane and makes the route's list, read and write requests.

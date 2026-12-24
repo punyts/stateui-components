@@ -12,6 +12,7 @@ import { budgetShown, chatFocusOut, chatFocusShown, chatFold, chatSend, chatShow
 import { frameShown, hintShown } from '../shared/views/editorFrame.js';
 import { keptModel, keptReads, openShown } from '../shared/views/editorPlace.js';
 import { codeShown, codeStep } from '../shared/views/editorCode.js';
+import { boardShown, boardStep } from '../shared/views/boardView.js';
 import { askRows, branchRows, mountRows, shareRows, sheetAct, sheetSaid, SHEET_WRITES } from '../shared/views/editorSheets.js';
 import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
@@ -68,6 +69,8 @@ const KEPT_MODEL_ID = '9b6e1d4c-3a7f-4e82-b5d0-f8c2a6e17b93';
 const KEPT_READS_ID = '2f8a5c3e-6d1b-4c79-a0e4-b3d7f9e2c158';
 const CODE_STEP_ID = '730bf111-922c-4b68-8f9f-c37e1f85a1d3';
 const CODE_SHOWN_ID = 'f48ca800-dabd-4f78-a6b9-7e49d2b45fc9';
+const BOARD_STEP_ID = '57e7d776-890c-4428-89ea-c2a52ffa5699';
+const BOARD_SHOWN_ID = '8bd92c62-11c2-4d8a-a09f-5ab10773033a';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -263,10 +266,14 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(HINT_SHOWN_ID, 'hintShown', "Says whether the blank app's hint shows: over a blank app with screens, the chat closed, in the Screens view, until closed and while nothing is placed", { closed: ANY, chatHidden: ANY, blank: ANY, noScreens: ANY, appView: ANY, tool: ANY }, { hidden: FLAG }),
         viewEntry(OPEN_SHOWN_ID, 'openShown', "Names what is open in the editor as its address does: the side panel beside the rail, then the sheet shown", { side: ANY, share: ANY, prefs: ANY, mounts: ANY, feedback: ANY }, { open: TEXT }),
         viewEntry(KEPT_MODEL_ID, 'keptModel', "Gives the model of the agent's next request: the one kept in this browser while it is still offered, else the first", { kept: ANY, models: ANY }, { model: TEXT }),
-        viewEntry(KEPT_READS_ID, 'keptReads', 'Asks what the editor kept in this browser for its app: the frame, the layers, the model and the mode of the screens', { app: ANY, narrow: ANY }, { frame: ANY, layers: ANY, model: ANY, mode: ANY }),
+        viewEntry(KEPT_READS_ID, 'keptReads', 'Asks what the editor kept in this browser for its app: the frame, the layers, the model and the mode of the screens', { app: ANY, narrow: ANY }, { frame: ANY, layers: ANY, model: ANY, mode: ANY, board: ANY }),
         viewEntry(CODE_STEP_ID, 'codeStep', "Folds an event of the editor's Code mode into what it holds: entering and leaving, a part chosen, typing, Save and Reload, the view route's answers and the app's revision moving", { held: ANY, event: ANY, words: ANY }, { next: OBJECT }),
         viewEntry(CODE_SHOWN_ID, 'codeShown', "Shows the editor's Code mode: the parts, the text and its problems, what the pane says, and the requests of the view route", { held: ANY, app: ANY, words: ANY }, {
             parts: OBJECT, part: ANY, shown: ANY, text: ANY, path: ANY, readonly: ANY, problems: OBJECT, status: ANY, noStatus: ANY, list: ANY, read: ANY, write: ANY, revision: ANY, inspect: ANY
+        }),
+        viewEntry(BOARD_STEP_ID, 'boardStep', "Folds an event of the screens board into what it holds: the screens listed, a card pressed or moved, the view, the menu, the Screens panel's asks and the screens route's answers", { held: ANY, frame: ANY, settings: ANY, area: ANY, address: ANY, kept: ANY, list: ANY, written: ANY, dropping: ANY, tool: ANY, view: ANY, pan: ANY, escape: ANY, ask: ANY, got: ANY, words: ANY }, { next: OBJECT }),
+        viewEntry(BOARD_SHOWN_ID, 'boardShown', 'Shows the screens board: its cards, sizes, view and menu, the Screens panel, and the writes, address and kept view it asks for', { held: ANY, app: ANY, editing: ANY, tool: ANY, layers: ANY, mark: ANY, codeMode: ANY, space: ANY, words: ANY }, {
+            tiles: ANY, lanes: OBJECT, names: ANY, theme: OBJECT, view: OBJECT, hand: ANY, menu: OBJECT, rows: OBJECT, current: ANY, isHome: ANY, notHome: ANY, status: ANY, noStatus: ANY, noScreens: ANY, columns: ANY, namesBelow: ANY, clearNew: ANY, go: ANY, zoom: ANY, pick: ANY, selected: ANY, places: OBJECT, write: ANY, keep: ANY, unplaced: ANY
         })
     ],
     code: {
@@ -299,6 +306,8 @@ export const FUNCTIONS: ComponentFunctions = {
         [KEPT_READS_ID]: ((inputs) => keptReads(inputs['app'], inputs['narrow']) as never) satisfies LogicComputeFunction,
         [CODE_STEP_ID]: ((inputs) => codeStep(inputs['held'], inputs['event'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [CODE_SHOWN_ID]: ((inputs) => codeShown(inputs['held'], inputs['app'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [BOARD_STEP_ID]: ((inputs) => boardStep(inputs['held'], inputs, wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [BOARD_SHOWN_ID]: ((inputs) => boardShown(inputs['held'], inputs, wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [LOGIC_VIEW_ID]: ((inputs) => logicView(inputs['read'], inputs['chosen'], inputs['redraw'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_WRITE_ID]: ((inputs) => logicWrite(inputs['app'], inputs['read'], inputs['cards'], inputs['deleting'], inputs['go'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_NEW_ID]: ((inputs) => logicNew(inputs['read'], inputs['kind'], inputs['typed'], words(inputs))) satisfies LogicComputeFunction,

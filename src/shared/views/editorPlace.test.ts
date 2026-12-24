@@ -34,7 +34,7 @@ describe('openShown', () => {
         expect(picks).toEqual([{ model: 'opus' }, { model: 'sonnet' }, { model: 'sonnet' }, { model: '' }]);
     });
 
-    it('should read the frame per app and narrowness, the layers, the model and the mode, and nothing without an app', () => {
+    it('should read the frame per app and narrowness, the layers, the model, the mode and the board, and nothing without an app', () => {
         // Act
         const reads = keptReads('a1', true);
         const none = keptReads('', false);
@@ -44,8 +44,9 @@ describe('openShown', () => {
             frame: { key: 'magnetic.frame.a1', read: true, narrow: true },
             layers: { key: 'magnetic.layers', read: true },
             model: { key: 'magnetic.model', read: true },
-            mode: { key: 'magnetic.screensMode.a1', read: true }
+            mode: { key: 'magnetic.screensMode.a1', read: true },
+            board: { key: 'magnetic.board', read: true }
         });
-        expect(none).toEqual({ frame: null, layers: null, model: null, mode: null });
+        expect(none).toEqual({ frame: null, layers: null, model: null, mode: null, board: null });
     });
 });
