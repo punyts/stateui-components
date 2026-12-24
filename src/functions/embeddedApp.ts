@@ -11,6 +11,7 @@ import { sideUnit } from '../shared/views/sideUnit.js';
 import { budgetShown, chatFocusOut, chatFocusShown, chatFold, chatSend, chatShown } from '../shared/views/editorChat.js';
 import { frameShown, hintShown } from '../shared/views/editorFrame.js';
 import { keptModel, keptReads, openShown } from '../shared/views/editorPlace.js';
+import { addressShown, addressStep } from '../shared/views/editorAddress.js';
 import { codeShown, codeStep } from '../shared/views/editorCode.js';
 import { boardShown, boardStep } from '../shared/views/boardView.js';
 import { INSPECT_WORDS, inspectCrumb, inspectRead } from '../shared/views/inspectView.js';
@@ -70,6 +71,8 @@ const HINT_SHOWN_ID = 'a7d03f5b-2e6c-48a1-9f74-c5b8e1d2063a';
 const OPEN_SHOWN_ID = 'c41f6e2a-8b3d-4a95-b07c-2d9e5f1a8c36';
 const KEPT_MODEL_ID = '9b6e1d4c-3a7f-4e82-b5d0-f8c2a6e17b93';
 const KEPT_READS_ID = '2f8a5c3e-6d1b-4c79-a0e4-b3d7f9e2c158';
+const ADDRESS_STEP_ID = '82055102-8c68-4223-893b-fb7038cbe9fa';
+const ADDRESS_SHOWN_ID = '6f170d33-e3aa-4451-8f26-d2ecf27f964e';
 const CODE_STEP_ID = '730bf111-922c-4b68-8f9f-c37e1f85a1d3';
 const CODE_SHOWN_ID = 'f48ca800-dabd-4f78-a6b9-7e49d2b45fc9';
 const BOARD_STEP_ID = '57e7d776-890c-4428-89ea-c2a52ffa5699';
@@ -115,7 +118,7 @@ const wordsOf = (inputs: Readonly<Record<string, unknown>>): Record<string, stri
  * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`; the side panel's `sideWords`,
  * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`; the editor's sheets' `shareRows`, `branchRows`,
  * `mountRows`, `askRows`, `sheetAct` and `sheetSaid`; the chat's `chatFold`, `chatShown`, `chatSend`,
- * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`; the address's `openShown`; the screens board's `boardStep` and `boardShown`; the inspector's `inspectRead`, `inspectCrumb`, `inspectStep` and `inspectShown`; the Blocks modal's and placing's `blocksStep` and `blocksShown`
+ * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`; the address's `openShown`, `addressStep` and `addressShown`; the screens board's `boardStep` and `boardShown`; the inspector's `inspectRead`, `inspectCrumb`, `inspectStep` and `inspectShown`; the Blocks modal's and placing's `blocksStep` and `blocksShown`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -275,6 +278,8 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(HINT_SHOWN_ID, 'hintShown', "Says whether the blank app's hint shows: over a blank app with screens, the chat closed, in the Screens view, until closed and while nothing is placed", { closed: ANY, chatHidden: ANY, blank: ANY, noScreens: ANY, appView: ANY, tool: ANY }, { hidden: FLAG }),
         viewEntry(OPEN_SHOWN_ID, 'openShown', "Names what is open in the editor as its address does: the side panel beside the rail, then the sheet shown", { side: ANY, share: ANY, prefs: ANY, mounts: ANY, feedback: ANY }, { open: TEXT }),
         viewEntry(KEPT_MODEL_ID, 'keptModel', "Gives the model of the agent's next request: the one kept in this browser while it is still offered, else the first", { kept: ANY, models: ANY }, { model: TEXT }),
+        viewEntry(ADDRESS_STEP_ID, 'addressStep', "Folds what moved the editor's address into what its logic holds: the page's address read, Back and Forward, what is open, the board's asks and a language chosen", { held: ANY, app: ANY, read: ANY, moved: ANY, open: ANY, go: ANY, language: ANY, pageLanguage: ANY }, { next: OBJECT }),
+        viewEntry(ADDRESS_SHOWN_ID, 'addressShown', "Gives what goes out of the editor's address logic: the address effect's request, what to open, the screen shown, the board's address and the running app's query", { held: ANY }, { request: ANY, asked: ANY, screen: TEXT, board: ANY, appQuery: TEXT }),
         viewEntry(KEPT_READS_ID, 'keptReads', 'Asks what the editor kept in this browser for its app: the frame, the layers, the model and the mode of the screens', { app: ANY, narrow: ANY }, { frame: ANY, layers: ANY, model: ANY, mode: ANY, board: ANY }),
         viewEntry(CODE_STEP_ID, 'codeStep', "Folds an event of the editor's Code mode into what it holds: entering and leaving, a part chosen, typing, Save and Reload, the view route's answers and the app's revision moving", { held: ANY, event: ANY, words: ANY }, { next: OBJECT }),
         viewEntry(CODE_SHOWN_ID, 'codeShown', "Shows the editor's Code mode: the parts, the text and its problems, what the pane says, and the requests of the view route", { held: ANY, app: ANY, words: ANY }, {
@@ -328,6 +333,8 @@ export const FUNCTIONS: ComponentFunctions = {
         [OPEN_SHOWN_ID]: ((inputs) => openShown(inputs.side, inputs)) satisfies LogicComputeFunction,
         [KEPT_MODEL_ID]: ((inputs) => keptModel(inputs['kept'], inputs['models'])) satisfies LogicComputeFunction,
         [KEPT_READS_ID]: ((inputs) => keptReads(inputs['app'], inputs['narrow']) as never) satisfies LogicComputeFunction,
+        [ADDRESS_STEP_ID]: ((inputs) => ({ next: addressStep(inputs['held'], inputs) as never })) satisfies LogicComputeFunction,
+        [ADDRESS_SHOWN_ID]: ((inputs) => addressShown(inputs['held']) as never) satisfies LogicComputeFunction,
         [CODE_STEP_ID]: ((inputs) => codeStep(inputs['held'], inputs['event'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [CODE_SHOWN_ID]: ((inputs) => codeShown(inputs['held'], inputs['app'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [BOARD_STEP_ID]: ((inputs) => boardStep(inputs['held'], inputs, wordsOf(inputs)) as never) satisfies LogicComputeFunction,

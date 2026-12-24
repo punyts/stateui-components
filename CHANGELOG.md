@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The editor's address step.** `addressStep` and `addressShown` (embeddedApp's functions, from
+  `src/shared/views/editorAddress.ts`) keep an editor's address (`/edit/<id>/screens/<name>?open=…#x,y,zoom`) as held
+  and next: the first read opens what it names and places the board, a panel or sheet opened pushes an entry that
+  closing it goes back from, the board's moves replace or push, Back and Forward move the board, and a language chosen
+  drops the Appearance sheet. Covered by `editorAddress.test.ts`.
 - **The chat folds the editor's streaming read.** Breaking. `chatFold` takes the time of an event from its `at` (an ISO
   time, shown as 24-hour hours and minutes in the browser's time) rather than a `time` text the page gave it. Covered by
   `src/shared/views/editorChat.test.ts`.
