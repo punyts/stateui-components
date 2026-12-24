@@ -91,6 +91,8 @@ export interface BoardHeld {
     size: [number, number];
     free: Area | null;
     stage: Area | null;
+    /** The board page's own size, in its pixels: what the block zones are drawn over */
+    page: [number, number];
     columns: number;
     namesBelow: number | null;
     xray: string;
@@ -139,6 +141,7 @@ function start(): BoardHeld {
         size: [1280, 800],
         free: null,
         stage: null,
+        page: [1280, 800],
         columns: COLUMNS,
         namesBelow: null,
         xray: '',
@@ -538,6 +541,8 @@ function fold(held: BoardHeld, event: Record<string, unknown>, words: Words): vo
     } else if (kind === 'area') {
         held.free = areaOf(event['free']);
         held.stage = areaOf(event['stage']);
+        const page = isRecord(event['page']) ? event['page'] : {};
+        if (typeof page['width'] === 'number' && typeof page['height'] === 'number') held.page = [page['width'], page['height']];
         if (held.fitted) fit(held);
         place(held);
     } else if (kind === 'kept') {
@@ -574,7 +579,7 @@ function fold(held: BoardHeld, event: Record<string, unknown>, words: Words): vo
     else if (kind === 'menu' && screenOf(value) !== null) openMenu(held, screenOf(value) as string, false);
     else if (kind === 'dropHover') held.dropAt = text(value);
     else if (kind === 'dropping') {
-        held.dropping = isRecord(value) && (value['kind'] === 'part' || value['kind'] === 'records') ? { kind: value['kind'], ...(typeof value['move'] === 'string' ? { move: value['move'] } : {}) } : null;
+        held.dropping = isRecord(value) && (value['kind'] === 'part' || value['kind'] === 'records') ? { kind: value['kind'] } : null;
         held.dropAt = '';
     }
     else if (kind === 'deselect' || kind === 'canvas' || kind === 'escape') held.selected = null;
@@ -603,6 +608,43 @@ export interface BoardContext {
     mark: unknown;
     codeMode: string;
     space: boolean;
+    /** The zones of a library block placed on the board: the whole of it, or the gaps between the screens; '' for none */
+    blockZones: string;
+}
+
+/**
+ * The zones of a library block on the board, in the board page's pixels (the view's offset and zoom over the cards'
+ * places): one over the area the editor's panels leave free (a theme, a logic module, a dataset the screen shows no
+ * records for), or one before the first card and one after each (a screen), in the room between them. Each says where
+ * a block dropped there goes (`at`)
+ */
+function blockZonesOf(held: BoardHeld, context: BoardContext, words: Words): Record<string, unknown>[] {
+    if (context.blockZones !== 'board' && context.blockZones !== 'gaps') return [];
+    const free = held.free ?? { left: 0, top: 0, width: held.page[0], height: held.page[1] };
+    const whole = (label: string, at: Record<string, unknown>): Record<string, unknown>[] => [{ id: 'whole', x: free.left + 12, y: free.top + 12, width: Math.max(0, free.width - 24), height: Math.max(0, free.height - 24), labelX: free.left + 24, labelY: free.top + 24, label, at, tagSize: 13 }];
+    if (context.blockZones === 'board') return whole(said(words, 'zone_app'), {});
+    if (held.screens.length === 0) return whole(said(words, 'zone_first'), { first: true });
+    const { x, y, zoom } = held.view;
+    const zone = (id: string, box: Box, left: number, label: string, at: Record<string, unknown>): Record<string, unknown> => ({
+        id,
+        x: Number((x + left * zoom).toFixed(2)),
+        y: Number((y + box.y * zoom).toFixed(2)),
+        labelX: Number((x + left * zoom + 8).toFixed(2)),
+        labelY: Number((y + box.y * zoom + 8).toFixed(2)),
+        width: Number((GAP * 0.6 * zoom).toFixed(2)),
+        height: Number((box.height * zoom).toFixed(2)),
+        label,
+        at,
+        tagSize: 13
+    });
+    const first = boxAt(held, 0);
+    return [
+        zone('first', first, first.x - GAP * 0.8, said(words, 'zone_first'), { first: true }),
+        ...held.screens.map((screen, at) => {
+            const box = boxAt(held, at);
+            return zone(`after-${screen.name}`, box, box.x + box.width + 2 * FRAME + GAP * 0.2, fill(said(words, 'zone_after'), { screen: screen.title || screen.name }), { after: screen.name });
+        })
+    ];
 }
 
 const LAYER_XRAYS = ['layout', 'data', 'logic'];
@@ -699,8 +741,10 @@ export function boardShown(heldValue: unknown, contextValue: unknown, words: Wor
         layers: isRecord(raw['layers']) ? raw['layers'] : {},
         mark: raw['mark'],
         codeMode: text(raw['codeMode']),
-        space: raw['space'] === true
+        space: raw['space'] === true,
+        blockZones: text(raw['blockZones'])
     };
+    const zones = blockZonesOf(held, context, words);
     const used = Math.min(held.columns, Math.max(1, held.screens.length));
     const menu = held.menu;
     const menuScreen = menu === null ? undefined : held.screens.find((screen) => screen.name === menu.for);
@@ -710,6 +754,9 @@ export function boardShown(heldValue: unknown, contextValue: unknown, words: Wor
     const places = Object.fromEntries(held.screens.map((screen, at) => [screen.name, boxAt(held, at)]));
     return {
         tiles: tiles(held, context, words),
+        zoneRects: zones,
+        noZones: zones.length === 0,
+        zonesBox: { x: 0, y: 0, width: held.page[0], height: held.page[1] },
         lanes: Object.fromEntries(Array.from({ length: used }, (_, at) => [lane(at), { _title: '' }])),
         names: held.names,
         theme: boardTheme(held),

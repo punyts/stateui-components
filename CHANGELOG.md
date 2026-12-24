@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The Blocks and placing have their functions.** `blocksStep` folds the component catalog, each library layer read,
+  the layer, group and words typed, a card pressed or grabbed, a drag let go, Cancel, Escape, the tool, what the board
+  relays (a drop zone, a board zone, a + of the Layout layer) and the answers of its writes; a drag let go off a zone is
+  kept for the drop that ends it. `blocksShown` ranks and draws the cards (`rankLibrary`), the groups, the hint and
+  the placing line, and asks for the drop zones of the live card or the board, the tool, the modal, the part to select,
+  a request for the agent, and each write, one at a time (a part placed with its Undo step, a dataset linked from its
+  records part, a theme, dataset or asset put to use). `boardShown` draws a library block's zones (`zoneRects`: the
+  free area, or the gaps before and after the cards) in the page's own size, which the area now carries. The board's
+  `dropping` no longer carries a move. Covered by `src/shared/views/blocksView.test.ts`, `boardView.test.ts` and
+  `inspectWrites.test.ts` (a refused link's wording).
 - **The inspector's writes have their functions.** `inspectStep` folds a person's asks of the selected part (a
   section's write, a property, the theme, a part removed or moved before or after its sibling) into a queue and sends
   them one at a time through two write effects, the first write of a change with its Undo step; it reads each answer

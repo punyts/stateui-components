@@ -15,6 +15,7 @@ import { codeShown, codeStep } from '../shared/views/editorCode.js';
 import { boardShown, boardStep } from '../shared/views/boardView.js';
 import { INSPECT_WORDS, inspectCrumb, inspectRead } from '../shared/views/inspectView.js';
 import { WRITE_WORDS, inspectShown, inspectStep } from '../shared/views/inspectWrites.js';
+import { blocksShown, blocksStep } from '../shared/views/blocksView.js';
 import { askRows, branchRows, mountRows, shareRows, sheetAct, sheetSaid, SHEET_WRITES } from '../shared/views/editorSheets.js';
 import { LOCALE_WORDS, localeAct, localeChange, localeSave, localeSaid, localeView } from '../shared/views/localeView.js';
 import { COMPONENT_VIEW_WORDS, componentCards, componentDrill, componentPreviewAsk, componentTrial, componentWrite } from '../shared/views/componentsView.js';
@@ -77,6 +78,8 @@ const INSPECT_READ_ID = '205bb547-6078-48e0-8a8a-b34ec2189fbe';
 const INSPECT_CRUMB_ID = '6ef32692-1783-4025-bb40-6e9d0c85081b';
 const INSPECT_STEP_ID = 'b3c8e1f4-5a27-4d90-8e6b-1f2a7c9d4e05';
 const INSPECT_SHOWN_ID = '4e9a2d7c-8b15-4f63-a0d8-c5e1b3f7a296';
+const BLOCKS_STEP_ID = 'd71c4a92-3e58-4b06-9f2d-8a5c1e7b3f40';
+const BLOCKS_SHOWN_ID = '5a0e8c3d-7f14-4b92-a6c1-e2d9b4f8073a';
 
 const OBJECT = { type: 'object' } as const;
 const ANY = {} as const;
@@ -112,7 +115,7 @@ const wordsOf = (inputs: Readonly<Record<string, unknown>>): Record<string, stri
  * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`; the side panel's `sideWords`,
  * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`; the editor's sheets' `shareRows`, `branchRows`,
  * `mountRows`, `askRows`, `sheetAct` and `sheetSaid`; the chat's `chatFold`, `chatShown`, `chatSend`,
- * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`; the address's `openShown`; the screens board's `boardStep` and `boardShown`; the inspector's `inspectRead`, `inspectCrumb`, `inspectStep` and `inspectShown`
+ * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`; the address's `openShown`; the screens board's `boardStep` and `boardShown`; the inspector's `inspectRead`, `inspectCrumb`, `inspectStep` and `inspectShown`; the Blocks modal's and placing's `blocksStep` and `blocksShown`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -278,8 +281,8 @@ export const FUNCTIONS: ComponentFunctions = {
             parts: OBJECT, part: ANY, shown: ANY, text: ANY, path: ANY, readonly: ANY, problems: OBJECT, status: ANY, noStatus: ANY, list: ANY, read: ANY, write: ANY, revision: ANY, inspect: ANY
         }),
         viewEntry(BOARD_STEP_ID, 'boardStep', "Folds an event of the screens board into what it holds: the screens listed, a card pressed or moved, the view, the menu, the Screens panel's asks and the screens route's answers", { held: ANY, frame: ANY, settings: ANY, area: ANY, address: ANY, kept: ANY, list: ANY, written: ANY, dropping: ANY, tool: ANY, view: ANY, pan: ANY, escape: ANY, ask: ANY, got: ANY, words: ANY }, { next: OBJECT }),
-        viewEntry(BOARD_SHOWN_ID, 'boardShown', 'Shows the screens board: its cards, sizes, view and menu, the Screens panel, and the writes, address and kept view it asks for', { held: ANY, app: ANY, editing: ANY, tool: ANY, layers: ANY, mark: ANY, codeMode: ANY, space: ANY, words: ANY }, {
-            tiles: ANY, lanes: OBJECT, names: ANY, theme: OBJECT, view: OBJECT, hand: ANY, menu: OBJECT, rows: OBJECT, current: ANY, isHome: ANY, notHome: ANY, status: ANY, noStatus: ANY, noScreens: ANY, columns: ANY, namesBelow: ANY, clearNew: ANY, go: ANY, zoom: ANY, pick: ANY, selected: ANY, places: OBJECT, write: ANY, keep: ANY, unplaced: ANY
+        viewEntry(BOARD_SHOWN_ID, 'boardShown', 'Shows the screens board: its cards, sizes, view and menu, the Screens panel, and the writes, address and kept view it asks for', { held: ANY, app: ANY, editing: ANY, tool: ANY, layers: ANY, mark: ANY, codeMode: ANY, space: ANY, blockZones: ANY, words: ANY }, {
+            tiles: ANY, zoneRects: ARRAY, noZones: FLAG, zonesBox: OBJECT, lanes: OBJECT, names: ANY, theme: OBJECT, view: OBJECT, hand: ANY, menu: OBJECT, rows: OBJECT, current: ANY, isHome: ANY, notHome: ANY, status: ANY, noStatus: ANY, noScreens: ANY, columns: ANY, namesBelow: ANY, clearNew: ANY, go: ANY, zoom: ANY, pick: ANY, selected: ANY, places: OBJECT, write: ANY, keep: ANY, unplaced: ANY
         }),
         viewEntry(INSPECT_READ_ID, 'inspectRead', "Reads the part the inspector selects from the live app's document, the app's source and the editor library: the node, what it may name, the breadcrumb, the heading, the Style tab's tokens and the mark on the live card", { asked: ANY, live: ANY, source: ANY, library: ANY, again: ANY, ...texts(INSPECT_WORDS) }, {
             selected: TEXT, info: ANY, scope: ANY, crumbs: OBJECT, noCrumbs: FLAG, noSelection: FLAG, hasSelection: FLAG, heading: TEXT, styleTokens: ARRAY, styleTheme: OBJECT, styleNoteHidden: FLAG, mark: ANY
@@ -288,6 +291,13 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(INSPECT_STEP_ID, 'inspectStep', "Folds the inspector's writes: a person's ask (a section's write, a property, the theme, a part removed or moved) queued, and each write effect's answer", { held: ANY, app: ANY, selected: ANY, info: ANY, live: ANY, tab: ANY, ask: ANY, nodesStatus: ANY, nodesError: ANY, viewsStatus: ANY, viewsError: ANY, ...texts(WRITE_WORDS) }, { next: OBJECT }),
         viewEntry(INSPECT_SHOWN_ID, 'inspectShown', "Shows the inspector's writes: the request of each write effect, what the inspector says, and the part, view, unit, tab and section state its writes ask for", { held: ANY, app: ANY }, {
             nodes: ANY, views: ANY, said: ANY, again: ANY, select: ANY, view: ANY, unit: ANY, tab: ANY, keep: ANY
+        }),
+        viewEntry(BLOCKS_STEP_ID, 'blocksStep', "Folds the Blocks modal and placing: the catalog and a layer read, the layer, group and search, a card pressed or dragged, Cancel, Escape, the tool, what the board relays and each placing write's answer", {
+            held: ANY, app: ANY, tool: ANY, open: ANY, live: ANY, screen: ANY, library: ANY, catalog: ANY, catalogStatus: ANY, layerValue: ANY, layerStatus: ANY, layer: ANY, group: ANY, search: ANY, heard: ANY, ask: ANY, relay: ANY,
+            nodesStatus: ANY, nodesValue: ANY, nodesError: ANY, blocksStatus: ANY, blocksValue: ANY, blocksError: ANY, words: ANY
+        }, { next: OBJECT }),
+        viewEntry(BLOCKS_SHOWN_ID, 'blocksShown', "Shows the Blocks modal and placing: the cards and their icons, the groups, the hint, the placing line, the drop zones asked of the board, and the tool, modal, part selected, agent request and writes they ask for", { held: ANY, app: ANY, words: ANY }, {
+            rows: OBJECT, icons: OBJECT, groups: OBJECT, layer: TEXT, group: TEXT, hint: TEXT, aimed: FLAG, placingHint: TEXT, notPlacing: FLAG, busy: FLAG, dropping: ANY, zones: TEXT, tool: ANY, open: ANY, said: ANY, select: ANY, chat: ANY, nodes: ANY, blocks: ANY, layerRead: ANY
         })
     ],
     code: {
@@ -326,6 +336,8 @@ export const FUNCTIONS: ComponentFunctions = {
         [INSPECT_CRUMB_ID]: ((inputs) => ({ ask: inspectCrumb(inputs['pressed'], inputs['crumbs'], inputs['at']) })) satisfies LogicComputeFunction,
         [INSPECT_STEP_ID]: ((inputs) => inspectStep(inputs['held'], inputs, Object.fromEntries(WRITE_WORDS.map((word) => [word, typeof inputs[word] === 'string' ? inputs[word] : '']))) as never) satisfies LogicComputeFunction,
         [INSPECT_SHOWN_ID]: ((inputs) => inspectShown(inputs['held'], inputs['app']) as never) satisfies LogicComputeFunction,
+        [BLOCKS_STEP_ID]: ((inputs) => blocksStep(inputs['held'], inputs, wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [BLOCKS_SHOWN_ID]: ((inputs) => blocksShown(inputs['held'], inputs['app'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [LOGIC_VIEW_ID]: ((inputs) => logicView(inputs['read'], inputs['chosen'], inputs['redraw'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_WRITE_ID]: ((inputs) => logicWrite(inputs['app'], inputs['read'], inputs['cards'], inputs['deleting'], inputs['go'], words(inputs))) satisfies LogicComputeFunction,
         [LOGIC_NEW_ID]: ((inputs) => logicNew(inputs['read'], inputs['kind'], inputs['typed'], words(inputs))) satisfies LogicComputeFunction,

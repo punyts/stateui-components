@@ -224,4 +224,20 @@ describe('boardView', () => {
         expect(shown['theme']).toMatchObject({ board: { column: '392px', card: '1044px', height: '2088px' } });
         expect(Object.keys(shown['lanes'] as object)).toEqual(['c0', 'c1']);
     });
+
+    it('should draw a block\'s zones on the board: the free area, or the gaps before and after the cards', () => {
+        // Arrange
+        const held = placed();
+        const words = { ...WORDS, zone_app: 'This app', zone_first: 'First', zone_after: 'After {screen}' };
+
+        // Act
+        const board = boardShown(held, { app: 'a1', blockZones: 'board' }, words);
+        const gaps = boardShown(held, { app: 'a1', blockZones: 'gaps' }, words);
+        const none = boardShown(held, { app: 'a1' }, words);
+
+        // Assert
+        expect(board['zoneRects']).toEqual([{ id: 'whole', x: 12, y: 12, width: 1376, height: 876, labelX: 24, labelY: 24, label: 'This app', at: {}, tagSize: 13 }]);
+        expect((gaps['zoneRects'] as Record<string, unknown>[]).map((zone) => [zone['label'], zone['at']])).toEqual([['First', { first: true }], ['After Home', { after: 'home' }], ['After Cart', { after: 'cart' }], ['After Pay', { after: 'pay' }]]);
+        expect(none).toMatchObject({ zoneRects: [], noZones: true });
+    });
 });

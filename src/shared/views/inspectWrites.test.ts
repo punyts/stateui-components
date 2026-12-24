@@ -135,4 +135,18 @@ describe('refusalText', () => {
         // Assert
         expect(said).toBe('total is taken');
     });
+
+    it("should word a refused link to what is no longer there, and leave another refusal's message as it is", () => {
+        // Arrange
+        const missing = { code: 'SUI-LINK-MISSING', message: 'Link target x is missing' };
+        const words = { ...WORDS, refusedLink: 'What this links to is no longer there' };
+
+        // Act
+        const worded = refusalText(missing, [{ op: 'set', path: '$.screens.home.children.name.<-value', value: '#gone.value' }], words);
+        const elsewhere = refusalText(missing, [{ op: 'set', path: '$.screens.home.children.name.value', value: 'x' }], words);
+
+        // Assert
+        expect(worded).toBe('What this links to is no longer there');
+        expect(elsewhere).toBe('Link target x is missing');
+    });
 });
