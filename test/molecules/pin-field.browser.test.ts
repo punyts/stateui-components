@@ -69,6 +69,25 @@ describe('pinField in Chromium', () => {
         expect(boxes(mounted.element)[3]?.tabIndex).toBe(0);
     });
 
+    it('should raise leave once the focus leaves the field, not as it moves from box to box', async () => {
+        // Arrange
+        const mounted = mountComponent('pinField', { '<-value': '$.data.code' }, { data: { code: '' } });
+        const left = record(mounted.element, 'leave');
+        const outside = document.createElement('button');
+        document.body.append(outside);
+
+        // Act
+        await userEvent.click(boxes(mounted.element)[0] as HTMLInputElement);
+        await userEvent.keyboard('12');
+        const between = left.length;
+        outside.focus();
+        outside.remove();
+
+        // Assert
+        expect(between).toBe(0);
+        expect(left).toEqual([{ value: '12' }]);
+    });
+
     it('should take letters too with alphanumeric', async () => {
         // Arrange
         const mounted = mountComponent('pinField', { alphanumeric: true, length: 4 });

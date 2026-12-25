@@ -175,7 +175,8 @@ export function fieldDescribedBy(help: unknown, message: unknown): string | null
  * - `message`: the text of `_errors` for the rule named by `error` (empty when there is none), which the view shows.
  * It also owns the field's validation: the baseline value (taken at mount), the rules, the runtime properties `error`,
  * `touched` and `dirty`, the commands `validate` and `reset` and the `change` event (`detail: { value }`, raised on every
- * change of `value`). A field validates itself on `change` once it is touched. A field whose value lives in another
+ * change of `value`) and the `leave` event (`detail: { value }`, raised when the focus moves out of the field, not to
+ * another of its own controls). A field validates itself on `change` once it is touched. A field whose value lives in another
  * property (`checked`) passes `valueName`.
  * It returns the members the view calls (`widthOf`, `describedBy`, `onBlur`); a field's own controller returns them,
  * together with anything its control needs.
@@ -256,6 +257,14 @@ export function createField({ element, store, basePath }: ControllerContext, val
     element.addEventListener('input', () => (inputting = true), true);
     element.addEventListener('input', () => (inputting = false));
     element.addEventListener('focusout', letGo);
+    // Left: the focus moved out of the field, not to another of its own controls (a focus inside its shadow root is
+    // seen from the host as the host itself)
+    const left = (event: Event): void => {
+        const to = (event as FocusEvent).relatedTarget;
+        if (to instanceof Node && (to === element || element.contains(to))) return;
+        raise('leave', { value: snapshot(store.get<unknown>(valuePath)) });
+    };
+    element.addEventListener('focusout', left);
     const clear = (): void => {
         letGo();
         const empty: unknown = options.empty ? options.empty() : emptyLike(baseline);
@@ -360,6 +369,7 @@ export function createField({ element, store, basePath }: ControllerContext, val
         clear,
         dispose: () => {
             released = true;
+            element.removeEventListener('focusout', left);
             delete host.commands;
             managed = 'none';
             watchers.length = 0;

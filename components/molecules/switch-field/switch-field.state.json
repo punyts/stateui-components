@@ -4,7 +4,7 @@
     "package": "core",
     "purposes": ["turn a labelled setting on or off", "enable notifications in a settings form", "choose between on and off with help text"],
     "icon": "toggle-right",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

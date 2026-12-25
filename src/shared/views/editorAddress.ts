@@ -47,8 +47,8 @@ export interface AddressHeld {
     shown: string[];
     /** The language the page was made in (else as first heard), then as last heard */
     language: string | null;
-    /** Each source's last value or stamp, to tell what changed */
-    seen: { read: string; moved: number; go: number };
+    /** Each source's last value or stamp, to tell what changed; `board` the language the board last showed the app in ('' its own) */
+    seen: { read: string; moved: number; go: number; board?: string };
     /** A count that stamps each thing sent out */
     seq: number;
     /** What goes out: the browser effect's request, what to open, the screen shown, the board's address */
@@ -145,7 +145,7 @@ function opened(held: AddressHeld, place: AddressPlace, after: string[]): void {
  * tells the screen and the board where the person is; Back and Forward (`moved`) do the same; what is open, the board's
  * asks and a language chosen move it
  */
-export function addressStep(heldIn: unknown, sources: { app?: unknown; read?: unknown; moved?: unknown; open?: unknown; go?: unknown; language?: unknown; pageLanguage?: unknown }): AddressHeld {
+export function addressStep(heldIn: unknown, sources: { app?: unknown; read?: unknown; moved?: unknown; open?: unknown; go?: unknown; language?: unknown; pageLanguage?: unknown; board?: unknown }): AddressHeld {
     const held: AddressHeld = isRecord(heldIn) && isRecord(heldIn['seen']) ? (JSON.parse(JSON.stringify(heldIn)) as AddressHeld) : emptyAddress();
     const app = typeof sources.app === 'string' ? sources.app : '';
     if (app === '') return held;
@@ -187,6 +187,17 @@ export function addressStep(heldIn: unknown, sources: { app?: unknown; read?: un
     if (language !== null && language !== held.language) {
         held.language = language;
         move(held, { ...held.place, open: held.place.open.filter((name) => name !== 'prefs') }, false);
+    }
+    // The board back on the app's own language from another: the address no longer names one, so a reload shows the app's own
+    const board = typeof sources.board === 'string' ? sources.board : '';
+    if (board !== (held.seen.board ?? '')) {
+        const before = held.seen.board ?? '';
+        held.seen.board = board;
+        if (board === '' && before !== '' && held.place.query['locale'] !== undefined) {
+            const query = { ...held.place.query };
+            delete query['locale'];
+            move(held, { ...held.place, query }, false);
+        }
     }
     return held;
 }

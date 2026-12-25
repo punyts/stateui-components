@@ -4,7 +4,7 @@
     "package": "core",
     "purposes": ["narrow a list to one category", "choose one option from a labelled dropdown", "pick a status or type in a form", "select several values from a dropdown"],
     "icon": "selector",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- **The drop zones go once what is placed is let go of.** Fix: a null `dropping` after a Place left the board's
+  drop zones drawn (`boardStep`). Test: `boardView.test.ts` "should take the drop zones away once what is placed is let
+  go of".
+- **The board stays on the screen the address names.** Fix: an address heard before the list (`wanted`) names the
+  screen worked on once a list holds it, and the live app's first report of its own first screen, before the person
+  does anything, no longer sends the board back to it. A screen chosen on the board (a pushed go) or a pan lets the
+  address's screen go. Tests: `boardView.test.ts` ("should work on the screen the
+  address names once a later list holds it…", "should stay on the screen the address names when the live app first
+  shows its own first screen").
+- **The Locale view saves each row in the language it was typed in, and a remove can be retried.** Fix: each row
+  carries its `language`, and `localeSave` saves the rows in it, so a translation typed before another language was
+  picked is kept; rows of a language removed since, or being removed (`removing`), are not saved, so they never write it
+  back. A row carries the value it was drawn with (`drawn`), and one still equal to it is not saved, so a row only drawn
+  again from a read never writes back over a translation changed elsewhere since. `localeChange` takes `retry`, sent
+  with a remove asked again after a revision conflict. Tests:
+  `localeView.test.ts`.
+- **The editor's address drops the language once the board is back on the app's own.** `addressStep` takes `board`,
+  the language the board shows the app in; when it goes from another back to the app's own, the address loses
+  `?locale=` in place, so a reload shows the app's own language. Test: `editorAddress.test.ts` ("should drop the
+  language from the address once the board goes back…").
+- **A logic unit's form holds its choices as a list.** Fix: `UnitForm.held` is a list of `{ key, value }`, not a map:
+  its keys hold dots (`when.path#group`), which the store reads as a path, so going back from JSON to the form failed
+  with a refused delete. Test: `sideUnit.test.ts` ("should hold a form whose objects have no key with a dot…").
+- **A part open in the side panel keeps a new field's or endpoint's name once a choice is made.** Fix: the model's and
+  the connection's forms are drawn with what was typed since the side opened. Test: `sidePanel.test.ts` ("should keep a
+  new field's name typed once its type is chosen…").
+- **Every field raises `leave` when it is left.** The shared field part (`src/shared/field/field.ts`) raises `leave`
+  (`detail: { value }`) when the focus moves out of the field, not when it moves between the field's own controls (a
+  pin field's boxes, a radio group's options). All 21 fields declare it. Magnetic's Locale view saves a translation on
+  `leave`, without waiting for the pause in typing. Covered by `test/molecules/text-field.browser.test.ts` and
+  `test/molecules/pin-field.browser.test.ts`.
 - **A field's `titlePosition` comes from the theme.** Every field's and the form's `titlePosition` is `themed` with
   `hidden` node-only, and the form passes its own to its fields (`subtree`). The form reads the chosen value through
   `themedValue` and `watchThemed` (`src/shared/themed/themed.ts`). Test: `test/catalog.test.ts`.

@@ -4,7 +4,7 @@
     "package": "standard",
     "purposes": ["choose exactly one of a few visible options", "pick a plan or delivery method", "answer a single-choice question", "pick one of several choice cards"],
     "icon": "circle-dot",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

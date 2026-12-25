@@ -44,6 +44,26 @@ describe('sideUnit', () => {
         expect(unit.drawn['noSave']).toBe(true);
     });
 
+    it('should hold a form whose objects have no key with a dot, which a state path would split', () => {
+        // Arrange
+        const { unit } = sideUnit(null, START, WORDS);
+        const asJson = sideUnit(unit, { go: 'json', at: 2, rows: [] }, WORDS).unit;
+
+        // Act
+        const back = sideUnit(asJson, { go: 'form', at: 3, code: asJson.code }, WORDS).unit;
+
+        // Assert
+        const dotted: string[] = [];
+        const walk = (value: unknown): void => {
+            if (Array.isArray(value)) value.forEach(walk);
+            else if (typeof value === 'object' && value !== null) for (const [key, each] of Object.entries(value)) { if (key.includes('.')) dotted.push(key); walk(each); }
+        };
+        walk(back.form);
+        expect(back.mode).toBe('form');
+        expect(dotted).toEqual([]);
+        expect(Array.isArray(back.form?.held)).toBe(true);
+    });
+
     it('should apply no edit older than the state', () => {
         // Arrange
         const { unit } = sideUnit(null, { ...START, at: 5 }, WORDS);

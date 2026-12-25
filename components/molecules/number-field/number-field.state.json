@@ -4,7 +4,7 @@
     "package": "standard",
     "purposes": ["raise or lower a quantity", "choose how many of something", "enter an amount, count or price", "set a number with plus and minus buttons"],
     "icon": "number",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

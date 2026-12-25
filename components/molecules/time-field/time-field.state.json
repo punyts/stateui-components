@@ -4,7 +4,7 @@
     "package": "standard",
     "purposes": ["enter a time of day", "pick an opening or closing hour", "book a slot between earliest and latest times", "set a reminder or alarm time"],
     "icon": "clock-hour-4",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

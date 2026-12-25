@@ -74,9 +74,9 @@ describe('textField shape', () => {
         expect(result).toEqual(['SUI-STATE-INVALID']);
     });
 
-    it('should declare the change, invalid and valid events and the validate, reset, focus and clear commands', () => {
+    it('should declare the change, leave, invalid and valid events and the validate, reset, focus and clear commands', () => {
         // Assert
-        expect(shape.events).toEqual(['change', 'invalid', 'valid']);
+        expect(shape.events).toEqual(['change', 'leave', 'invalid', 'valid']);
         expect(shape.commands).toEqual(['validate', 'reset', 'focus', 'clear']);
     });
 });

@@ -4,7 +4,7 @@
     "package": "standard",
     "purposes": ["enter a single date", "pick a birthday or due date", "set a deadline with earliest and latest dates", "pick a month or a year"],
     "icon": "calendar-event",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

@@ -102,6 +102,8 @@ export interface BoardHeld {
     dropAt: string;
     leftCard: string | null;
     touched: boolean;
+    /** The screen the address asked for before the person chose anything, kept when a list without it moved the address on */
+    wanted: string | null;
     menu: Menu | null;
     status: string;
     seq: number;
@@ -150,6 +152,7 @@ function start(): BoardHeld {
         dropAt: '',
         leftCard: null,
         touched: false,
+        wanted: null,
         menu: null,
         status: '',
         seq: 0,
@@ -217,6 +220,8 @@ function go(held: BoardHeld, change: Record<string, unknown>, push: boolean): vo
     held.seq += 1;
     held.go = { ...change, push, at: held.seq };
     if ('screen' in change) held.address.screen = change['screen'] as string | null;
+    // A screen the person chose: the one the address first asked for no longer holds
+    if (push && 'screen' in change) held.wanted = null;
     if ('view' in change) held.address.view = change['view'] as View | null;
 }
 
@@ -257,6 +262,8 @@ function choose(held: BoardHeld, name: string | null, how = ''): void {
 
 /** Out of names, the screen with the most in view becomes the one worked on */
 function followView(held: BoardHeld): void {
+    // Before the person does anything, the screen the address asked for stays the one worked on
+    if (held.wanted !== null && held.current === held.wanted) return;
     const most = held.names ? null : mostInView(held);
     if (most !== null && most !== held.current) choose(held, most, 'follow');
 }
@@ -290,8 +297,9 @@ function listed(held: BoardHeld, screens: unknown, opens: unknown): void {
     held.listed = true;
     held.screens = (Array.isArray(screens) ? screens : []).filter(isRecord).map((screen) => ({ name: text(screen['name']), title: text(screen['title']) || text(screen['name']) }));
     held.start = typeof opens === 'string' ? opens : null;
-    if (!has(held, held.current)) {
-        const asked = held.address.screen;
+    // Until the person chooses, a later list that holds the screen the address names (one an earlier list lacked) turns to it
+    const asked = held.wanted ?? held.address.screen;
+    if (!has(held, held.current) || (held.wanted !== null && has(held, held.wanted))) {
         held.current = has(held, asked) ? asked : held.start ?? held.screens[0]?.name ?? null;
     }
     if (held.screens.length === 0) held.current = null;
@@ -306,6 +314,8 @@ function listed(held: BoardHeld, screens: unknown, opens: unknown): void {
 /** The live app moved to another screen itself: that screen becomes the one worked on */
 function followed(held: BoardHeld, screen: string): void {
     if (screen === held.current || !has(held, screen)) return;
+    // The app opens on its own first screen before it is moved to the one the address asked for: that is not a move
+    if (screen === held.start && held.wanted !== null && held.current === held.wanted && has(held, held.wanted)) return;
     if (held.selected !== null) held.selected = screen;
     held.leftCard = held.current;
     held.current = screen;
@@ -410,7 +420,7 @@ function onMenu(held: BoardHeld, kind: string, value: unknown, words: Words): vo
     else if (kind === 'menuCancel') held.menu = null;
 }
 
-/** What the editor's Screens panel asks: go to a screen, add, rename, copy, make home, delete */
+/** What the editor asks: go to a screen, add, rename, copy, make home, delete, or fit the card worked on (its Fit the app) */
 function onAsk(held: BoardHeld, ask: string, value: string, words: Words): void {
     const current = held.current;
     if (ask === 'go') {
@@ -431,7 +441,7 @@ function onAsk(held: BoardHeld, ask: string, value: string, words: Words): void 
     } else if (ask === 'delete') {
         // The question is the board's dialog
         if (current !== null) openMenu(held, current, true);
-    }
+    } else if (ask === 'fit') fit(held);
 }
 
 /** The screens write answered: the new list and what follows, or why it was refused */
@@ -489,6 +499,8 @@ const SOURCES: readonly [string, (value: unknown) => Record<string, unknown> | n
     ['escape', (value) => (typeof value === 'number' && value > 0 ? { kind: 'escape' } : null)],
     ['ask', (value) => (isRecord(value) && typeof value['ask'] === 'string' ? { ...value, kind: 'ask' } : null)]
 ];
+/** The sources whose null is an event of its own: what is placed, let go of */
+const ENDED_BY_NULL = new Set(['dropping']);
 /** What the board's nodes raise, each kept at `got.<kind>` */
 export const BOARD_RAISED = ['press', 'menu', 'navigated', 'deselect', 'canvas', 'add', 'move', 'hover', 'dropHover', 'xray', 'menuClosed', 'menuWorkOn', 'menuTitleText', 'menuTitle', 'menuNameText', 'menuName', 'menuEarlier', 'menuLater', 'menuHome', 'menuCopy', 'menuDelete', 'menuConfirm', 'menuCancel'] as const;
 
@@ -512,7 +524,8 @@ export function boardStep(heldValue: unknown, sources: unknown, words: Words): {
         const json = JSON.stringify(value ?? null);
         if (held.seen[name] === json) continue;
         held.seen[name] = json;
-        const made = value === undefined || value === null ? null : event(value);
+        // A source let go of is an event too where it ends something: what is placed, once placed, takes its drop zones away
+        const made = (value === undefined || value === null) && !ENDED_BY_NULL.has(name) ? null : event(value);
         if (made !== null) fold(held, made, words);
     }
     return { next: held };
@@ -552,7 +565,16 @@ function fold(held: BoardHeld, event: Record<string, unknown>, words: Words): vo
         const screen = typeof event['screen'] === 'string' && event['screen'] !== '' ? event['screen'] : null;
         const view = viewOf(event['view']);
         if (event['move'] === true) addressMoved(held, screen, view);
-        else held.address = { screen, view };
+        else {
+            held.address = { screen, view };
+            // The first address heard, before the board went anywhere, is the screen asked for until the person chooses one
+            if (held.seq === 0) held.wanted = screen;
+            // An address heard after the list, before the person chose anything, still names the screen worked on
+            if (held.wanted === screen && screen !== null && screen !== held.current && has(held, screen)) {
+                choose(held, screen, 'history');
+                if (held.fitted) fit(held);
+            }
+        }
     } else if (kind === 'settings') {
         const columns = Number(event['columns']);
         const below = Number(event['namesBelow']);
@@ -565,6 +587,8 @@ function fold(held: BoardHeld, event: Record<string, unknown>, words: Words): vo
         // The view the board itself drew, heard back from the canvas, is no move of the person's
         const same = moved !== null && Math.abs(moved.x - held.view.x) < 0.5 && Math.abs(moved.y - held.view.y) < 0.5 && Math.abs(moved.zoom - held.view.zoom) < 0.0005;
         if (moved === null || !held.placed || same) return;
+        // The person moved the board: the screen most in view becomes the one worked on again
+        held.wanted = null;
         const view = moved;
         held.view = view;
         held.fitted = false;

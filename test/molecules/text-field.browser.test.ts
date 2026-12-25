@@ -70,6 +70,26 @@ describe('textField in Chromium', () => {
         expect(input.value).toBe('Bea');
     });
 
+    it('should raise leave with the value once the focus moves out of the field, and not while it has the focus', async () => {
+        // Arrange
+        const mounted = mountComponent('textField', { '<-value': '$.data.order.customer' }, { data: { order: { customer: '' } } });
+        const input = control(mounted.element);
+        const outside = document.createElement('button');
+        document.body.append(outside);
+        const left: unknown[] = [];
+        mounted.element.addEventListener('leave', (event) => left.push((event as CustomEvent).detail));
+
+        // Act
+        await userEvent.type(input, 'Ada');
+        const whileTyping = left.length;
+        outside.focus();
+        outside.remove();
+
+        // Assert
+        expect(whileTyping).toBe(0);
+        expect(left).toEqual([{ value: 'Ada' }]);
+    });
+
     it('should keep the text typed with keepTyped when a value is written from elsewhere during the input itself', async () => {
         // Arrange: logic that writes the data back as the input is heard, as a compute drawn again does
         const mounted = mountComponent('textField', { keepTyped: true, '<-value': '$.data.order.customer' }, { data: { order: { customer: '' } } });

@@ -201,10 +201,13 @@ export function localeFields(answer: LocaleAnswer, choice: LocaleChoice, words: 
         const at = titles.get(row.tree) ?? row.tree;
         return {
             id: row.tree + ':' + row.path,
+            language,
             where: at,
             part: row.part,
             base: row.base,
             value: row.values[language] ?? '',
+            // The value the row was drawn with: one still equal to it was not typed, and is never saved
+            drawn: row.values[language] ?? '',
             label: fill(words['translationOf'] ?? '', { part: row.part, language: nameOf(language) }),
             placeholder: row.library[language] ?? '',
             shown: fill(words['row'] ?? '', { where: at, part: row.part })
@@ -313,12 +316,14 @@ export function localeAct(read: unknown, pick: unknown, removing: unknown, words
  * it), `stale` every translation whose text is gone; null while nothing is asked or there is no read. Sent at the
  * revision the page holds, which the effect adds
  */
-export function localeChange(app: unknown, read: unknown, pick: unknown, go: unknown, removing: unknown): Record<string, Json> | null {
+export function localeChange(app: unknown, read: unknown, pick: unknown, go: unknown, removing: unknown, retry?: unknown): Record<string, Json> | null {
     const answer = localeAnswer(read);
     if (typeof app !== 'string' || app === '' || answer === undefined) return null;
+    // A change asked again after a conflict carries its stamp, so the same request goes once more
+    const again: Record<string, Json> = typeof retry === 'number' && retry > 0 ? { retry } : {};
     if (go === 'remove') {
         const code = text(removing);
-        return code !== '' && code !== answer.locale && answer.languages.includes(code) ? { app, language: code, remove: true } : null;
+        return code !== '' && code !== answer.locale && answer.languages.includes(code) ? { app, language: code, remove: true, ...again } : null;
     }
     if (go === 'default') {
         const code = localeChoice(pick, '').chosenDefault || answer.locale;
@@ -330,17 +335,24 @@ export function localeChange(app: unknown, read: unknown, pick: unknown, go: unk
 
 /**
  * The translations typed and not yet saved: each row of the list as it was when typing paused (`typed`) whose text
- * differs from the one the app holds in the language picked, set, or removed when the field is cleared; null while
- * none differs. `retry` sends the same writes again (after a conflict, once the app's revision moved on)
+ * differs from the one it was drawn with (`drawn`) and from the one the app holds in the language picked, set, or
+ * removed when the field is cleared; null while none differs. A row only drawn again from a read is not typed, so a
+ * translation changed elsewhere since (the inspector's) is never written back from it. `retry` sends the same writes again (after a conflict, once the app's revision moved on)
  */
-export function localeSave(app: unknown, read: unknown, typed: unknown, language: unknown, retry: unknown): Record<string, Json> | null {
+export function localeSave(app: unknown, read: unknown, typed: unknown, language: unknown, retry: unknown, removing?: unknown): Record<string, Json> | null {
     const answer = localeAnswer(read);
-    const code = text(language);
-    if (typeof app !== 'string' || app === '' || answer === undefined || code === '' || code === answer.locale || !Array.isArray(typed)) return null;
+    if (typeof app !== 'string' || app === '' || answer === undefined || !Array.isArray(typed)) return null;
+    // The rows are saved in the language they were typed in, which the language picked may have left since; a language
+    // the app no longer holds, and that is not the one picked, was removed meanwhile, and its rows would write it back
+    const first = typed.find((each) => isRecord(each) && typeof each['language'] === 'string');
+    const code = isRecord(first) ? text(first['language']) : text(language);
+    // A language being removed (Remove asked, not yet answered) takes its rows with it
+    if (code === '' || code === answer.locale || code === text(removing) || (code !== text(language) && !answer.languages.includes(code))) return null;
     const held = new Map(answer.rows.map((row) => [`${row.tree}:${row.path}`, row]));
     const writes: Record<string, Json>[] = [];
     for (const each of typed) {
-        if (!isRecord(each) || typeof each['id'] !== 'string' || typeof each['value'] !== 'string') continue;
+        if (!isRecord(each) || typeof each['id'] !== 'string' || typeof each['value'] !== 'string' || (each['language'] !== undefined && each['language'] !== code)) continue;
+        if (typeof each['drawn'] === 'string' && each['value'] === each['drawn']) continue;
         const row = held.get(each['id']);
         if (row === undefined) continue;
         const value = each['value'].trim() === '' ? '' : each['value'];

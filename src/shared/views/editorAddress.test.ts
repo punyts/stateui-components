@@ -93,4 +93,19 @@ describe('addressStep', () => {
         expect(next.request).toMatchObject({ go: '/edit/a1?editor=code' });
         expect(addressShown(next).appQuery).toBe('?editor=code');
     });
+
+    it('should drop the language from the address once the board goes back to the app\'s own, and not before it showed another', () => {
+        // Arrange: opened with ?locale=de, the board not yet showing the app
+        const read = { path: '/edit/a1', query: { locale: 'de' }, hash: '', entry: null };
+        const opened = addressStep(started(read), { app: 'a1', read, board: '' });
+        const german = addressStep(opened, { app: 'a1', read, board: 'de' });
+
+        // Act
+        const back = addressStep(german, { app: 'a1', read, board: '' });
+
+        // Assert
+        expect(german.request).toEqual(opened.request);
+        expect(back.request).toMatchObject({ go: '/edit/a1' });
+        expect(back.request).not.toHaveProperty('push');
+    });
 });

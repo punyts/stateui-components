@@ -4,7 +4,7 @@
     "package": "extended",
     "purposes": ["upload a file or attachment", "drop files onto a form", "attach documents with upload progress", "choose a photo to send"],
     "icon": "file-upload",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

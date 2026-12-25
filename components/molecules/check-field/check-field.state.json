@@ -4,7 +4,7 @@
     "package": "core",
     "purposes": ["accept terms before going on", "opt in to a newsletter", "confirm a statement with a ticked box", "add an extra as a choice card"],
     "icon": "square-check",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

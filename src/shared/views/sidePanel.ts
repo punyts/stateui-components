@@ -321,8 +321,8 @@ function datasetFields(part: Record_, words: Words, unused = false): Fields {
     };
 }
 
-/** A model's fields, each with its type and whether it is required, and a new field below */
-function modelFields_(part: Record_, words: Words): Fields {
+/** A model's fields, each with its type and whether it is required, and a new field below (as typed, once a type was chosen) */
+function modelFields_(part: Record_, words: Words, chose?: Record_): Fields {
     const T = (key: string): string => say(words, key);
     const declared = isRecord(part['fields']) ? part['fields'] : {};
     const fields = Object.entries(declared).map(([field, declaration]) => ({
@@ -336,12 +336,12 @@ function modelFields_(part: Record_, words: Words): Fields {
         title: text(part['name']),
         fields,
         noFields: fields.length === 0,
-        ...formOf({ second: T('views.fieldName'), choice: { label: T('views.fieldType'), values: FIELD_TYPES }, submit: T('views.addField') }, words)
+        ...formOf({ second: T('views.fieldName'), choice: { label: T('views.fieldType'), values: FIELD_TYPES }, submit: T('views.addField') }, words, chose)
     };
 }
 
 /** A connection and its endpoints: those who manage connections change its base URL, its secret and its endpoints, and try them */
-function connectionFields(info: Record_, endpointName: string | undefined, tried: unknown, words: Words): Fields {
+function connectionFields(info: Record_, endpointName: string | undefined, tried: unknown, words: Words, chose?: Record_): Fields {
     const T = (key: string): string => say(words, key);
     const auth = isRecord(info['auth']) ? info['auth'] : {};
     const kind = text(auth['kind']) || 'none';
@@ -364,7 +364,7 @@ function connectionFields(info: Record_, endpointName: string | undefined, tried
         tried: answered,
         noTried: answered === '',
         ...(manages
-            ? formOf({ note: T('views.addEndpoint'), name: T('views.endpointName'), choice: { label: T('views.method'), values: METHODS }, second: T('views.endpointPath'), submit: T('views.addEndpoint') }, words)
+            ? formOf({ note: T('views.addEndpoint'), name: T('views.endpointName'), choice: { label: T('views.method'), values: METHODS }, second: T('views.endpointPath'), submit: T('views.addEndpoint') }, words, chose)
             : {})
     };
 }
@@ -387,7 +387,7 @@ function functionFields(node: GraphNode, words: Words): Fields {
 }
 
 /** What the side shows of a node of the tree opened: its editor, once the part or state it shows is read */
-function openFields(node: GraphNode, nodes: readonly GraphNode[], part: Record_ | undefined, state: unknown, tried: unknown, words: Words): Fields | undefined {
+function openFields(node: GraphNode, nodes: readonly GraphNode[], part: Record_ | undefined, state: unknown, tried: unknown, words: Words, chose?: Record_): Fields | undefined {
     const T = (key: string): string => say(words, key);
     const kind = text(words[`kind_${node.kind}`]) || node.kind;
     const note = statenetNote(node, words);
@@ -406,7 +406,7 @@ function openFields(node: GraphNode, nodes: readonly GraphNode[], part: Record_ 
             const path = text(state['path']);
             return { title: path, ...notes(T('views.stateNote')), code: json(state['value']), codeLabel: path, noCode: false, noSave: false };
         }
-        case 'model': case 'field': return part ? modelFields_(part, words) : undefined;
+        case 'model': case 'field': return part ? modelFields_(part, words, chose) : undefined;
         case 'theme': {
             const name = nameOf(node);
             if (!node['used']) return { title: name, ...notes(T('views.note.unused')), noUse: false };
@@ -424,8 +424,8 @@ function openFields(node: GraphNode, nodes: readonly GraphNode[], part: Record_ 
             const screens = strings(node['screens']);
             return { title: node.label, ...notes(T('views.componentNote'), '', screens.length === 0 ? T('views.notPlaced') : ''), ...linked(T('views.placedOn'), screens) };
         }
-        case 'connection': return part ? connectionFields(part, undefined, tried, words) : undefined;
-        case 'endpoint': return part ? connectionFields(part, node.label, tried, words) : undefined;
+        case 'connection': return part ? connectionFields(part, undefined, tried, words, chose) : undefined;
+        case 'endpoint': return part ? connectionFields(part, node.label, tried, words, chose) : undefined;
         case 'person': return { title: node.label, ...notes(T('views.personNote')) };
         case 'instance': return { title: node.label, ...notes(T('views.instanceNote'), note, text(node['address'])), ...(node['current'] ? {} : { noOpenApp: false }) };
         case 'function': return functionFields(node, words);
@@ -462,7 +462,7 @@ export function sideShow(open: unknown, graph: unknown, part: unknown, state: un
     const read = partRead(part, partOf(nodes, node, opened.go));
     const choseNow = isRecord(chose) && stamp(chose['at']) > opened.at && isRecord(chose['form']) ? chose['form'] : undefined;
     const stateNow = isRecord(state) && text(state['path']) === stateOf(node, opened.go) ? state : undefined;
-    const fields = opened.go === 'add' ? addFields(node, nodes, graph, read, words, choseNow) : openFields(node, nodes, read, stateNow, tried, words);
+    const fields = opened.go === 'add' ? addFields(node, nodes, graph, read, words, choseNow) : openFields(node, nodes, read, stateNow, tried, words, choseNow);
     return sideNamespaces(fields ?? { title: node.label });
 }
 

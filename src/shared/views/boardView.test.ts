@@ -47,6 +47,19 @@ describe('boardView', () => {
         expect(none).toEqual([1280, 800]);
     });
 
+    it('should take the drop zones away once what is placed is let go of', () => {
+        // Arrange
+        const sources = { area: { free: AREA, stage: AREA }, kept: { value: null }, list: { screens: SCREENS, start: 'home' } };
+        const placing = boardStep(undefined, { ...sources, dropping: { kind: 'part' } }, WORDS).next;
+
+        // Act
+        const placed = boardStep(placing, { ...sources, dropping: null }, WORDS).next;
+
+        // Assert
+        expect(placing.dropping).toEqual({ kind: 'part' });
+        expect(placed.dropping).toBeNull();
+    });
+
     it('should fold every source that changed since it last looked, in order, and none again', () => {
         // Arrange
         const sources = { area: { free: AREA, stage: AREA }, kept: { value: null }, list: { screens: SCREENS, start: 'home' }, got: { press: { value: 'cart', at: 1 } } };
@@ -129,6 +142,53 @@ describe('boardView', () => {
         // Assert
         expect(after.fitted).toBe(true);
         expect(after.keep).toBeNull();
+    });
+
+    it('should work on the screen an address heard after the list names', () => {
+        // Act
+        const held = fold([{ kind: 'address', screen: 'cart', view: null, move: false }], placed());
+
+        // Assert
+        expect(held.current).toBe('cart');
+        expect(held.fitted).toBe(true);
+    });
+
+    it('should stay on the screen the address names when the live app first shows its own first screen', () => {
+        // Arrange
+        const held = fold([{ kind: 'address', screen: 'cart', view: null, move: false }], placed());
+
+        // Act: the live app opens on home before it is moved to cart
+        const after = fold([{ kind: 'navigated', value: 'home' }], held);
+
+        // Assert
+        expect(after.current).toBe('cart');
+    });
+
+    it('should work on the screen the address names once a later list holds it, an earlier one lacking it', () => {
+        // Arrange: the address names about, and the first list has only home
+        const first = fold([{ kind: 'address', screen: 'about', view: null, move: false }, { kind: 'list', screens: [{ name: 'home', title: 'Home' }], start: 'home' }]);
+        const before = first.current;
+
+        // Act
+        const held = fold([{ kind: 'list', screens: [{ name: 'home', title: 'Home' }, { name: 'about', title: 'About' }], start: 'home' }], first);
+
+        // Assert
+        expect(before).toBe('home');
+        expect(held.current).toBe('about');
+        expect(held.address.screen).toBe('about');
+    });
+
+    it('should fit the card again when asked, after a zoom', () => {
+        // Arrange
+        const zoomed = fold([{ kind: 'view', value: { x: 10, y: 20, zoom: 0.5 } }], placed());
+
+        // Act
+        const held = fold([{ kind: 'ask', ask: 'fit', at: 1 }], zoomed);
+
+        // Assert
+        expect(zoomed.fitted).toBe(false);
+        expect(held.fitted).toBe(true);
+        expect(held.view.zoom).toBe(1);
     });
 
     it('should send a rename and work on the new name once it lands', () => {

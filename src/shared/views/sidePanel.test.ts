@@ -119,6 +119,21 @@ describe('sideShow', () => {
         expect(shown['part']?.['noNotes']).toBe(true);
     });
 
+    it("should keep a new field's name typed once its type is chosen in a model open in the side", () => {
+        // Arrange
+        const open = { from: 'net', go: 'open', id: '$.models.order', at: 5 };
+        const model = { kind: 'models', name: 'order', revision: 2, fields: { title: { type: 'string' } } };
+        const chose = { form: { name: '', choice: 'number', second: 'weight' }, at: 6 };
+
+        // Act
+        const shown = sideShow(open, graph(), model, null, null, chose, null, WORDS);
+
+        // Assert
+        const form = shown['form']?.['form'] as Record<string, unknown>;
+        expect(form['second']).toBe('weight');
+        expect(form['choice']).toBe('number');
+    });
+
     it("should draw a new dataset's first record from the model chosen since the side opened", () => {
         // Arrange
         const open = { from: 'net', go: 'add', id: '$.data', at: 5 };

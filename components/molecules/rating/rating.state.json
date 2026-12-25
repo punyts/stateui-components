@@ -4,7 +4,7 @@
     "package": "extended",
     "purposes": ["rate a product or service with stars", "collect a score from one to five", "show an average review score", "give feedback on a scale"],
     "icon": "star",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

@@ -82,7 +82,7 @@ describe("The Locale view's fields", () => {
 
         // Assert
         expect(all['whereOptions']).toEqual({ all: { _label: 'All' }, app: { _label: 'The app itself' }, 'screen-home': { _label: 'Home' }, 'screen-cart': { _label: 'Cart' } });
-        expect((all['rows'] as unknown[])[1]).toEqual({ id: 'home:root.children.title._text', where: 'Home', part: 'title', base: 'TITLE', value: 'Titel', label: 'title in German', placeholder: '', shown: 'Home · title' });
+        expect((all['rows'] as unknown[])[1]).toEqual({ id: 'home:root.children.title._text', language: 'de', where: 'Home', part: 'title', base: 'TITLE', value: 'Titel', drawn: 'Titel', label: 'title in German', placeholder: '', shown: 'Home · title' });
         expect((all['rows'] as unknown[])[2]).toMatchObject({ value: '', placeholder: 'Schließen' });
         expect((all['rows'] as Array<{ shown: string }>)[0]?.shown).toBe('The app itself · toast');
         expect((home['rows'] as Array<{ part: string }>).map((each) => each.part)).toEqual(['title', 'close']);
@@ -304,9 +304,10 @@ describe("The Locale view's acts and writes", () => {
         expect(saved).toMatchObject({ removeHeld: false, removeQuestion: 'Remove German and its 3 translations?' });
     });
 
-    it('should make the change asked for: a saved language removed, a default named, the stale translations removed; nothing otherwise', () => {
+    it('should make the change asked for: a saved language removed (stamped when asked again after a conflict), a default named, the stale translations removed; nothing otherwise', () => {
         // Assert
         expect(localeChange('a1', read, {}, 'remove', 'de')).toEqual({ app: 'a1', language: 'de', remove: true });
+        expect(localeChange('a1', read, {}, 'remove', 'de', 7)).toEqual({ app: 'a1', language: 'de', remove: true, retry: 7 });
         expect(localeChange('a1', read, {}, 'remove', 'fr')).toBeNull();
         expect(localeChange('a1', read, { defaultLanguage: 'fr' }, 'default', '')).toEqual({ app: 'a1', default: 'fr' });
         expect(localeChange('a1', read, {}, 'default', '')).toEqual({ app: 'a1', default: 'en' });
@@ -316,17 +317,17 @@ describe("The Locale view's acts and writes", () => {
         expect(localeChange('', read, {}, 'stale', '')).toBeNull();
     });
 
-    it('should save the translations typed that differ from the app\'s, of every tree, a cleared one removed; none when nothing differs', () => {
+    it('should save the translations typed that differ from the app\'s, of every tree, a cleared one removed; in the language they were typed in; none when nothing differs, nor for a language removed since or being removed', () => {
         // Arrange
         const typed = [
-            { id: 'home:root.children.title._text', value: '' },
-            { id: 'cart:root.children.pay._text', value: 'Zahlen' },
-            { id: 'cart:root.children.gone._text', value: 'Weg' }
+            { id: 'home:root.children.title._text', language: 'de', value: '' },
+            { id: 'cart:root.children.pay._text', language: 'de', value: 'Zahlen' },
+            { id: 'cart:root.children.gone._text', language: 'de', value: 'Weg' }
         ];
 
         // Act
         const save = localeSave('a1', read, typed, 'de', 0);
-        const same = localeSave('a1', read, [{ id: 'home:root.children.title._text', value: 'Titel' }], 'de', 0);
+        const same = localeSave('a1', read, [{ id: 'home:root.children.title._text', language: 'de', value: 'Titel' }], 'de', 0);
 
         // Assert
         expect(save).toEqual({
@@ -338,7 +339,23 @@ describe("The Locale view's acts and writes", () => {
             ]
         });
         expect(same).toBeNull();
-        expect(localeSave('a1', read, typed, 'en', 0)).toBeNull();
+        expect(localeSave('a1', read, typed, 'fr', 0)).toEqual(save);
+        expect(localeSave('a1', { ...read, languages: ['fr'] }, typed, 'fr', 0)).toBeNull();
+        expect(localeSave('a1', read, typed, 'de', 0, 'de')).toBeNull();
+    });
+
+    it('should not save a row only drawn again from a read, whose value the app changed elsewhere since', () => {
+        // Arrange: the row as drawn, not typed, and the app holding another text by now
+        const drawn = [{ id: 'cart:root.children.pay._text', language: 'de', value: 'Bezahlen', drawn: 'Bezahlen' }];
+        const typedOver = [{ id: 'cart:root.children.pay._text', language: 'de', value: 'Zahlen', drawn: 'Bezahlen' }];
+
+        // Act
+        const untouched = localeSave('a1', read, drawn, 'de', 0);
+        const typed = localeSave('a1', read, typedOver, 'de', 0);
+
+        // Assert
+        expect(untouched).toBeNull();
+        expect(typed).toEqual({ app: 'a1', language: 'de', writes: [{ tree: 'cart', op: 'set', path: 'root.children.pay._text', value: 'Zahlen' }] });
     });
 
     it("should say saving, saved, or why the last change was refused in the person's words", () => {

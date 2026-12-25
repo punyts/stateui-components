@@ -4,7 +4,7 @@
     "package": "standard",
     "purposes": ["pick a date range", "choose start and end dates", "filter by period", "pick check-in and check-out dates"],
     "icon": "calendar-week",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

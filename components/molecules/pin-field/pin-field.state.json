@@ -4,7 +4,7 @@
     "package": "extended",
     "purposes": ["enter a one-time code from a text message", "confirm sign-in with a verification code", "enter a PIN", "type a code sent by email", "unlock a screen with a passcode"],
     "icon": "password",
-    "events": ["change", "complete", "invalid", "valid"],
+    "events": ["change", "leave", "complete", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {

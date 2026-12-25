@@ -50,12 +50,20 @@ export interface FormLine {
     readonly words?: readonly string[];
 }
 
-/** A form: its lines, the keys of the unit it keeps without a line (`runs`), the choices no value holds, and the optional lines opened */
+/** A choice no value holds, at its line's key */
+export interface HeldChoice {
+    readonly key: string;
+    readonly value: LineValue;
+}
+/**
+ * A form: its lines, the keys of the unit it keeps without a line (`runs`), the choices no value holds, and the optional
+ * lines opened. The choices are a list, not a map: their keys hold dots (`when.path#group`), which a state path splits
+ */
 export interface UnitForm {
     readonly group: LogicGroup;
     readonly lines: FormLine[];
     readonly kept: Readonly<Record<string, unknown>>;
-    readonly held: Readonly<Record<string, LineValue>>;
+    readonly held: readonly HeldChoice[];
     readonly open: readonly string[];
 }
 
@@ -655,7 +663,7 @@ export function unitLines(group: LogicGroup, unit: unknown, scope: LogicScope | 
         formComputeMap(b, 'inputs', value['inputs'], fn ? fn.inputs : undefined);
         formComputeMap(b, 'outputs', value['outputs'], fn ? fn.outputs : undefined);
     } else formEffect(b, value);
-    return { form: { group, lines: b.lines, kept, held: { ...held }, open: [...open] }, fitsNot: b.problem };
+    return { form: { group, lines: b.lines, kept, held: Object.entries(held).map(([key, value]) => ({ key, value })), open: [...open] }, fitsNot: b.problem };
 }
 
 /** The steps of a line's path, with `@l3` steps read from the lines; null when a name step is empty */
@@ -741,6 +749,11 @@ export function unitForm(group: LogicGroup, unit: unknown, scope: LogicScope | n
     return formSame(unitValue(made.form), unit, false) ? made : { form: made.form, fitsNot: 'shape' };
 }
 
+/** The choices a form holds, by key */
+function heldMap(form: UnitForm): Record<string, LineValue> {
+    return Object.fromEntries(form.held.map((each) => [each.key, each.value]));
+}
+
 /** The form drawn again from a value, keeping what the last form held and opened */
 function formAgain(form: UnitForm, value: unknown, scope: LogicScope | null | undefined, held: Record<string, LineValue>, open: readonly string[]): UnitForm {
     return unitLines(form.group, value, scope, held, open).form;
@@ -776,7 +789,7 @@ function formWhere(form: UnitForm, line: FormLine): string[] | null {
 export function unitChosen(form: UnitForm, id: string, value: LineValue, scope: LogicScope | null | undefined): UnitForm {
     const line = form.lines.find((each) => each.id === id);
     if (!line) return form;
-    const held: Record<string, LineValue> = { ...form.held };
+    const held = heldMap(form);
     let open = [...form.open];
     const lines = form.lines.map((each) => (each.id === id ? { ...each, value } : each));
     const next: UnitForm = { ...form, lines };
@@ -862,7 +875,7 @@ export function unitAdded(form: UnitForm, id: string, scope: LogicScope | null |
         list.push(added);
         formSet(unit, steps, list, false);
     }
-    return formAgain(form, unit, scope, { ...form.held }, form.open);
+    return formAgain(form, unit, scope, heldMap(form), form.open);
 }
 
 /** The steps of the item a heading or a line removes or moves: its own path, or its key's */
@@ -883,7 +896,7 @@ export function unitRemoved(form: UnitForm, id: string, scope: LogicScope | null
     if (steps === null) return form;
     formDrop(unit, steps);
     const at = steps.join('.');
-    return formAgain(form, unit, scope, { ...form.held }, form.open.filter((each) => each !== line.key && !each.startsWith(at + '.') && each !== at));
+    return formAgain(form, unit, scope, heldMap(form), form.open.filter((each) => each !== line.key && !each.startsWith(at + '.') && each !== at));
 }
 
 /** The form with the item a heading heads moved up one place */
@@ -907,5 +920,5 @@ export function unitMoved(form: UnitForm, id: string, scope: LogicScope | null |
             formSet(unit, steps.slice(0, -1), moved, false);
         }
     }
-    return formAgain(form, unit, scope, { ...form.held }, form.open);
+    return formAgain(form, unit, scope, heldMap(form), form.open);
 }

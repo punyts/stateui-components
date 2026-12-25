@@ -4,7 +4,7 @@
     "package": "standard",
     "purposes": ["enter a date and a time together", "schedule a meeting in a time zone", "set when something starts or ends", "pick an appointment date and hour"],
     "icon": "calendar-time",
-    "events": ["change", "invalid", "valid"],
+    "events": ["change", "leave", "invalid", "valid"],
     "commands": ["validate", "reset", "focus", "clear"],
     "tokenGroup": "field",
     "tokens": {
