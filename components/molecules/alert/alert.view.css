@@ -14,7 +14,7 @@
     font-size: var(--ui-text-body-size);
     line-height: var(--ui-text-body-leading);
 }
-.alert > .glyph { color: var(--tone); }
+.alert > .glyph { color: var(--tone-text); }
 :host([variant=solid]) .alert { background: var(--tone); color: var(--tone-on); }
 :host([variant=solid]) .alert > .glyph { color: var(--tone-on); }
 :host([variant=outline]) .alert { background: transparent; border-color: var(--tone); }

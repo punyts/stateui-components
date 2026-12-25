@@ -88,18 +88,18 @@
 }
 
 :host([variant=soft]) .button {
-    color: var(--tone);
+    color: var(--tone-text);
     background: var(--tone-soft);
 }
 
 :host([variant=outline]) .button {
-    color: var(--tone);
+    color: var(--tone-text);
     background: transparent;
     border-color: var(--tone);
 }
 
 :host([variant=ghost]) .button {
-    color: var(--tone);
+    color: var(--tone-text);
     background: transparent;
 }
 
@@ -112,7 +112,7 @@
 :host([variant=link]) .button {
     min-block-size: 0;
     padding: 0;
-    color: var(--tone);
+    color: var(--tone-text);
     background: transparent;
     border-color: transparent;
     text-decoration: underline;

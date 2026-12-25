@@ -1,7 +1,7 @@
 @include "truncate.css";
 :host { display: inline; }
 .link {
-    color: var(--tone);
+    color: var(--tone-text);
     font-family: var(--ui-text-body-family);
     font-size: inherit;
     text-decoration: underline;

@@ -91,7 +91,7 @@ describe('badge in Chromium', () => {
         expect(style(solid).backgroundColor).not.toBe(style(soft).backgroundColor);
         expect(style(solid).color).not.toBe(style(soft).color);
         expect(style(outline).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-        expect(style(outline).borderTopColor).toBe(style(soft).color);
+        expect(style(outline).borderTopColor).toBe(style(solid).backgroundColor);
         expect(style(ghost).backgroundColor).toBe('rgba(0, 0, 0, 0)');
         expect(style(ghost).borderTopColor).toBe('rgba(0, 0, 0, 0)');
     });

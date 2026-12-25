@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Text in a tone reads on soft fills.** Badges, chips, chip lists, links, toned text, the stat's change, the alert's glyph, and soft, outline, ghost and link buttons, toggle buttons and button groups draw their text in `--tone-text`, not `--tone`, so a light tone (a warning, a pale accent) stays readable on its soft fill and the page. The showcase themes are rebuilt. Tests: `test/atoms/badge.browser.test.ts`, `button.browser.test.ts`, `toggle-button.browser.test.ts`, `test/visual` (text).
 - **Fields can be underlined; tall boxes keep their corners; titles at left sit by the first line.** The fields whose variant was outline, soft or ghost gain `underline` (`control.css`, and the frames of multi-select and rich-text): no box, a rule under the field taking the hover, focus and error colours. A textarea or rich-text frame rounds no more than `--ui-radius-lg`, so pill corners no longer make it an ellipse. A title at the left of a tall box (a group of options, a textarea) sits beside its first line (`field.css`). The showcase themes take the presets' new neutral colours. Tests: `test/catalog.test.ts`, the field browser suites, `test/visual` (fields).
 - **A code block's text keeps its line breaks.** Fix: since every block draws its lines (so a theme can number them),
   each line but the last ends in its line break, so a selection or copy is the code as given, numbered or not. Test:

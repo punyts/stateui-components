@@ -19,7 +19,7 @@
     border: var(--ui-border-width-thin) solid transparent;
     border-radius: var(--ui-radius-full);
     background: var(--tone-soft);
-    color: var(--tone);
+    color: var(--tone-text);
     font-family: var(--ui-text-label-family);
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-text-label-weight);

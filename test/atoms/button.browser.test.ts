@@ -85,7 +85,7 @@ describe('button in Chromium', () => {
 
         // Assert
         expect(style.backgroundColor).toBe(tokenColour(mounted, '--ui-color-danger-soft'));
-        expect(style.color).toBe(tokenColour(mounted, '--ui-color-danger-base'));
+        expect(style.color).toBe(tokenColour(mounted, '--ui-color-danger-text'));
     });
 
     it('should draw a tone border and no fill for the outline variant of tone danger', () => {
@@ -98,7 +98,7 @@ describe('button in Chromium', () => {
         // Assert
         expect(style.borderTopColor).toBe(tokenColour(mounted, '--ui-color-danger-base'));
         expect(style.backgroundColor).toBe(TRANSPARENT);
-        expect(style.color).toBe(tokenColour(mounted, '--ui-color-danger-base'));
+        expect(style.color).toBe(tokenColour(mounted, '--ui-color-danger-text'));
     });
 
     it('should draw neither border nor fill for the ghost variant of tone danger', () => {
@@ -111,7 +111,7 @@ describe('button in Chromium', () => {
         // Assert
         expect(style.borderTopColor).toBe(TRANSPARENT);
         expect(style.backgroundColor).toBe(TRANSPARENT);
-        expect(style.color).toBe(tokenColour(mounted, '--ui-color-danger-base'));
+        expect(style.color).toBe(tokenColour(mounted, '--ui-color-danger-text'));
     });
 
     it('should look like underlined text for the link variant of tone danger', () => {
@@ -123,7 +123,7 @@ describe('button in Chromium', () => {
 
         // Assert
         expect(style.backgroundColor).toBe(TRANSPARENT);
-        expect(style.color).toBe(tokenColour(mounted, '--ui-color-danger-base'));
+        expect(style.color).toBe(tokenColour(mounted, '--ui-color-danger-text'));
         expect(style.textDecorationLine).toBe('underline');
         expect(style.paddingInlineStart).toBe('0px');
     });

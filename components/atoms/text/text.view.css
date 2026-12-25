@@ -12,7 +12,7 @@
     letter-spacing: calc(var(--text-tracking, 0) * 1em);
     overflow-wrap: anywhere;
 }
-:host([tone]) .text { color: var(--tone); }
+:host([tone]) .text { color: var(--tone-text); }
 :host([align=center]) .text { text-align: center; }
 :host([align=end]) .text { text-align: end; }
 /* `caps`: a small heading over a group, in capitals spaced apart by the token `caps.tracking` */

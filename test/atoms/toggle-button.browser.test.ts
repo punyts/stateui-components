@@ -54,7 +54,9 @@ describe('toggleButton in Chromium', () => {
 
         // Assert
         expect(fill(on.element)).not.toBe(fill(off.element));
-        expect(fill(on.element)).toBe(getComputedStyle(button(off.element)).color);
+        const probe = (on.element.shadowRoot as ShadowRoot).appendChild(document.createElement('span'));
+        probe.style.color = 'var(--tone)';
+        expect(fill(on.element)).toBe(getComputedStyle(probe).color);
     });
 
     it('should not raise change for a write to pressed', () => {
