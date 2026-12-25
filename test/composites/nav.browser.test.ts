@@ -525,4 +525,19 @@ describe('nav appearance in Chromium', () => {
         expect(line.fill).toBe('rgba(0, 0, 0, 0)');
         expect(getComputedStyle(selected(mounted.element)).borderTopLeftRadius).not.toBe('0px');
     });
+
+    it('should draw the line of a horizontal nav in its tone, as a vertical nav does', async () => {
+        // Arrange
+        const children = { home: item('Home'), orders: item('Orders') };
+        const horizontal = mountComponent('nav', { orientation: 'horizontal', appearance: 'line', tone: 'danger', active: 'home', children });
+        const plain = mountComponent('nav', { orientation: 'horizontal', appearance: 'line', active: 'home', children });
+
+        // Act
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        // Assert
+        const toned = getComputedStyle(selected(horizontal.element)).boxShadow;
+        expect(toned).toContain('inset');
+        expect(toned).not.toBe(getComputedStyle(selected(plain.element)).boxShadow);
+    });
 });

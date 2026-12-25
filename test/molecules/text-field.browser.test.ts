@@ -313,6 +313,26 @@ describe('textField in Chromium', () => {
         expect(control(mounted.element).hasAttribute('aria-invalid')).toBe(false);
     });
 
+    it('should redden the box while the value fails a rule, in the soft variant too, and not in ghost', () => {
+        // Arrange
+        const outline = mountComponent('textField');
+        const soft = mountComponent('textField', { variant: 'soft' });
+        const ghost = mountComponent('textField', { variant: 'ghost' });
+        // The border colour eases between states; without the transition the computed colour is the end state at once
+        for (const mounted of [outline, soft, ghost]) control(mounted.element).style.transition = 'none';
+        const border = (mounted: { element: Element }): string => getComputedStyle(control(mounted.element)).borderTopColor;
+        const valid = { outline: border(outline), soft: border(soft) };
+
+        // Act
+        for (const mounted of [outline, soft, ghost]) mounted.store.set('$.app.error', 'required');
+
+        // Assert
+        expect(border(outline)).not.toBe(valid.outline);
+        expect(border(soft)).toBe(border(outline));
+        expect(border(soft)).not.toBe(valid.soft);
+        expect(border(ghost)).toBe('rgba(0, 0, 0, 0)');
+    });
+
     it('should show a message a node overrides for one rule', () => {
         // Arrange
         const mounted = mountComponent('textField', { _errors: { pattern: 'Not a valid code' } });

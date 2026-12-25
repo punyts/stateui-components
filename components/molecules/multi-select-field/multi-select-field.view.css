@@ -12,7 +12,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-base);
     border: var(--ui-control-border) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-control-radius);
+    border-radius: var(--corner-radius, var(--ui-control-radius));
     cursor: text;
     transition: border-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }
@@ -45,6 +45,23 @@
     border: 0;
     border-radius: 0;
     outline-color: transparent;
+}
+
+/* The box is the control the person sees, so it takes the field's variant; the input inside it stays bare whatever the
+   variant, since control.css's variant rules would otherwise paint it */
+:host([variant=soft]) .box:not(:has(.control:disabled)) {
+    background-color: var(--ui-color-surface-sunken);
+    border-color: var(--ui-color-border-base);
+}
+
+:host([variant=ghost]) .box:not(:has(.control:disabled)) {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+:host(:is([variant=soft], [variant=ghost])) .box .control:not(:disabled) {
+    background-color: transparent;
+    border-color: transparent;
 }
 
 .chip {

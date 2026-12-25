@@ -22,10 +22,6 @@
     color: var(--ui-color-text-muted);
 }
 
-.control[aria-invalid="true"] {
-    border-color: var(--ui-field-error-color);
-}
-
 .box {
     anchor-name: --c;
 }

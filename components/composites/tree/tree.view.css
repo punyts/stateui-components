@@ -23,3 +23,8 @@
     flex: 1 1 auto;
     min-block-size: 0;
 }
+
+:host(:is([selectable=single], [selectable=multi])) {
+    --sui-row-cursor: pointer;
+    --sui-row-selected: var(--ui-color-surface-sunken);
+}

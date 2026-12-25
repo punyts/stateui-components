@@ -37,6 +37,12 @@
     background-color: var(--ui-color-surface-sunken);
 }
 
+/* A value that fails a rule reddens the box of every field (the atoms set no aria-invalid) the same way, whatever its
+   variant but ghost, which draws no box; the message under the field says why */
+:host(:not([variant=ghost])) .control[aria-invalid="true"]:not(:disabled) {
+    border-color: var(--ui-field-error-color);
+}
+
 .control:disabled {
     color: var(--ui-color-text-disabled);
     background: var(--ui-color-surface-sunken);

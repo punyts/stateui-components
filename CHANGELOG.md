@@ -8,6 +8,18 @@
   Data tab's rows, what reads and writes each path) and `liveUnitAsk` (a unit form with the app scope).
   `chatFocusOut` takes an `added` part, keeping the last five. Covered by `src/shared/views/editorLive.test.ts` and
   `editorChat.test.ts`.
+- **The tree draws its selected row.** Fix: with `selectable` single or multi, the tree sets `--sui-row-selected` as
+  list and table do, so a selected row sits on the sunken surface; before, nothing marked it but `aria-selected`.
+  Covered by `tree-interaction.browser.test.ts`.
+- **A horizontal nav's line follows its tone.** Fix: `appearance: line` in a horizontal nav draws the underline in
+  `--tone`, as the vertical nav's bar does, instead of the base text colour. Covered by `nav.browser.test.ts`.
+- **multiSelectField takes its variant and corners.** Fix: the box of chips and input is the control the person sees,
+  so it draws `soft` and `ghost` and its radius follows `corners`; the input inside it stays bare in every variant.
+  Covered by `multi-select-field.browser.test.ts`.
+- **Every field reddens its box on an error.** Fix: one rule in `control.css` draws the border in
+  `--ui-field-error-color` while a field's control is `aria-invalid`, in every variant but `ghost`, so text, textarea,
+  number, date, time, date-time and color fields now do what select, combobox, tree-select and date-range did through
+  their own copies, which are removed. Covered by `text-field.browser.test.ts`.
 - **A panel measures its children.** `measure` on a panel keeps its width and height and each shown child's box by its
   key (x, y, width, height from the panel's top left) in `boxes`, an exposed runtime property, so logic can place things
   around them (`#<id>.boxes`); it follows the children's sizes, the window and the panel's transitions.

@@ -317,6 +317,25 @@ describe('tree selection in Chromium', () => {
         expect(recordList(mounted)?.getAttribute('aria-multiselectable')).toBe('false');
     });
 
+    it('should draw the selected row on the sunken surface and leave the others bare', async () => {
+        // Arrange
+        const mounted = await mountTree(food(), { selectable: 'single', expanded: ['fruit'] });
+
+        // Act
+        await userEvent.click(slotOf(mounted, 'Apple'));
+        await flush();
+
+        // Assert
+        const sunken = getComputedStyle(mounted.element).getPropertyValue('--ui-color-surface-sunken').trim();
+        const probe = document.createElement('div');
+        probe.style.background = sunken;
+        document.body.append(probe);
+        const expected = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        expect(getComputedStyle(slotOf(mounted, 'Apple')).backgroundColor).toBe(expected);
+        expect(getComputedStyle(slotOf(mounted, 'Nuts')).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    });
+
     it('should toggle each record in multi mode and pick with Space', async () => {
         // Arrange
         const mounted = await mountTree(food(), { selectable: 'multi', expanded: ['fruit'] });

@@ -194,7 +194,7 @@
 }
 
 :host([appearance=line][orientation=horizontal]:not([compact])) .items > sui-node > [selected] {
-    box-shadow: inset 0 calc(-1 * var(--ui-border-width-thick)) 0 var(--ui-color-text-base);
+    box-shadow: inset 0 calc(-1 * var(--ui-border-width-thick)) 0 var(--tone, var(--ui-color-text-base));
 }
 
 :host([appearance=pill]) .items > sui-node > [selected] {

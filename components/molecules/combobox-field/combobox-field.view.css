@@ -13,10 +13,6 @@
     background-repeat: no-repeat;
 }
 
-.control[aria-invalid="true"] {
-    border-color: var(--ui-field-error-color);
-}
-
 .box {
     anchor-name: --c;
 }

@@ -58,6 +58,25 @@ describe('multiSelectField in Chromium', () => {
         expect(chips(mounted.element)).toEqual([]);
     });
 
+    it('should draw its box with the field variant and corners and keep the input inside it bare', async () => {
+        // Arrange
+        const outline = mountFruit();
+        const ghost = mountFruit({ variant: 'ghost', corners: 'pill' });
+        await flush();
+
+        // Act
+        const outlineBox = getComputedStyle(part(outline.element, '.box'));
+        const ghostBox = getComputedStyle(part(ghost.element, '.box'));
+        const ghostInput = getComputedStyle(input(ghost.element));
+
+        // Assert
+        expect(outlineBox.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+        expect(ghostBox.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+        expect(ghostBox.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(ghostInput.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(parseFloat(ghostBox.borderTopLeftRadius)).toBeGreaterThan(parseFloat(outlineBox.borderTopLeftRadius));
+    });
+
     it('should show the chosen values as chips with remove buttons named Remove {label}', async () => {
         // Arrange
         const mounted = mountFruit({}, ['ap', 'fi']);

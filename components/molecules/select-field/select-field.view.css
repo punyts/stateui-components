@@ -36,10 +36,6 @@
     padding-inline-end: var(--ui-control-padding-inline);
 }
 
-.control[aria-invalid="true"] {
-    border-color: var(--ui-field-error-color);
-}
-
 /* The field's own colours (tokens of the field group) and where its text sits (text-align, from the node) */
 .label {
     color: var(--ui-field-label-color);
