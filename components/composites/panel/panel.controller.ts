@@ -42,9 +42,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (store.get<unknown>(`${basePath}.width`) !== width) store.set(`${basePath}.width`, width);
         if (store.get<unknown>(`${basePath}.height`) !== height) store.set(`${basePath}.height`, height);
     };
-    const body = element.shadowRoot?.querySelector('.body') ?? null;
+    /** The body, once the view is drawn: the controller starts before it */
+    const bodyOf = (): Element | null => element.shadowRoot?.querySelector('.body') ?? null;
     /** The children's elements: each `sui-node` of the body shows contents only, so its element carries the state path */
-    const kidsOf = (): Element[] => (body === null ? [] : Array.from(body.querySelectorAll(':scope > sui-node > [state]')));
+    const kidsOf = (): Element[] => Array.from(bodyOf()?.querySelectorAll(':scope > sui-node > [state]') ?? []);
     const measured = (): void => {
         if (!element.hasAttribute('measure')) return;
         const origin = element.getBoundingClientRect();
@@ -66,6 +67,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const observeAll = (): void => {
         observer.disconnect();
         observer.observe(element);
+        const body = bodyOf();
         if (body !== null) observer.observe(body);
         if (element.hasAttribute('measure')) for (const child of kidsOf()) observer.observe(child);
     };
@@ -79,7 +81,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         removeEventListener('resize', schedule);
         observeAll();
         if (!element.hasAttribute('measure')) return;
-        if (body !== null) kids.observe(body, { childList: true, subtree: true });
+        // The whole view: the body may not be drawn yet
+        if (element.shadowRoot) kids.observe(element.shadowRoot, { childList: true, subtree: true });
         addEventListener('resize', schedule);
         schedule();
     };
