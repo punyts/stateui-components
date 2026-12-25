@@ -15,7 +15,7 @@ describe('bindingsOf', () => {
         ]);
     });
 
-    it('should leave out an entry with a path outside $.data or with a wildcard on either side', () => {
+    it('should leave out an entry with a path outside $.data and $.work or with a wildcard on either side', () => {
         // Arrange
         const value = { '$.screens.home.root': '$.data.a', '$.data.b': '$.runtime.sync', '$.data.*.c': '$.data.c', '$.data.': '$.data.d', '$.data.e': 3, '$.data.f': '$.data.f' };
 
@@ -26,7 +26,7 @@ describe('bindingsOf', () => {
         expect(bindings).toEqual([{ inside: '$.data.f', here: '$.data.f' }]);
     });
 
-    it('should bind a working value of the app around it, but never one of the app inside', () => {
+    it('should bind a working value of either app', () => {
         // Arrange
         const value = { '$.data.screens.list': '$.work.screensPanel.boardList', '$.work.inside': '$.data.a', '$.data.b': '$.work.' };
 
@@ -34,7 +34,10 @@ describe('bindingsOf', () => {
         const bindings = bindingsOf(value);
 
         // Assert
-        expect(bindings).toEqual([{ inside: '$.data.screens.list', here: '$.work.screensPanel.boardList' }]);
+        expect(bindings).toEqual([
+            { inside: '$.data.screens.list', here: '$.work.screensPanel.boardList' },
+            { inside: '$.work.inside', here: '$.data.a' }
+        ]);
     });
 
     it('should take no bindings from a value that is not an object', () => {

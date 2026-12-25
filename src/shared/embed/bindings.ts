@@ -1,11 +1,9 @@
-/** The branch of an app's state a binding may name inside: its data */
-const DATA = '$.data.';
-/** The branches a binding may name in the app around it: its data, or its logic's working values */
-const HERE = ['$.data.', '$.work.'];
+/** The branches a binding may name in either app: its data, or its logic's working values */
+const BRANCHES = ['$.data.', '$.work.'];
 
 /** A path of the app inside bound to a path of the app around it */
 export interface EmbedBinding {
-    /** The path in the app inside (`$.data.theme.app`) */
+    /** The path in the app inside (`$.work.theme.app`) */
     readonly inside: string;
     /** The path in the app around it (`$.data.app.id`) */
     readonly here: string;
@@ -18,12 +16,12 @@ function isPathUnder(path: unknown, roots: readonly string[]): path is string {
 
 /**
  * The bindings of an `inputs` or `outputs` value: an object whose keys are paths of the app inside and whose values are
- * paths of the app around it: below `$.data` inside, and below `$.data` or `$.work` (the logic's working values) around.
+ * paths of the app around it, each below `$.data` or `$.work` (the logic's working values) of its app.
  * An entry with another path is left out, so a binding never reaches a node, a route or the runtime of either app
  */
 export function bindingsOf(value: unknown): EmbedBinding[] {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) return [];
-    return Object.entries(value).flatMap(([inside, here]) => (isPathUnder(inside, [DATA]) && isPathUnder(here, HERE) ? [{ inside, here }] : []));
+    return Object.entries(value).flatMap(([inside, here]) => (isPathUnder(inside, BRANCHES) && isPathUnder(here, BRANCHES) ? [{ inside, here }] : []));
 }
 
 /**

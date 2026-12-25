@@ -46,6 +46,12 @@
 - **The inspector says where an unset look value comes from.** A shape with `chosenFrom` draws a line under its field
   (`_chosenTheme`, `_chosenNarrow`, `_chosenAncestor`, `_chosenSuggested`).
 - **The runtime bundle's measure is 476,528 bytes.** Test: `test/bundleSize.test.ts`.
+- **An embedded app's bindings reach its working values.** `inputs` and `outputs` take a path below `$.data` or
+  `$.work` on either side (`bindingsOf`), and the embedded app follows both branches of the app inside for its
+  outputs. Test: `src/shared/embed/bindings.test.ts`.
+- **A viewport's `x` and `y` are marked written on `change`.** Dragging writes them, as it does `zoom`, and the
+  catalog now says so, so the inspector shows them as values and a page that sets them hears them back. Test:
+  `test/catalog.test.ts`.
 - **A theme sets more of how components are drawn.** These existing properties are now `themed`: chip's `edge` and
   `iconPosition`, badge's `edge`, button's and toggle-button's `iconPosition` (`only` node-only), chart's `legend`
   (`none` node-only), document's `font`, list's `divided`, slide's `background` (`accent` and `inverse` node-only)

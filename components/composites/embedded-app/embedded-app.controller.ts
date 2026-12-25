@@ -92,7 +92,7 @@ interface Opening {
  * `marked` holds each with its node's box, and `markedLayout` the gaps and grid cells of those with `layout: true`. `overlay` is a node laid over the app at its own size and scale, for what is drawn on its nodes.
  *
  * `inputs` and `outputs` bind data of the app inside to data of this app, each an object of a path inside
- * (`$.data.theme.app`) to a path here (`$.data.app.id`), both below `$.data`. An input's value here is written into the
+ * (`$.work.theme.app`) to a path here (`$.data.app.id`), each below `$.data` or `$.work` (its logic's working values). An input's value here is written into the
  * app inside when it mounts and whenever it changes, as a change its logic hears; an output's value inside is written
  * here whenever the app inside changes it, where the host lets it be followed. A value already there is not written
  * again, so a path bound both ways settles
@@ -229,9 +229,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         // The inputs first: an app starts with its own values, which the outputs would otherwise write over the ones here
         writeInputs();
         if (app?.state !== undefined) {
-            current.stops.push(app.state.follow('$.data', (path, value) => {
-                if (opening === current) onOutput(path, value);
-            }));
+            for (const branch of ['$.data', '$.work'])
+                current.stops.push(app.state.follow(branch, (path, value) => {
+                    if (opening === current) onOutput(path, value);
+                }));
             pushOutputs();
         }
         if (app?.document !== undefined) {
