@@ -183,21 +183,21 @@
 
 /* appearance: how the current item (the menuItem child marked selected) stands out. fill is menuItem's own look; the
    others clear its shade and mark (--item-selected-fill, --item-selected-mark), which the items inherit, and draw on the item's host */
-:host([appearance=line]) .items,
-:host([appearance=pill]) .items {
+:host([indicator=line]) .items,
+:host([indicator=pill]) .items {
     --item-selected-fill: transparent;
     --item-selected-mark: 0px;
 }
 
-:host([appearance=line]) .items > sui-node > [selected] {
+:host([indicator=line]) .items > sui-node > [selected] {
     box-shadow: inset var(--ui-border-width-thick) 0 0 var(--tone, var(--ui-color-text-base));
 }
 
-:host([appearance=line][orientation=horizontal]:not([compact])) .items > sui-node > [selected] {
+:host([indicator=line][orientation=horizontal]:not([compact])) .items > sui-node > [selected] {
     box-shadow: inset 0 calc(-1 * var(--ui-border-width-thick)) 0 var(--tone, var(--ui-color-text-base));
 }
 
-:host([appearance=pill]) .items > sui-node > [selected] {
+:host([indicator=pill]) .items > sui-node > [selected] {
     background: var(--tone-soft, var(--ui-color-surface-sunken));
     border-radius: var(--ui-radius-full);
 }

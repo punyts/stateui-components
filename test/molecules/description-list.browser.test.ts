@@ -164,7 +164,7 @@ describe('descriptionList in Chromium', () => {
 
     it('should stack the term over the value when vertical', async () => {
         // Arrange
-        const mounted = mountComponent('descriptionList', { items, orientation: 'vertical', '<-record': '$.data.k1' }, { data: { k1: records.k1 } });
+        const mounted = mountComponent('descriptionList', { items, titlePosition: 'top', '<-record': '$.data.k1' }, { data: { k1: records.k1 } });
 
         // Act
         await flush();

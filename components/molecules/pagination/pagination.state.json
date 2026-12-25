@@ -1,7 +1,7 @@
 {
     "summary": "Page buttons for server-paged data: first, last, pages around the current one, previous, next, page size",
     "category": "navigation",
-    "shared": { "tone": {}, "size": { "default": "md" }, "density": {} },
+    "shared": { "tone": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "includes": ["strip"],
     "package": "standard",
     "purposes": ["page through server results", "go to the next or previous page", "choose how many rows per page"],
@@ -13,6 +13,7 @@
         "gap": "{space.gap.sm}"
     },
     "properties": {
+        "stepLabels": { "type": "string", "values": ["text", "icon"], "default": "text", "reflect": true, "themed": true, "description": "How previous and next are shown: an arrow with its word, or the arrow alone with the word kept for assistive technology" },
         "siblings": { "type": "integer", "default": 1, "validators": { "range": { "min": 0 } }, "description": "How many page buttons are shown on each side of the current page, besides the first and last" },
         "pageSizes": { "type": "array", "default": [], "description": "The page sizes the user can pick from in a size menu; an empty list shows no menu" },
         "compact": { "type": "boolean", "default": false, "reflect": true, "description": "Shows only previous, next and the position as current / pages, without page buttons" },

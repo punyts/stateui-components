@@ -14,6 +14,9 @@
         "gap": "{space.gap.md}"
     },
     "properties": {
+        "mediaInset": { "type": "string", "values": ["bleed", "inset"], "default": "bleed", "reflect": true, "themed": true, "description": "How the media meets the card: out to its edges, or inside its padding with rounded corners" },
+        "dividers": { "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Draws a line under the header and above the footer" },
+        "headerActions": { "type": "string", "values": ["inline", "below"], "default": "inline", "reflect": true, "themed": true, "description": "Where the actions sit: beside the title, or on their own line under it" },
         "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the title may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "interactive": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the whole card a button that raises press on a click, Enter or Space, except clicks in its own controls" },
         "selected": { "type": "boolean", "default": false, "reflect": true, "description": "Marks the card as chosen with the selected fill and border; an interactive card reports it as pressed" },

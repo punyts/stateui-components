@@ -36,7 +36,7 @@
         "leafBlock": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 0, "description": "The width in pixels of a block in which the wrapping leaves of one card stand in rows instead of one column; 0 makes no blocks" },
         "blockGap": { "type": "number", "validators": { "range": { "min": 0 } }, "default": 0, "description": "The space in pixels between the cards of a block of leaves; 0 uses the spacing's gap between leaves" },
         "linksShown": { "type": "string", "values": ["selected", "selectedOnly", "always"], "default": "selected", "description": "When the cross links are drawn: selected draws all faintly and lights the selected card's, selectedOnly draws only the selected card's, always lights all" },
-        "edgeStyle": { "type": "string", "values": ["curve", "bus", "straight"], "default": "curve", "description": "How edges are drawn: curve, bus (level lines from a shared trunk, like an org chart) or straight lines between facing sides" },
+        "edgeStyle": { "type": "string", "values": ["curve", "bus", "straight"], "default": "curve", "reflect": true, "themed": true, "description": "How edges are drawn: curve, bus (level lines from a shared trunk, like an org chart) or straight lines between facing sides" },
         "spacing": { "type": "string", "values": ["sm", "md", "lg"], "default": "md", "description": "The gaps between cards and between levels: sm, md or lg" },
         "fit": { "type": "string", "values": ["width", "none"], "default": "width", "description": "How a diagram wider than its place is shown: width scales it down to fit, none keeps it at full size and scrolls" },
         "_label": { "type": "string", "kind": "content", "default": "Diagram" },

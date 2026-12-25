@@ -113,3 +113,20 @@
         background: Highlight;
     }
 }
+
+/* controls overlay (a theme may set it): the arrows and dots sit over the bottom of the slides */
+:host([controls="overlay"]) .carousel {
+    position: relative;
+}
+
+:host([controls="overlay"]) .controls {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: var(--ui-space-gap-sm);
+    z-index: 1;
+    pointer-events: none;
+}
+
+:host([controls="overlay"]) .controls > * {
+    pointer-events: auto;
+}

@@ -69,7 +69,7 @@ function stroke(element: Element, ...points: [number, number][]): void {
 const across = (element: Element): void => stroke(element, [10, 50], [100, 50], [190, 50]);
 
 async function mountPaint(extra: NodeState = {}, options: Parameters<typeof mountComponent>[2] = {}): Promise<MountedComponent> {
-    const mounted = mountComponent('paintField', { width: 200, height: 100, colors: [RED, BLUE], sizes: [4, 20], ...extra }, options);
+    const mounted = mountComponent('paintField', { canvasWidth: 200, canvasHeight: 100, colors: [RED, BLUE], sizes: [4, 20], ...extra }, options);
     await flush();
     return mounted;
 }
@@ -439,7 +439,7 @@ describe('paintField in Chromium', () => {
 
     it('should draw nothing when locked by a disabled form', async () => {
         // Arrange
-        const mounted = mountComponent('form', { disabled: true, children: { signature: { component: 'paintField', width: 200, height: 100 } } });
+        const mounted = mountComponent('form', { disabled: true, children: { signature: { component: 'paintField', canvasWidth: 200, canvasHeight: 100 } } });
         await flush();
         const field = root(mounted.element).querySelector('ui-paint-field') as Element;
 

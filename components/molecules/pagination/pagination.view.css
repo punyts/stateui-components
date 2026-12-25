@@ -67,7 +67,7 @@
     color: var(--tone-on, var(--ui-pagination-selected-on));
     background: var(--tone, var(--ui-pagination-selected-fill));
     border-color: var(--tone, var(--ui-pagination-selected-fill));
-    font-weight: 600;
+    font-weight: var(--ui-text-label-emphasis);
     cursor: default;
 }
 
@@ -109,4 +109,20 @@
 :host([overflow=scroll]) .nav > *,
 :host([overflow=scroll]) .pages > * {
     flex: none;
+}
+
+/* stepLabels icon (a theme may set it): previous and next show their arrow alone; the word stays for assistive technology */
+:host([step-labels="icon"]) .step .text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+:host([step-labels="icon"]) .step {
+    padding-inline: 0;
 }

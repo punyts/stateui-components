@@ -53,6 +53,31 @@
     --sui-pass-flush: var(--sui-own-flush);
 }
 
-:is(.body, .actions) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+:is(.body, .actions) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([variant=outline], [dashed], [elevation=raised], [elevation=overlay]) {
     --sui-flush: var(--sui-pass-flush);
+}
+
+/* actionAlign (a theme may set it): where the actions sit in their row */
+:host([action-align="start"]) .actions {
+    justify-content: flex-start;
+    --sui-action-justify: flex-start;
+}
+
+:host([action-align="end"]) .actions {
+    justify-content: flex-end;
+    --sui-action-justify: flex-end;
+}
+
+:host([action-align="between"]) .actions {
+    justify-content: space-between;
+    --sui-action-justify: space-between;
+}
+
+/* A toolbar holding the actions takes the alignment as its own default (--sui-action-*) */
+:host([action-align="stretch"]) .actions {
+    --sui-action-flex: 1 1 0;
+}
+
+:host([action-align="stretch"]) .actions > sui-node > * {
+    flex: 1 1 0;
 }

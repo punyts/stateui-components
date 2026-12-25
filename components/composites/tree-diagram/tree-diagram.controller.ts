@@ -5,6 +5,7 @@ import type { ControllerContext } from '@punyts/stateui';
 import { fitScale, layoutTree, settleRoom } from '@punyts/stateui-2d/diagram/layoutTree.js';
 import type { LayoutTreeOptions, RoomHistory, TreeLinkIn, TreeNodeIn } from '@punyts/stateui-2d/diagram/layoutTree.js';
 import { removeLinked } from '../shared/records/slotPool.js';
+import { themedValue, watchThemed } from '../shared/themed/themed.js';
 import { isUnrendered } from '../shared/records/viewport.js';
 
 /** A card as the view draws it, under `cards.<name>`; `node.main` is the card template drawn for its record */
@@ -97,7 +98,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     const cardsPath = `${runtime}.cards`;
     const edgesPath = `${basePath}.edges`;
     const fieldNames = ['key', 'parentField', 'wrapField', 'xField', 'yField', 'edgeField', 'widthField', 'heightField'] as const;
-    const optionPaths = ['twoSided', 'columns', 'spacing', 'leafBlock', 'blockGap', 'linksShown', 'edgeStyle'].map((name) => `${basePath}.${name}`);
+    const optionPaths = ['twoSided', 'columns', 'spacing', 'leafBlock', 'blockGap', 'linksShown'].map((name) => `${basePath}.${name}`);
     const fitPath = `${basePath}.fit`;
     const scalePath = `${basePath}.scale`;
     const outputPaths = [`${basePath}.width`, `${basePath}.height`, edgesPath];
@@ -287,7 +288,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         const columns = store.get<unknown>(`${basePath}.columns`);
         const leafBlock = store.get<unknown>(`${basePath}.leafBlock`);
         const blockGap = store.get<unknown>(`${basePath}.blockGap`);
-        const style = text('edgeStyle', 'curve');
+        const style = themedValue(element, store, `${basePath}.edgeStyle`, 'edgeStyle') ?? 'curve';
         const bus = style === 'bus';
         const straight = style === 'straight';
         const given = readLinks();
@@ -415,6 +416,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(fieldPaths, onFields);
     store.on(linkPaths, schedule);
     store.on(optionPaths, schedule);
+    const stopEdgeStyle = watchThemed(element, store, `${basePath}.edgeStyle`, 'edgeStyle', schedule);
     store.on([cardPath], schedule);
     store.on([selectedPath], onSelected);
     store.on([fitPath, scalePath], rescale);
@@ -514,6 +516,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off(fieldPaths, onFields);
             store.off(linkPaths, schedule);
             store.off(optionPaths, schedule);
+            stopEdgeStyle();
             store.off([cardPath], schedule);
             store.off([selectedPath], onSelected);
             store.off([fitPath, scalePath], rescale);

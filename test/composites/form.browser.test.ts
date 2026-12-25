@@ -37,7 +37,7 @@ describe('form in Chromium', () => {
         // Arrange
         const mounted = mountForm(
             { name: field({ _label: 'Name' }) },
-            { actions: { component: 'toolbar', align: 'end', children: { next: { component: 'button', _title: 'Next' } } } }
+            { actions: { component: 'toolbar', justify: 'end', children: { next: { component: 'button', _title: 'Next' } } } }
         );
         await new Promise((resolve) => requestAnimationFrame(resolve));
 

@@ -1,4 +1,5 @@
 {
+    "_optional": "facultatif",
     "_label": "Dessin",
     "_description": "Dessinez à la souris, au stylet ou au doigt : la peinture nécessite un dispositif de pointage.",
     "_toolbar": "Outils de dessin",

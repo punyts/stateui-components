@@ -23,7 +23,7 @@
     text-align: start;
     background: transparent;
     border: 0;
-    border-radius: var(--ui-radius-md);
+    border-radius: var(--corner-radius, var(--ui-radius-md));
     cursor: pointer;
     transition: background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }
@@ -33,7 +33,7 @@
 }
 
 :host([selected]) .item {
-    font-weight: 600;
+    font-weight: var(--ui-text-label-emphasis);
     color: var(--tone, var(--ui-menuitem-selected-color));
     background: var(--item-selected-fill, var(--tone-soft, var(--ui-menuitem-selected-fill)));
     box-shadow: inset var(--item-selected-mark, var(--ui-menuitem-selected-mark)) 0 0 var(--tone, var(--ui-menuitem-selected-color));

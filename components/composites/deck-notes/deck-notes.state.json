@@ -8,6 +8,7 @@
     "tokens": {
         "panel": "{color.surface.base}"
     },
+    "shared": { "iconStyle": {} },
     "properties": {
         "notes": { "type": "object", "default": {}, "description": "The notes the presenter writes, by slide key and language, each { text, at }; link it to a dataset record to share them. It never changes a slide's _notes" },
         "slideKey": { "type": "string", "default": "", "description": "The key of the slide the notes are for, usually linked to a deck's shown" },

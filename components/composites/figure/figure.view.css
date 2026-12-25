@@ -37,7 +37,7 @@
 
 .tag {
     font-style: normal;
-    font-weight: 600;
+    font-weight: var(--ui-text-label-emphasis);
 }
 
 .tag:not(:last-child)::after {

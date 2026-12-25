@@ -25,6 +25,7 @@
         "error": "{color.danger.base}",
         "pending": "{color.text.muted}"
     },
+    "shared": { "iconStyle": {}, "density": {} },
     "properties": {
         "items": {
             "type": "map",

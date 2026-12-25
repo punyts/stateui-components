@@ -83,3 +83,33 @@
 :host([stacked][collapsed]) .start {
     display: none;
 }
+
+/* divider handle (a theme may set it): a grip on the middle of the line that shows where to drag */
+:host([divider="handle"]) .divider::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    box-sizing: border-box;
+    inline-size: calc(var(--ui-splitpane-divider-size) * 0.5);
+    block-size: var(--ui-size-control-sm);
+    translate: -50% -50%;
+    background: var(--ui-color-surface-base);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+    border-radius: var(--ui-radius-full);
+    transition: border-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+}
+
+:host([divider="handle"]) .divider:dir(rtl)::after {
+    translate: 50% -50%;
+}
+
+:host([divider="handle"][orientation=vertical]) .divider::after {
+    inline-size: var(--ui-size-control-sm);
+    block-size: calc(var(--ui-splitpane-divider-size) * 0.5);
+}
+
+:host([divider="handle"]) .divider:hover::after,
+:host([divider="handle"]) .divider:active::after {
+    border-color: var(--ui-color-focus);
+}

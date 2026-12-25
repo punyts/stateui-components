@@ -1,5 +1,5 @@
 <div class="field" style="--field-width: {{ widthOf($.width) }}">
-    <label class="label" for="control">{{ $._label }}</label>
+    <label class="label" data-optional="{{ $._optional }}" for="control">{{ $._label }}</label>
     <div class="box drop" data-dragging="{{ $.dragging ? '' : null }}" ondragenter="{{ onDragOver }}" ondragover="{{ onDragOver }}" ondragleave="{{ onDragLeave }}" ondrop="{{ onDrop }}">
         <div class="prompt">
             <span class="drop-hint">{{ $._drop }}</span>

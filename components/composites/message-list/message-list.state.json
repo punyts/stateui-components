@@ -58,7 +58,7 @@
                             },
                             "typing": {
                                 "component": "spinner",
-                                "look": "dots",
+                                "shape": "dots",
                                 "size": "sm",
                                 "_label": "Typing",
                                 "<-active": "$row.streaming"

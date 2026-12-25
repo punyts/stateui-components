@@ -203,7 +203,7 @@ function listed(held: BlocksHeld, value: unknown, words: Words): void {
         category: 'layout',
         summary: text(words[`layout_${type}`]),
         icon: LAYOUT_ICONS[type],
-        value: { component: 'panel', bordered: true, layout: LAYOUT_PRESETS[type], children: {} }
+        value: { component: 'panel', variant: 'outline', layout: LAYOUT_PRESETS[type], children: {} }
     }));
     const components = (Array.isArray(answer['components']) ? answer['components'] : []).filter(isRecord).map((each): Entry => ({
         name: text(each['name']),

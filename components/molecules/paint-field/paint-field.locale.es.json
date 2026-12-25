@@ -1,4 +1,5 @@
 {
+    "_optional": "opcional",
     "_label": "Dibujo",
     "_description": "Dibuja con el ratón, un lápiz o el dedo: para pintar se necesita un puntero.",
     "_toolbar": "Herramientas de pintura",

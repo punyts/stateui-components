@@ -110,3 +110,38 @@
     font-variant-numeric: tabular-nums;
     text-align: end;
 }
+
+/* valuePosition (a theme may set it): top puts the value above the end of the track, thumb over the thumb (with range,
+   over the middle of the filled part) */
+:host([value-position="top"]) .box {
+    flex-wrap: wrap;
+}
+
+:host([value-position="top"]) .value {
+    order: -1;
+    flex: 1 0 100%;
+    margin-inline-start: 0;
+}
+
+:host([value-position="thumb"]) .box:has(.value) {
+    padding-block-start: 1.5em;
+}
+
+:host([value-position="thumb"]:not([range])) .thumb[data-thumb="low"],
+:host([value-position="thumb"][range]) .fill {
+    anchor-name: --sui-slider-value;
+}
+
+:host([value-position="thumb"]) .value {
+    position: absolute;
+    position-anchor: --sui-slider-value;
+    inset-block-end: anchor(top);
+    justify-self: anchor-center;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--ui-color-text-base);
+    font-size: var(--ui-text-caption-size);
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+}

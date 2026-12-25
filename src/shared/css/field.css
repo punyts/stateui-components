@@ -30,6 +30,8 @@
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-text-label-weight);
     line-height: var(--ui-text-label-leading);
+    text-transform: var(--ui-text-label-case, none);
+    letter-spacing: calc(var(--ui-text-label-tracking, 0) * 1em);
     margin-block-end: var(--ui-field-label-gap);
 }
 
@@ -152,4 +154,57 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+/* requiredMark (a theme may set it): an asterisk after the title of a required field, or the word optional (the
+   field's `_optional`, in its language) after the title of one that is not. Assistive technology hears required from
+   the control, so the asterisk is not read */
+/* A check card's title draws the cover that makes the whole card its target, so it takes no mark */
+:host([required-mark="asterisk"][required]:not([appearance="card"])) .label::after {
+    content: "\00a0*" / "";
+    color: var(--ui-field-error-color);
+}
+
+:host([required-mark="optionalText"]:not([required]):not([appearance="card"])) .label::after {
+    content: "\00a0(" attr(data-optional) ")";
+    color: var(--ui-color-text-muted);
+    font-weight: var(--ui-text-body-weight);
+}
+
+/* errorStyle (a theme may set it): text shows the message alone, the box keeping its own colour. There is no border
+   alone: a failure shown by colour only is not seen by everyone */
+:host([error-style="text"]) .box {
+    --ui-field-error-color: var(--ui-color-border-strong);
+}
+
+/* helpPosition tip (a theme may set it): the help floats under the field while it is hovered or focused, and takes no
+   room otherwise; the control still names it as its description */
+:host([help-position="tip"]) .field {
+    position: relative;
+}
+
+:host([help-position="tip"]) .help {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: 1;
+    max-inline-size: 100%;
+    margin-block-start: var(--ui-field-label-gap);
+    padding: var(--ui-space-gap-sm) var(--ui-space-gap-md);
+    color: var(--ui-color-text-inverse);
+    background: var(--ui-color-text-base);
+    border-radius: var(--ui-radius-sm);
+    box-shadow: var(--ui-elevation-overlay-shadow);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+}
+
+:host([help-position="tip"]) .field:is(:hover, :focus-within) .help {
+    visibility: visible;
+    opacity: 1;
+}
+
+:host([help-position="tip"]) .messages:not(:has(.error)) {
+    padding-block-start: 0;
 }

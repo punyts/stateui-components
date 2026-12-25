@@ -313,12 +313,12 @@ describe('accordion in Chromium', () => {
         expect((field?.getRootNode() as ShadowRoot).activeElement).toBe(field);
     });
 
-    it('should add a border and separators with bordered', () => {
+    it('should add a border and separators with variant outline', () => {
         // Arrange
-        const mounted = mountComponent('accordion', { bordered: true, children: three() });
+        const mounted = mountComponent('accordion', { variant: 'outline', children: three() });
 
         // Assert
-        expect(mounted.element.hasAttribute('bordered')).toBe(true);
+        expect(mounted.element.getAttribute('variant')).toBe('outline');
         const box = root(mounted.element).querySelector('.accordion') as HTMLElement;
         expect(parseFloat(getComputedStyle(box).borderTopWidth)).toBeGreaterThan(0);
     });

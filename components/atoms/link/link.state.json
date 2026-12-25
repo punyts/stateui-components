@@ -12,6 +12,6 @@
         "href": { "type": "url", "default": "#", "validators": { "pattern": "^(?!data:|https:)" }, "description": "The address carried in the press event; the browser never follows it, the app decides what to do with on" },
         "screen": { "type": "string", "default": "", "description": "A screen of the app to show when the link is pressed; empty leaves navigation to on" },
         "params": { "type": "object", "default": {}, "description": "The parameters passed to the screen named by screen" },
-        "plain": { "type": "boolean", "default": false, "reflect": true, "description": "Hides the underline until the link is hovered, for links in menus or breadcrumbs" }
+        "underline": { "type": "string", "values": ["always", "hover", "none"], "default": "always", "reflect": true, "themed": true, "description": "When the link is underlined: always, hover only until it is hovered (links in menus or breadcrumbs), none never" }
     }
 }

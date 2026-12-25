@@ -8,7 +8,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-codeblock-fill);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-codeblock-radius);
+    border-radius: var(--corner-radius, var(--ui-codeblock-radius));
 }
 
 .bar {
@@ -43,7 +43,7 @@
     font: inherit;
     background: transparent;
     border: var(--ui-border-width-thin) solid transparent;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     cursor: pointer;
 }
 
@@ -94,20 +94,26 @@
     font: inherit;
 }
 
-:host([line-numbers]) .code {
+.code {
     display: block;
+}
+
+:host([line-numbers]) .code {
     counter-reset: line;
 }
 
-/* A wrapped line keeps its continuation clear of the number */
 .line {
     display: block;
     min-block-size: 1lh;
+}
+
+/* A wrapped line keeps its continuation clear of the number */
+:host([line-numbers]) .line {
     padding-inline-start: calc(4ch + var(--ui-space-gap-md));
     text-indent: calc(-4ch - var(--ui-space-gap-md));
 }
 
-.line::before {
+:host([line-numbers]) .line::before {
     counter-increment: line;
     content: counter(line) / "";
     display: inline-block;

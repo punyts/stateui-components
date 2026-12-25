@@ -197,3 +197,7 @@
         display: none;
     }
 }
+
+/* The number shows with numbered, the host attribute a theme may set; a footer with no note then shows nothing */
+:host(:not([numbered])) .number,
+:host(:not([numbered])) .footer[data-empty] { display: none; }

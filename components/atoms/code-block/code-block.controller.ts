@@ -10,8 +10,9 @@ const COPIED_MS = 2000;
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 /**
- * Shows `code` as given in a `<pre><code>`, one block per line (the runtime `lines`, keyed `l0`, `l1`, ...) when
- * `lineNumbers` is on, so each line gets its number from a CSS counter that is not part of the text. The block scrolls
+ * Shows `code` as given in a `<pre><code>`, one block per line (the runtime `lines`, keyed `l0`, `l1`, ...); with
+ * `lineNumbers` on (the host attribute, which a theme may set) each line gets its number from a CSS counter that is not
+ * part of the text. The block scrolls
  * across unless `wrap` is on, and it is a focusable region named by `language` or else `_label`, so a keyboard can
  * scroll it. The copy button (and the command `copy`) writes `code` to the clipboard with `navigator.clipboard`; once it
  * is written the button says `_copied` for two seconds (the runtime `copied`, also spoken by a polite status), and `copy`

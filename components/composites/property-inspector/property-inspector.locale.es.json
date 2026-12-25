@@ -13,5 +13,9 @@
     "_groupWording": "Textos propios",
     "_appliesWhen": "Sin uso con el valor actual de {names}",
     "_add": "Añadir",
-    "_startLike": "Empezar así"
+    "_startLike": "Empezar así",
+    "_chosenTheme": "Definido por el tema",
+    "_chosenAncestor": "Definido por una parte que lo contiene",
+    "_chosenNarrow": "Definido por el tema en pantallas estrechas",
+    "_chosenSuggested": "Sugerencia de la parte; un tema puede cambiarla"
 }

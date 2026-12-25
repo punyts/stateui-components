@@ -21,7 +21,7 @@
     text-align: center;
     background: var(--ui-color-surface-base);
     border: var(--ui-control-border) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-control-radius);
+    border-radius: var(--corner-radius, var(--ui-control-radius));
     caret-color: var(--ui-color-focus);
     transition: border-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }

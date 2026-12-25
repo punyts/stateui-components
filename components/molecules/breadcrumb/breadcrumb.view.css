@@ -60,7 +60,7 @@
 }
 
 .page {
-    font-weight: 600;
+    font-weight: var(--ui-text-label-emphasis);
     color: var(--ui-color-text-base);
 }
 
@@ -83,4 +83,19 @@
 .link,
 .page {
     max-inline-size: 100%;
+}
+
+/* separator (a theme may set it): a slash or a dot between two levels in place of the chevron */
+:host([separator="slash"]) .separator ui-icon,
+:host([separator="dot"]) .separator ui-icon {
+    display: none;
+}
+
+:host([separator="slash"]) .separator::before {
+    content: "/";
+}
+
+:host([separator="dot"]) .separator::before {
+    content: "\00B7";
+    font-weight: var(--ui-text-label-weight);
 }

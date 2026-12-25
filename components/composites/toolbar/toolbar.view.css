@@ -12,7 +12,8 @@
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    justify-content: flex-start;
+    /* In a form's, dialog's or alert's actions, the alignment the theme gives them (actionAlign) */
+    justify-content: var(--sui-action-justify, flex-start);
     gap: var(--ui-toolbar-gap);
     padding: var(--sui-toolbar-pad);
     --sui-flush: initial;
@@ -55,15 +56,15 @@
     display: none;
 }
 
-:host([align=center]) .row {
+:host([justify=center]) .row {
     justify-content: center;
 }
 
-:host([align=end]) .row {
+:host([justify=end]) .row {
     justify-content: flex-end;
 }
 
-:host([align=between]) .row {
+:host([justify=between]) .row {
     justify-content: space-between;
 }
 
@@ -79,7 +80,7 @@
     }
 
     /* between: a wrapped last item keeps to the end */
-    :host([align=between]) .row > sui-node:last-child > * {
+    :host([justify=between]) .row > sui-node:last-child > * {
         margin-inline-start: auto;
     }
 }
@@ -111,4 +112,9 @@
 
 .more-fields[hidden] {
     display: none;
+}
+
+/* actionAlign stretch in the container: the buttons share the row */
+.row > sui-node > ui-button {
+    flex: var(--sui-action-flex, 0 1 auto);
 }

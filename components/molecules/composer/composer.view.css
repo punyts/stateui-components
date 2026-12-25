@@ -154,3 +154,11 @@ button:disabled {
     color: var(--ui-composer-error);
     font-size: var(--ui-text-caption-size);
 }
+
+/* elevation (a theme may set it): raised or overlay lifts the box onto that surface, with its shadow */
+:host([elevation="raised"]) .box,
+:host([elevation="overlay"]) .box {
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+

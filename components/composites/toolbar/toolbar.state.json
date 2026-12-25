@@ -6,13 +6,13 @@
     "package": "core",
     "purposes": ["line up buttons and controls in a row", "hold the actions above a table", "align controls at the end of a dialog"],
     "icon": "tools",
-    "shared": { "density": {}, "elevation": {}, "corners": {} },
+    "shared": { "density": {}, "elevation": {}, "corners": {}, "iconStyle": {} },
     "tokens": {
         "gap": "{space.gap.md}",
         "padding": "{space.inset.md}"
     },
     "properties": {
-        "align": { "type": "string", "values": ["start", "center", "end", "between"], "default": "start", "reflect": true, "description": "Where the controls sit along the bar: start, center, end, or between to spread them with the space between them" },
+        "justify": { "type": "string", "values": ["start", "center", "end", "between"], "default": "start", "reflect": true, "description": "Where the controls sit along the bar: start, center, end, or between to spread them with the space between them" },
         "overflow": { "type": "string", "values": ["shrink", "wrap", "scroll", "collapse"], "default": "shrink", "reflect": true, "description": "When the controls do not fit on one line: shrink narrows them (wrapping on a phone), wrap moves them to more lines, scroll scrolls the line sideways, collapse moves what does not fit into a more menu" },
         "collapsedKeys": { "type": "array", "default": [], "runtime": true, "description": "Set by the component while the app runs: the keys of the controls that overflow collapse moved into the more menu" },
         "collapsedFields": { "type": "array", "default": [], "runtime": true, "description": "Set by the component while the app runs: the keys in collapsedKeys of controls that are not buttons, drawn at the top of the more menu" },

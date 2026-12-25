@@ -17,7 +17,8 @@ export const THEME_LAYERS = [
     ['spacing', 'spacing'],
     ['motion', 'motion'],
     ['materials', 'material'],
-    ['diagrams', 'diagram']
+    ['diagrams', 'diagram'],
+    ['presentations', 'presentation']
 ] as const;
 
 /** The words the cards and the toolbar say, each an input: a layer's title, and the notes of a card */
@@ -211,6 +212,21 @@ function diagram(values: Record_): Record<string, Json> {
     );
 }
 
+/**
+ * A presentation's settings as its card says them, component by component (`shared` first): `field: titlePosition
+ * inner, variant soft · list: divided`. Property and component names are the vocabulary's, the same in every language
+ */
+function presentation(values: Record_): Record<string, Json> {
+    const lines = new Map<string, string[]>();
+    for (const [path, value] of Object.entries(values)) {
+        const match = /^presentation\.([^.]+)\.([^.]+)$/.exec(path);
+        if (match === null || match[1] === undefined || match[2] === undefined) continue;
+        const said = typeof value === 'boolean' ? (value ? match[2] : `no ${match[2]}`) : `${match[2]} ${text(value)}`;
+        lines.set(match[1], [...(lines.get(match[1]) ?? []), said]);
+    }
+    return { ptext: [...lines].map(([component, said]) => `${component}: ${said.join(', ')}`).join(' · ') };
+}
+
 /** What a kind of part's card draws from its values */
 const DRAWN: Record<string, (values: Record_, part: Record_, dark: Record_) => Record<string, Json>> = {
     theme: (values, _part, dark) => ({ ...colours(values, dark), ...type(values), ...shape(values), ...shadows(values, dark), ...spacing(values) }),
@@ -221,7 +237,8 @@ const DRAWN: Record<string, (values: Record_, part: Record_, dark: Record_) => R
     spacing: (values) => spacing(values),
     motion: (values) => motion(values),
     material: (values, part) => materials(values, Array.isArray(part['materials']) ? part['materials'] : []),
-    diagram: (values) => diagram(values)
+    diagram: (values) => diagram(values),
+    presentation: (values) => presentation(values)
 };
 
 const names = (value: unknown): string[] => (Array.isArray(value) ? value.filter((each): each is string => typeof each === 'string') : []);

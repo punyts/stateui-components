@@ -511,13 +511,13 @@ describe('nav appearance in Chromium', () => {
 
     it('should underline the current item of a horizontal nav with appearance line, and round it with pill', async () => {
         // Arrange
-        const mounted = mountComponent('nav', { orientation: 'horizontal', appearance: 'line', active: 'home', children: { home: item('Home'), orders: item('Orders') } });
+        const mounted = mountComponent('nav', { orientation: 'horizontal', indicator: 'line', active: 'home', children: { home: item('Home'), orders: item('Orders') } });
         await new Promise((resolve) => setTimeout(resolve, 0));
         const button = itemButton(mounted.element, 'home');
         const line = { host: getComputedStyle(selected(mounted.element)).boxShadow, fill: getComputedStyle(button).backgroundColor };
 
         // Act
-        mounted.store.set('$.app.appearance', 'pill');
+        mounted.store.set('$.app.indicator', 'pill');
         await new Promise((resolve) => setTimeout(resolve, 0));
 
         // Assert
@@ -529,8 +529,8 @@ describe('nav appearance in Chromium', () => {
     it('should draw the line of a horizontal nav in its tone, as a vertical nav does', async () => {
         // Arrange
         const children = { home: item('Home'), orders: item('Orders') };
-        const horizontal = mountComponent('nav', { orientation: 'horizontal', appearance: 'line', tone: 'danger', active: 'home', children });
-        const plain = mountComponent('nav', { orientation: 'horizontal', appearance: 'line', active: 'home', children });
+        const horizontal = mountComponent('nav', { orientation: 'horizontal', indicator: 'line', tone: 'danger', active: 'home', children });
+        const plain = mountComponent('nav', { orientation: 'horizontal', indicator: 'line', active: 'home', children });
 
         // Act
         await new Promise((resolve) => setTimeout(resolve, 0));

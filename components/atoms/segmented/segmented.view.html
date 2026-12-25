@@ -1,11 +1,11 @@
 <div class="group scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" role="{{ $.multiple ? 'group' : 'radiogroup' }}" aria-label="{{ $._label }}" aria-orientation="{{ $.stacked ? 'vertical' : $.orientation }}" aria-disabled="{{ $.disabled ? 'true' : null }}" onkeydown="{{ onKeyDown }}">
     <span class="cell" repeat="{{ $k,$i,$v in $.options }}" key="{{ $k }}">
-        <button class="segment" type="button" data-key="{{ $k }}" role="{{ $.multiple ? null : 'radio' }}" aria-label="{{ $.iconOnly &amp;&amp; ($v.icon || $v.swatch) ? ($v._label || $k) : null }}" disabled="{{ $.disabled }}" onclick="{{ onPick }}">
+        <button class="segment" type="button" data-key="{{ $k }}" role="{{ $.multiple ? null : 'radio' }}" aria-label="{{ ($.iconPosition === 'only') &amp;&amp; ($v.icon || $v.swatch) ? ($v._label || $k) : null }}" disabled="{{ $.disabled }}" onclick="{{ onPick }}">
             <span class="swatch" data-swatch="{{ $v.swatch }}" aria-hidden="true" if="{{ $v.swatch }}"></span>
             <ui-icon class="glyph" size="sm" name="{{ $v.icon }}" if="{{ $v.icon }}"></ui-icon>
-            <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}" if="{{ !$.iconOnly || !($v.icon || $v.swatch) }}">{{ $v._label || $k }}</span>
+            <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}" if="{{ !($.iconPosition === 'only') || !($v.icon || $v.swatch) }}">{{ $v._label || $k }}</span>
         </button>
-        <div class="tip" tip="iconOnly" aria-hidden="true">{{ ($.iconOnly &amp;&amp; ($v.icon || $v.swatch)) ? ($v._label || $k) + ($v.shortcut ? ' (' + $v.shortcut + ')' : '') : '' }}</div>
+        <div class="tip" tip="iconOnly" aria-hidden="true">{{ (($.iconPosition === 'only') &amp;&amp; ($v.icon || $v.swatch)) ? ($v._label || $k) + ($v.shortcut ? ' (' + $v.shortcut + ')' : '') : '' }}</div>
     </span>
 </div>
 <div class="strip-step" data-step="back" aria-hidden="true" onclick="{{ onStripBack }}"><ui-icon size="sm" name="chevron-left"></ui-icon></div>

@@ -8,6 +8,8 @@
         "accent": "{color.accent.base}"
     },
     "properties": {
+        "decoration": { "type": "string", "values": ["plain", "rule", "bar", "eyebrow"], "default": "plain", "reflect": true, "themed": true, "description": "What marks the heading: nothing, a line under it, an accent bar at its start, or a short accent bar above it" },
+        "numberStyle": { "type": "string", "values": ["plain", "muted", "accent"], "default": "plain", "reflect": true, "themed": true, "description": "The colour of the outline number: the heading's own, muted, or the accent" },
         "_text": { "type": "string", "kind": "content", "default": "Heading" },
         "level": { "type": "integer", "validators": { "range": { "min": 1, "max": 3 } }, "default": 1, "reflect": true, "description": "The heading's level: 1 a chapter, 2 a section, 3 a subsection; it is written as h1, h2 or h3" },
         "numbered": { "type": "boolean", "default": true, "description": "Gives the heading an outline number (1, 1.1, 1.1.1) in its document" },

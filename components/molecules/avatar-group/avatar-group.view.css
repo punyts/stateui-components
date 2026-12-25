@@ -29,3 +29,21 @@
 img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* A person coloured by `categoryField`: the category's fill (`[data-category]` from the shared sheet) */
 .avatar[data-category]:not([data-category=""]) { background: var(--tone-soft); }
+
+/* overlap (a theme may set it): sm overlaps the avatars by an eighth of one; none sets them apart with a gap */
+:host([overlap="sm"]) .group {
+    padding-inline-start: calc(var(--avatar) / 8);
+}
+
+:host([overlap="sm"]) .avatar {
+    margin-inline-start: calc(var(--avatar) / -8);
+}
+
+:host([overlap="none"]) .group {
+    gap: var(--ui-space-gap-sm);
+    padding-inline-start: 0;
+}
+
+:host([overlap="none"]) .avatar {
+    margin-inline-start: 0;
+}

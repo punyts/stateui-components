@@ -5,7 +5,7 @@
     "package": "core",
     "purposes": ["switch between a few views", "choose one of a few exclusive options", "toggle text styles in a toolbar", "pick a mode with icon buttons", "pick a colour from a few swatches"],
     "icon": "toggle-left",
-    "shared": { "size": { "default": "md" }, "tone": {}, "corners": {} },
+    "shared": { "size": { "default": "md" }, "tone": {}, "corners": {}, "iconStyle": {} },
     "events": ["change"],
     "commands": ["focus"],
     "tokens": {
@@ -30,7 +30,7 @@
         },
         "multiple": { "type": "boolean", "default": false, "description": "Lets several segments be on at once; value is then a list of keys" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the segments out and ignores presses" },
-        "iconOnly": { "type": "boolean", "default": false, "reflect": true, "description": "Shows only each segment's icon, with its label as its name and tip" },
+        "iconPosition": { "type": "string", "values": ["start", "only"], "default": "start", "reflect": true, "description": "Where each segment's icon sits: start before its label, only alone, with the label as its name and tip" },
         "overflow": { "type": "string", "values": ["wrap", "scroll"], "default": "wrap", "reflect": true, "description": "What happens when the segments do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways" },
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each segment label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "value": { "writtenOn": ["change"], "type": "any", "default": "", "description": "The chosen key, or with multiple the list of chosen keys in option order; empty chooses none" },

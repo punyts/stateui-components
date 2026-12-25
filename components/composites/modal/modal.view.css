@@ -115,3 +115,48 @@
         translate: 0 100%;
     }
 }
+
+/* actionAlign (a theme may set it): where the actions sit in their row */
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* A toolbar or panel in the footer fills the row, so its own alignment places the buttons */
+.footer > sui-node > :is(ui-toolbar, ui-panel) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}
+
+:host([action-align="start"]) .footer {
+    justify-content: flex-start;
+    --sui-action-justify: flex-start;
+}
+
+:host([action-align="end"]) .footer {
+    justify-content: flex-end;
+    --sui-action-justify: flex-end;
+}
+
+:host([action-align="between"]) .footer {
+    justify-content: space-between;
+    --sui-action-justify: space-between;
+}
+
+/* A toolbar holding the actions takes the alignment as its own default (--sui-action-*) */
+:host([action-align="stretch"]) .footer {
+    --sui-action-flex: 1 1 0;
+}
+
+:host([action-align="stretch"]) .footer > sui-node > * {
+    flex: 1 1 0;
+}
+
+/* divided (a theme may set it): rules across the dialog between the header, the body and the footer */
+:host([divided]) .frame > * + * {
+    margin-inline: calc(var(--pad) * -1);
+    padding-inline: var(--pad);
+    padding-block-start: var(--gap);
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}

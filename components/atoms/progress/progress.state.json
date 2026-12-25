@@ -6,6 +6,7 @@
     "icon": "progress",
     "shared": { "tone": { "default": "accent" }, "size": { "default": "md" } },
     "properties": {
+        "valuePosition": { "type": "string", "values": ["above", "end", "inside"], "default": "above", "reflect": true, "themed": true, "description": "Where a bar with showValue writes the share done: above it with the label, after its end, or inside a taller bar" },
         "_label": { "type": "string", "kind": "content", "default": "Progress" },
         "value": { "type": "number", "default": 0, "validators": { "range": { "min": 0 } }, "description": "How much is done, from 0 to max" },
         "max": { "type": "number", "default": 100, "validators": { "range": { "min": 1 } }, "description": "The value at which the work is complete" },

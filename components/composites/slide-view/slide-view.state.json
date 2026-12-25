@@ -2,7 +2,7 @@
     "summary": "One slide of a deck drawn where a link puts it, such as the shown, previous or next slide of a presenter view",
     "category": "content",
     "tokenGroup": "preview",
-    "shared": { "elevation": { "default": "raised" } },
+    "shared": { "variant": { "default": "ghost", "values": ["ghost", "outline"] }, "elevation": { "default": "raised" } },
     "package": "extended",
     "purposes": ["show the next slide of a deck beside the current one", "preview the previous slide in a presenter view", "draw the shown slide of a deck in a layout of its own", "show the start or end of a deck where there is no slide"],
     "icon": "presentation-analytics",
@@ -17,7 +17,6 @@
         "accent": { "type": "string", "values": ["theme", "one", "two", "three", "four", "five"], "default": "theme", "reflect": true, "description": "The accent of the slide, usually linked to the deck's accent: the theme's, or one of the theme's first chart colours" },
         "fit": { "type": "string", "values": ["width", "box"], "default": "width", "reflect": true, "description": "width: as wide as its place, as tall as that makes it; box: as large as fits the width and height its place gives it" },
         "preview": { "type": "boolean", "default": false, "reflect": true, "description": "Draws the slide as a picture that takes no presses or focus, as for the previous and next slides of a presenter view" },
-        "bordered": { "type": "boolean", "default": false, "reflect": true, "description": "Draws a thin line around the slide, so a flat one stands apart from the page" },
         "_label": { "type": "string", "kind": "content", "default": "" },
         "_empty": { "wording": true, "type": "string", "kind": "content", "default": "" }
     }

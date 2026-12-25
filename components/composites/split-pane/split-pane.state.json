@@ -11,6 +11,7 @@
         "height": "calc({size.control.md} * 10)"
     },
     "properties": {
+        "divider": { "type": "string", "values": ["line", "handle"], "default": "line", "reflect": true, "themed": true, "description": "How the divider between the panes is drawn: a plain line, or a line with a grip in its middle" },
         "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "md", "reflect": true, "description": "The layout width below which the component puts the panes one above the other and hides the divider; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "How the panes are laid out: horizontal puts them side by side, vertical puts one above the other" },

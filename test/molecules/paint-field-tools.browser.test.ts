@@ -56,7 +56,7 @@ async function choose(mounted: MountedComponent, tool: string): Promise<void> {
 }
 
 async function mountPaint(extra: NodeState = {}, options: Parameters<typeof mountComponent>[2] = {}): Promise<MountedComponent> {
-    const mounted = mountComponent('paintField', { width: 200, height: 100, tools: ALL_TOOLS, colors: [RED, BLUE], sizes: [4, 20], ...extra }, options);
+    const mounted = mountComponent('paintField', { canvasWidth: 200, canvasHeight: 100, tools: ALL_TOOLS, colors: [RED, BLUE], sizes: [4, 20], ...extra }, options);
     await flush();
     return mounted;
 }
@@ -98,7 +98,7 @@ describe('paintField shape and fill tools in Chromium (G2.6b)', () => {
 
     it('should keep the brush and the eraser when tools is not set', async () => {
         // Arrange
-        const mounted = mountComponent('paintField', { width: 200, height: 100 });
+        const mounted = mountComponent('paintField', { canvasWidth: 200, canvasHeight: 100 });
         await flush();
 
         // Assert
@@ -225,7 +225,7 @@ describe('paintField shape and fill tools in Chromium (G2.6b)', () => {
 
     it('should write blocks only once a large fill under way is on the canvas', async () => {
         // Arrange
-        const mounted = mountComponent('paintField', { width: 2000, height: 2000, tools: ALL_TOOLS, tool: 'fill', colors: [RED], '<-value': '$.data.picture' }, { data: { picture: {} } });
+        const mounted = mountComponent('paintField', { canvasWidth: 2000, canvasHeight: 2000, tools: ALL_TOOLS, tool: 'fill', colors: [RED], '<-value': '$.data.picture' }, { data: { picture: {} } });
         await flush();
 
         // Act: fill; the write waits for the fill to be on the canvas

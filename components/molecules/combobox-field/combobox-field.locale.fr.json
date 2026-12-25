@@ -1,5 +1,6 @@
 {
     "_label": "Libellé",
+    "_optional": "facultatif",
     "_placeholder": "",
     "_help": "",
     "_more": "Continuez à saisir pour affiner les résultats",

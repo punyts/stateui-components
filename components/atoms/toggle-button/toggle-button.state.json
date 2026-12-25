@@ -6,7 +6,7 @@
     "icon": "toggle-left",
     "events": ["change"],
     "commands": ["focus"],
-    "shared": { "corners": {}, "tone": { "default": "accent" }, "variant": { "default": "outline" }, "size": { "default": "md" } },
+    "shared": { "corners": {}, "tone": { "default": "accent" }, "variant": { "default": "outline" }, "size": { "default": "md" }, "iconStyle": {} },
     "tokenGroup": "button",
     "tokens": {
         "font": { "size": "{text.label.size}", "weight": "{text.label.weight}" },

@@ -81,9 +81,13 @@
         },
         "required": {
             "type": "boolean",
+            "reflect": true,
             "default": false,
             "description": "Marks the field as needing a value and fails the required rule when it is empty"
         },
+        "requiredMark": { "type": "string", "values": ["none", "asterisk", "optionalText"], "default": "none", "reflect": true, "themed": true, "description": "How the title marks whether a value is needed: none, an asterisk on a required field, or the word optional on one that is not" },
+        "helpPosition": { "type": "string", "values": ["below", "tip"], "default": "below", "reflect": true, "themed": true, "description": "Where the help text shows: below the field, or as a tip while the field is hovered or focused" },
+        "errorStyle": { "type": "string", "values": ["both", "text"], "default": "both", "reflect": true, "themed": true, "description": "How a failure shows: the message under a red box, or the message alone" },
         "minLength": {
             "type": "integer",
             "default": 0,
@@ -147,6 +151,7 @@
             "kind": "content",
             "default": "Label"
         },
+        "_optional": { "type": "string", "kind": "content", "default": "optional", "description": "The word the title shows on a field that is not required, with requiredMark optionalText" },
         "_placeholder": {
             "type": "string",
             "kind": "content",

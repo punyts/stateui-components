@@ -49,3 +49,14 @@
 .glyph { display: inline-flex; width: var(--ui-size-icon-sm); height: var(--ui-size-icon-sm); }
 .glyph svg { width: 100%; height: 100%; }
 .glyph .outline { stroke-width: var(--ui-icon-stroke); }
+
+/* labelPosition (a theme may set it): the label sits under the figure and its change */
+:host([label-position="bottom"]) .label {
+    order: 1;
+}
+
+/* align (a theme may set it): the label, figure and change are centered */
+:host([align="center"]) .stat {
+    align-items: center;
+    text-align: center;
+}

@@ -11,7 +11,7 @@
     "tokenGroup": "table",
     "tokens": {
         "cell": { "padding": "{space.inset.md}" },
-        "header": { "fill": "{color.surface.sunken}", "color": "{color.text.muted}" },
+        "header": { "fill": "{color.surface.sunken}", "color": "{color.text.muted}", "accent": { "fill": "{color.accent.base}", "on": "{color.accent.on}" } },
         "stripe": "{color.surface.sunken}",
         "border": "{color.border.base}",
         "pin": { "fill": "{color.surface.base}", "width": "calc({size.control.md} * 5)" },
@@ -20,6 +20,7 @@
         "group": { "fill": "{color.surface.sunken}" }
     },
     "properties": {
+        "headerStyle": { "type": "string", "values": ["plain", "sunken", "accent"], "default": "sunken", "reflect": true, "themed": true, "description": "How the column header row is filled: plain on the surface, sunken in the shaded fill, or accent in the accent colour" },
         "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none", "reflect": true, "description": "The layout width below which each row becomes a card of label and value lines, without the header; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for selection, editing and the delete command" },

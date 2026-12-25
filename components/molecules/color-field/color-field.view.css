@@ -15,7 +15,7 @@
     padding: calc(var(--ui-border-width-thin) * 2);
     background: var(--ui-color-surface-base);
     border: var(--ui-control-border) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-control-radius);
+    border-radius: var(--corner-radius, var(--ui-control-radius));
     cursor: pointer;
 }
 

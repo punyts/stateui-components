@@ -166,7 +166,7 @@
     cursor: cell;
 }
 
-:host(:not([gridlines])) .cell {
+:host([rules=none]) .cell {
     border-color: transparent;
 }
 

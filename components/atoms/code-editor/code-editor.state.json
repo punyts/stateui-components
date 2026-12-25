@@ -15,7 +15,7 @@
         "literal": "{color.info.base}",
         "problem": { "line": "{color.danger.base}", "fill": "{color.danger.soft}" }
     },
-    "shared": { "size": { "default": "md" } },
+    "shared": { "size": { "default": "md" }, "corners": {} },
     "events": ["input", "change", "save", "pathChange"],
     "commands": ["focus", "format", "reveal"],
     "properties": {
@@ -23,7 +23,7 @@
         "language": { "type": "string", "values": ["json", "text"], "default": "json", "description": "How the text is read: json highlights it and checks that it parses, text leaves it plain" },
         "readonly": { "type": "boolean", "default": false, "reflect": true, "description": "Lets the user read, select and copy the text but not change it" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the editor out and refuses focus and typing" },
-        "lineNumbers": { "type": "boolean", "default": true, "reflect": true, "description": "Shows a gutter of line numbers beside the text" },
+        "lineNumbers": { "type": "boolean", "default": true, "reflect": true, "themed": true, "description": "Shows a gutter of line numbers beside the text" },
         "fill": { "type": "boolean", "default": false, "reflect": true, "description": "Makes the editor take the full height of its place instead of growing up to rows lines" },
         "rows": { "type": "integer", "default": 12, "validators": { "range": { "min": 1, "max": 200 } }, "description": "The most lines shown before the editor scrolls" },
         "path": { "type": "string", "default": "", "description": "The JSON path of the value at the cursor; the editor writes it as the cursor moves, and writing it moves the cursor there" },

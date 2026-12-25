@@ -132,3 +132,66 @@
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);
 }
+
+/* markers numbers (a theme may set it): an event without an icon shows its number in order instead of a dot */
+.timeline {
+    counter-reset: event;
+}
+
+.event {
+    counter-increment: event;
+}
+
+:host([markers="numbers"]) .marker:not([data-icon]) {
+    color: var(--event);
+    background: var(--event-soft);
+    border-radius: var(--ui-radius-full);
+    font-family: var(--ui-text-label-family);
+    font-size: var(--ui-text-caption-size);
+    font-weight: var(--ui-text-label-weight);
+}
+
+:host([markers="numbers"]) .marker:not([data-icon])::after {
+    content: counter(event);
+    inline-size: auto;
+    block-size: auto;
+    background: none;
+}
+
+/* timePosition opposite (a theme may set it): each event's time sits in a column on the other side of the line */
+:host([time-position="opposite"]) .event {
+    --time-column: calc(var(--ui-size-control-md) * 2);
+    grid-template-columns: var(--time-column) var(--marker) minmax(0, 1fr);
+    grid-auto-rows: auto;
+}
+
+:host([time-position="opposite"]) .event:not(:last-child)::before {
+    inset-inline-start: calc(var(--time-column) + var(--ui-space-gap-md) + var(--marker) / 2 - var(--ui-border-width-thin) / 2);
+}
+
+:host([time-position="opposite"]) :is(.content, .head) {
+    display: contents;
+}
+
+:host([time-position="opposite"]) .marker {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+:host([time-position="opposite"]) .time {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    text-align: end;
+}
+
+:host([time-position="opposite"]) .title {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+}
+
+:host([time-position="opposite"]) .text {
+    grid-column: 3;
+    grid-row: 2;
+}

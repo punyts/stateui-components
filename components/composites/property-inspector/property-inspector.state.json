@@ -34,6 +34,10 @@
         "_appliesWhen": { "type": "string", "kind": "content", "default": "Not used with the current {names}" },
         "_add": { "type": "string", "kind": "content", "default": "Add" },
         "_startLike": { "type": "string", "kind": "content", "default": "Start like this" },
+        "_chosenTheme": { "type": "string", "kind": "content", "default": "Set by the theme" },
+        "_chosenAncestor": { "type": "string", "kind": "content", "default": "Set by a part around it" },
+        "_chosenNarrow": { "type": "string", "kind": "content", "default": "Set by the theme on narrow screens" },
+        "_chosenSuggested": { "type": "string", "kind": "content", "default": "The part's suggestion; a theme may change it" },
         "_link": { "type": "string", "kind": "content", "default": "Show data here" },
         "_pluralForms": { "type": "string", "kind": "content", "default": "A text with plural forms: edit it in the Locale view" }
     }

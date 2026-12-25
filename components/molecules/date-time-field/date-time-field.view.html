@@ -1,5 +1,5 @@
 <div class="field" style="--field-width: {{ widthOf($.width) }}">
-    <label class="label" for="control">{{ $._label }}</label>
+    <label class="label" data-optional="{{ $._optional }}" for="control">{{ $._label }}</label>
     <div class="box">
         <input id="control" class="control" type="datetime-local" min="{{ $.localMin }}" max="{{ $.localMax }}" step="{{ $.step }}" aria-required="{{ $.required ? 'true' : null }}" disabled="{{ $.disabled || $.locked }}" readonly="{{ $.readonly }}" aria-describedby="{{ zoneDescribedBy($.showZone, $._help, $.message) }}" aria-invalid="{{ $.error !== '' ? 'true' : null }}" value="{{ $.local }}" bind="value" onblur="{{ onBlur }}" />
     </div>

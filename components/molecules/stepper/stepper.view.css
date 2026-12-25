@@ -179,7 +179,7 @@
 }
 
 .step[data-current] .label {
-    font-weight: 600;
+    font-weight: var(--ui-text-label-emphasis);
 }
 
 .description {
@@ -229,4 +229,15 @@
 
 :host([size=lg]) {
     --ui-stepper-marker-size: calc(var(--ui-size-control-lg) * 0.75);
+}
+
+/* labelPlacement below (a theme may set it): a horizontal step centres its label under its marker */
+:host([label-placement="below"]:not([orientation=vertical], [stacked])) .button {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+:host([label-placement="below"]:not([orientation=vertical], [stacked])) .text {
+    align-items: center;
 }

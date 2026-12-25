@@ -372,3 +372,21 @@
     outline: var(--ui-border-width-thick) solid var(--ui-color-focus);
     outline-offset: 0;
 }
+
+/* headerStyle (a theme may set it): plain draws the header row on the table's surface, accent in the accent colour */
+:host([header-style="plain"]) .head-row,
+:host([header-style="plain"]) .head[data-pin],
+:host([header-style="plain"]) .stack-sort {
+    background: var(--ui-color-surface-base);
+}
+
+:host([header-style="accent"]) .head-row,
+:host([header-style="accent"]) .head[data-pin],
+:host([header-style="accent"]) .stack-sort {
+    background: var(--ui-table-header-accent-fill);
+}
+
+:host([header-style="accent"]) .head,
+:host([header-style="accent"]) .stack-sort-label {
+    color: var(--ui-table-header-accent-on);
+}

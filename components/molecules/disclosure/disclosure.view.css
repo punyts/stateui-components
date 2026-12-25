@@ -96,6 +96,20 @@
 }
 
 /* flush: see panel */
-.content .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+.content .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([variant=outline], [dashed], [elevation=raised], [elevation=overlay]) {
     --sui-flush: 0px;
+}
+
+/* iconPosition end (a theme may set it): the icon sits at the end of the header button; the chevron points down when closed and up when open */
+:host([icon-position="end"]) .chevron {
+    order: 1;
+    margin-inline-start: auto;
+}
+
+:host([icon-position="end"]:not([open])) .chevron[data-turn] {
+    transform: none;
+}
+
+:host([icon-position="end"][open]) .chevron[data-turn] {
+    transform: rotate(180deg);
 }

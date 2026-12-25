@@ -14,6 +14,7 @@
         "gap": "{space.gap.sm}"
     },
     "properties": {
+        "valuePosition": { "type": "string", "values": ["above", "end", "inside"], "default": "above", "reflect": true, "themed": true, "description": "Where the written value sits: above the track with the label, at the end of the track, or inside a taller track" },
         "_label": { "type": "string", "kind": "content", "default": "Meter" },
         "value": { "type": "number", "default": 0, "description": "The measured value shown by the fill" },
         "min": { "type": "number", "default": 0, "description": "The lowest value of the scale" },

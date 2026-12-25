@@ -18,7 +18,20 @@
         "column": "calc({size.control.md} * 8)",
         "height": "calc({size.control.md} * 10)"
     },
+    "shared": { "corners": {}, "density": {} },
     "properties": {
+        "columnStyle": {
+            "type": "string",
+            "values": [
+                "filled",
+                "plain",
+                "outline"
+            ],
+            "default": "filled",
+            "reflect": true,
+            "themed": true,
+            "description": "How each column is drawn: a shaded fill, no fill, or an edge with no fill; a bare board has none"
+        },
         "key": {
             "type": "string",
             "validators": {

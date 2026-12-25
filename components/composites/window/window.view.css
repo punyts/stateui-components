@@ -13,7 +13,7 @@
     color: var(--ui-color-text-base);
     background: var(--surface);
     border: var(--ui-window-border-width) solid var(--ui-color-border-base);
-    border-radius: var(--ui-window-radius);
+    border-radius: var(--corner-radius, var(--ui-window-radius));
     box-shadow: var(--shadow);
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);
@@ -49,7 +49,7 @@
     flex: 1 1 auto;
     min-inline-size: 0;
     overflow: hidden;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     font-family: var(--ui-text-heading-family);
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-text-heading-weight);
@@ -79,7 +79,7 @@
     color: inherit;
     background: transparent;
     border: 0;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     cursor: pointer;
 }
 
@@ -200,7 +200,7 @@
     pointer-events: none;
     background: color-mix(in srgb, var(--ui-color-focus) 14%, transparent);
     border: 2px solid var(--ui-color-focus);
-    border-radius: var(--ui-window-radius);
+    border-radius: var(--corner-radius, var(--ui-window-radius));
 }
 
 .snap-preview[hidden] {
@@ -213,6 +213,40 @@
 }
 
 /* flush: see panel */
-.body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+.body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([variant=outline], [dashed], [elevation=raised], [elevation=overlay]) {
     --sui-flush: 0px;
+}
+
+/* controlsSide start (a theme may set it): the frame buttons sit at the start of the title bar, before the icon and title */
+:host([controls-side="start"]) .controls {
+    order: -1;
+}
+
+/* titlebar plain (a theme may set it): the title bar takes the window's own surface, with the rule below it */
+:host([titlebar="plain"]) .titlebar {
+    background: transparent;
+}
+
+:host([titlebar="plain"][active]) .titlebar {
+    background: color-mix(in srgb, var(--ui-color-focus) 8%, transparent);
+}
+
+/* titlebar accent (a theme may set it): the title bar is filled with the accent color */
+:host([titlebar="accent"]) .titlebar {
+    color: var(--ui-window-titlebar-accent-on);
+    background: var(--ui-window-titlebar-accent-fill);
+    border-block-end-color: var(--ui-window-titlebar-accent-fill);
+}
+
+:host([titlebar="accent"]:not([active])) .titlebar {
+    background: color-mix(in srgb, var(--ui-window-titlebar-accent-fill) 70%, var(--ui-color-surface-sunken));
+}
+
+:host([titlebar="accent"]) .control:hover {
+    background: color-mix(in srgb, var(--ui-window-titlebar-accent-on) 20%, transparent);
+}
+
+:host([titlebar="accent"]) .title:focus-visible,
+:host([titlebar="accent"]) .control:focus-visible {
+    outline-color: var(--ui-window-titlebar-accent-on);
 }

@@ -55,7 +55,7 @@
         background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }
 
-:host([icon-only]) .segment {
+:host([icon-position=only]) .segment {
     padding-inline: 0;
     aspect-ratio: 1;
 }

@@ -6,7 +6,7 @@
     "icon": "hand-click",
     "events": ["press"],
     "commands": ["focus"],
-    "shared": { "corners": {}, "tone": { "default": "accent" }, "variant": { "default": "solid" }, "size": { "default": "md" } },
+    "shared": { "corners": {}, "tone": { "default": "accent" }, "variant": { "default": "solid" }, "size": { "default": "md" }, "iconStyle": {} },
     "tokens": {
         "font": { "size": "{text.label.size}", "weight": "{text.label.weight}" },
         "radius": "{radius.md}",

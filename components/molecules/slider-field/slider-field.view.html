@@ -1,5 +1,5 @@
 <div class="field" style="--field-width: {{ widthOf($.width) }}">
-    <span class="label" id="label">{{ $._label }}</span>
+    <span class="label" data-optional="{{ $._optional }}" id="label">{{ $._label }}</span>
     <div class="box">
         <div class="slider">
             <div class="track" onpointerdown="{{ onPointerDown }}" onpointermove="{{ onPointerMove }}" onpointerup="{{ onPointerUp }}" onpointercancel="{{ onPointerUp }}" style="--sui-from: {{ $.range ? $.lowPercent : 0 }}; --sui-to: {{ $.range ? $.highPercent : $.lowPercent }}">

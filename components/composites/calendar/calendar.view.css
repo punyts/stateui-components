@@ -44,7 +44,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-base);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-calendar-radius);
+    border-radius: var(--corner-radius, var(--ui-calendar-radius));
     cursor: pointer;
 }
 
@@ -65,7 +65,7 @@
     display: flex;
     flex-direction: column;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-calendar-radius);
+    border-radius: var(--corner-radius, var(--ui-calendar-radius));
     overflow: hidden;
 }
 
@@ -120,7 +120,7 @@
     min-inline-size: var(--ui-size-icon-lg);
     padding-inline: var(--ui-space-gap-sm);
     border-radius: var(--ui-radius-full);
-    font-weight: 600;
+    font-weight: var(--ui-text-label-emphasis);
     text-align: center;
 }
 
@@ -150,7 +150,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-sunken);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     cursor: pointer;
 }
 
@@ -180,7 +180,7 @@
     display: flex;
     flex-direction: column;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-calendar-radius);
+    border-radius: var(--corner-radius, var(--ui-calendar-radius));
     overflow: hidden;
 }
 
@@ -287,7 +287,7 @@
     display: flex;
     flex-direction: column;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-calendar-radius);
+    border-radius: var(--corner-radius, var(--ui-calendar-radius));
     overflow: hidden;
 }
 
@@ -349,7 +349,7 @@
     flex-direction: column;
     overflow-x: auto;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-calendar-radius);
+    border-radius: var(--corner-radius, var(--ui-calendar-radius));
 }
 
 .timeline[data-scale='day'] {
@@ -441,4 +441,69 @@
 .record.placed[data-category]:not([data-category=""]):hover {
     background: var(--tone-soft);
     border-color: var(--ui-color-text-base);
+}
+
+/* todayMarker (a theme may set it): underline puts a line under today's number, none leaves it plain */
+:host([today-marker="underline"]) .day[data-today] .number,
+:host([today-marker="underline"]) .dayhead[data-today] .number {
+    color: var(--ui-calendar-selected-fill);
+    background: transparent;
+    border-radius: 0;
+    box-shadow: inset 0 calc(var(--ui-border-width-thick) * -1) 0 var(--ui-calendar-selected-fill);
+}
+
+:host([today-marker="none"]) .day[data-today] .number,
+:host([today-marker="none"]) .dayhead[data-today] .number {
+    color: inherit;
+    background: transparent;
+}
+
+:host([today-marker="none"]) .agendaday[data-today] .dayname {
+    color: var(--ui-color-text-base);
+}
+
+/* eventStyle (a theme may set it): solid fills a record in its colour, outline draws its edge alone, bar a thick start edge */
+:host([event-style="solid"]) .record:is(*, .timed, .placed) {
+    color: var(--ui-calendar-selected-on);
+    background: var(--ui-calendar-selected-fill);
+    border-color: var(--ui-calendar-selected-fill);
+}
+
+:host([event-style="solid"]) .record:is(*, .timed, .placed)[data-category]:not([data-category=""]) {
+    color: var(--tone-on);
+    background: var(--tone);
+    border-color: var(--tone);
+}
+
+:host([event-style="solid"]) .record .time {
+    color: inherit;
+}
+
+:host([event-style="solid"]) .record:is(*, .timed, .placed):hover {
+    border-color: var(--ui-color-text-base);
+}
+
+:host([event-style="outline"]) .record:is(*, .timed, .placed),
+:host([event-style="outline"]) .record:is(*, .timed, .placed):hover {
+    background: transparent;
+    border-color: var(--ui-color-border-strong);
+}
+
+:host([event-style="outline"]) .record:is(*, .timed, .placed)[data-category]:not([data-category=""]) {
+    background: transparent;
+    border-color: var(--tone);
+}
+
+:host([event-style="outline"]) .record:is(*, .timed, .placed):hover {
+    border-color: var(--ui-color-text-base);
+}
+
+:host([event-style="bar"]) .record:is(*, .timed, .placed) {
+    border-color: transparent;
+    border-inline-start: var(--ui-border-width-thick) solid var(--ui-color-border-strong);
+}
+
+:host([event-style="bar"]) .record:is(*, .timed, .placed)[data-category]:not([data-category=""]) {
+    border-color: transparent;
+    border-inline-start-color: var(--tone);
 }

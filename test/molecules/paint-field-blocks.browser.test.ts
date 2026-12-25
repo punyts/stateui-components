@@ -66,7 +66,7 @@ async function solid(width: number, height: number, rgba: [number, number, numbe
 }
 
 async function mountPaint(value: unknown = {}, extra: NodeState = {}): Promise<MountedComponent> {
-    const mounted = mountComponent('paintField', { width: 200, height: 100, colors: [RED, BLUE], sizes: [4, 20], '<-value': '$.data.signature', ...extra }, { data: { signature: value } });
+    const mounted = mountComponent('paintField', { canvasWidth: 200, canvasHeight: 100, colors: [RED, BLUE], sizes: [4, 20], '<-value': '$.data.signature', ...extra }, { data: { signature: value } });
     await flush();
     return mounted;
 }

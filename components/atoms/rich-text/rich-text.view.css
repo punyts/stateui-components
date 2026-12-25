@@ -244,3 +244,14 @@
     color: var(--ui-color-text-muted);
     font-size: var(--ui-text-caption-size);
 }
+
+/* quoteStyle (a theme may set it): indent sets a quote in from both sides with no bar; plain leaves it in line with no bar */
+:host([quote-style="indent"]) .rich-text blockquote {
+    padding-inline: var(--ui-space-inset-lg);
+    border-inline-start: none;
+}
+
+:host([quote-style="plain"]) .rich-text blockquote {
+    padding-inline-start: 0;
+    border-inline-start: none;
+}

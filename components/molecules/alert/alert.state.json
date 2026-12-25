@@ -6,8 +6,10 @@
     "icon": "alert-triangle",
     "events": ["close"],
     "commands": ["open", "close"],
-    "shared": { "tone": { "default": "info" }, "variant": { "default": "soft" }, "corners": {}, "elevation": {} },
+    "shared": { "tone": { "default": "info" }, "variant": { "default": "soft" }, "corners": {}, "elevation": {}, "iconStyle": {}, "density": {} },
     "properties": {
+        "actionPosition": { "type": "string", "values": ["below", "beside"], "default": "below", "reflect": true, "themed": true, "description": "Where the actions sit: below the text, or beside it at the end of the alert" },
+        "actionAlign": { "type": "string", "values": ["start", "end", "stretch", "between"], "default": "start", "reflect": true, "themed": true, "description": "Where the alert's actions sit in their row: at the start, at the end, stretched to share it, or spread to its ends" },
         "icon": { "type": "icon", "default": "", "description": "The icon at the start of the message; empty uses the default icon of the tone" },
         "dismissible": { "type": "boolean", "default": false, "description": "Shows a close button that hides the alert and raises close" },
         "open": { "writtenOn": ["close"], "type": "boolean", "default": true, "reflect": true, "description": "Whether the alert shows; the close button and the close command set it to false, the open command to true" },

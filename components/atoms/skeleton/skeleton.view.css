@@ -17,13 +17,13 @@
     box-sizing: border-box;
     inline-size: var(--w);
     block-size: var(--ui-text-body-size);
-    border-radius: var(--ui-skeleton-radius);
+    border-radius: var(--corner-radius, var(--ui-skeleton-radius));
 }
 .line:last-child:not(:first-child) { inline-size: calc(var(--w) * 0.6); }
 .block {
     box-sizing: border-box;
     inline-size: var(--w);
-    border-radius: var(--ui-skeleton-radius);
+    border-radius: var(--corner-radius, var(--ui-skeleton-radius));
     aspect-ratio: 16 / 9;
 }
 :host([ratio="1:1"]) .block { aspect-ratio: 1 / 1; }
@@ -31,4 +31,19 @@
 :host([shape="circle"]) .block { aspect-ratio: 1 / 1; border-radius: var(--ui-radius-full); }
 @keyframes shimmer {
     to { background-position: 200% 0; }
+}
+
+/* animation (a theme may set it): pulse fades the placeholder in and out with no shine; none holds it still */
+:host([animation="pulse"]) :is(.line, .block) {
+    background-image: none;
+    animation: pulse calc(var(--ui-motion-duration-slow) * 5) var(--ui-motion-easing-standard) infinite;
+}
+
+:host([animation="none"]) :is(.line, .block) {
+    background-image: none;
+    animation: none;
+}
+
+@keyframes pulse {
+    50% { opacity: 0.5; }
 }

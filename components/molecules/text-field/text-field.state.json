@@ -14,7 +14,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
+    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "properties": {
         "value": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The text typed in the field" },
         "inputType": { "type": "string", "values": ["text", "email", "password", "url", "tel", "search"], "default": "text", "description": "What the field takes: text, email, password, url, tel or search, which sets the keyboard phones show" },
@@ -27,7 +27,10 @@
         "titlePosition": { "type": "string", "values": ["auto", "top", "left", "inner", "hidden"], "default": "auto", "reflect": true, "themed": true, "nodeOnly": ["hidden"], "description": "Where the field's title sits: auto takes the titlePosition of the form around it, top outside one; top above the control, left beside it, inner inside the box, hidden kept only for screen readers" },
         "textAlign": { "type": "string", "values": ["start", "center", "end"], "default": "start", "reflect": true, "description": "Where the text sits in the box: start, center or end" },
         "width": { "type": "string", "default": "fill", "validators": { "pattern": "^(auto|fill|(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%))$" }, "description": "How wide the field is: fill as wide as its place, auto as wide as its content, or a length such as 20ch" },
-        "required": { "type": "boolean", "default": false, "description": "Marks the field as needing a value and fails the required rule when it is empty" },
+        "required": { "type": "boolean", "reflect": true, "default": false, "description": "Marks the field as needing a value and fails the required rule when it is empty" },
+        "requiredMark": { "type": "string", "values": ["none", "asterisk", "optionalText"], "default": "none", "reflect": true, "themed": true, "description": "How the title marks whether a value is needed: none, an asterisk on a required field, or the word optional on one that is not" },
+        "helpPosition": { "type": "string", "values": ["below", "tip"], "default": "below", "reflect": true, "themed": true, "description": "Where the help text shows: below the field, or as a tip while the field is hovered or focused" },
+        "errorStyle": { "type": "string", "values": ["both", "text"], "default": "both", "reflect": true, "themed": true, "description": "How a failure shows: the message under a red box, or the message alone" },
         "minLength": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "The fewest characters the text may hold, failing the minLength rule when shorter; 0 for no limit" },
         "maxLength": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "The most characters the text may hold, failing the maxLength rule when longer; 0 for no limit" },
         "min": { "type": ["number", "string"], "default": "", "description": "The lowest value allowed, failing the min rule below it: a number compares as a number, a text as text" },
@@ -44,6 +47,7 @@
         "levelText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the text from _strength for the level shown" },
         "glyph": { "type": "object", "default": { "name": "", "decorative": true }, "runtime": true, "description": "Set by the component while the app runs: the icon the field draws, copied from icon" },
         "_label": { "type": "string", "kind": "content", "default": "Label" },
+        "_optional": { "type": "string", "kind": "content", "default": "optional", "description": "The word the title shows on a field that is not required, with requiredMark optionalText" },
         "_placeholder": { "type": "string", "kind": "content", "default": "" },
         "_help": { "type": "string", "kind": "content", "default": "" },
         "_reveal": { "appliesWhen": { "property": "inputType", "equals": "password" }, "wording": true, "type": "string", "kind": "content", "default": "Show password" },

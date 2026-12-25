@@ -2,7 +2,7 @@
     "summary": "Children shown one at a time under tabs whose label, icon and badge come from each child's placement",
     "category": "navigation",
     "takesChildren": true,
-    "shared": { "tone": {}, "size": { "default": "md" }, "density": {} },
+    "shared": { "tone": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "includes": ["strip"],
     "package": "core",
     "purposes": ["switch between views under tabs", "split a page into tabbed sections", "show one of several panels at a time"],
@@ -23,7 +23,7 @@
     "properties": {
         "active": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the child whose tab is chosen; the first enabled child is shown while it is empty or names no child" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Where the tabs sit: horizontal in a row above the panels, vertical in a column beside them" },
-        "appearance": { "type": "string", "values": ["line", "pill"], "default": "line", "reflect": true, "description": "How the tabs look: line underlines the chosen tab over a rule, pill gives each tab a rounded shape and fills the chosen one" },
+        "indicator": { "type": "string", "values": ["line", "pill"], "default": "line", "reflect": true, "description": "How the tabs look: line underlines the chosen tab over a rule, pill gives each tab a rounded shape and fills the chosen one" },
         "strip": { "type": "string", "values": ["visible", "hidden"], "default": "visible", "reflect": true, "description": "Whether the row of tabs is shown; hidden keeps only the chosen panel, for tabs switched by other controls" },
         "overflow": { "type": "string", "values": ["wrap", "scroll", "collapse"], "default": "scroll", "reflect": true, "description": "What happens when the tabs do not fit on one line: wrap moves them to further lines, scroll keeps them on one line that scrolls sideways, collapse moves them into a more menu" },
         "justify": { "type": "string", "values": ["start", "center", "fill"], "default": "start", "reflect": true, "description": "How a horizontal row of tabs spreads along its line: start packed at the start, center in the middle, fill sharing the whole width, as on a phone" },

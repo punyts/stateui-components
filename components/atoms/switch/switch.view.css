@@ -45,3 +45,25 @@
     background: var(--ui-color-border-base);
     cursor: not-allowed;
 }
+
+/* thumb flush (a theme may set it): a thin track with a thumb as tall as the control that reaches its ends */
+:host([thumb="flush"]) .box {
+    block-size: calc(var(--control-height, var(--ui-size-control-md)) * 0.3);
+    margin-block: calc(var(--control-height, var(--ui-size-control-md)) * 0.075);
+    overflow: visible;
+}
+
+:host([thumb="flush"]) .box::after {
+    inset-block: auto;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--ui-control-border) * -1);
+    block-size: calc(var(--control-height, var(--ui-size-control-md)) * 0.45);
+    translate: 0 -50%;
+    outline: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+}
+
+:host([thumb="flush"]) .box:checked::after {
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--ui-control-border) * -1);
+    outline-color: var(--tone, var(--ui-control-selected-fill));
+}

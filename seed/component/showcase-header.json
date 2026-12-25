@@ -12,7 +12,7 @@
   ],
   "tree": {
     "component": "toolbar",
-    "align": "between",
+    "justify": "between",
     "children": {
       "title": {
         "component": "text",
@@ -21,7 +21,7 @@
       },
       "actions": {
         "component": "toolbar",
-        "align": "end",
+        "justify": "end",
         "children": {
           "theme": {
             "component": "segmented",
@@ -67,7 +67,7 @@
           "mode": {
             "component": "segmented",
             "size": "sm",
-            "iconOnly": true,
+            "iconPosition": "only",
             "_label": "Light or dark",
             "options": {
               "light": {

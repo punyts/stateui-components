@@ -1,5 +1,6 @@
 {
     "_label": "Couleur",
+    "_optional": "facultatif",
     "_help": "",
     "_pick": "Ouvrir le sélecteur de couleur",
     "_swatches": "Couleurs prédéfinies",

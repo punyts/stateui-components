@@ -82,10 +82,10 @@ describe('panel in Chromium', () => {
         expect(getComputedStyle(part(raised.element, '.panel') as HTMLElement).boxShadow).not.toBe('none');
     });
 
-    it('should draw a border only when bordered', () => {
+    it('should draw a border only with variant outline', () => {
         // Arrange
         const plain = mountComponent('panel', {});
-        const bordered = mountComponent('panel', { bordered: true });
+        const bordered = mountComponent('panel', { variant: 'outline' });
         const colour = (element: Element): string => getComputedStyle(part(element, '.panel') as HTMLElement).borderTopColor;
 
         // Assert
@@ -346,7 +346,7 @@ describe('toolbar in Chromium', () => {
 
     const buttons = { a: { component: 'button', _title: 'A' }, b: { component: 'button', _title: 'B' } };
     const bounds = (align: string): { host: DOMRect; first: DOMRect; last: DOMRect } => {
-        const mounted = mountComponent('toolbar', { align, children: buttons });
+        const mounted = mountComponent('toolbar', { justify: align, children: buttons });
         const items = boxes(mounted.element, '.row > sui-node');
         return { host: box(part(mounted.element, '.row') as HTMLElement), first: items[0] as DOMRect, last: items[1] as DOMRect };
     };
@@ -472,12 +472,12 @@ describe('toolbar in Chromium', () => {
     it('should work as a child of a panel', () => {
         // Arrange
         const mounted = mountComponent('panel', {
-            children: { bar: { component: 'toolbar', align: 'end', children: buttons } }
+            children: { bar: { component: 'toolbar', justify: 'end', children: buttons } }
         });
         const bar = part(mounted.element, '.body ui-toolbar') as HTMLElement;
 
         // Assert
-        expect(bar.getAttribute('align')).toBe('end');
+        expect(bar.getAttribute('justify')).toBe('end');
         expect(all(bar, '.row ui-button')).toHaveLength(2);
     });
 
@@ -522,7 +522,7 @@ describe('toolbar in Chromium', () => {
 
     it('should move a stowed panel out past its edge and hide it, and bring it back with stow none', async () => {
         // Arrange
-        const mounted = mountComponent('panel', { bordered: true, children: { a: text('Bar') } });
+        const mounted = mountComponent('panel', { variant: 'outline', children: { a: text('Bar') } });
         const home = box(mounted.element);
 
         // Act

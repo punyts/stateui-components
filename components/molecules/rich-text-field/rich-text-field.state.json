@@ -23,7 +23,8 @@
         "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] },
         "corners": {},
         "size": { "default": "md" },
-        "density": {}
+        "density": {},
+        "iconStyle": {}
     },
     "properties": {
         "value": { "writtenOn": ["change"], "type": "object", "default": {}, "description": "The text as block JSON, usually linked to a state path; edits write only the blocks they change" },
@@ -44,7 +45,10 @@
         "readonly": { "type": "boolean", "default": false, "description": "Shows the value without letting it be changed" },
         "titlePosition": { "type": "string", "values": ["auto", "top", "left", "hidden"], "default": "auto", "reflect": true, "themed": true, "nodeOnly": ["hidden"], "description": "Where the field's title sits: auto follows the form around it (top for inner) and is top outside one; top above the control, left beside it, hidden for screen readers only" },
         "width": { "type": "string", "default": "fill", "validators": { "pattern": "^(auto|fill|(0|[1-9][0-9]*)([.][0-9]+)?(ch|rem|px|%))$" }, "description": "How wide the field is: fill as wide as its place, auto as wide as its content, or a length such as 20ch" },
-        "required": { "type": "boolean", "default": false, "description": "Marks the field as needing a value and fails the required rule when it is empty" },
+        "required": { "type": "boolean", "reflect": true, "default": false, "description": "Marks the field as needing a value and fails the required rule when it is empty" },
+        "requiredMark": { "type": "string", "values": ["none", "asterisk", "optionalText"], "default": "none", "reflect": true, "themed": true, "description": "How the title marks whether a value is needed: none, an asterisk on a required field, or the word optional on one that is not" },
+        "helpPosition": { "type": "string", "values": ["below", "tip"], "default": "below", "reflect": true, "themed": true, "description": "Where the help text shows: below the field, or as a tip while the field is hovered or focused" },
+        "errorStyle": { "type": "string", "values": ["both", "text"], "default": "both", "reflect": true, "themed": true, "description": "How a failure shows: the message under a red box, or the message alone" },
         "minLength": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "The fewest characters the text may hold, failing the minLength rule when shorter; 0 for no limit" },
         "maxLength": { "type": "integer", "default": 0, "validators": { "range": { "min": 0 } }, "description": "The most characters the text may hold: typing stops there and a longer text fails maxLength; 0 for no limit" },
         "error": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the name of the rule the value fails, empty when it is valid" },
@@ -66,6 +70,7 @@
         "upload": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the notice of images uploading or refused, empty when there is none" },
         "uploadFailed": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component while the app runs: true when the upload notice reports a failure" },
         "_label": { "type": "string", "kind": "content", "default": "Label" },
+        "_optional": { "type": "string", "kind": "content", "default": "optional", "description": "The word the title shows on a field that is not required, with requiredMark optionalText" },
         "_placeholder": { "type": "string", "kind": "content", "default": "" },
         "_help": { "type": "string", "kind": "content", "default": "" },
         "_errors": {

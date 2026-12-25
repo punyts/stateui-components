@@ -170,6 +170,40 @@
 }
 
 /* flush: see panel */
-:host(:not([padding=none])) :is(.body, .footer) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+:host(:not([padding=none])) :is(.body, .footer) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([variant=outline], [dashed], [elevation=raised], [elevation=overlay]) {
     --sui-flush: 0px;
+}
+
+/* mediaInset (a theme may set it): the media sits inside the card's padding with rounded corners */
+:host([media-inset="inset"]) .media {
+    margin-block-start: 0;
+    margin-inline: var(--pad);
+    overflow: hidden;
+    border-radius: var(--ui-radius-sm);
+}
+
+:host([media-inset="inset"][orientation=horizontal]:not([stacked])) .media {
+    margin-block: 0;
+    margin-inline: var(--pad);
+}
+
+/* dividers (a theme may set it): a line under the header and above the footer, across the card */
+:host([dividers]) .header:is(:has(~ .body > sui-node), :has(~ .body-skeleton), :has(~ .footer)) {
+    padding-block-end: var(--ui-card-gap);
+    border-block-end: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([dividers]) .surface:has(> .header, > .body > sui-node, > .body-skeleton) > .footer {
+    padding-block-start: var(--ui-card-gap);
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+/* headerActions (a theme may set it): the actions sit on their own line under the title */
+:host([header-actions="below"]) .header {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+:host([header-actions="below"]) .actions {
+    justify-content: flex-start;
 }

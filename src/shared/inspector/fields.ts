@@ -55,6 +55,8 @@ export interface InspectorInput {
         readonly writtenOn?: string;
         /** A token's choice that leaves it to the theme, with `{value}` the component's default */
         readonly styleDefault?: string;
+        /** The line under a look property the node leaves unset, by where its value comes from (a shape's `chosenFrom`) */
+        readonly chosen?: Readonly<Record<string, string>>;
     };
 }
 
@@ -245,6 +247,9 @@ export function inspectorView(input: InspectorInput): InspectorView {
         const lines: Entry = {};
         if (events !== undefined && input.words.writtenOn) lines['on'] = { component: 'text', muted: true, textRole: 'caption', _text: input.words.writtenOn.split('{events}').join(events.join(', ')) };
         if (!applies) lines['waits'] = { component: 'text', muted: true, _text: fill((input.words.appliesWhen ?? '').split('{names}').join(waitsFor(name, shapes, valueOf).map(labelFor).join(', ')), label) };
+        // A look property the node leaves unset shows the value it is given and says where it comes from
+        const chosenFrom = !own && !isLive && typeof shape['chosenFrom'] === 'string' ? input.words.chosen?.[shape['chosenFrom']] : undefined;
+        if (chosenFrom !== undefined && chosenFrom !== '' && shown !== 'replaced') lines['chosen'] = { component: 'text', muted: true, textRole: 'caption', _text: chosenFrom };
         if (differs) lines['start'] = { component: 'button', variant: 'link', size: 'sm', _title: input.words.startLike ?? '' };
         // A node `replace` gives stays where it was given: its commands read its own fields by their paths below the inspector
         if (Object.keys(lines).length > 0 && shown !== 'replaced') {

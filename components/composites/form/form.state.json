@@ -18,12 +18,16 @@
         }
     },
     "properties": {
+        "actionAlign": { "type": "string", "values": ["start", "end", "stretch", "between"], "default": "start", "reflect": true, "themed": true, "description": "Where the form's actions sit in their row: at the start, at the end, stretched to share it, or spread to its ends" },
         "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "sm", "reflect": true, "description": "The layout width below which the component hands its fields top in place of a titlePosition of left, so titles go above the controls; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "width": { "type": "string", "values": ["md", "fill"], "default": "fill", "reflect": true, "description": "How wide the form is: fill as wide as its place, md at most the width.md token wide, a comfortable reading width" },
         "validateOn": { "type": "string", "values": ["blur", "change", "submit"], "default": "blur", "description": "When the fields are checked: blur when a field loses focus, change on each change, submit only when the form is submitted" },
         "disabled": { "type": "boolean", "default": false, "description": "Disables every field inside the form" },
         "titlePosition": { "type": "string", "values": ["top", "left", "inner", "hidden"], "default": "top", "reflect": true, "themed": true, "subtree": true, "nodeOnly": ["hidden"], "description": "Where the titles of fields left at titlePosition auto sit: top, left beside the control, inner inside the box, hidden for screen readers only; a field that lacks the position uses top" },
+        "requiredMark": { "type": "string", "values": ["none", "asterisk", "optionalText"], "default": "none", "reflect": true, "themed": true, "subtree": true, "description": "How the titles of the fields in the form mark whether a value is needed: none, an asterisk on a required field, or the word optional on one that is not" },
+        "helpPosition": { "type": "string", "values": ["below", "tip"], "default": "below", "reflect": true, "themed": true, "subtree": true, "description": "Where the help text of the fields in the form shows: below each field, or as a tip while it is hovered or focused" },
+        "errorStyle": { "type": "string", "values": ["both", "text"], "default": "both", "reflect": true, "themed": true, "subtree": true, "description": "How a failure shows: the message under a red box, or the message alone" },
         "actions": { "type": "node", "description": "The node shown under the fields, usually the submit and reset buttons" },
         "status": { "type": "string", "values": ["pristine", "dirty", "invalid", "submitting", "submitted"], "default": "pristine", "reflect": true, "runtime": true, "description": "Set by the component: pristine, dirty once a field changes, invalid after a failed check, submitting while it waits, then submitted" },
         "errorCount": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component: how many fields have an error" },

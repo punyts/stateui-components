@@ -15,7 +15,7 @@ describe('spinner variants in Chromium', () => {
 
     it('should draw three dots for the dots variant and nothing while inactive', async () => {
         // Arrange
-        const mounted = mountComponent('spinner', { look: 'dots' });
+        const mounted = mountComponent('spinner', { shape: 'dots' });
         await flush();
         const dots = all(mounted.element, '.dot').length;
 

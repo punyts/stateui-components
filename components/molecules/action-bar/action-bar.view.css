@@ -122,3 +122,10 @@
 :host(:is([orientation=vertical], [stacked])) .clear {
     align-self: flex-start;
 }
+
+/* elevation (a theme may set it): raised or overlay lifts the bar onto that surface, with its shadow */
+:host([elevation="raised"]) .bar,
+:host([elevation="overlay"]) .bar {
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}

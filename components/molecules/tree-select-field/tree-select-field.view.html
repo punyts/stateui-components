@@ -1,5 +1,5 @@
 <div class="field" style="--field-width: {{ widthOf($.width) }}">
-    <label class="label" for="control">{{ $._label }}</label>
+    <label class="label" data-optional="{{ $._optional }}" for="control">{{ $._label }}</label>
     <div class="box">
         <ui-icon class="icon" if="{{ $.icon !== '' }}" state=".glyph" size="{{ $.size }}"></ui-icon>
         <button id="control" class="control" type="button" role="combobox" aria-haspopup="tree" aria-controls="tree" aria-expanded="{{ $.open ? 'true' : 'false' }}" aria-activedescendant="{{ $.activeId !== '' ? $.activeId : null }}" disabled="{{ $.disabled || $.locked }}" aria-readonly="{{ $.readonly ? 'true' : null }}" aria-required="{{ $.required ? 'true' : null }}" aria-describedby="{{ describedBy($._help, $.message) }}" aria-invalid="{{ $.error !== '' ? 'true' : null }}" title="{{ $.fullPath !== '' ? $.fullPath : null }}" data-empty="{{ $.text === '' ? '' : null }}" onclick="{{ onToggle }}" onkeydown="{{ onKeyDown }}" onblur="{{ onBlur }}">{{ $.text !== '' ? $.text : $._placeholder }}</button>

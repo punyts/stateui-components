@@ -15,7 +15,7 @@ interface CommandHost {
  * the chosen segment (else the first) is the one tab stop, and the arrow keys move focus and choose, wrapping. Multiple:
  * the segments are toggle buttons with `aria-pressed`, every one is a tab stop, and `value` is the list of chosen keys in
  * option order. Pressing the chosen segment of a single group changes nothing. `change` (`detail`: the new value) is
- * raised for what the user does, not for a write to `value`. With `iconOnly` the view names each segment by its label and
+ * raised for what the user does, not for a write to `value`. With `iconPosition: only` the view names each segment by its label and
  * shows it as a tip (the `tip` directive, `src/shared/popover/`)
  */
 export default function controller(context: ControllerContext) {

@@ -12,7 +12,7 @@
         "weight": "{text.label.weight}",
         "selected": { "fill": "{color.accent.soft}", "color": "{color.text.base}", "edge": "{color.accent.base}", "weight": "{text.label.weight}" }
     },
-    "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" }, "corners": { "default": "pill" } },
+    "shared": { "tone": { "default": "neutral" }, "variant": { "default": "soft" }, "size": { "default": "md" }, "corners": { "default": "pill" }, "iconStyle": {} },
     "properties": {
         "iconPosition": { "type": "string", "values": ["start", "end"], "default": "start", "reflect": true, "themed": true, "description": "Where the icon sits: start before the text, end after it" },
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },

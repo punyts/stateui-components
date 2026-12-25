@@ -8,6 +8,7 @@
     "tokens": {
         "time": "{color.text.base}"
     },
+    "shared": { "iconStyle": {} },
     "properties": {
         "running": { "type": "boolean", "default": true, "runtime": true, "description": "Whether the timer counts: it starts when the clock first shows, and the pause button turns it off and on" },
         "elapsed": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component: the milliseconds counted before the timer last started" },

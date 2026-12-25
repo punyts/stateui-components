@@ -14,6 +14,7 @@
         "on": "{color.surface.base}",
         "control": "{size.control.md}"
     },
+    "shared": { "iconStyle": {} },
     "properties": {
         "images": { "type": ["object", "array"], "default": {}, "description": "The pictures: a list of { id, src, alt, caption } or a keyed map of { src, _alt, _caption }" },
         "active": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the picture shown" },

@@ -316,7 +316,7 @@
                 "children": {
                   "example": {
                     "component": "panel",
-                    "bordered": true,
+                    "variant": "outline",
                     "layout": {
                       "type": "column",
                       "gap": "sm"
@@ -324,7 +324,7 @@
                     "children": {
                       "header": {
                         "component": "toolbar",
-                        "align": "between",
+                        "justify": "between",
                         "children": {
                           "heading": {
                             "component": "text",
@@ -370,7 +370,7 @@
                 "children": {
                   "orders": {
                     "component": "toolbar",
-                    "align": "between",
+                    "justify": "between",
                     "overflow": "wrap",
                     "children": {
                       "search": {
@@ -379,7 +379,7 @@
                       },
                       "actions": {
                         "component": "toolbar",
-                        "align": "end",
+                        "justify": "end",
                         "children": {
                           "export": {
                             "component": "button",
@@ -443,7 +443,7 @@
                 "children": {
                   "example": {
                     "component": "accordion",
-                    "bordered": true,
+                    "variant": "outline",
                     "open": "shipping",
                     "children": {
                       "shipping": {
@@ -691,7 +691,7 @@
                     "align": "start",
                     "row": {
                       "component": "panel",
-                      "bordered": true,
+                      "variant": "outline",
                       "padding": "sm",
                       "layout": {
                         "type": "column",
@@ -1215,7 +1215,7 @@
                     },
                     "actions": {
                       "component": "toolbar",
-                      "align": "end",
+                      "justify": "end",
                       "children": {
                         "reset": {
                           "component": "button",
@@ -1652,7 +1652,7 @@
                 "children": {
                   "example": {
                     "component": "editableText",
-                    "level": "title",
+                    "textRole": "title",
                     "_label": "Board name",
                     "value": "Spring launch",
                     "required": true
@@ -1759,8 +1759,8 @@
                   "example": {
                     "component": "paintField",
                     "_label": "Signature",
-                    "width": 360,
-                    "height": 140,
+                    "canvasWidth": 360,
+                    "canvasHeight": 140,
                     "tools": [
                       "brush",
                       "eraser",
@@ -1805,7 +1805,7 @@
                   "align": {
                     "component": "segmented",
                     "_label": "Text alignment",
-                    "iconOnly": true,
+                    "iconPosition": "only",
                     "value": "left",
                     "options": {
                       "left": {
@@ -2409,7 +2409,7 @@
                     "<-records": "$.data.sales",
                     "row": {
                       "component": "toolbar",
-                      "align": "between",
+                      "justify": "between",
                       "children": {
                         "month": {
                           "component": "text",
@@ -3071,7 +3071,7 @@
                     },
                     "footer": {
                       "component": "toolbar",
-                      "align": "end",
+                      "justify": "end",
                       "children": {
                         "cancel": {
                           "component": "button",
@@ -3955,7 +3955,7 @@
                                 },
                                 "look": {
                                   "component": "panel",
-                                  "bordered": true,
+                                  "variant": "outline",
                                   "padding": "md",
                                   "layout": {
                                     "type": "column",
@@ -4056,7 +4056,7 @@
                                         "pick": {
                                           "component": "segmented",
                                           "size": "sm",
-                                          "iconOnly": true,
+                                          "iconPosition": "only",
                                           "_label": "Accent",
                                           "<-value": "$.data.decks.talk.accent",
                                           "options": {
@@ -4127,7 +4127,7 @@
                                   "fit": "box",
                                   "preview": true,
                                   "elevation": "flat",
-                                  "bordered": true,
+                                  "variant": "outline",
                                   "<-slide": "#deck.precedingSlide",
                                   "<-aspect": "$.data.decks.talk.aspect",
                                   "<-accent": "$.data.decks.talk.accent",
@@ -4161,7 +4161,7 @@
                                   "fit": "box",
                                   "preview": true,
                                   "elevation": "flat",
-                                  "bordered": true,
+                                  "variant": "outline",
                                   "<-slide": "#deck.followingSlide",
                                   "<-aspect": "$.data.decks.talk.aspect",
                                   "<-accent": "$.data.decks.talk.accent",
@@ -4254,7 +4254,7 @@
                             },
                             "view": {
                               "component": "segmented",
-                              "iconOnly": true,
+                              "iconPosition": "only",
                               "_label": "View",
                               "<-value": "#deck.view",
                               "options": {

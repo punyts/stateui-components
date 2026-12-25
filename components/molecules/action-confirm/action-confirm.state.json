@@ -25,9 +25,13 @@
     "shared": {
         "tone": {
             "default": "accent"
-        }
+        },
+        "iconStyle": {},
+        "density": {},
+        "elevation": {}
     },
     "properties": {
+        "actionAlign": { "type": "string", "values": ["start", "end", "stretch", "between"], "default": "end", "reflect": true, "themed": true, "description": "Where approve and reject sit in their row: at the start, at the end, stretched to share it, or spread to its ends" },
         "_title": {
             "type": "string",
             "kind": "content",

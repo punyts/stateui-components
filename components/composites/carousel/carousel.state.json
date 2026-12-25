@@ -16,7 +16,9 @@
     "placement": {
         "_slide": { "type": "string", "kind": "content", "default": "" }
     },
+    "shared": { "iconStyle": {} },
     "properties": {
+        "controls": { "type": "string", "values": ["below", "overlay"], "default": "below", "reflect": true, "themed": true, "description": "Where the arrows and dots sit: below it, or over its bottom edge" },
         "active": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the slide to show; empty or unknown shows the first" },
         "loop": { "type": "boolean", "default": false, "description": "Whether moving past the last slide goes to the first and back, instead of stopping at either end" },
         "autoplay": { "type": "number", "default": 0, "validators": { "range": { "min": 0, "max": 60 } }, "description": "Seconds between automatic moves to the next slide; 0 turns autoplay off" },

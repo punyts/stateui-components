@@ -14,8 +14,9 @@
         "width": "calc({size.control.md} * 8)",
         "ring": "{color.accent.base}",
         "next": { "fill": "{color.accent.base}", "on": "{color.accent.on}" },
-        "scrim": "{color.text.base}"
+        "scrim": "{color.backdrop}"
     },
+    "shared": { "corners": {}, "density": {}, "elevation": {} },
     "properties": {
         "steps": {
             "type": "map",

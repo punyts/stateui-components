@@ -1,5 +1,5 @@
 <div class="field" style="--field-width: {{ widthOf($.width) }}">
-    <span class="label" id="label">{{ $._label }}</span>
+    <span class="label" data-optional="{{ $._optional }}" id="label">{{ $._label }}</span>
     <div class="box">
         <div id="control" class="stars" role="slider" tabindex="{{ ($.disabled || $.locked) ? -1 : 0 }}" aria-labelledby="label" aria-valuemin="0" aria-valuemax="{{ $.stars }}" aria-valuenow="{{ $.rating }}" aria-valuetext="{{ $.valueText }}" aria-disabled="{{ ($.disabled || $.locked) ? 'true' : null }}" aria-readonly="{{ $.readonly ? 'true' : null }}" aria-required="{{ $.required ? 'true' : null }}" aria-invalid="{{ $.error !== '' ? 'true' : null }}" aria-describedby="{{ describedBy($._help, $.message) }}" data-preview="{{ $.preview &gt; 0 ? '' : null }}" onkeydown="{{ onKeyDown }}" onblur="{{ onBlur }}" onpointermove="{{ onPointerMove }}" onpointerleave="{{ onPointerLeave }}" onclick="{{ onClick }}">
             <span class="star" repeat="{{ $k,$i for $.stars }}" data-star="{{ $i + 1 }}" data-on="{{ $i &lt; ($.preview &gt; 0 ? $.preview : $.rating) ? '' : null }}" aria-hidden="true">

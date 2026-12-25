@@ -10,7 +10,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-base);
     border: var(--ui-control-border) dashed var(--ui-color-border-strong);
-    border-radius: var(--ui-control-radius);
+    border-radius: var(--corner-radius, var(--ui-control-radius));
     transition: border-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard), background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }
 
@@ -50,7 +50,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-base);
     border: var(--ui-control-border) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-control-radius);
+    border-radius: var(--corner-radius, var(--ui-control-radius));
     font: inherit;
     cursor: pointer;
 }
@@ -125,7 +125,7 @@
     color: inherit;
     background: transparent;
     border: 0;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     cursor: pointer;
 }
 
@@ -155,7 +155,7 @@
     block-size: auto;
     background: var(--ui-color-surface-sunken);
     border: var(--ui-control-border) solid var(--ui-color-border-strong);
-    border-radius: var(--ui-control-radius);
+    border-radius: var(--corner-radius, var(--ui-control-radius));
     cursor: grab;
     touch-action: none;
 }
@@ -189,4 +189,29 @@
     color: var(--ui-field-selected-on);
     background: var(--ui-field-selected-fill);
     border-color: var(--ui-field-selected-fill);
+}
+
+/* appearance button (a theme may set it): a plain choose button with its files below, no drop area drawn */
+:host([appearance="button"]) .drop,
+:host([appearance="button"]) .drop:has(.choose:disabled) {
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+}
+
+:host([appearance="button"]) .drop[data-dragging] {
+    background: var(--ui-color-surface-sunken);
+    border-color: var(--ui-field-selected-fill);
+}
+
+:host([appearance="button"]) .drop:has(.choose[aria-invalid="true"]) {
+    border-color: transparent;
+}
+
+:host([appearance="button"]) .choose[aria-invalid="true"] {
+    border-color: var(--ui-field-error-color);
+}
+
+:host([appearance="button"]) .drop-hint {
+    display: none;
 }

@@ -15,6 +15,7 @@
         "padding": "{space.inset.sm}",
         "danger": "{color.danger.base}"
     },
+    "shared": { "iconStyle": {}, "density": {}, "elevation": {} },
     "properties": {
         "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none", "reflect": true, "description": "The layout width below which the component stacks the count, actions and clear button as orientation vertical does; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },

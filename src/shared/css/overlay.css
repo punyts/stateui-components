@@ -18,8 +18,9 @@
     line-height: var(--ui-text-body-leading);
 }
 
+/* The scrim behind every dialog is the theme's one backdrop colour */
 .dialog::backdrop {
-    background: color-mix(in srgb, var(--ui-color-text-base) 40%, transparent);
+    background: var(--ui-color-backdrop);
     opacity: 0;
     transition:
         opacity var(--ui-motion-duration-base) var(--ui-motion-easing-standard),
@@ -122,6 +123,6 @@
 }
 
 /* flush: see panel */
-.frame :is(.heading, .body, .footer) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+.frame :is(.heading, .body, .footer) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([variant=outline], [dashed], [elevation=raised], [elevation=overlay]) {
     --sui-flush: 0px;
 }

@@ -7,7 +7,7 @@
     "events": ["range"],
     "commands": ["scrollTo"],
     "commandNeeds": { "scrollTo": "value" },
-    "shared": { "density": {} },
+    "shared": { "density": {}, "iconStyle": {} },
     "tokenGroup": "recordlist",
     "tokens": {
         "row": "calc({size.control.md} * {density.factor})"

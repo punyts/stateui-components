@@ -4,7 +4,7 @@
     "package": "extended",
     "purposes": ["show the history of an order or ticket", "list recent activity on a record", "show the milestones of a project", "show an audit trail of changes", "track the steps of a delivery"],
     "icon": "timeline",
-    "shared": { "tone": { "default": "neutral" }, "size": { "default": "md" }, "density": {} },
+    "shared": { "tone": { "default": "neutral" }, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "tokens": {
         "gap": "{space.gap.md}",
         "marker": "{size.icon.md}",
@@ -18,6 +18,8 @@
         }
     },
     "properties": {
+        "timePosition": { "type": "string", "values": ["inline", "opposite"], "default": "inline", "reflect": true, "themed": true, "description": "Where an event shows its time: beside its title, or on the other side of the line" },
+        "markers": { "type": "string", "values": ["dots", "numbers"], "default": "dots", "reflect": true, "themed": true, "description": "What marks an event without an icon: a dot, or its number in order; an event with an icon shows the icon" },
         "entries": {
             "type": ["array", "map"],
             "default": [],

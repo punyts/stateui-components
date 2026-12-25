@@ -13,17 +13,17 @@
     line-height: var(--ui-text-body-leading);
 }
 
-:host([bordered]) .accordion {
+:host([variant=outline]) .accordion {
     gap: 0;
     overflow: hidden;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-accordion-radius);
+    border-radius: var(--corner-radius, var(--ui-accordion-radius));
 }
 
-:host([bordered]) sui-node {
+:host([variant=outline]) sui-node {
     padding-block: var(--ui-accordion-padding);
 }
 
-:host([bordered]) sui-node + sui-node {
+:host([variant=outline]) sui-node + sui-node {
     border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
 }

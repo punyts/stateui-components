@@ -51,3 +51,52 @@
     cursor: pointer;
 }
 .close:hover { opacity: 0.7; }
+
+/* actionAlign (a theme may set it): where the actions sit in their row */
+:host([action-align="start"]) .actions {
+    justify-content: flex-start;
+    --sui-action-justify: flex-start;
+}
+
+:host([action-align="end"]) .actions {
+    justify-content: flex-end;
+    --sui-action-justify: flex-end;
+}
+
+:host([action-align="between"]) .actions {
+    justify-content: space-between;
+    --sui-action-justify: space-between;
+}
+
+/* A toolbar holding the actions takes the alignment as its own default (--sui-action-*) */
+:host([action-align="stretch"]) .actions {
+    --sui-action-flex: 1 1 0;
+}
+
+:host([action-align="stretch"]) .actions > sui-node > * {
+    flex: 1 1 0;
+}
+
+/* layout inline (a theme may set it): the actions sit beside the text, at the end of the alert, instead of under it */
+:host([action-position="beside"]) .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--ui-space-gap-md);
+    row-gap: 0;
+}
+
+:host([action-position="beside"]) .title,
+:host([action-position="beside"]) .text {
+    grid-column: 1;
+}
+
+:host([action-position="beside"]) .title + .text {
+    margin-block-start: var(--ui-space-gap-sm);
+}
+
+:host([action-position="beside"]) .actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    flex-wrap: nowrap;
+}

@@ -21,7 +21,7 @@ describe('link in Chromium', () => {
 
     it('should draw a plain link without an underline', () => {
         // Arrange
-        const mounted = mountComponent('link', { _text: 'Northwind', plain: true });
+        const mounted = mountComponent('link', { _text: 'Northwind', underline: 'hover' });
 
         // Act
         const decoration = getComputedStyle(anchor(mounted.element)).textDecorationLine;

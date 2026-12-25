@@ -97,3 +97,27 @@ button:disabled {
 :host([status='rejected']) .outcome {
     color: var(--ui-actionconfirm-rejected);
 }
+
+/* actionAlign (a theme may set it): where the actions sit in their row */
+:host([action-align="start"]) .actions {
+    justify-content: flex-start;
+}
+
+:host([action-align="end"]) .actions {
+    justify-content: flex-end;
+}
+
+:host([action-align="between"]) .actions {
+    justify-content: space-between;
+}
+
+:host([action-align="stretch"]) .actions > * {
+    flex: 1 1 0;
+}
+
+/* elevation (a theme may set it): raised or overlay lifts the request onto that surface, with its shadow */
+:host([elevation="raised"]) .confirm,
+:host([elevation="overlay"]) .confirm {
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}

@@ -1,5 +1,6 @@
 {
     "_label": "Etiqueta",
+    "_optional": "opcional",
     "_placeholder": "",
     "_help": "",
     "_more": "Sigue escribiendo para acotar los resultados",

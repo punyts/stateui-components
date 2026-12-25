@@ -20,6 +20,7 @@
         "link": "{color.accent.base}"
     },
     "properties": {
+        "markers": { "type": "string", "values": ["numbers", "dots"], "default": "numbers", "reflect": true, "themed": true, "description": "What marks each source: its number, as the answer cites it, or a small dot" },
         "items": {
             "type": "map",
             "default": {},

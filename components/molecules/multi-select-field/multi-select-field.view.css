@@ -76,7 +76,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-sunken);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     font-size: var(--ui-text-caption-size);
     line-height: var(--ui-text-caption-leading);
 }
@@ -98,7 +98,7 @@
     color: inherit;
     background: transparent;
     border: 0;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     cursor: pointer;
 }
 
@@ -130,7 +130,7 @@
     position-try-fallbacks: flip-block;
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-base);
-    border-radius: var(--ui-radius-md);
+    border-radius: var(--corner-radius, var(--ui-radius-md));
     box-shadow: var(--ui-elevation-overlay-shadow);
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);
@@ -146,7 +146,7 @@
     min-block-size: var(--ui-size-control-md);
     padding-block: var(--ui-space-gap-sm);
     padding-inline: var(--ui-space-inset-md);
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
 }
 
 .option {
@@ -158,7 +158,7 @@
 }
 
 .option[aria-selected="true"] {
-    font-weight: 600;
+    font-weight: var(--ui-text-label-emphasis);
     box-shadow: inset var(--ui-border-width-thick) 0 0 var(--ui-field-selected-fill);
 }
 

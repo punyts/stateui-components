@@ -24,7 +24,7 @@
 }
 
 .plot {
-    border-radius: var(--ui-qrcode-radius);
+    border-radius: var(--corner-radius, var(--ui-qrcode-radius));
 }
 
 .light {
@@ -39,5 +39,5 @@
 :host([overflow]) .code {
     box-sizing: border-box;
     border: var(--ui-border-width-thin) dashed var(--ui-color-border-strong);
-    border-radius: var(--ui-qrcode-radius);
+    border-radius: var(--corner-radius, var(--ui-qrcode-radius));
 }

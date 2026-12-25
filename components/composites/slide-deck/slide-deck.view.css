@@ -163,11 +163,11 @@
 }
 
 /* An accent other than the theme's recolours the slides, not the deck around them */
-.deck[data-accent=one] .holder { --ui-slide-accent: var(--ui-color-data-categorical-1-base); }
-.deck[data-accent=two] .holder { --ui-slide-accent: var(--ui-color-data-categorical-2-base); }
-.deck[data-accent=three] .holder { --ui-slide-accent: var(--ui-color-data-categorical-3-base); }
-.deck[data-accent=four] .holder { --ui-slide-accent: var(--ui-color-data-categorical-4-base); }
-.deck[data-accent=five] .holder { --ui-slide-accent: var(--ui-color-data-categorical-6-base); }
+:host([accent=one]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-1-base); }
+:host([accent=two]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-2-base); }
+:host([accent=three]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-3-base); }
+:host([accent=four]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-4-base); }
+:host([accent=five]) .holder { --ui-slide-accent: var(--ui-color-data-categorical-6-base); }
 
 .deck[data-view=overview] .stage {
     overflow: auto;
@@ -305,4 +305,13 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+/* progress none (a theme may set it): no line under the slide, and the slide takes its room */
+:host([progress="none"]) {
+    --sui-deck-under: 0px;
+}
+
+:host([progress="none"]) .progress {
+    display: none;
 }

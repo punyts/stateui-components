@@ -10,8 +10,8 @@
     <div class="narration" if="{{ $.narration }}" data-docked="{{ $.position &gt; 0 ? '' : null }}" hidden="{{ hasClip($.narration.file, $.narration.src) ? null : '' }}">
         <sui-node state=".narration"></sui-node>
     </div>
-    <footer class="footer" if="{{ ($._footer !== '') || ($.numbered &amp;&amp; $.position &gt; 0) }}">
+    <footer class="footer" if="{{ ($._footer !== '') || ($.position &gt; 0) }}" data-empty="{{ $._footer === '' ? '' : null }}">
         <span class="note">{{ $._footer }}</span>
-        <span class="number" if="{{ $.numbered &amp;&amp; $.position &gt; 0 }}">{{ $.position }}</span>
+        <span class="number" if="{{ $.position &gt; 0 }}">{{ $.position }}</span>
     </footer>
 </section>

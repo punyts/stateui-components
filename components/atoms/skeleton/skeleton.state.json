@@ -5,7 +5,9 @@
     "purposes": ["hold the place of content while it loads", "show a grey outline before data arrives", "avoid a layout jump while loading"],
     "icon": "loader",
     "tokens": { "radius": "{radius.sm}" },
+    "shared": { "corners": {} },
     "properties": {
+        "animation": { "type": "string", "values": ["shimmer", "pulse", "none"], "default": "shimmer", "reflect": true, "themed": true, "description": "How the placeholder moves while it waits: a shine sweeping across, a slow fade in and out, or not at all" },
         "shape": { "type": "string", "values": ["text", "rect", "circle"], "default": "text", "reflect": true, "description": "The placeholder form: text is lines of text, rect a block, circle a round avatar" },
         "lines": { "type": "integer", "default": 1, "validators": { "range": { "min": 1, "max": 20 } }, "description": "How many lines a text skeleton shows" },
         "width": { "type": "string", "default": "fill", "validators": { "pattern": "^(fill|[0-9]+([.][0-9]+)?(ch|%))$" }, "description": "The width: fill takes its place (a circle the control size), or a length in ch or %, such as 60%" },

@@ -28,7 +28,7 @@
     line-height: var(--ui-text-caption-leading);
     color: var(--ui-color-text-inverse);
     background: var(--ui-color-text-base);
-    border-radius: var(--ui-tooltip-radius);
+    border-radius: var(--corner-radius, var(--ui-tooltip-radius));
     box-shadow: var(--ui-elevation-overlay-shadow);
     pointer-events: none;
     opacity: 0;

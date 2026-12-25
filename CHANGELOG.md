@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+- **Look properties take one name for one idea.** Breaking. `nav` and `tabs` `appearance` is `indicator`; `toolbar`
+  `align` is `justify`; `panel`, `accordion` and `slideView` drop `bordered` for the shared `variant` (`ghost`
+  default, `outline`), and every `[bordered]` rule (form, window, card, disclosure, overlays) reads `[variant=outline]`;
+  `sheet` `gridlines` is `rules` (`grid`, `none`; themed); `spinner` `look` is `shape`; `segmented` `iconOnly` is
+  `iconPosition` (`start`, `only`); `editableText` `level` is the shared `textRole`; `paintField` `width` and
+  `height` are `canvasWidth` and `canvasHeight`; `link` `plain` is `underline` (`always`, `hover`, `none`;
+  themed); `descriptionList` `orientation` is `titlePosition` (`left`, `top`; themed); `radioField`'s default
+  `appearance` is `plain`, as `checkField`'s. `checkField` and `switchField` keep `labelSide` and `slide` keeps
+  `align` (a vertical axis). Stored apps are moved by stateui-pg's migration 0006. Tests: the browser suites of each
+  component (`test/composites/panel-toolbar.browser.test.ts`, `accordion`, `nav`, `tabs`, `atoms/segmented`,
+  `atoms/link`, `atoms/spinner-dots`, `molecules/description-list`, `molecules/paint-field*`), `test/readme-paint-field.test.ts`.
+- **Themes choose more of how components are drawn.** New themed properties, each drawn by CSS from the host attribute
+  and defaulting to the look before:
+  - every field: `requiredMark` (none, asterisk, optionalText, with the new text `_optional`), `helpPosition` (below,
+    tip) and `errorStyle` (both, text); form passes them to its fields (`subtree`); `required` is reflected; a check
+    card takes no mark, and check and switch fields take no `optionalText`;
+  - `iconStyle` on the 48 components that draw icons; `actionAlign` on action-confirm, form, alert and modal, which
+    a toolbar holding the actions takes as its default (`--sui-action-justify`, `--sui-action-flex`); `controls` on carousel and media-player; `markers` on timeline and sources;
+  - components' own: breadcrumb `separator`; divider `inset`, `labelAlign`; heading `decoration`, `numberStyle`;
+    description-list `divided`, `termAlign`; stat `labelPosition`, `align`; skeleton `animation`; avatar-group
+    `overlap`; card `mediaInset`, `dividers`, `headerActions`; markdown and rich-text `quoteStyle`; table
+    `headerStyle`; calendar `todayMarker`, `eventStyle`; board `columnStyle`; pagination `stepLabels`; stepper
+    `labelPlacement`; timeline `timePosition`; meter and progress `valuePosition`; slide-deck `progress`;
+    slider-field `valuePosition`; number-field `stepperLayout`; switch `thumb`; rating `emptyStyle`; file-field
+    `appearance`; modal `divided`; split-pane `divider`; window `controlsSide`,
+    `titlebar`; alert `actionPosition`; disclosure `iconPosition`;
+  - made themable by moving them to CSS: code-block's and code-editor's `lineNumbers`, slide's `numbered`,
+    slide-deck's `accent`, tree-diagram's `edgeStyle` (read with `themedValue`).
+  Test: `test/catalog.test.ts`.
+- **Corners, density and elevation reach the hand-drawn parts.** The parts that drew their own radius take
+  `--corner-radius` first; density reaches alert, button-group, disclosure, composer, stat, steps, search-box, menu,
+  calendar, board, tour, action-bar and action-confirm; elevation reaches action-bar, action-confirm, composer and tour.
+  Test: `test/catalog.test.ts`.
+- **Dialogs and the tour use the theme's backdrop colour.** The scrim is `color.backdrop`, not a mix of the text colour.
+- **The emphasis weight and the labels' case and tracking come from the theme.** The literal 600 weights use
+  `--ui-text-label-emphasis`; text and field titles draw `--text-case` and `--text-tracking`.
+- **The Theme view has a Presentations layer.** `THEME_LAYERS` gains `presentations`; a presentation's card says what it
+  sets (`ptext`), and a theme's edit panel picks its presentation.
+- **The inspector says where an unset look value comes from.** A shape with `chosenFrom` draws a line under its field
+  (`_chosenTheme`, `_chosenNarrow`, `_chosenAncestor`, `_chosenSuggested`).
+- **The runtime bundle's measure is 476,528 bytes.** Test: `test/bundleSize.test.ts`.
 - **A theme sets more of how components are drawn.** These existing properties are now `themed`: chip's `edge` and
   `iconPosition`, badge's `edge`, button's and toggle-button's `iconPosition` (`only` node-only), chart's `legend`
   (`none` node-only), document's `font`, list's `divided`, slide's `background` (`accent` and `inverse` node-only)

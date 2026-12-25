@@ -1,5 +1,6 @@
 {
     "_label": "Akzeptieren",
+    "_optional": "optional",
     "_help": "",
     "_errors": {
         "required": "Dieses Feld ist erforderlich"

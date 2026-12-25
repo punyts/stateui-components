@@ -169,3 +169,14 @@
 .markdown .link:hover {
     text-decoration-thickness: var(--ui-border-width-thick);
 }
+
+/* quoteStyle (a theme may set it): indent sets a quote in from both sides with no bar; plain leaves it in line with no bar */
+:host([quote-style="indent"]) .markdown blockquote {
+    padding-inline: var(--ui-space-inset-lg);
+    border-inline-start: none;
+}
+
+:host([quote-style="plain"]) .markdown blockquote {
+    padding-inline-start: 0;
+    border-inline-start: none;
+}

@@ -1,4 +1,5 @@
 {
+    "_optional": "optional",
     "_label": "Code",
     "_help": "",
     "_digit": "Ziffer {index} von {count}",

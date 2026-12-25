@@ -6,6 +6,7 @@
     "icon": "users-group",
     "shared": { "size": { "default": "md" }, "corners": { "default": "pill" } },
     "properties": {
+        "overlap": { "type": "string", "values": ["none", "sm", "md"], "default": "md", "reflect": true, "themed": true, "description": "How far the avatars overlap: a quarter of one, an eighth, or not at all with a gap between them" },
         "people": {
             "type": ["array", "map"],
             "default": [],

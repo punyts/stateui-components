@@ -42,7 +42,7 @@
     box-shadow: none;
 }
 
-:host([bordered]) .holder {
+:host([variant=outline]) .holder {
     box-sizing: border-box;
     border: var(--ui-border-width-thin) solid var(--ui-preview-edge);
 }

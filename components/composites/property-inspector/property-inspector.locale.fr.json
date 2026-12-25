@@ -13,5 +13,9 @@
     "_groupWording": "Libellés",
     "_appliesWhen": "Inutilisé avec la valeur actuelle de {names}",
     "_add": "Ajouter",
-    "_startLike": "Commencer ainsi"
+    "_startLike": "Commencer ainsi",
+    "_chosenTheme": "Défini par le thème",
+    "_chosenAncestor": "Défini par un élément englobant",
+    "_chosenNarrow": "Défini par le thème sur les écrans étroits",
+    "_chosenSuggested": "Suggestion de l'élément ; un thème peut la changer"
 }

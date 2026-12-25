@@ -13,5 +13,9 @@
     "_groupWording": "Formulierungen",
     "_appliesWhen": "Mit dem aktuellen Wert von {names} nicht verwendet",
     "_add": "Hinzufügen",
-    "_startLike": "So beginnen"
+    "_startLike": "So beginnen",
+    "_chosenTheme": "Vom Theme gesetzt",
+    "_chosenAncestor": "Von einem umgebenden Teil gesetzt",
+    "_chosenNarrow": "Vom Theme auf schmalen Bildschirmen gesetzt",
+    "_chosenSuggested": "Vorschlag des Teils; ein Theme kann ihn ändern"
 }

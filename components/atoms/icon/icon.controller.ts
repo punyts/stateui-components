@@ -109,7 +109,8 @@ function drawIcon(document: Document, paths: readonly IconPath[], filled: boolea
 
 /**
  * The `icon-paths` attribute of the icon's view: draws the node's icon into the element with `createElementNS` and
- * redraws when the name property, `filled` or the app's icon map change. The attribute value may name another
+ * redraws when the name property, `filled` or the app's icon map change. An outline icon with a filled form draws that
+ * form too, which the shared sheet shows under `--icon-style: filled`. The attribute value may name another
  * property that holds the icon name (`icon-paths="icon"` on a button); empty means `name`. Path data only, never
  * markup. An unknown name draws nothing and is reported once as `SUI-RUN-ICON`
  */
@@ -138,6 +139,12 @@ function drawInto(element: Element, attributes: Record<string, unknown>, scope: 
         const wantsFilled = fixed ? fixed.hasAttribute('filled') && fixed.getAttribute('filled') !== 'false' : store.get(`${basePath}.filled`) === true;
         const filled = wantsFilled && icon.filled !== undefined;
         element.append(drawIcon(element.ownerDocument, filled ? (icon.filled as readonly IconPath[]) : icon.outline, filled));
+        // An outline icon with a filled form draws it too, hidden until `--icon-style: filled` (a theme's iconStyle) shows it
+        if (!filled && icon.filled !== undefined) {
+            const alternate = drawIcon(element.ownerDocument, icon.filled, true);
+            alternate.setAttribute('data-icon-alt', '');
+            element.append(alternate);
+        }
     };
     const subscription = fixed ? undefined : scope.subscribe([`$.${nameKey}`, '$.filled'], draw);
     const observer = fixed ? new MutationObserver(draw) : undefined;

@@ -19,8 +19,8 @@
     anchor-name: --tour;
     background: transparent;
     border: var(--ui-border-width-thick) solid var(--ui-tour-ring);
-    border-radius: var(--ui-tour-radius);
-    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ui-tour-scrim) 35%, transparent);
+    border-radius: var(--corner-radius, var(--ui-tour-radius));
+    box-shadow: 0 0 0 100vmax var(--ui-tour-scrim);
     pointer-events: none;
 }
 
@@ -37,7 +37,7 @@
     position-try-fallbacks: flip-block, flip-inline;
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-raised);
-    border-radius: var(--ui-tour-radius);
+    border-radius: var(--corner-radius, var(--ui-tour-radius));
     box-shadow: var(--ui-elevation-overlay-shadow);
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);
@@ -117,7 +117,7 @@
     color: var(--ui-color-text-base);
     background: transparent;
     border: var(--ui-border-width-thin) solid transparent;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
     cursor: pointer;
 }
 
@@ -153,4 +153,11 @@
 .next:focus-visible {
     outline: 2px solid var(--ui-color-focus);
     outline-offset: 2px;
+}
+
+/* elevation (a theme may set it): the card stands at overlay unless flat or raised is chosen */
+:host([elevation="flat"]) .card,
+:host([elevation="raised"]) .card {
+    background: var(--surface);
+    box-shadow: var(--shadow);
 }

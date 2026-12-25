@@ -120,8 +120,8 @@ export default function controller(context: ControllerContext) {
         const image = heldImage();
         if (image !== undefined) return { width: image.width, height: image.height };
         return {
-            width: Math.min(clampDimension(read('width'), DEFAULT_WIDTH), MAX_RASTER_SIDE),
-            height: Math.min(clampDimension(read('height'), DEFAULT_HEIGHT), MAX_RASTER_SIDE)
+            width: Math.min(clampDimension(read('canvasWidth'), DEFAULT_WIDTH), MAX_RASTER_SIDE),
+            height: Math.min(clampDimension(read('canvasHeight'), DEFAULT_HEIGHT), MAX_RASTER_SIDE)
         };
     };
 
@@ -445,7 +445,7 @@ export default function controller(context: ControllerContext) {
     };
 
     const toolbarPaths = ['tools', 'colors', 'sizes', 'tool', 'color', 'brushSize', '_tools', '_color', '_size'].flatMap((name) => [`${basePath}.${name}`, `${basePath}.${name}.$all`]);
-    const sizePaths = [`${basePath}.width`, `${basePath}.height`];
+    const sizePaths = [`${basePath}.canvasWidth`, `${basePath}.canvasHeight`];
     const valuePaths = [valuePath, `${valuePath}.$all`];
     store.on(toolbarPaths, drawToolbar);
     store.on(valuePaths, onValue);

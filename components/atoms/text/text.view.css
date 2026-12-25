@@ -7,6 +7,9 @@
     font-size: inherit;
     font-weight: var(--text-weight);
     line-height: var(--text-leading);
+    /* The role's letter case and spacing (text.<role>.case and tracking, in em), as a typography facet sets them */
+    text-transform: var(--text-case, none);
+    letter-spacing: calc(var(--text-tracking, 0) * 1em);
     overflow-wrap: anywhere;
 }
 :host([tone]) .text { color: var(--tone); }

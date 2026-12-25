@@ -4,16 +4,19 @@
     "package": "extended",
     "purposes": ["show an app in a window on a desktop", "drag a floating panel around a surface", "resize a floating panel by its edge", "minimize, maximize or close a window", "stack overlapping windows"],
     "icon": "browser",
-    "shared": { "elevation": { "default": "overlay" }, "density": {} },
+    "shared": { "elevation": { "default": "overlay" }, "density": {}, "iconStyle": {}, "corners": {} },
     "layout": true,
     "events": ["activate", "move", "resize", "snapLeft", "snapRight", "minimize", "maximize", "close"],
     "tokens": {
         "radius": "{radius.md}",
         "padding": "{space.inset.sm}",
         "gap": "{space.gap.sm}",
-        "border": { "width": "{border.width.thin}" }
+        "border": { "width": "{border.width.thin}" },
+        "titlebar": { "accent": { "fill": "{color.accent.base}", "on": "{color.accent.on}" } }
     },
     "properties": {
+        "controlsSide": { "type": "string", "values": ["end", "start"], "default": "end", "reflect": true, "themed": true, "description": "Which end of the title bar the frame buttons sit at: the end after the title, or the start before it" },
+        "titlebar": { "type": "string", "values": ["sunken", "plain", "accent"], "default": "sunken", "reflect": true, "themed": true, "description": "How the title bar is filled: a sunken surface, the window's own surface, or the accent color" },
         "_title": { "type": "string", "kind": "content", "default": "" },
         "icon": { "type": "icon", "default": "", "description": "The icon shown before the title in the title bar" },
         "controls": {

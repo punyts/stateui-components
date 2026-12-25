@@ -1,7 +1,7 @@
 {
     "summary": "A breadcrumb trail of where the user is: links to the levels above, the current page, the middle collapsed into a menu",
     "category": "navigation",
-    "shared": { "size": { "default": "md" }, "density": {} },
+    "shared": { "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "includes": ["strip"],
     "package": "standard",
     "purposes": ["show where the user is in a hierarchy", "go back up to a parent level", "trail the folders above the current page"],
@@ -11,6 +11,7 @@
         "gap": "{space.gap.sm}"
     },
     "properties": {
+        "separator": { "type": "string", "values": ["chevron", "slash", "dot"], "default": "chevron", "reflect": true, "themed": true, "description": "What stands between two levels: a chevron, a slash or a dot" },
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each crumb may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "items": {
             "type": "map",

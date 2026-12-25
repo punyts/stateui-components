@@ -37,3 +37,45 @@
     background: var(--meter-colour);
     transition: inline-size var(--ui-motion-duration-base) var(--ui-motion-easing-standard), background-color var(--ui-motion-duration-base) var(--ui-motion-easing-standard);
 }
+
+/* valuePosition (a theme may set it): end puts the value after the track, inside puts it in a track tall enough to hold it */
+:host([value-position="end"]) .meter {
+    align-items: center;
+}
+
+:host([value-position="end"]) .label {
+    grid-column: 1 / -1;
+}
+
+:host([value-position="end"]) .meter:has(.value) .track {
+    grid-row: 2;
+    grid-column: 1;
+}
+
+:host([value-position="end"]) .value {
+    grid-row: 2;
+    grid-column: 2;
+}
+
+:host([value-position="inside"]) .label {
+    grid-column: 1 / -1;
+}
+
+:host([value-position="inside"]) .meter:has(.value) .track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    align-self: stretch;
+    block-size: auto;
+    min-block-size: var(--ui-meter-height);
+}
+
+:host([value-position="inside"]) .value {
+    position: relative;
+    z-index: 1;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    align-self: center;
+    justify-self: end;
+    padding-inline: var(--ui-meter-gap);
+    line-height: var(--ui-text-caption-leading);
+}

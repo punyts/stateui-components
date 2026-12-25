@@ -209,7 +209,7 @@ describe('segmented in Chromium', () => {
         expect(focusedKey(mounted.element)).toBe('grid');
     });
 
-    it('should accept an icon on a segment option and draw it beside the label when iconOnly is off', async () => {
+    it('should accept an icon on a segment option and draw it beside the label when iconPosition is start', async () => {
         // Arrange
         const mounted = mountComponent('segmented', { options: { a: { _label: 'Alpha', icon: 'list' }, b: { _label: 'Beta' } }, value: 'a' });
         await flush();
@@ -224,7 +224,7 @@ describe('segmented in Chromium', () => {
 
     it('should name an icon-only segment by its label, draw no label text and show the label as a tip', async () => {
         // Arrange
-        const mounted = mountComponent('segmented', { options, iconOnly: true, value: 'list' });
+        const mounted = mountComponent('segmented', { options, iconPosition: 'only', value: 'list' });
         await flush();
         const first = segments(mounted.element)[0] as HTMLButtonElement;
         const tips = Array.from(mounted.element.shadowRoot?.querySelectorAll<HTMLElement>('.tip') ?? []);
@@ -242,12 +242,12 @@ describe('segmented in Chromium', () => {
         expect(tips[1]?.matches(':popover-open')).toBe(false);
     });
 
-    it('should draw a swatch per option, name the segments by label and draw no label text when iconOnly is on', async () => {
+    it('should draw a swatch per option, name the segments by label and draw no label text when iconPosition is only', async () => {
         // Arrange
         const swatches = { theme: { _label: 'Theme accent', swatch: 'accent' }, one: { _label: 'Accent 1', swatch: '1' }, plain: { _label: 'Plain' } };
 
         // Act
-        const mounted = mountComponent('segmented', { options: swatches, iconOnly: true, value: 'one' });
+        const mounted = mountComponent('segmented', { options: swatches, iconPosition: 'only', value: 'one' });
         await flush();
         const dots = Array.from(mounted.element.shadowRoot?.querySelectorAll<HTMLElement>('.swatch') ?? []);
 
@@ -264,7 +264,7 @@ describe('segmented in Chromium', () => {
         const keyed = { start: { _label: 'Left', icon: 'align-left', shortcut: 'Ctrl+Alt+Shift+L' }, end: { _label: 'Right', icon: 'align-right' } };
 
         // Act
-        const mounted = mountComponent('segmented', { options: keyed, iconOnly: true, value: 'start' });
+        const mounted = mountComponent('segmented', { options: keyed, iconPosition: 'only', value: 'start' });
         await flush();
         const tips = Array.from(mounted.element.shadowRoot?.querySelectorAll<HTMLElement>('.tip') ?? []);
 
@@ -275,7 +275,7 @@ describe('segmented in Chromium', () => {
 
     it('should place each tip by its own segment', async () => {
         // Arrange
-        const mounted = mountComponent('segmented', { options, iconOnly: true, value: 'list' });
+        const mounted = mountComponent('segmented', { options, iconPosition: 'only', value: 'list' });
         mounted.host.style.padding = '120px 200px';
         await flush();
 
@@ -291,7 +291,7 @@ describe('segmented in Chromium', () => {
         expect(Math.abs(tipBox.left + tipBox.width / 2 - (segmentBox.left + segmentBox.width / 2))).toBeLessThan(2);
     });
 
-    it('should show the label and no tip text when iconOnly is off, and open no tip on focus', async () => {
+    it('should show the label and no tip text when iconPosition is start, and open no tip on focus', async () => {
         // Arrange
         const mounted = mountComponent('segmented', { options });
         await flush();
@@ -328,7 +328,7 @@ describe('segmented in Chromium', () => {
         // Arrange
         const mounted = mountComponent(
             'segmented',
-            { options, iconOnly: true },
+            { options, iconPosition: 'only' },
             { locales: { de: { options: { list: { _label: 'Liste' } } } } }
         );
         await flush();

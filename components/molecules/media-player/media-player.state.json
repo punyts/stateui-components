@@ -15,7 +15,9 @@
         "on": "{color.surface.base}",
         "progress": "{color.accent.base}"
     },
+    "shared": { "iconStyle": {} },
     "properties": {
+        "controls": { "appliesWhen": { "property": "kind", "equals": "video" }, "type": "string", "values": ["below", "overlay"], "default": "below", "reflect": true, "themed": true, "description": "Where the playback controls sit: below it, or over its bottom edge" },
         "src": { "type": "url", "default": "", "description": "The address of the media, an https URL or a path of the app; anything else plays nothing; file wins when set" },
         "file": { "type": "object", "default": {}, "description": "A media record of a video or audio file the app holds, usually linked; played in place of src through Media Source Extensions, following its segments while it is live" },
         "kind": { "type": "string", "values": ["video", "audio"], "default": "video", "reflect": true, "description": "What is played: video shows the picture with a full-screen button, audio only the controls" },

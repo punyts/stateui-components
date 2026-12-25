@@ -41,7 +41,7 @@
     position-try-fallbacks: flip-block;
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-base);
-    border-radius: var(--ui-radius-md);
+    border-radius: var(--corner-radius, var(--ui-radius-md));
     box-shadow: var(--ui-elevation-overlay-shadow);
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);
@@ -58,7 +58,7 @@
     min-block-size: var(--ui-size-control-md);
     padding-block: var(--ui-space-gap-sm);
     padding-inline-end: var(--ui-space-inset-md);
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--corner-radius, var(--ui-radius-sm));
 }
 
 .row {
@@ -71,7 +71,7 @@
 }
 
 .row[aria-selected="true"] {
-    font-weight: 600;
+    font-weight: var(--ui-text-label-emphasis);
     box-shadow: inset var(--ui-border-width-thick) 0 0 var(--ui-field-selected-fill);
 }
 

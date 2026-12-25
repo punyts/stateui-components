@@ -76,3 +76,18 @@ a.title:focus-visible {
 .excerpt {
     overflow-wrap: anywhere;
 }
+
+/* markers dots (a theme may set it): a small dot in place of each source's number */
+:host([markers="dots"]) .number {
+    min-inline-size: var(--ui-size-control-sm);
+    font-size: 0;
+    background: none;
+}
+
+:host([markers="dots"]) .number::after {
+    content: "";
+    inline-size: calc(var(--ui-size-control-sm) / 4);
+    block-size: calc(var(--ui-size-control-sm) / 4);
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-sources-number-color);
+}

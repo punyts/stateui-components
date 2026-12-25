@@ -183,11 +183,11 @@ describe('tabs in Chromium', () => {
     it('should render the line and pill appearances differently', () => {
         // Arrange
         const border = (appearance: string): string => {
-            const mounted = mountComponent('tabs', { appearance, children: three });
+            const mounted = mountComponent('tabs', { indicator: appearance, children: three });
             return getComputedStyle(all(mounted.element, '[role=tab]')[0] as HTMLElement).borderBottomWidth;
         };
         const radius = (appearance: string): string => {
-            const mounted = mountComponent('tabs', { appearance, children: three });
+            const mounted = mountComponent('tabs', { indicator: appearance, children: three });
             return getComputedStyle(all(mounted.element, '[role=tab]')[0] as HTMLElement).borderTopLeftRadius;
         };
 

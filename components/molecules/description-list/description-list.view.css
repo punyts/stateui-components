@@ -23,7 +23,7 @@
     align-items: baseline;
     min-width: 0;
 }
-:host([orientation="vertical"]) .item {
+:host([title-position="top"]) .item {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--ui-space-gap-sm);
 }
@@ -40,4 +40,20 @@
     color: var(--ui-color-text-base);
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
+}
+
+/* divided (a theme may set it): a line under every item but the last */
+:host([divided]) .item {
+    padding-block-end: var(--ui-description-gap);
+    border-block-end: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([divided]) .item:last-child {
+    padding-block-end: 0;
+    border-block-end: none;
+}
+
+/* termAlign (a theme may set it): a term beside its value lines up at the end, next to the value */
+:host([term-align="end"]:not([title-position="top"])) .term {
+    text-align: end;
 }

@@ -60,3 +60,13 @@
     fill: var(--ui-color-text-disabled);
     stroke: var(--ui-color-text-disabled);
 }
+
+/* emptyStyle muted (a theme may set it): stars not reached are filled in a quiet color rather than outlined */
+:host([empty-style="muted"]) .star:not([data-on]) svg {
+    fill: var(--ui-color-border-base);
+    stroke: var(--ui-color-border-base);
+}
+
+:host([empty-style="muted"]) .stars[aria-invalid="true"] .star:not([data-on]) svg {
+    stroke: var(--ui-field-error-color);
+}

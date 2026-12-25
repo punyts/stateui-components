@@ -9,8 +9,8 @@
     cursor: pointer;
 }
 .link:hover { text-decoration-thickness: var(--ui-border-width-thick); }
-/* plain: no underline until hovered, as a breadcrumb's words */
-:host([plain]) .link { text-decoration: none; }
-:host([plain]) .link:hover { text-decoration: underline; }
+/* underline hover: none until hovered, as a breadcrumb's words; none: never */
+:host(:is([underline=hover], [underline=none])) .link { text-decoration: none; }
+:host([underline=hover]) .link:hover { text-decoration: underline; }
 /* truncate 1: an inline link cannot clip, so a link held to one line is an inline block at most as wide as the line */
 .link[data-truncate=line] { display: inline-block; max-inline-size: 100%; vertical-align: bottom; }

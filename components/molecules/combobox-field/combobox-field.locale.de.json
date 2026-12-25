@@ -1,5 +1,6 @@
 {
     "_label": "Beschriftung",
+    "_optional": "optional",
     "_placeholder": "",
     "_help": "",
     "_more": "Weiter tippen, um die Treffer einzugrenzen",

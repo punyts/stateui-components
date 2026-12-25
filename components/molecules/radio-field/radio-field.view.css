@@ -107,7 +107,7 @@
     padding: var(--ui-control-padding-inline);
     background: var(--ui-color-surface-base);
     border: var(--ui-control-border) solid var(--ui-color-border-base);
-    border-radius: var(--ui-control-radius);
+    border-radius: var(--corner-radius, var(--ui-control-radius));
 }
 
 :host([appearance="card"]) .option .radio {

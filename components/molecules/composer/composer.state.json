@@ -36,6 +36,7 @@
         },
         "error": "{color.danger.base}"
     },
+    "shared": { "iconStyle": {}, "density": {}, "elevation": {} },
     "properties": {
         "value": { "writtenOn": ["send"], "type": "string",
             "default": "",

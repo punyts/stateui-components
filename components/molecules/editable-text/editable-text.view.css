@@ -8,14 +8,14 @@
     color: var(--ui-color-text-base);
 }
 
-:host([level="title"]) {
+:host([text-role="title"]) {
     font-family: var(--ui-text-title-family);
     font-size: var(--ui-text-title-size);
     font-weight: var(--ui-text-title-weight);
     line-height: var(--ui-text-title-leading);
 }
 
-:host([level="heading"]) {
+:host([text-role="heading"]) {
     font-family: var(--ui-text-heading-family);
     font-size: var(--ui-text-heading-size);
     font-weight: var(--ui-text-heading-weight);

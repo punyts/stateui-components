@@ -1,7 +1,7 @@
 {
     "summary": "A step indicator for multi-step flows: numbered or checked steps, with later steps blocked while linear",
     "category": "navigation",
-    "shared": { "tone": {}, "size": { "default": "md" }, "density": {} },
+    "shared": { "tone": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "includes": ["strip"],
     "package": "standard",
     "purposes": ["step through a process", "show progress through steps", "show which step of a booking or checkout the user is on"],
@@ -16,6 +16,7 @@
         "selected": { "fill": "{color.accent.base}", "on": "{color.accent.on}" }
     },
     "properties": {
+        "labelPlacement": { "type": "string", "values": ["beside", "below"], "default": "beside", "reflect": true, "themed": true, "description": "Where a horizontal step puts its label: beside its marker, or centred below it" },
         "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none", "reflect": true, "description": "The layout width below which the component lists the steps as orientation vertical does; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines each step's label may take before it ends in an ellipsis; 0 lets it wrap freely" },

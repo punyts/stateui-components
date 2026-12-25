@@ -88,3 +88,65 @@
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
+
+/* valuePosition (a theme may set it): a bar with showValue writes the share done after its end, or inside a taller bar */
+:host([value-position="end"]) .linear:has(.head),
+:host([value-position="inside"]) .linear:has(.head) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ui-space-gap-sm);
+}
+
+:host([value-position="end"]) .head,
+:host([value-position="inside"]) .head {
+    display: contents;
+}
+
+:host([value-position="end"]) .head .label,
+:host([value-position="inside"]) .head .label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    color: var(--ui-color-text-muted);
+    font-family: var(--ui-text-caption-family);
+    font-size: var(--ui-text-caption-size);
+    line-height: var(--ui-text-caption-leading);
+}
+
+:host([value-position="end"]) .head .value,
+:host([value-position="inside"]) .head .value {
+    font-family: var(--ui-text-caption-family);
+    font-size: var(--ui-text-caption-size);
+    line-height: var(--ui-text-caption-leading);
+}
+
+:host([value-position="end"]) .linear:has(.head .value) .progress {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+:host([value-position="end"]) .head .value {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+:host([value-position="end"]) .linear:not(:has(.head .value)) .progress,
+:host([value-position="inside"]) .progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+:host([value-position="inside"]) .linear:has(.head .value) .progress {
+    align-self: stretch;
+    block-size: auto;
+    min-block-size: calc(var(--icon-size) / 3);
+}
+
+:host([value-position="inside"]) .head .value {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: end;
+    padding-inline: var(--ui-space-gap-sm);
+}

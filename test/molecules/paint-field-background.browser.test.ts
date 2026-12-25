@@ -76,7 +76,7 @@ interface Hooks {
 }
 
 async function mountPaint(background: unknown, hooks: Hooks, extra: NodeState = {}): Promise<MountedComponent> {
-    const mounted = mountComponent('paintField', { width: 200, height: 100, colors: [RED], sizes: [6], background: background as never, ...extra }, { hooks, data: { signature: {} } });
+    const mounted = mountComponent('paintField', { canvasWidth: 200, canvasHeight: 100, colors: [RED], sizes: [6], background: background as never, ...extra }, { hooks, data: { signature: {} } });
     await flush();
     return mounted;
 }

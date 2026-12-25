@@ -111,7 +111,7 @@ async function mountForm(extra: NodeState = {}, value: unknown = {}): Promise<Mo
         {
             children: {
                 name: { component: 'textField', value: 'Ada' },
-                signature: { component: 'paintField', width: 200, height: 100, colors: [RED], sizes: [8], _label: 'Signature', '<-value': '$.data.signature', ...extra }
+                signature: { component: 'paintField', canvasWidth: 200, canvasHeight: 100, colors: [RED], sizes: [8], _label: 'Signature', '<-value': '$.data.signature', ...extra }
             }
         },
         { data: { signature: value } }

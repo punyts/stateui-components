@@ -34,11 +34,11 @@
 
 /* Flush: a child panel or form with no surface of its own sits on this panel's content edge; through padding none it
    is flush when this panel is */
-:host(:not([padding=none])) .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+:host(:not([padding=none])) .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([variant=outline], [dashed], [elevation=raised], [elevation=overlay]) {
     --sui-flush: 0px;
 }
 
-:host([padding=none]) .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([bordered], [dashed], [elevation=raised], [elevation=overlay]) {
+:host([padding=none]) .body > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([variant=outline], [dashed], [elevation=raised], [elevation=overlay]) {
     --sui-flush: var(--sui-pass-flush);
 }
 :host([padding=none]) .panel {
@@ -68,7 +68,7 @@
     box-shadow: none;
 }
 
-:host([bordered]) .panel {
+:host([variant=outline]) .panel {
     border-color: var(--ui-color-border-base);
 }
 

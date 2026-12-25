@@ -19,6 +19,7 @@
         "gap": "{space.gap.sm}",
         "padding": "{space.inset.sm}"
     },
+    "shared": { "iconStyle": {} },
     "properties": {
         "tiles": { "type": "string", "default": "", "description": "The tile address template with {z}, {x} and {y}, https or a path of the app's own server; empty or anything else draws no tiles" },
         "lat": { "type": "number", "default": 0, "validators": { "range": { "min": -90, "max": 90 } }, "description": "The latitude of the centre of the view" },

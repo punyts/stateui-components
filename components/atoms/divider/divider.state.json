@@ -6,6 +6,8 @@
     "icon": "separator-horizontal",
     "shared": {},
     "properties": {
+        "inset": { "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Keeps the line clear of the edges of its place by an inset at both ends" },
+        "labelAlign": { "type": "string", "values": ["start", "center", "end"], "default": "center", "reflect": true, "themed": true, "description": "Where the label sits along the line: at its start, in its center or at its end" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Which way the line runs: horizontal between stacked content, vertical between content side by side" },
         "_label": { "type": "string", "kind": "content", "default": "" }
     }

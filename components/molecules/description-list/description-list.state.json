@@ -11,11 +11,13 @@
         "term": { "color": "{color.text.muted}" }
     },
     "properties": {
-        "stackBelow": { "appliesWhen": { "property": "orientation", "equals": "horizontal" }, "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "md", "reflect": true, "description": "The layout width below which the component puts the items in one column, whatever columns says; none never does" },
+        "divided": { "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Draws a line between the items" },
+        "termAlign": { "type": "string", "values": ["start", "end"], "default": "start", "reflect": true, "themed": true, "description": "Which side a term lines up on beside its value: the start, or the end next to the value" },
+        "stackBelow": { "appliesWhen": { "property": "titlePosition", "equals": "left" }, "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "md", "reflect": true, "description": "The layout width below which the component puts the items in one column, whatever columns says; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
-        "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Where each value sits: horizontal beside its term, vertical under it" },
+        "titlePosition": { "type": "string", "values": ["left", "top"], "default": "left", "reflect": true, "themed": true, "description": "Where each term sits: left beside its value, top above it" },
         "columns": { "type": "integer", "validators": { "range": { "min": 1, "max": 4 } }, "default": 1, "reflect": true, "description": "How many columns the pairs flow into, 1 to 4; one column on narrow screens" },
-        "termWidth": { "appliesWhen": { "property": "orientation", "equals": "horizontal" }, "type": "integer", "validators": { "range": { "min": 4, "max": 60 } }, "default": 16, "description": "How wide the term column is, in characters, when the orientation is horizontal" },
+        "termWidth": { "appliesWhen": { "property": "titlePosition", "equals": "left" }, "type": "integer", "validators": { "range": { "min": 4, "max": 60 } }, "default": 16, "description": "How wide the term column is, in characters, when the orientation is horizontal" },
         "items": {
             "type": "map",
             "items": {

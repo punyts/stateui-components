@@ -47,7 +47,7 @@
         },
         "activeSheet": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the sheet shown, kept with the document; empty or unknown shows the first. showSheet and a write of shownSheet set it" },
         "editable": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the user may type into cells and format them; false makes a viewer that still selects and copies" },
-        "gridlines": { "type": "boolean", "default": true, "reflect": true, "description": "Whether lines are drawn between the cells" },
+        "rules": { "type": "string", "values": ["grid", "none"], "default": "grid", "reflect": true, "themed": true, "description": "The lines between the cells: grid around every cell, none" },
         "headers": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the column letters and row numbers are shown" },
         "currency": { "type": "string", "default": "USD", "validators": { "pattern": "^[A-Z]{3}$" }, "description": "The ISO currency code the currency format shows" },
         "canEdit": { "type": "boolean", "default": true, "runtime": true, "exposed": true, "description": "Set by the component: true when the person may write the workbook ($.runtime.access), even where editable is false" },

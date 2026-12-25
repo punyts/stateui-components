@@ -121,7 +121,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             add: text('_add'),
             startLike: text('_startLike'),
             writtenOn: text('_writtenOn'),
-            styleDefault: text('_styleDefault')
+            styleDefault: text('_styleDefault'),
+            chosen: { theme: text('_chosenTheme'), ancestor: text('_chosenAncestor'), narrow: text('_chosenNarrow'), suggested: text('_chosenSuggested') }
         }
     });
     const entry = (value: unknown): Record<string, unknown> => (value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
