@@ -5,7 +5,7 @@ import { mountComponent } from '../harness/mountComponent.js';
 const part = <T extends Element>(element: Element, selector: string): T => element.shadowRoot?.querySelector(selector) as T;
 const dataOf = (name: string): string[] => (CORE_ICONS[name]?.outline ?? []).map((path) => (typeof path === 'string' ? path : path.d));
 const drawn = (element: Element, selector: string): string[] =>
-    Array.from(part(element, selector)?.querySelectorAll('path') ?? []).map((path) => path.getAttribute('d') ?? '');
+    Array.from(part(element, selector)?.querySelectorAll('svg:not([data-icon-alt]) path') ?? []).map((path) => path.getAttribute('d') ?? '');
 
 const findByTag = (root: ParentNode, tag: string): Element | undefined => {
     for (const candidate of Array.from(root.querySelectorAll('*'))) {

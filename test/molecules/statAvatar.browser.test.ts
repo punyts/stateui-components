@@ -8,7 +8,7 @@ const part = (element: Element, selector: string): HTMLElement | null => element
 const shown = (element: Element): string => part(element, '.value')?.textContent?.trim() ?? '';
 const delta = (element: Element): string => part(element, '.delta')?.textContent?.trim() ?? '';
 const trendPaths = (element: Element): string[] =>
-    Array.from(part(element, '.glyph')?.querySelectorAll('path') ?? []).map((path) => path.getAttribute('d') ?? '');
+    Array.from(part(element, '.glyph')?.querySelectorAll('svg:not([data-icon-alt]) path') ?? []).map((path) => path.getAttribute('d') ?? '');
 const dataOf = (name: string): string[] => (CORE_ICONS[name]?.outline ?? []).map((path) => (typeof path === 'string' ? path : path.d));
 const initials = (element: Element): string => part(element, '.initials')?.textContent?.trim() ?? '';
 

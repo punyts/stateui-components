@@ -23,11 +23,11 @@ export default function controller({ element, store, basePath }: ControllerConte
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
     const refresh = (): void => {
         const lines: Record<string, { text: string }> = {};
-        text(read('code'))
-            .split(/\r\n|\r|\n/)
-            .forEach((line, index) => {
-                lines[`l${index}`] = { text: line };
-            });
+        // Each line but the last keeps its line break, so the block's text (a selection, a copy) is the code as given
+        const all = text(read('code')).split(/\r\n|\r|\n/);
+        all.forEach((line, index) => {
+            lines[`l${index}`] = { text: index < all.length - 1 ? `${line}\n` : line };
+        });
         store.set(`${basePath}.lines`, lines);
     };
     const watched = [`${basePath}.code`];

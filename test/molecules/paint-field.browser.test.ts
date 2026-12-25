@@ -88,7 +88,7 @@ describe('paintField in Chromium', () => {
 
     it('should draw a canvas of width by height pixels, scaled by CSS, with a button per tool, colour and size', async () => {
         // Arrange
-        const mounted = await mountPaint({ width: 640, height: 240 });
+        const mounted = await mountPaint({ canvasWidth: 640, canvasHeight: 240 });
         const canvas = canvasOf(mounted.element);
 
         // Assert
@@ -101,12 +101,12 @@ describe('paintField in Chromium', () => {
         expect(all<HTMLButtonElement>(mounted.element, 'button').every((each) => each.type === 'button')).toBe(true);
     });
 
-    it('should show a button for each listed tool only, and size a painting not yet written by width and height', async () => {
-        // Arrange: no image is held, so width and height give the size (a held image sets it)
+    it('should show a button for each listed tool only, and size a painting not yet written by canvasWidth and canvasHeight', async () => {
+        // Arrange: no image is held, so canvasWidth and canvasHeight give the size (a held image sets it)
         const mounted = await mountPaint({ tools: ['brush'] });
 
         // Act
-        set(mounted, 'width', 300);
+        set(mounted, 'canvasWidth', 300);
         await flush();
 
         // Assert

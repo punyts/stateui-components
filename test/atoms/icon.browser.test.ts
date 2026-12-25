@@ -5,7 +5,7 @@ import { mountComponent } from '../harness/mountComponent.js';
 
 const svg = (element: Element): SVGSVGElement | null => element.shadowRoot?.querySelector('svg') ?? null;
 const pathData = (element: Element): string[] =>
-    Array.from(element.shadowRoot?.querySelectorAll('path') ?? []).map((path) => path.getAttribute('d') ?? '');
+    Array.from(element.shadowRoot?.querySelectorAll('svg:not([data-icon-alt]) path') ?? []).map((path) => path.getAttribute('d') ?? '');
 const glyph = (element: Element): HTMLElement => element.shadowRoot?.querySelector('.glyph') as HTMLElement;
 const dataOf = (name: string): string[] =>
     (CORE_ICONS[name]?.outline ?? []).map((path) => (typeof path === 'string' ? path : path.d));
@@ -92,7 +92,7 @@ describe('icon in Chromium', () => {
         mounted.store.set('$.runtime.icons', {
             styled: { outline: ['M1 1h2', { d: 'M5 5h2', fill: true, stroke: false, opacity: 0.3 }] }
         });
-        const paths = Array.from(mounted.element.shadowRoot?.querySelectorAll('path') ?? []);
+        const paths = Array.from(mounted.element.shadowRoot?.querySelectorAll('svg:not([data-icon-alt]) path') ?? []);
 
         // Assert
         expect(paths.map((path) => path.getAttribute('d'))).toEqual(['M1 1h2', 'M5 5h2']);
@@ -133,7 +133,7 @@ describe('icon in Chromium', () => {
 
         // Assert
         expect(pathData(own.element)).toEqual(['M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0', 'M12 4a8 8 0 0 0 0 16z']);
-        expect(own.element.shadowRoot?.querySelectorAll('path')[1]?.getAttribute('fill')).toBe('currentColor');
+        expect(own.element.shadowRoot?.querySelectorAll('svg:not([data-icon-alt]) path')[1]?.getAttribute('fill')).toBe('currentColor');
         expect(svg(own.element)?.getAttribute('class')).toBe('outline');
         expect(pathData(shadowing.element)).toEqual(['M12 5v14M5 12h14']);
         expect(pathData(shadowing.element)).not.toEqual(dataOf('plus'));

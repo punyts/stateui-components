@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A code block's text keeps its line breaks.** Fix: since every block draws its lines (so a theme can number them),
+  each line but the last ends in its line break, so a selection or copy is the code as given, numbered or not. Test:
+  `test/atoms/code-block.browser.test.ts`.
 - **Look properties take one name for one idea.** Breaking. `nav` and `tabs` `appearance` is `indicator`; `toolbar`
   `align` is `justify`; `panel`, `accordion` and `slideView` drop `bordered` for the shared `variant` (`ghost`
   default, `outline`), and every `[bordered]` rule (form, window, card, disclosure, overlays) reads `[variant=outline]`;

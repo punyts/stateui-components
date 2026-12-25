@@ -56,16 +56,17 @@ describe('codeBlock in Chromium', () => {
         expect(part(mounted.element, '.language')).toBeNull();
     });
 
-    it('should number every line, empty ones too, without putting the numbers in the text', () => {
+    it('should number every line, empty ones too, keeping the line breaks of the code and no numbers in the text', () => {
         // Arrange and Act
         const mounted = mountComponent('codeBlock', { code: CODE, lineNumbers: true });
         const lines = all(mounted.element, '.line');
 
         // Assert
-        expect(lines.map((line) => line.textContent)).toEqual(['const a = 1;', '', 'console.log(a);']);
+        expect(lines.map((line) => line.textContent)).toEqual(['const a = 1;\n', '\n', 'console.log(a);']);
         expect(lines[1]?.getBoundingClientRect().height).toBeGreaterThan(0);
+        expect(lines[0]?.getBoundingClientRect().height).toBe(lines[2]?.getBoundingClientRect().height);
         expect(getComputedStyle(lines[2] as Element, '::before').content).toContain('counter');
-        expect(part(mounted.element, 'code')?.textContent).toBe('const a = 1;console.log(a);');
+        expect(part(mounted.element, 'code')?.textContent).toBe(CODE);
     });
 
     it('should wrap long lines only with wrap on', () => {
