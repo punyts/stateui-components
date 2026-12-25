@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The editor reads the live app.** New view functions for the editor's logic over what the live app shows
+  (`editorLive.ts`): `liveShown` (the revision, the screens list, the board's language and the languages shown),
+  `liveFollow` (the node and data the inspector follows), `liveNodeShown` (the part's values), `livePartData` (the
+  Data tab's rows, what reads and writes each path) and `liveUnitAsk` (a unit form with the app scope).
+  `chatFocusOut` takes an `added` part, keeping the last five. Covered by `src/shared/views/editorLive.test.ts` and
+  `editorChat.test.ts`.
 - **A panel measures its children.** `measure` on a panel keeps its width and height and each shown child's box by its
   key (x, y, width, height from the panel's top left) in `boxes`, an exposed runtime property, so logic can place things
   around them (`#<id>.boxes`); it follows the children's sizes, the window and the panel's transitions.

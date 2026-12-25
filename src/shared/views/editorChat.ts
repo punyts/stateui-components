@@ -266,12 +266,18 @@ export function chatFocusShown(focus: unknown): { items: Record<string, { text: 
 }
 
 /** What the next request is about without the chip removed (`out`, its key); all of it while none is */
-export function chatFocusOut(focus: unknown, out: unknown): { next: Focus[] } {
+export function chatFocusOut(focus: unknown, out: unknown, added?: unknown): { next: Focus[] } {
     const list = focusOf(focus);
     const match = /^f(\d+)$/.exec(text(out));
     const index = match ? Number(match[1]) - 1 : -1;
-    return { next: index < 0 ? list : list.filter((_, at) => at !== index) };
+    const kept = index < 0 ? list : list.filter((_, at) => at !== index);
+    // A part added (`added`, the X-ray's Ask about it): the last five are kept, each path once
+    const [add] = focusOf([added]);
+    return { next: add === undefined || kept.some((entry) => entry.path === add.path) ? kept : [...kept, add].slice(-FOCUS_KEPT) };
 }
+
+/** How many things the next request can be about */
+const FOCUS_KEPT = 5;
 
 /**
  * The request a send makes of the agent (`POST /edit/{app}/turns`), from what the editor held when it was sent: the

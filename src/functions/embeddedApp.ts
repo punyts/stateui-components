@@ -13,6 +13,7 @@ import { frameShown, hintShown } from '../shared/views/editorFrame.js';
 import { keptModel, keptReads, openShown } from '../shared/views/editorPlace.js';
 import { addressShown, addressStep } from '../shared/views/editorAddress.js';
 import { canvasShown } from '../shared/views/editorCanvas.js';
+import { liveFollow, liveNodeShown, livePartData, liveShown, liveUnitAsk } from '../shared/views/editorLive.js';
 import { codeShown, codeStep } from '../shared/views/editorCode.js';
 import { boardShown, boardStep } from '../shared/views/boardView.js';
 import { INSPECT_WORDS, inspectCrumb, inspectRead } from '../shared/views/inspectView.js';
@@ -75,6 +76,11 @@ const KEPT_READS_ID = '2f8a5c3e-6d1b-4c79-a0e4-b3d7f9e2c158';
 const ADDRESS_STEP_ID = '82055102-8c68-4223-893b-fb7038cbe9fa';
 const ADDRESS_SHOWN_ID = '6f170d33-e3aa-4451-8f26-d2ecf27f964e';
 const CANVAS_SHOWN_ID = 'b3d5f0a2-7c41-4e8e-9a6d-2f18c0e95b47';
+const LIVE_SHOWN_ID = 'a85bf88b-1069-4d88-9bba-002e1905e3ce';
+const LIVE_FOLLOW_ID = '4ffcd39e-d77e-4ee3-80f8-d4e5b901bf5c';
+const LIVE_NODE_SHOWN_ID = 'cd140193-c38a-4d89-9d66-f6ce51b7674a';
+const LIVE_PART_DATA_ID = '11dfa770-325c-4ed3-8143-1ba972dd6d8f';
+const LIVE_UNIT_ASK_ID = '27dbbfc0-ff34-4ef2-a9b1-f8d79c22c5c0';
 const CODE_STEP_ID = '730bf111-922c-4b68-8f9f-c37e1f85a1d3';
 const CODE_SHOWN_ID = 'f48ca800-dabd-4f78-a6b9-7e49d2b45fc9';
 const BOARD_STEP_ID = '57e7d776-890c-4428-89ea-c2a52ffa5699';
@@ -120,7 +126,7 @@ const wordsOf = (inputs: Readonly<Record<string, unknown>>): Record<string, stri
  * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`; the side panel's `sideWords`,
  * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`; the editor's sheets' `shareRows`, `branchRows`,
  * `mountRows`, `askRows`, `sheetAct` and `sheetSaid`; the chat's `chatFold`, `chatShown`, `chatSend`,
- * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`; the address's `openShown`, `addressStep` and `addressShown`; the canvas's `canvasShown`; the screens board's `boardStep` and `boardShown`; the inspector's `inspectRead`, `inspectCrumb`, `inspectStep` and `inspectShown`; the Blocks modal's and placing's `blocksStep` and `blocksShown`
+ * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`; the address's `openShown`, `addressStep` and `addressShown`; the canvas's `canvasShown`; the live app's `liveShown`, `liveFollow`, `liveNodeShown`, `livePartData` and `liveUnitAsk`; the screens board's `boardStep` and `boardShown`; the inspector's `inspectRead`, `inspectCrumb`, `inspectStep` and `inspectShown`; the Blocks modal's and placing's `blocksStep` and `blocksShown`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -272,7 +278,7 @@ export const FUNCTIONS: ComponentFunctions = {
         }),
         viewEntry(CHAT_SEND_ID, 'chatSend', 'Makes the request a send asks of the agent: the text, the context of the view, the model, what it is about and the language translated into', { ask: ANY }, { request: { type: ['object', 'null'] } }),
         viewEntry(CHAT_FOCUS_SHOWN_ID, 'chatFocusShown', 'Shows a chip per thing the next request is about, by its place', { focus: ANY }, { items: OBJECT, noFocus: FLAG }),
-        viewEntry(CHAT_FOCUS_OUT_ID, 'chatFocusOut', 'Drops the chip removed from what the next request is about', { focus: ANY, out: ANY }, { next: ARRAY }),
+        viewEntry(CHAT_FOCUS_OUT_ID, 'chatFocusOut', 'Drops the chip removed from what the next request is about, and adds a part asked about', { focus: ANY, out: ANY, added: ANY }, { next: ARRAY }),
         viewEntry(BUDGET_SHOWN_ID, 'budgetShown', "Shows the person's agent use: the ring's line, value and tone, and whether they may not ask now", { read: ANY, words: OBJECT }, {
             line: TEXT, noBudget: FLAG, chatOff: FLAG, used: { type: 'number' }, total: { type: 'number' }, tone: TEXT
         }),
@@ -284,6 +290,13 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(ADDRESS_SHOWN_ID, 'addressShown', "Gives what goes out of the editor's address logic: the address effect's request, what to open, the screen shown, the board's address and the running app's query", { held: ANY }, { request: ANY, asked: ANY, screen: TEXT, board: ANY, appQuery: TEXT }),
         viewEntry(KEPT_READS_ID, 'keptReads', 'Asks what the editor kept in this browser for its app: the frame, the layers, the model, the mode of the screens, the board and the view', { app: ANY, narrow: ANY }, { frame: ANY, layers: ANY, model: ANY, mode: ANY, board: ANY, view: ANY }),
         viewEntry(CANVAS_SHOWN_ID, 'canvasShown', "Gives the editor's canvas from the boxes of its stage's children: the board's areas and Statenet's inset, the frame, the zoom, the view's page and chips, the way back and the window's room", { boxes: ANY, sidePanel: ANY, sideHidden: ANY, view: ANY, frame: ANY, turned: ANY, boardZoom: ANY, statenetLook: ANY, componentsLook: ANY, led: ANY, words: ANY, layers: ANY, models: ANY }, { area: OBJECT, inset: OBJECT, statenetInset: OBJECT, boardFrame: OBJECT, zoom: TEXT, boardHidden: FLAG, statenetHidden: FLAG, themeHidden: FLAG, componentsHidden: FLAG, logicHidden: FLAG, localeHidden: FLAG, notScreensView: FLAG, noBoard: FLAG, appView: FLAG, noBack: FLAG, contextItems: OBJECT, isNarrow: FLAG, isShort: FLAG, notShort: FLAG, narrowHidden: FLAG, wideHidden: FLAG, noModels: FLAG }),
+        viewEntry(LIVE_SHOWN_ID, 'liveShown', "Gives what the editor shows of the live app from what the page's host says it shows: the board's screens, the revision held, the language the board shows the app in, the languages translated into and whether the selection is let go", { live: ANY, appView: ANY, held: ANY, selected: ANY, language: ANY, words: ANY }, {
+            revision: ANY, list: ANY, boardLocale: TEXT, noShownIn: FLAG, shownIn: TEXT, backToDefault: TEXT, languages: OBJECT, letGo: FLAG
+        }),
+        viewEntry(LIVE_FOLLOW_ID, 'liveFollow', "Asks the live app to follow the selected part's values its events write, and the app's data while the Data tab shows", { selected: ANY, info: ANY, tab: ANY }, { ask: OBJECT }),
+        viewEntry(LIVE_NODE_SHOWN_ID, 'liveNodeShown', 'Gives the values of the selected part the running app holds, for the Events tab', { node: ANY, selected: ANY }, { state: OBJECT }),
+        viewEntry(LIVE_PART_DATA_ID, 'livePartData', "Gives the Data tab's lines: each property of the selected part linked to the data, its value in the running app and what reads and writes it", { live: ANY, data: ANY, library: ANY, selected: ANY, words: ANY }, { rows: OBJECT }),
+        viewEntry(LIVE_UNIT_ASK_ID, 'liveUnitAsk', "Gives the unit the Logic view's side is asked to open, with the app's scope once the source and the library are read", { asking: ANY, live: ANY, source: ANY, sourceStatus: ANY, library: ANY, libraryStatus: ANY }, { asked: ANY }),
         viewEntry(CODE_STEP_ID, 'codeStep', "Folds an event of the editor's Code mode into what it holds: entering and leaving, a part chosen, typing, Save and Reload, the view route's answers and the app's revision moving", { held: ANY, event: ANY, words: ANY }, { next: OBJECT }),
         viewEntry(CODE_SHOWN_ID, 'codeShown', "Shows the editor's Code mode: the parts, the text and its problems, what the pane says, and the requests of the view route", { held: ANY, app: ANY, words: ANY }, {
             parts: OBJECT, part: ANY, shown: ANY, text: ANY, path: ANY, readonly: ANY, problems: OBJECT, status: ANY, noStatus: ANY, list: ANY, read: ANY, write: ANY, revision: ANY, inspect: ANY
@@ -329,7 +342,7 @@ export const FUNCTIONS: ComponentFunctions = {
         [CHAT_SHOWN_ID]: ((inputs) => chatShown(inputs['held'], inputs['said'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [CHAT_SEND_ID]: ((inputs) => chatSend(inputs['ask']) as never) satisfies LogicComputeFunction,
         [CHAT_FOCUS_SHOWN_ID]: ((inputs) => chatFocusShown(inputs['focus'])) satisfies LogicComputeFunction,
-        [CHAT_FOCUS_OUT_ID]: ((inputs) => chatFocusOut(inputs['focus'], inputs['out']) as never) satisfies LogicComputeFunction,
+        [CHAT_FOCUS_OUT_ID]: ((inputs) => chatFocusOut(inputs['focus'], inputs['out'], inputs['added']) as never) satisfies LogicComputeFunction,
         [BUDGET_SHOWN_ID]: ((inputs) => budgetShown(inputs['read'], wordsOf(inputs))) satisfies LogicComputeFunction,
         [FRAME_SHOWN_ID]: ((inputs) => frameShown(inputs['size'], inputs['frame'])) satisfies LogicComputeFunction,
         [HINT_SHOWN_ID]: ((inputs) => hintShown(inputs)) satisfies LogicComputeFunction,
@@ -339,6 +352,11 @@ export const FUNCTIONS: ComponentFunctions = {
         [ADDRESS_STEP_ID]: ((inputs) => ({ next: addressStep(inputs['held'], inputs) as never })) satisfies LogicComputeFunction,
         [ADDRESS_SHOWN_ID]: ((inputs) => addressShown(inputs['held']) as never) satisfies LogicComputeFunction,
         [CANVAS_SHOWN_ID]: ((inputs) => canvasShown(inputs) as never) satisfies LogicComputeFunction,
+        [LIVE_SHOWN_ID]: ((inputs) => liveShown(inputs) as never) satisfies LogicComputeFunction,
+        [LIVE_FOLLOW_ID]: ((inputs) => liveFollow(inputs) as never) satisfies LogicComputeFunction,
+        [LIVE_NODE_SHOWN_ID]: ((inputs) => liveNodeShown(inputs) as never) satisfies LogicComputeFunction,
+        [LIVE_PART_DATA_ID]: ((inputs) => livePartData(inputs) as never) satisfies LogicComputeFunction,
+        [LIVE_UNIT_ASK_ID]: ((inputs) => liveUnitAsk(inputs) as never) satisfies LogicComputeFunction,
         [CODE_STEP_ID]: ((inputs) => codeStep(inputs['held'], inputs['event'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [CODE_SHOWN_ID]: ((inputs) => codeShown(inputs['held'], inputs['app'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [BOARD_STEP_ID]: ((inputs) => boardStep(inputs['held'], inputs, wordsOf(inputs)) as never) satisfies LogicComputeFunction,
