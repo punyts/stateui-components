@@ -26,6 +26,27 @@ describe('panel in Chromium', () => {
         expect(texts(mounted.element, '.body > sui-node')).toEqual(['Details', 'Second', 'First']);
     });
 
+    it('should keep the boxes of the children it shows while it measures, and follow a child that comes', async () => {
+        // Arrange
+        const next = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        const mounted = mountComponent('panel', { measure: true, children: { a: text('First'), b: text('Second') } });
+        await next();
+
+        // Assert
+        const boxes = mounted.store.get('$.app.boxes') as { children: Record<string, { width: number; height: number }> };
+        expect(Object.keys(boxes.children)).toEqual(['a', 'b']);
+        expect(boxes.children['a']?.height).toBeGreaterThan(0);
+
+        // Act
+        mounted.store.set('$.app.children.c' as never, text('Third') as never);
+        await next();
+        await next();
+
+        // Assert
+        const after = mounted.store.get('$.app.boxes') as { children: Record<string, unknown> };
+        expect(Object.keys(after.children)).toEqual(['a', 'b', 'c']);
+    });
+
     it('should name a landmark panel by its label, and give a plain panel no role', () => {
         // Arrange
         const nav = mountComponent('panel', { landmark: 'navigation', _label: 'Where you are' });

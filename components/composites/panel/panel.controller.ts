@@ -42,11 +42,14 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (store.get<unknown>(`${basePath}.width`) !== width) store.set(`${basePath}.width`, width);
         if (store.get<unknown>(`${basePath}.height`) !== height) store.set(`${basePath}.height`, height);
     };
+    const body = element.shadowRoot?.querySelector('.body') ?? null;
+    /** The children's elements: each `sui-node` of the body shows contents only, so its element carries the state path */
+    const kidsOf = (): Element[] => (body === null ? [] : Array.from(body.querySelectorAll(':scope > sui-node > [state]')));
     const measured = (): void => {
         if (!element.hasAttribute('measure')) return;
         const origin = element.getBoundingClientRect();
         const children: Record<string, { x: number; y: number; width: number; height: number }> = {};
-        for (const child of Array.from(element.children)) {
+        for (const child of kidsOf()) {
             const path = child.getAttribute('state') ?? '';
             const at = path.lastIndexOf('.children.');
             const box = child.getBoundingClientRect();
@@ -59,27 +62,33 @@ export default function controller({ element, store, basePath }: ControllerConte
     const schedule = (): void => {
         if (frame === 0) frame = requestAnimationFrame(() => { write(); measured(); });
     };
+    /** Observes the panel, its body and, while it measures, each child there now (a child that left is let go) */
+    const observeAll = (): void => {
+        observer.disconnect();
+        observer.observe(element);
+        if (body !== null) observer.observe(body);
+        if (element.hasAttribute('measure')) for (const child of kidsOf()) observer.observe(child);
+    };
     // Measuring: each child observed as it comes, and the window's size
     const kids = new MutationObserver(() => {
-        for (const child of Array.from(element.children)) observer.observe(child);
+        observeAll();
         schedule();
     });
     const measuring = (): void => {
         kids.disconnect();
         removeEventListener('resize', schedule);
+        observeAll();
         if (!element.hasAttribute('measure')) return;
-        kids.observe(element, { childList: true });
-        for (const child of Array.from(element.children)) observer.observe(child);
+        if (body !== null) kids.observe(body, { childList: true, subtree: true });
         addEventListener('resize', schedule);
         schedule();
     };
+    // A transition inside the shadow root ends there: transitionend does not leave it
     element.addEventListener('transitionend', schedule);
+    element.shadowRoot?.addEventListener('transitionend', schedule);
     // a panel with no box (a hidden screen or tab) keeps the size it had; the writes may change layout, so they land a
     // frame later, never inside the observer callback (a resize loop)
     const observer = new ResizeObserver(schedule);
-    observer.observe(element);
-    const body = element.shadowRoot?.querySelector('.body');
-    if (body) observer.observe(body);
     const host = new MutationObserver(() => { measuring(); schedule(); });
     host.observe(element, { attributes: true, attributeFilter: ['overflow', 'measure'] });
     measuring();
@@ -98,6 +107,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             kids.disconnect();
             removeEventListener('resize', schedule);
             element.removeEventListener('transitionend', schedule);
+            element.shadowRoot?.removeEventListener('transitionend', schedule);
             cancelAnimationFrame(frame);
         }
     };

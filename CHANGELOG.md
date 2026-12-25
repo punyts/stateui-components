@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **An embedded app binds the working values around it.** `bindingsOf` takes a path below `$.data` or `$.work` (the
+  logic's working values) in the app around, still only `$.data` inside. Test: `src/shared/embed/bindings.test.ts`.
+- **An embedded app writes its inputs before its outputs, and follows them both.** Fix: at mount the app's own values
+  went out through `outputs` before the inputs reached it, so a revision of 0 wrote over the one the page held. A new
+  `outputs` writes what it binds at once, and a value the app inside deletes is deleted here. Test:
+  `test/composites/embedded-app.browser.test.ts`.
+- **A panel measures the children it shows.** Fix: `measure` read the light DOM, where a panel holds no children, so
+  `boxes` stayed empty; it reads each child's element in the body, observes children as they come and go, and hears a
+  transition end inside its shadow root. Test: `test/composites/panel-toolbar.browser.test.ts`.
 - **The editor reads the live app.** New view functions for the editor's logic over what the live app shows
   (`editorLive.ts`): `liveShown` (the revision, the screens list, the board's language and the languages shown),
   `liveFollow` (the node and data the inspector follows), `liveNodeShown` (the part's values), `livePartData` (the

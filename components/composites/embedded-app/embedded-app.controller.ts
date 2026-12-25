@@ -203,24 +203,37 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (inputPaths.length > 0) store.on(inputPaths, onInput);
         writeInputs();
     };
-    /** Writes a change the app inside made at a path an output binds here, unless it is there already */
+    /**
+     * Writes a change the app inside made at a path an output binds here, unless it is there already; a value the app
+     * deleted is deleted here
+     */
     const onOutput = (path: string, value: unknown): void => {
         const here = outputPath(outputs(), path);
-        if (here === undefined || value === undefined || sameJson(store.get<unknown>(here), value)) return;
-        store.set(here, value as never);
+        if (here === undefined || sameJson(store.get<unknown>(here), value)) return;
+        if (value === undefined) store.delete(here);
+        else store.set(here, value as never);
+    };
+    /** Writes here each value the outputs bind in the app that shows, as it is now */
+    const pushOutputs = (): void => {
+        const state = opening?.app?.state;
+        if (state === undefined) return;
+        for (const { inside } of outputs()) {
+            const value = state.get(inside);
+            if (value !== undefined) onOutput(inside, value);
+        }
     };
 
     /** Follows the document of the app that shows into `document`, and measures its nodes */
     const attachFollowers = (current: Opening): void => {
         const app = current.app;
+        // The inputs first: an app starts with its own values, which the outputs would otherwise write over the ones here
+        writeInputs();
         if (app?.state !== undefined) {
-            const state = app.state;
-            current.stops.push(state.follow('$.data', (path, value) => {
+            current.stops.push(app.state.follow('$.data', (path, value) => {
                 if (opening === current) onOutput(path, value);
             }));
-            for (const { inside } of outputs()) onOutput(inside, state.get(inside));
+            pushOutputs();
         }
-        writeInputs();
         if (app?.document !== undefined) {
             current.stops.push(app.document((document) => {
                 if (opening !== current) return;
@@ -336,6 +349,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     const inputsAt = [`${basePath}.inputs`];
     store.on(inputsAt, rebind);
     rebind();
+    const outputsAt = [`${basePath}.outputs`];
+    store.on(outputsAt, pushOutputs);
 
     return {
         onClick: (): void => {
@@ -364,6 +379,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             store.off(xrayAt, rexray);
             store.off(dropPaths, redrop);
             store.off(inputsAt, rebind);
+            store.off(outputsAt, pushOutputs);
             if (inputPaths.length > 0) store.off(inputPaths, onInput);
             close();
             for (const holder of bounded) for (const name of BOUNDARY_EVENTS) holder.removeEventListener(name, stopAtBoundary);

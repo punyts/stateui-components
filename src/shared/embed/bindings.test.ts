@@ -26,6 +26,17 @@ describe('bindingsOf', () => {
         expect(bindings).toEqual([{ inside: '$.data.f', here: '$.data.f' }]);
     });
 
+    it('should bind a working value of the app around it, but never one of the app inside', () => {
+        // Arrange
+        const value = { '$.data.screens.list': '$.work.screensPanel.boardList', '$.work.inside': '$.data.a', '$.data.b': '$.work.' };
+
+        // Act
+        const bindings = bindingsOf(value);
+
+        // Assert
+        expect(bindings).toEqual([{ inside: '$.data.screens.list', here: '$.work.screensPanel.boardList' }]);
+    });
+
     it('should take no bindings from a value that is not an object', () => {
         // Arrange
         const values = [null, 'x', ['$.data.a'], 4];

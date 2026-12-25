@@ -263,6 +263,33 @@ describe('embeddedApp in Chromium', () => {
         expect(mounted.store.get('$.data.person')).toBe('Lin');
     });
 
+    it('should write its inputs before its outputs, follow a new outputs, and delete here what the app inside deletes', async () => {
+        // Arrange
+        const apps = shopHost();
+        const inputs = { '$.data.name': '$.work.person' };
+        const mounted = mountComponent('embeddedApp', { app: 'shop', live: true, inputs, outputs: { '$.data.name': '$.work.person' } }, { apps });
+        mounted.store.set('$.work' as never, { person: 'Grace' } as never);
+        await flush();
+
+        // Assert
+        expect(mounted.store.get('$.work.person')).toBe('Grace');
+        expect(textOf(holder(mounted))).toContain('Grace');
+
+        // Act
+        mounted.store.set('$.app.outputs' as never, { '$.data.name': '$.data.copy' } as never);
+        await flush();
+
+        // Assert
+        expect(mounted.store.get('$.data.copy')).toBe('Grace');
+
+        // Act
+        apps.live!.store!.delete('$.data.name' as never);
+        await flush();
+
+        // Assert
+        expect(mounted.store.get('$.data.copy')).toBeUndefined();
+    });
+
     it('should keep a preview inert, show the live app’s data as it changes, and raise press and menu with its app and screen', async () => {
         // Arrange
         const apps = shopHost();
