@@ -10,7 +10,7 @@
     "properties": {
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for selection and keeping rows in place" },
         "rowHeight": { "type": "string", "values": ["sm", "md", "lg", "xl"], "default": "md", "description": "The fixed height of each row: md the theme's row height, sm and lg the control heights, xl fits two lines" },
-        "divided": { "type": "boolean", "default": false, "reflect": true, "description": "Draws a line between rows" },
+        "divided": { "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Draws a line between rows" },
         "overflow": { "type": "string", "values": ["scroll", "visible"], "default": "scroll", "reflect": true, "description": "What happens when the rows are taller than the list's place: scroll scrolls them inside the list, visible lets the list grow to hold every row with no scrollbar gutter" },
         "selectable": { "type": "string", "values": ["none", "single", "multi"], "default": "none", "reflect": true, "description": "Whether rows can be picked: none, single (one at a time) or multi (each press toggles)" },
         "where": { "type": "map", "items": "scalar", "default": {}, "description": "Field values a record must hold to be shown, as a map of field name to value; a paged list leaves filtering to its source" },

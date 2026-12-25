@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A theme sets more of how components are drawn.** These existing properties are now `themed`: chip's `edge` and
+  `iconPosition`, badge's `edge`, button's and toggle-button's `iconPosition` (`only` node-only), chart's `legend`
+  (`none` node-only), document's `font`, list's `divided`, slide's `background` (`accent` and `inverse` node-only)
+  and `dim`, slide-deck's `transition`, stepper's `markers`, table's `striped`, tabs' `iconPosition` and
+  toast-region's `position`. Each is drawn from its host attribute, so the value a theme chooses shows with no change to
+  the component; a value a template reads stays node-only. Document's `margins` and `fontSize` stay the node's, since
+  the export to Word reads them from the node. Test: `test/catalog.test.ts`.
 - **The drop zones go once what is placed is let go of.** Fix: a null `dropping` after a Place left the board's
   drop zones drawn (`boardStep`). Test: `boardView.test.ts` "should take the drop zones away once what is placed is let
   go of".

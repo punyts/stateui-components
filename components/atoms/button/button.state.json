@@ -15,7 +15,7 @@
     },
     "properties": {
         "icon": { "type": "icon", "default": "", "description": "An icon shown with the label; empty shows none" },
-        "iconPosition": { "appliesWhen": { "property": "icon", "set": true }, "type": "string", "values": ["start", "end", "only"], "default": "start", "reflect": true, "description": "Where the icon sits: start before the label, end after it, only shows the icon alone with the title as its name and tip" },
+        "iconPosition": { "appliesWhen": { "property": "icon", "set": true }, "type": "string", "values": ["start", "end", "only"], "default": "start", "reflect": true, "themed": true, "nodeOnly": ["only"], "description": "Where the icon sits: start before the label, end after it, only shows the icon alone with the title as its name and tip" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the button out and ignores presses" },
         "busy": { "type": "boolean", "default": false, "description": "Shows a spinner in place of the label and ignores presses while work runs; the button stays focusable" },
         "width": { "type": "string", "values": ["auto", "fill"], "default": "auto", "reflect": true, "description": "How wide the button is: auto as wide as its label, fill as wide as its place" },

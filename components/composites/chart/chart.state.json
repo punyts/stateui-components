@@ -41,7 +41,7 @@
             },
             "description": "Animates the marks to new values when the records change, with a duration and easing"
         },
-        "legend": { "type": "string", "values": ["bottom", "end", "none"], "default": "bottom", "reflect": true, "description": "Where the legend of series sits: below the chart, at its end side, or none" },
+        "legend": { "type": "string", "values": ["bottom", "end", "none"], "default": "bottom", "reflect": true, "themed": true, "nodeOnly": ["none"], "description": "Where the legend of series sits: below the chart, at its end side, or none" },
         "hiddenSeries": { "writtenOn": ["press"], "type": "array", "default": [], "description": "The keys of the series (a donut: slice labels) hidden from the chart; pressing a legend entry writes it" },
         "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number", "description": "How the values are shown: number, percent, currency or duration" },
         "currency": {

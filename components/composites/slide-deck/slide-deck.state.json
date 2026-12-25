@@ -24,7 +24,7 @@
         "active": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The key of the slide shown; empty or unknown shows the first. It syncs, so two windows of one app follow each other" },
         "step": { "type": "number", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "How many builds of the shown slide are shown; it syncs like active" },
         "aspect": { "type": "string", "values": ["16:9", "4:3", "16:10"], "default": "16:9", "reflect": true, "description": "The proportions of every slide" },
-        "transition": { "type": "string", "values": ["fade", "slide", "none"], "default": "fade", "reflect": true, "description": "How a slide comes in: fade, slide in from the side it comes from, or none; reduced motion always shows none" },
+        "transition": { "type": "string", "values": ["fade", "slide", "none"], "default": "fade", "reflect": true, "themed": true, "description": "How a slide comes in: fade, slide in from the side it comes from, or none; reduced motion always shows none" },
         "header": { "type": "node", "description": "A node over the stage, such as the counter and a timer linked to the deck by node reference" },
         "presenter": { "type": "node", "description": "The node shown in place of the stage in the presenter view, such as slideViews of shownSlide and followingSlide and a deckNotes" },
         "footer": { "type": "node", "description": "A node under the stage, such as buttons that send the deck next and previous and a view switch linked to view" },

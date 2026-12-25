@@ -12,7 +12,7 @@
     "properties": {
         "truncate": { "type": "integer", "default": 1, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "icon": { "type": "icon", "default": "", "description": "An icon shown before the label; empty shows none" },
-        "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true, "description": "A border around the pill: none has no border, solid or dashed draws one in the badge edge colour" },
+        "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true, "themed": true, "description": "A border around the pill: none has no border, solid or dashed draws one in the badge edge colour" },
         "dot": { "type": "boolean", "default": false, "reflect": true, "description": "Shows a small coloured dot instead of the pill, with the text as its accessible name" },
         "_text": { "type": "string", "kind": "content", "default": "Badge" },
         "count": { "type": "number", "description": "A number shown in place of the text, capped at max; unset shows the text" },

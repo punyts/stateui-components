@@ -15,7 +15,7 @@
     "commandNeeds": { "show": "value" },
     "commandValues": { "show": "messages" },
     "properties": {
-        "position": { "type": "string", "values": ["bottomEnd", "bottomCenter", "topEnd", "topCenter"], "default": "bottomEnd", "reflect": true, "description": "Where on the screen the toasts stack: at the bottom or top, at the end side or centered" },
+        "position": { "type": "string", "values": ["bottomEnd", "bottomCenter", "topEnd", "topCenter"], "default": "bottomEnd", "reflect": true, "themed": true, "description": "Where on the screen the toasts stack: at the bottom or top, at the end side or centered" },
         "max": { "type": "integer", "validators": { "range": { "min": 1, "max": 10 } }, "default": 3, "description": "The most toasts on screen at once; later ones wait in a queue until one leaves" },
         "duration": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "How long a toast stays, in milliseconds; 0 keeps it until closed, and when unset danger toasts stay and others leave after 5 seconds" },
         "messages": {
