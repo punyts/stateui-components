@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A field's `titlePosition` comes from the theme.** Every field's and the form's `titlePosition` is `themed` with
+  `hidden` node-only, and the form passes its own to its fields (`subtree`). The form reads the chosen value through
+  `themedValue` and `watchThemed` (`src/shared/themed/themed.ts`). Test: `test/catalog.test.ts`.
 - **An embedded app binds the working values around it.** `bindingsOf` takes a path below `$.data` or `$.work` (the
   logic's working values) in the app around, still only `$.data` inside. Test: `src/shared/embed/bindings.test.ts`.
 - **An embedded app writes its inputs before its outputs, and follows them both.** Fix: at mount the app's own values

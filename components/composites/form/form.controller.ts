@@ -5,6 +5,7 @@ import { FIELD_CONNECT_EVENT } from '../shared/field/field.js';
 import type { FieldConnect, FieldManaged } from '../shared/field/field.js';
 import { inDocumentOrder } from '../shared/field/order.js';
 import { createStack } from '../shared/stack/stack.js';
+import { themedValue, watchThemed } from '../shared/themed/themed.js';
 
 interface CommandHost {
     commands?: Record<string, () => void>;
@@ -66,8 +67,8 @@ export default function controller(context: ControllerContext) {
     };
     const disabled = (): boolean => store.get<unknown>(path('disabled')) === true;
     const titlePosition = (): string => {
-        const value = store.get<unknown>(path('titlePosition'));
-        const position = typeof value === 'string' ? value : 'top';
+        // The form's own value, else the theme's, as the host attribute shows it
+        const position = themedValue(element, store, path('titlePosition'), 'titlePosition') ?? 'top';
         return position === 'left' && store.get<unknown>(path('stacked')) === true ? 'top' : position;
     };
     const sync = (): void => {
@@ -237,7 +238,7 @@ export default function controller(context: ControllerContext) {
     element.addEventListener('focusout', onBlur);
     store.on([path('validateOn')], onMode);
     store.on([path('disabled')], onDisabled);
-    store.on([path('titlePosition')], onTitlePosition);
+    const stopTitlePosition = watchThemed(element, store, path('titlePosition'), 'titlePosition', onTitlePosition);
     host.commands = { validate: () => void validate(), focusFirstError, submit, reset, commit };
     return {
         dispose: () => {
@@ -248,7 +249,7 @@ export default function controller(context: ControllerContext) {
             element.removeEventListener('focusout', onBlur);
             store.off([path('validateOn')], onMode);
             store.off([path('disabled')], onDisabled);
-            store.off([path('titlePosition')], onTitlePosition);
+            stopTitlePosition();
             delete host.commands;
             fields.clear();
         }

@@ -54,6 +54,8 @@
             "type": "string",
             "values": ["auto", "top", "left", "inner", "hidden"],
             "default": "auto",
+            "themed": true,
+            "nodeOnly": ["hidden"],
             "reflect": true,
             "description": "Where the field's title sits: auto takes the titlePosition of the form around it, top outside one; top above the control, left beside it, inner inside the box, hidden kept only for screen readers"
         },
