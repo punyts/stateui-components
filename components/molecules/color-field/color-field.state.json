@@ -14,7 +14,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
+    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "underline", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
     "properties": {
         "value": { "writtenOn": ["change"], "type": "string", "default": "", "validators": { "pattern": "^(?:#[0-9a-fA-F]{6})?$" }, "description": "The chosen colour as #rrggbb, empty for none; typed text is normalized when the user commits it" },
         "swatches": { "type": "array", "default": [], "description": "Preset colours as #rrggbb strings, shown as buttons that set the value; other entries are left out" },

@@ -14,7 +14,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
+    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "underline", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "properties": {
         "options": {
             "type": ["array", "map"],

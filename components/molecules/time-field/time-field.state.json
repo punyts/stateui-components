@@ -14,7 +14,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
+    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "underline", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {} },
     "properties": {
         "value": { "writtenOn": ["change"], "type": "string", "default": "", "validators": { "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?)?$" }, "description": "The time chosen as 24-hour HH:MM or HH:MM:SS, or an empty string for none" },
         "min": { "type": "string", "default": "", "validators": { "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?)?$" }, "description": "The earliest time allowed as HH:MM; an earlier time fails the min rule" },

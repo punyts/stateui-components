@@ -123,9 +123,9 @@
           },
           "focus": "{color.accent.base}",
           "neutral": {
-            "base": "#e5e5ea",
+            "base": "#636366",
             "soft": "#e5e5ea",
-            "on": "#000000"
+            "on": "#ffffff"
           },
           "accent": {
             "base": "#0070eb",
@@ -261,9 +261,9 @@
           },
           "focus": "{color.accent.base}",
           "neutral": {
-            "base": "#3a3a3c",
+            "base": "#aeaeb2",
             "soft": "#2c2c2e",
-            "on": "#ffffff"
+            "on": "#000000"
           },
           "accent": {
             "base": "#0972db",

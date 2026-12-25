@@ -14,7 +14,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
+    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "underline", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "properties": {
         "stepperLayout": { "type": "string", "values": ["split", "end"], "default": "split", "reflect": true, "themed": true, "description": "Where the step buttons sit: minus before the number and plus after it, or both after it" },
         "value": { "writtenOn": ["change"], "type": ["number", "string"], "default": "", "description": "The number entered, or an empty string for none" },

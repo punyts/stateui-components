@@ -6,6 +6,8 @@
 
 .control {
     display: block;
+    /* Pill corners would cut into lines of text: a box of several lines rounds no more than the large radius */
+    border-radius: min(var(--corner-radius, var(--ui-control-radius)), var(--ui-radius-lg));
     padding-block: var(--ui-space-gap-sm);
     resize: vertical;
 }

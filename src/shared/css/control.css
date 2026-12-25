@@ -67,3 +67,26 @@
     background-color: transparent;
     border-color: transparent;
 }
+
+/* `underline`: no box but a rule under the field, for open forms (editorial, settings) where a field has nothing around
+   it to show where it is; its rule takes the hover, focus and error colours the outline's border takes */
+:host([variant=underline]) .control:not(:disabled) {
+    background-color: transparent;
+    border-color: transparent;
+    border-block-end-color: var(--ui-color-border-strong);
+    border-radius: 0;
+    padding-inline: 0;
+}
+
+:host([variant=underline]) .control:hover:not(:disabled) {
+    border-block-end-color: var(--ui-color-text-muted);
+}
+
+:host([variant=underline]) .control:focus-visible {
+    border-block-end-color: var(--ui-color-focus);
+}
+
+:host([variant=underline]) .control[aria-invalid="true"]:not(:disabled) {
+    border-color: transparent;
+    border-block-end-color: var(--ui-field-error-color);
+}

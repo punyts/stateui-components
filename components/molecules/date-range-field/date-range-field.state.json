@@ -14,7 +14,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
+    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "underline", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "properties": {
         "value": { "type": "object", "default": { "start": "", "end": "" }, "description": "The chosen range as start and end ISO dates (YYYY-MM-DD), each empty while not set" },
         "min": { "type": "string", "validators": { "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, "default": "", "description": "The earliest date either end may take, as YYYY-MM-DD; empty for none" },

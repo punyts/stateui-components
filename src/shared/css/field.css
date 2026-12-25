@@ -100,6 +100,8 @@
 
 :host([title-position="left"]) .label,
 :host([title-position="auto"][form-title-position="left"]) .label {
+    /* Beside the first line of a tall box (a group of options, several rows of text), not its middle */
+    align-self: start;
     margin-block-end: 0;
     display: flex;
     align-items: center;

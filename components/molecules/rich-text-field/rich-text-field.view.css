@@ -10,7 +10,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-base);
     border: var(--ui-control-border) solid var(--ui-color-border-strong);
-    border-radius: var(--corner-radius, var(--ui-control-radius));
+    border-radius: min(var(--corner-radius, var(--ui-control-radius)), var(--ui-radius-lg));
     transition: border-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }
 
@@ -30,6 +30,13 @@
 :host([variant=ghost]) .frame {
     background-color: transparent;
     border-color: transparent;
+}
+
+:host([variant=underline]) .frame {
+    background-color: transparent;
+    border-color: transparent;
+    border-block-end-color: var(--ui-color-border-strong);
+    border-radius: 0;
 }
 
 .frame:has(.editor[aria-disabled=true]),

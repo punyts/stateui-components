@@ -14,7 +14,7 @@
         "label": { "gap": "{space.gap.sm}", "width": "calc({size.control.lg} * 3)", "color": "{color.text.base}" },
         "help": { "size": "{text.caption.size}" }
     },
-    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
+    "shared": { "variant": { "default": "outline", "values": ["outline", "soft", "underline", "ghost"] }, "corners": {}, "size": { "default": "md" }, "density": {}, "iconStyle": {} },
     "properties": {
         "value": { "writtenOn": ["change"], "type": "string", "default": "", "description": "The text typed in the field" },
         "inputType": { "type": "string", "values": ["text", "email", "password", "url", "tel", "search"], "default": "text", "description": "What the field takes: text, email, password, url, tel or search, which sets the keyboard phones show" },

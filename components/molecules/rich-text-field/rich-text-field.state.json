@@ -20,7 +20,7 @@
         "image": { "selected": "{color.accent.base}", "missing": "{color.surface.sunken}" }
     },
     "shared": {
-        "variant": { "default": "outline", "values": ["outline", "soft", "ghost"] },
+        "variant": { "default": "outline", "values": ["outline", "soft", "underline", "ghost"] },
         "corners": {},
         "size": { "default": "md" },
         "density": {},

@@ -59,7 +59,14 @@
     border-color: transparent;
 }
 
-:host(:is([variant=soft], [variant=ghost])) .box .control:not(:disabled) {
+:host([variant=underline]) .box:not(:has(.control:disabled)) {
+    background-color: transparent;
+    border-color: transparent;
+    border-block-end-color: var(--ui-color-border-strong);
+    border-radius: 0;
+}
+
+:host(:is([variant=soft], [variant=underline], [variant=ghost])) .box .control:not(:disabled) {
     background-color: transparent;
     border-color: transparent;
 }
