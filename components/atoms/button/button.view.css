@@ -110,8 +110,8 @@
 }
 
 :host([variant=link]) .button {
-    min-block-size: 0;
-    padding: 0;
+    /* The control height stays, so a link's text lines up with the buttons beside it */
+    padding-inline: 0;
     color: var(--tone-text);
     background: transparent;
     border-color: transparent;

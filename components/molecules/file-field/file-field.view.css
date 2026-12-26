@@ -10,7 +10,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-base);
     border: var(--ui-control-border) dashed var(--ui-color-border-strong);
-    border-radius: var(--corner-radius, var(--ui-control-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-control-radius)));
     transition: border-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard), background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }
 

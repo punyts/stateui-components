@@ -17,7 +17,7 @@
     gap: 0;
     overflow: hidden;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--corner-radius, var(--ui-accordion-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-accordion-radius)));
 }
 
 :host([variant=outline]) sui-node {

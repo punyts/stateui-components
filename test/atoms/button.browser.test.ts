@@ -128,6 +128,19 @@ describe('button in Chromium', () => {
         expect(style.paddingInlineStart).toBe('0px');
     });
 
+    it('should keep the control height for the link variant, so its text lines up with the buttons beside it', () => {
+        // Arrange
+        const solid = mountComponent('button', {});
+        const link = mountComponent('button', { variant: 'link' });
+
+        // Act
+        const solidHeight = native(solid.element).getBoundingClientRect().height;
+        const linkHeight = native(link.element).getBoundingClientRect().height;
+
+        // Assert
+        expect(linkHeight).toBe(solidHeight);
+    });
+
     it('should change colours in the dark overlay', () => {
         // Arrange
         const mounted = mountComponent('button', { tone: 'danger', variant: 'ghost' }, { mode: 'light' });

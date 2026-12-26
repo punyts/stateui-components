@@ -8,7 +8,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-codeblock-fill);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--corner-radius, var(--ui-codeblock-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-codeblock-radius)));
 }
 
 .bar {

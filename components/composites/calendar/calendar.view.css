@@ -65,7 +65,7 @@
     display: flex;
     flex-direction: column;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--corner-radius, var(--ui-calendar-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-calendar-radius)));
     overflow: hidden;
 }
 
@@ -180,7 +180,7 @@
     display: flex;
     flex-direction: column;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--corner-radius, var(--ui-calendar-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-calendar-radius)));
     overflow: hidden;
 }
 
@@ -287,7 +287,7 @@
     display: flex;
     flex-direction: column;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--corner-radius, var(--ui-calendar-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-calendar-radius)));
     overflow: hidden;
 }
 
@@ -349,7 +349,7 @@
     flex-direction: column;
     overflow-x: auto;
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--corner-radius, var(--ui-calendar-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-calendar-radius)));
 }
 
 .timeline[data-scale='day'] {

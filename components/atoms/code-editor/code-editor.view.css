@@ -15,7 +15,7 @@
     color: var(--ui-color-text-base);
     background: var(--ui-codeeditor-fill);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
-    border-radius: var(--corner-radius, var(--ui-codeeditor-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-codeeditor-radius)));
     font-family: var(--ui-text-code-family);
     font-size: var(--ui-text-code-size);
     font-weight: var(--ui-text-code-weight);

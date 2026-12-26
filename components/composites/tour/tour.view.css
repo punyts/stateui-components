@@ -37,7 +37,7 @@
     position-try-fallbacks: flip-block, flip-inline;
     color: var(--ui-color-text-base);
     background: var(--ui-color-surface-raised);
-    border-radius: var(--corner-radius, var(--ui-tour-radius));
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-tour-radius)));
     box-shadow: var(--ui-elevation-overlay-shadow);
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);

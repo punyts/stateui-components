@@ -162,4 +162,19 @@ describe('alert in Chromium', () => {
         expect(part(mounted.element, '.title').textContent).toBe('Gespeichert');
         expect(part(mounted.element, '.text').textContent).toBe('Alles gesichert');
     });
+
+    it('should round pill corners no more than the large radius, as a box of several lines', () => {
+        // Arrange
+        const mounted = mountComponent('alert', { corners: 'pill', _title: 'Two shifts uncovered', _text: 'Saturday needs a driver and a packer.' });
+        const probe = document.createElement('div');
+        probe.style.borderTopLeftRadius = 'var(--ui-radius-lg)';
+        mounted.element.shadowRoot?.appendChild(probe);
+
+        // Act
+        const radius = getComputedStyle(part<HTMLElement>(mounted.element, '.alert')).borderTopLeftRadius;
+
+        // Assert
+        expect(radius).toBe(getComputedStyle(probe).borderTopLeftRadius);
+        expect(radius).not.toBe('0px');
+    });
 });
