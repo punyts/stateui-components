@@ -22,7 +22,7 @@
     color: var(--ui-color-text-base);
     background: var(--surface);
     border: var(--ui-panel-border-width) solid transparent;
-    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-panel-radius)));
+    border-radius: var(--corner-radius, var(--ui-panel-radius));
     box-shadow: var(--shadow);
     font-family: var(--ui-text-body-family);
     font-size: var(--ui-text-body-size);
