@@ -47,6 +47,31 @@ describe('panel in Chromium', () => {
         expect(Object.keys(after.children)).toEqual(['a', 'b', 'c']);
     });
 
+    it('should drop the box of card sections and rule above each when divided, leave only space when plain, and leave a layout panel alone', () => {
+        // Arrange
+        const children = (): Record<string, unknown> => ({
+            card: { component: 'card', _title: 'Sales', children: { body: text('12') } },
+            layout: { component: 'panel', padding: 'none', children: { body: text('Plain') } }
+        });
+        const boxed = mountComponent('panel', { children: children() });
+        const divided = mountComponent('panel', { sections: 'divided', children: children() });
+        const plain = mountComponent('panel', { sections: 'plain', children: children() });
+        const surface = (element: Element): CSSStyleDeclaration => {
+            const card = part(element, '.body > sui-node > ui-card') as HTMLElement;
+            return getComputedStyle(root(card).querySelector('.surface') as Element);
+        };
+        const host = (element: Element, selector: string): CSSStyleDeclaration => getComputedStyle(part(element, selector) as Element);
+
+        // Assert
+        expect(surface(boxed.element).borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+        expect(surface(divided.element).borderTopColor).toBe('rgba(0, 0, 0, 0)');
+        expect(surface(divided.element).boxShadow).toBe('none');
+        expect(host(divided.element, '.body > sui-node > ui-card').borderTopStyle).toBe('solid');
+        expect(host(divided.element, '.body > sui-node > ui-panel').borderTopStyle).toBe('none');
+        expect(surface(plain.element).borderTopColor).toBe('rgba(0, 0, 0, 0)');
+        expect(host(plain.element, '.body > sui-node > ui-card').borderTopStyle).toBe('none');
+    });
+
     it('should name a landmark panel by its label, and give a plain panel no role', () => {
         // Arrange
         const nav = mountComponent('panel', { landmark: 'navigation', _label: 'Where you are' });

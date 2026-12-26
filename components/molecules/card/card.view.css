@@ -16,7 +16,8 @@
     overflow: hidden;
     color: var(--ui-color-text-base);
     background: var(--surface);
-    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    /* --section-border: a panel whose sections are divided or plain drops it (panel.view.css) */
+    border: var(--ui-border-width-thin) solid var(--section-border, var(--ui-color-border-base));
     border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-card-radius)));
     box-shadow: var(--shadow);
     font-family: var(--ui-text-body-family);
