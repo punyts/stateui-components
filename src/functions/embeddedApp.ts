@@ -17,6 +17,7 @@ import { liveFollow, liveNodeShown, livePartData, liveShown, liveUnitAsk } from 
 import { codeShown, codeStep } from '../shared/views/editorCode.js';
 import { boardShown, boardStep } from '../shared/views/boardView.js';
 import { INSPECT_WORDS, inspectCrumb, inspectRead } from '../shared/views/inspectView.js';
+import { codeAnswers, localeRead, logicRead } from '../shared/views/viewReads.js';
 import { WRITE_WORDS, inspectShown, inspectStep } from '../shared/views/inspectWrites.js';
 import { blocksShown, blocksStep } from '../shared/views/blocksView.js';
 import { askRows, branchRows, mountRows, shareRows, sheetAct, sheetSaid, SHEET_WRITES } from '../shared/views/editorSheets.js';
@@ -86,6 +87,9 @@ const CODE_SHOWN_ID = 'f48ca800-dabd-4f78-a6b9-7e49d2b45fc9';
 const BOARD_STEP_ID = '57e7d776-890c-4428-89ea-c2a52ffa5699';
 const BOARD_SHOWN_ID = '8bd92c62-11c2-4d8a-a09f-5ab10773033a';
 const INSPECT_READ_ID = '205bb547-6078-48e0-8a8a-b34ec2189fbe';
+const LOCALE_READ_ID = '98313424-a33f-4351-865c-423828ec1bb1';
+const LOGIC_READ_ID = '90a0879f-55c0-4154-be34-d7a0c8c6ca9e';
+const CODE_ANSWERS_ID = '119d0fd4-6ea8-4a9b-b6ac-e872d2bce3ee';
 const INSPECT_CRUMB_ID = '6ef32692-1783-4025-bb40-6e9d0c85081b';
 const INSPECT_STEP_ID = 'b3c8e1f4-5a27-4d90-8e6b-1f2a7c9d4e05';
 const INSPECT_SHOWN_ID = '4e9a2d7c-8b15-4f63-a0d8-c5e1b3f7a296';
@@ -126,7 +130,7 @@ const wordsOf = (inputs: Readonly<Record<string, unknown>>): Record<string, stri
  * `localeChange`, `localeSave` and `localeSaid`; the Statenet view's `statenetView`, `statenetPick` and `statenetSaid`; the side panel's `sideWords`,
  * `sideReads`, `sideShow`, `sideAct`, `sideSaid`, `sideMade` and `sideUnit`; the editor's sheets' `shareRows`, `branchRows`,
  * `mountRows`, `askRows`, `sheetAct` and `sheetSaid`; the chat's `chatFold`, `chatShown`, `chatSend`,
- * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`; the address's `openShown`, `addressStep` and `addressShown`; the canvas's `canvasShown`; the live app's `liveShown`, `liveFollow`, `liveNodeShown`, `livePartData` and `liveUnitAsk`; the screens board's `boardStep` and `boardShown`; the inspector's `inspectRead`, `inspectCrumb`, `inspectStep` and `inspectShown`; the Blocks modal's and placing's `blocksStep` and `blocksShown`
+ * `chatFocusShown`, `chatFocusOut` and `budgetShown`; the frame's `frameShown` and `hintShown`; the address's `openShown`, `addressStep` and `addressShown`; the canvas's `canvasShown`; the live app's `liveShown`, `liveFollow`, `liveNodeShown`, `livePartData` and `liveUnitAsk`; the screens board's `boardStep` and `boardShown`; the inspector's `inspectRead`, `inspectCrumb`, `inspectStep` and `inspectShown`; the Blocks modal's and placing's `blocksStep` and `blocksShown`; the views' reads in the page, `localeRead`, `logicRead` and `codeAnswers`
  */
 export const FUNCTIONS: ComponentFunctions = {
     entries: [
@@ -308,6 +312,9 @@ export const FUNCTIONS: ComponentFunctions = {
         viewEntry(INSPECT_READ_ID, 'inspectRead', "Reads the part the inspector selects from the live app's document, the app's source and the editor library: the node, what it may name, the breadcrumb, the heading, the Style tab's tokens and the mark on the live card", { asked: ANY, live: ANY, source: ANY, library: ANY, again: ANY, ...texts(INSPECT_WORDS) }, {
             selected: TEXT, info: ANY, scope: ANY, crumbs: OBJECT, noCrumbs: FLAG, noSelection: FLAG, hasSelection: FLAG, heading: TEXT, styleTokens: ARRAY, styleTheme: OBJECT, styleNoteHidden: FLAG, mark: ANY
         }),
+        viewEntry(LOCALE_READ_ID, 'localeRead', "Reads the Locale view's texts from the live app's document, the app's source and the editor library: each text with its translations by language and the components' own, the linked texts and the translations whose text is gone", { live: ANY, source: ANY, library: ANY }, { read: ANY }),
+        viewEntry(LOGIC_READ_ID, 'logicRead', "Reads the Logic view's units from the live app's document, the app's source and the editor library, with what the server says of them: each unit's place in the run order, value and last failure, the screens' handlers, the connections and the functions", { live: ANY, source: ANY, library: ANY, run: ANY }, { read: ANY }),
+        viewEntry(CODE_ANSWERS_ID, 'codeAnswers', "Answers the Code pane's asks from the live app's document and the app's source: the parts it lists, and one part's stored JSON, revision and what the app runs of it", { live: ANY, source: ANY, list: ANY, read: ANY }, { listed: ANY, part: ANY }),
         viewEntry(INSPECT_CRUMB_ID, 'inspectCrumb', 'Turns a crumb of the inspector\'s breadcrumb pressed into the part it selects', { pressed: ANY, crumbs: ANY, at: ANY }, { ask: ANY }),
         viewEntry(INSPECT_STEP_ID, 'inspectStep', "Folds the inspector's writes: a person's ask (a section's write, a property, the theme, a part removed or moved) queued, and each write effect's answer", { held: ANY, app: ANY, selected: ANY, info: ANY, live: ANY, tab: ANY, ask: ANY, nodesStatus: ANY, nodesError: ANY, viewsStatus: ANY, viewsError: ANY, ...texts(WRITE_WORDS) }, { next: OBJECT }),
         viewEntry(INSPECT_SHOWN_ID, 'inspectShown', "Shows the inspector's writes: the request of each write effect, what the inspector says, and the part, view, unit, tab and section state its writes ask for", { held: ANY, app: ANY }, {
@@ -361,6 +368,9 @@ export const FUNCTIONS: ComponentFunctions = {
         [CODE_SHOWN_ID]: ((inputs) => codeShown(inputs['held'], inputs['app'], wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [BOARD_STEP_ID]: ((inputs) => boardStep(inputs['held'], inputs, wordsOf(inputs)) as never) satisfies LogicComputeFunction,
         [BOARD_SHOWN_ID]: ((inputs) => boardShown(inputs['held'], inputs, wordsOf(inputs)) as never) satisfies LogicComputeFunction,
+        [LOCALE_READ_ID]: ((inputs) => localeRead(inputs['live'], inputs['source'], inputs['library']) as never) satisfies LogicComputeFunction,
+        [LOGIC_READ_ID]: ((inputs) => logicRead(inputs['live'], inputs['source'], inputs['library'], inputs['run']) as never) satisfies LogicComputeFunction,
+        [CODE_ANSWERS_ID]: ((inputs) => codeAnswers(inputs['live'], inputs['source'], inputs['list'], inputs['read']) as never) satisfies LogicComputeFunction,
         [INSPECT_READ_ID]: ((inputs) => inspectRead(inputs['asked'], inputs['live'], inputs['source'], inputs['library'], inputs['again'], words(inputs)) as never) satisfies LogicComputeFunction,
         [INSPECT_CRUMB_ID]: ((inputs) => ({ ask: inspectCrumb(inputs['pressed'], inputs['crumbs'], inputs['at']) })) satisfies LogicComputeFunction,
         [INSPECT_STEP_ID]: ((inputs) => inspectStep(inputs['held'], inputs, Object.fromEntries(WRITE_WORDS.map((word) => [word, typeof inputs[word] === 'string' ? inputs[word] : '']))) as never) satisfies LogicComputeFunction,

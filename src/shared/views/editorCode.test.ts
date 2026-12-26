@@ -50,14 +50,14 @@ describe('codeStep', () => {
         expect(shown['read']).toBeNull();
     });
 
-    it('should ask the route for the list and then the part', () => {
+    it('should ask for the list and then the part', () => {
         // Act
         const entered = fold([{ kind: 'enter', view: 'screens', theme: '', selected: '', screen: 'home' }]);
         const listed = fold([{ kind: 'listed', seq: entered.listing, parts: [{ kind: 'screen', name: 'home' }] }], entered);
 
         // Assert
         expect(codeShown(entered, 'a1', WORDS)['list']).toEqual({ app: 'a1', at: entered.listing });
-        expect(codeShown(listed, 'a1', WORDS)['read']).toEqual({ app: 'a1', kind: 'screen', name: 'home', at: listed.reading?.seq });
+        expect(codeShown(listed, 'a1', WORDS)['read']).toEqual({ app: 'a1', kind: 'screen', name: 'home', at: listed.reading?.seq, min: 0 });
     });
 
     it('should open the selected node’s part at its path', () => {

@@ -30,6 +30,8 @@ interface Reading {
     seq: number;
     typed: string | null;
     after: string;
+    /** The revision the answer must be at least at: one a write answered, or the app's as it moved */
+    min: number;
 }
 
 /** The part written now, with what was typed when it was sent */
@@ -119,9 +121,9 @@ function show(held: CodeHeld, words: Words): void {
 }
 
 /** Reads a part: one at a time, the last asked */
-function read(held: CodeHeld, key: string, drop: boolean, typed: string | null = null, after = ''): void {
+function read(held: CodeHeld, key: string, drop: boolean, typed: string | null = null, after = '', min = 0): void {
     held.seq += 1;
-    held.reading = { key, drop, seq: held.seq, typed, after };
+    held.reading = { key, drop, seq: held.seq, typed, after, min };
 }
 
 /** Opens a part at a path: read first when it was not read this visit */
@@ -240,7 +242,7 @@ function written(held: CodeHeld, writing: Writing, event: Record<string, unknown
     if (draft !== undefined) held.drafts[writing.key] = { ...draft, moved: false };
     // What was typed after Save was pressed stays a draft over what was saved
     const typed = draft !== undefined && draft.text !== writing.sent ? draft.text : null;
-    read(held, writing.key, true, typed, answer['unchanged'] === true ? said(words, 'code_unchanged') : said(words, 'code_saved'));
+    read(held, writing.key, true, typed, answer['unchanged'] === true ? said(words, 'code_unchanged') : said(words, 'code_saved'), typeof answer['revision'] === 'number' ? answer['revision'] : 0);
 }
 
 /**
@@ -253,7 +255,7 @@ function revisionMoved(held: CodeHeld, next: number): void {
     for (const [key, draft] of Object.entries(held.drafts)) {
         if (!OF_APP.includes(draft.kind) || draft.revision >= next) continue;
         if (!edited(draft)) delete held.drafts[key];
-        if (held.mode === 'code' && held.open === key && held.reading === null) read(held, key, false);
+        if (held.mode === 'code' && held.open === key && held.reading === null) read(held, key, false, null, '', next);
     }
 }
 
@@ -353,7 +355,7 @@ export function codeShown(heldValue: unknown, app: unknown, words: Words): Recor
         status: held.status,
         noStatus: held.status === '',
         list: held.listing === 0 ? null : { app, at: held.listing },
-        read: reading === null ? null : { app, ...split(reading.key), at: reading.seq },
+        read: reading === null ? null : { app, ...split(reading.key), at: reading.seq, min: reading.min },
         write: writing === null ? null : { app, kind: writing.kind, name: writing.name, revision: writing.revision, base: writing.base, body: writing.body, at: writing.seq },
         revision: held.revision,
         inspect: held.inspect
