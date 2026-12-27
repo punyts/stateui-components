@@ -240,8 +240,8 @@
 }
 
 :host([variant=solid]) {
-    --nav-fill: var(--tone, var(--ui-color-text-base));
-    --nav-on: var(--tone-on, var(--ui-color-text-inverse));
+    --nav-fill: var(--tone, var(--ui-nav-solid-fill));
+    --nav-on: var(--tone-on, var(--ui-nav-solid-color));
 }
 
 :host([variant=soft]) .nav,
@@ -286,6 +286,23 @@
 :host([divided][orientation=horizontal]:not([compact])) .nav {
     border-inline-end: 0;
     border-block-end: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+/* A filled nav (soft or solid) keeps its padding at top and bottom even where it sits flush, so its first item or heading
+   does not touch the fill's edge */
+:host(:is([variant=soft], [variant=solid])) .nav {
+    padding-block: var(--ui-nav-padding);
+}
+
+/* A nav pinned to the bottom (phone tabs) has the content above it: its rule goes on that side */
+:host([divided][orientation=horizontal][pin=bottom]:not([compact])) .nav {
+    border-block-end: 0;
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+/* On a solid fill a section heading takes the full on colour: the muted one is too faint at caption size */
+:host([variant=solid]) .items > sui-node > ui-text {
+    --ui-color-text-base: var(--nav-on);
 }
 
 :host([divided]) .header {

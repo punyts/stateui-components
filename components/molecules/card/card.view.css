@@ -211,10 +211,14 @@
 
 /* tone: colours only the accent bar; what the card holds keeps its own colours, so the tone stops at the surface */
 .surface {
+    --card-accent: var(--ui-card-accent);
+}
+
+:host(:is([tone], [category])) .surface {
     --card-accent: var(--tone, var(--ui-card-accent));
 }
 
-:host([tone]) .surface > * {
+:host(:is([tone], [category])) .surface > * {
     --tone: initial;
     --tone-soft: initial;
     --tone-on: initial;
@@ -264,25 +268,26 @@
         background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
 }
 
-:host([interactive][hover="lift"]) .surface:hover {
+:host([interactive][hover="lift"]:not([selected])) .surface:hover {
     translate: 0 calc(var(--ui-border-width-thick) * -1);
     box-shadow: var(--ui-elevation-overlay-shadow);
 }
 
-:host([interactive][hover="outline"]) .surface:hover {
+:host([interactive][hover="outline"]:not([selected])) .surface:hover {
     border-color: var(--card-accent);
 }
 
-:host([interactive][hover="fill"]) .surface:hover {
+:host([interactive][hover="fill"]:not([selected])) .surface:hover {
     background-color: var(--ui-color-surface-sunken);
 }
 
-:host([interactive][hover="fill"][variant="soft"]) .surface:hover {
+:host([interactive][hover="fill"][variant="soft"]:not([selected])) .surface:hover {
     background-color: color-mix(in srgb, var(--ui-color-surface-sunken), var(--ui-color-text-base) 6%);
 }
 
 /* orientation overlay: the media fills the card behind its header, body and footer, which sit at the bottom over a scrim
-   in the inverse text colour. A card without media draws as a vertical one */
+   in the overlay colour. By default the scrim is the surface colour and the text the base text colour, so they contrast
+   in every mode. A card without media draws as a vertical one */
 :host([orientation=overlay]) .surface:has(> .media) {
     position: relative;
     justify-content: flex-end;
@@ -307,21 +312,21 @@
     content: "";
     position: absolute;
     inset: 0;
-    /* two washes of the backdrop colour: darkest at the foot, where the text sits */
+    /* two washes of the scrim colour: darkest at the foot, where the text sits, and never clear where text may reach */
     background:
-        linear-gradient(to top, var(--ui-color-backdrop), transparent 75%),
-        linear-gradient(to top, var(--ui-color-backdrop), transparent 50%);
+        linear-gradient(to top, color-mix(in srgb, var(--ui-card-overlay-scrim) 55%, transparent), transparent),
+        linear-gradient(to top, color-mix(in srgb, var(--ui-card-overlay-scrim) 75%, transparent), transparent 60%);
     pointer-events: none;
 }
 
 :host([orientation=overlay]) .surface:has(> .media) > :not(.media) {
     position: relative;
     z-index: 1;
-    --ui-color-text-base: var(--ui-color-text-inverse);
-    --ui-color-text-muted: var(--ui-color-text-inverse);
-    color: var(--ui-color-text-inverse);
+    --ui-color-text-base: var(--ui-card-overlay-color);
+    --ui-color-text-muted: var(--ui-card-overlay-color);
+    color: var(--ui-card-overlay-color);
 }
 
 :host([orientation=overlay]) .surface:has(> .media) .subtitle {
-    color: var(--ui-color-text-inverse);
+    color: var(--ui-card-overlay-color);
 }

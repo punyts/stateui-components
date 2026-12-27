@@ -74,6 +74,11 @@
     overflow: clip;
 }
 
+/* A list that draws its rows in a box insets them from its edges */
+:host(:is([variant=outline], [variant=soft])) .list > sui-node > ui-record-list {
+    --sui-row-pad: var(--ui-space-inset-md);
+}
+
 :host([variant=soft]) .list {
     box-sizing: border-box;
     padding: var(--ui-space-inset-md);

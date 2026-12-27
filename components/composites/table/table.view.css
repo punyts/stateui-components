@@ -342,12 +342,22 @@
     letter-spacing: var(--ui-caps-tracking);
 }
 
-/* variant (shared): ghost draws the table bare; outline draws a border round it with the corner radius and clips the rows
-   and header to it */
+/* variant (shared): ghost draws the table bare; outline draws a border round it with the corner radius and rounds the
+   header and rows to it (the header already clips its overflow). The table itself does not clip, so a cell editor and its error can reach past its edges */
 :host([variant=outline]) .table {
+    --table-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-radius-md)));
     border: var(--ui-border-width-thin) solid var(--ui-table-border);
-    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-radius-md)));
-    overflow: clip;
+    border-radius: var(--table-radius);
+}
+
+:host([variant=outline]) .header {
+    border-start-start-radius: calc(var(--table-radius) - var(--ui-border-width-thin));
+    border-start-end-radius: calc(var(--table-radius) - var(--ui-border-width-thin));
+}
+
+:host([variant=outline]) .body {
+    border-end-start-radius: calc(var(--table-radius) - var(--ui-border-width-thin));
+    border-end-end-radius: calc(var(--table-radius) - var(--ui-border-width-thin));
 }
 
 /* The editor of a cell sits over it, in the table's own box, so the virtual body draws nothing for it */

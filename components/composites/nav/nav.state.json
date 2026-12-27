@@ -11,7 +11,8 @@
     "tokens": {
         "width": "calc({size.control.md} * 6)",
         "padding": "{space.inset.md}",
-        "gap": "{space.gap.sm}"
+        "gap": "{space.gap.sm}",
+        "solid": { "fill": "{color.neutral.base}", "color": "{color.neutral.on}" }
     },
     "properties": {
         "orientation": { "type": "string", "values": ["vertical", "horizontal"], "default": "vertical", "reflect": true, "description": "Whether the items run in a column (vertical, a side menu) or a row (horizontal, a top menu)" },
