@@ -82,8 +82,11 @@
     inline-size: var(--thumb);
     block-size: var(--thumb);
     margin-inline-start: calc(var(--thumb) / -2);
-    background: var(--tone-on, var(--ui-field-selected-on));
+    /* a knob in the surface colour ringed in the accent: the accent's on colour is for text on the accent, and turns
+       the knob black where the accent is light */
+    background: var(--ui-color-surface-raised);
     border: 2px solid var(--tone, var(--ui-field-selected-fill));
+    box-shadow: var(--ui-elevation-raised-shadow);
     border-radius: var(--ui-radius-full);
     translate: 0 -50%;
     cursor: grab;

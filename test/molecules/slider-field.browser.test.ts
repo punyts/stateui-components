@@ -35,6 +35,20 @@ describe('sliderField in Chromium', () => {
         mountComponent.unmountAll();
     });
 
+    it('should draw the thumb as a knob in the raised surface colour, not the on colour of the accent', () => {
+        // Arrange: a theme whose accent is light, so text on it is black
+        const mounted = mountComponent('sliderField', { _label: 'Price', min: 0, max: 100 });
+        (mounted.element as HTMLElement).style.setProperty('--ui-color-accent-on', 'rgb(0, 0, 0)');
+        (mounted.element as HTMLElement).style.setProperty('--ui-field-selected-on', 'rgb(0, 0, 0)');
+        (mounted.element as HTMLElement).style.setProperty('--ui-color-surface-raised', 'rgb(250, 250, 240)');
+
+        // Act
+        const fill = getComputedStyle(thumb(mounted.element)).backgroundColor;
+
+        // Assert
+        expect(fill).toBe('rgb(250, 250, 240)');
+    });
+
     it('should render a labelled slider thumb with its range, value and formatted text', async () => {
         // Arrange
         const mounted = mountComponent('sliderField', { _label: 'Volume', value: 30, min: 10, max: 90 });
