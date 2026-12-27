@@ -9,7 +9,7 @@
             <sui-node state=".header"></sui-node>
         </div>
         <div class="items scroll-strip" onwheel="{{ onStripWheel }}" onscroll="{{ onStripScroll }}" onpress="{{ onPress }}">
-            <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}" data-collapsed="{{ $k isin $.collapsedKeys ? '' : null }}"></sui-node>
+            <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}" data-collapsed="{{ $k isin $.collapsedKeys ? '' : null }}" role="{{ $v.component === 'text' ? 'heading' : null }}" aria-level="{{ $v.component === 'text' ? '2' : null }}"></sui-node>
             <button class="more" type="button" hidden="{{ $.collapsedKeys.length === 0 }}" aria-label="{{ $._more }}" aria-haspopup="menu" aria-expanded="{{ $.moreOpen ? 'true' : 'false' }}" aria-controls="more-menu" onclick="{{ onMoreToggle }}" onkeydown="{{ onMoreKeyDown }}">
                 <ui-icon size="sm" name="dots"></ui-icon>
             </button>

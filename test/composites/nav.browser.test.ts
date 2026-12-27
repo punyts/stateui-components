@@ -343,6 +343,18 @@ describe('nav in Chromium', () => {
         expect(part(mounted.element, 'nav')?.getAttribute('aria-label')).toBe('Main navigation');
     });
 
+    it('should mark a section heading among the items as a heading for screen readers, and leave the items alone', () => {
+        // Arrange
+        const mounted = mountComponent('nav', { children: { shifts: text('Shifts'), home: item('Home'), rule: { component: 'divider' } } });
+        const node = (key: string): Element => root(mounted.element).querySelector(`sui-node[state$=".children.${key}"]`) as Element;
+
+        // Assert
+        expect(node('shifts').getAttribute('role')).toBe('heading');
+        expect(node('shifts').getAttribute('aria-level')).toBe('2');
+        expect(node('home').hasAttribute('role')).toBe(false);
+        expect(node('rule').hasAttribute('role')).toBe(false);
+    });
+
     it('should render the header and footer slots', () => {
         // Arrange
         const mounted = mountComponent('nav', { header: text('Head'), footer: text('Foot'), children });
