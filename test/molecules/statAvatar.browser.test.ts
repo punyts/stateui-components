@@ -17,6 +17,28 @@ describe('stat in Chromium', () => {
         mountComponent.unmountAll();
     });
 
+    it('should draw a boxed stat in a box of its own, and drop that box inside a card', () => {
+        // Arrange
+        const alone = mountComponent('stat', { _label: 'Volunteers', value: 42, appearance: 'boxed' });
+        const card = mountComponent('card', { _title: 'Totals', children: { s: { component: 'stat', _label: 'Volunteers', value: 42, appearance: 'boxed' } } });
+        const deep = (from: ParentNode): Element | undefined => {
+            for (const candidate of Array.from(from.querySelectorAll('*'))) {
+                if (candidate.localName === 'ui-stat') return candidate;
+                const inner = candidate.shadowRoot ? deep(candidate.shadowRoot) : undefined;
+                if (inner) return inner;
+            }
+            return undefined;
+        };
+        const inCard = deep(card.element.shadowRoot as ShadowRoot) as Element;
+        const box = (element: Element): CSSStyleDeclaration => getComputedStyle(part(element, '.stat') as HTMLElement);
+
+        // Assert
+        expect(box(alone.element).borderTopStyle).toBe('solid');
+        expect(box(alone.element).paddingTop).not.toBe('0px');
+        expect(box(inCard).borderTopStyle).toBe('none');
+        expect(box(inCard).paddingTop).toBe('0px');
+    });
+
     it('should format a number in en and de', () => {
         // Arrange
         const en = mountComponent('stat', { value: 1234.5 });

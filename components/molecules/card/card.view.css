@@ -209,6 +209,14 @@
     justify-content: flex-start;
 }
 
+/* A boxed stat in the card drops its own box, so the card does not draw a box in a box (stat.view.css) */
+.surface {
+    --sui-stat-box-pad: 0px;
+    --sui-stat-box-fill: transparent;
+    --sui-stat-box-border: none;
+    --sui-stat-box-shadow: none;
+}
+
 /* tone: colours only the accent bar; what the card holds keeps its own colours, so the tone stops at the surface */
 .surface {
     --card-accent: var(--ui-card-accent);

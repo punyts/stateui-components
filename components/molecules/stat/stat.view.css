@@ -70,12 +70,13 @@
 
 /* appearance (a theme may set it): boxed draws the stat on a bordered surface with its corners and elevation; accentBar
    draws a bar at its start, in the tone or else the accent colour */
+/* A card already boxes what it holds, so a boxed stat inside one drops its own box (--sui-stat-box-*, set by the card) */
 :host([appearance="boxed"]) .stat {
-    padding: var(--ui-space-inset-md);
-    background: var(--surface, var(--ui-color-surface-base));
-    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    padding: var(--sui-stat-box-pad, var(--ui-space-inset-md));
+    background: var(--sui-stat-box-fill, var(--surface, var(--ui-color-surface-base)));
+    border: var(--sui-stat-box-border, var(--ui-border-width-thin) solid var(--ui-color-border-base));
     border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-radius-md)));
-    box-shadow: var(--shadow, none);
+    box-shadow: var(--sui-stat-box-shadow, var(--shadow, none));
 }
 
 :host([appearance="accentBar"]) .stat {
