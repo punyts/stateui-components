@@ -5,7 +5,7 @@
 .block {
     box-sizing: border-box;
     margin: 0;
-    color: var(--ui-color-text-base);
+    color: var(--ui-codeblock-color);
     background: var(--ui-codeblock-fill);
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
     border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-codeblock-radius)));

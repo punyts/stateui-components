@@ -1,12 +1,17 @@
 <div class="stat">
-    <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}">{{ $._label }}</span>
-    <span class="figure">
-        <ui-skeleton class="value-skeleton" if="{{ $.loading }}" width="6ch"></ui-skeleton>
-        <span class="value" if="{{ !$.loading }}">{{ $.shown }}</span>
-        <span if="{{ $._unit }}" class="unit">{{ $._unit }}</span>
+    <span class="chip" if="{{ $.icon !== '' }}" aria-hidden="true">
+        <span class="glyph chip-glyph" icon-paths="icon"></span>
     </span>
-    <span if="{{ $.deltaShown }}" class="change">
-        <span if="{{ $.trend }}" class="glyph" icon-paths="trendIcon" data-trend="{{ $.trend }}"></span>
-        <span if="{{ $.deltaShown }}" class="delta">{{ $.deltaShown }}</span>
-    </span>
+    <div class="content">
+        <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}">{{ $._label }}</span>
+        <span class="figure">
+            <ui-skeleton class="value-skeleton" if="{{ $.loading }}" width="6ch"></ui-skeleton>
+            <span class="value" if="{{ !$.loading }}">{{ $.shown }}</span>
+            <span if="{{ $._unit }}" class="unit">{{ $._unit }}</span>
+        </span>
+        <span if="{{ $.deltaShown }}" class="change">
+            <span if="{{ $.trend }}" class="glyph" icon-paths="trendIcon" data-trend="{{ $.trend }}"></span>
+            <span if="{{ $.deltaShown }}" class="delta">{{ $.deltaShown }}</span>
+        </span>
+    </div>
 </div>

@@ -55,6 +55,11 @@
     --sui-slot-display: initial;
     --sui-row-divider: initial;
     --sui-row-cursor: initial;
+    --sui-row-hover: initial;
+    --sui-row-bar: initial;
+    --sui-row-rule: initial;
+    --sui-row-rule-start: initial;
+    --sui-row-guides: initial;
 }
 
 .slot {
@@ -76,10 +81,42 @@
     display: none;
 }
 
+/* The row looks a holder sets from its own looks (table, list and tree `hover` and `selectedStyle`): --sui-row-hover fills
+   a row under the pointer, --sui-row-selected fills a selected row, and --sui-row-bar is the width of the accent bar at a
+   selected row's start. A fill also covers the stripe and the pinned cells of a table row; unset, each draws nothing */
+.slot:not([data-selected], [data-pending]):hover {
+    --sui-row-stripe: var(--sui-row-hover);
+    --sui-row-pin: var(--sui-row-hover);
+    background-color: var(--sui-row-hover, transparent);
+}
+
 .slot[data-selected] {
     --sui-row-stripe: transparent;
     --sui-row-pin: var(--sui-row-selected);
-    background: var(--sui-row-selected, none);
+    background-color: var(--sui-row-selected, transparent);
+}
+
+.slot[data-selected]::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--sui-row-bar, 0px);
+    background: var(--ui-recordlist-selected-bar);
+    pointer-events: none;
+}
+
+/* A rule under the row that starts at --sui-row-rule-start (a list with dividerInset inset), in place of the full-width
+   --sui-row-divider */
+.slot:not([role="treeitem"])::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: var(--sui-row-rule-start, 0px);
+    inset-inline-end: 0;
+    border-block-end: var(--sui-row-rule, 0px none);
+    pointer-events: none;
 }
 
 .slot:focus-visible {
@@ -141,6 +178,21 @@
     --sui-twisty: 1.5rem;
     padding-inline-start: calc(var(--sui-level, 0) * var(--sui-indent, 0px) + var(--sui-twisty));
     box-sizing: border-box;
+}
+
+/* Tree guides (a tree with guides lines sets --sui-row-guides: block): a vertical line under the expand glyph of every
+   level above the row, one indent apart */
+.slot[role="treeitem"]::after {
+    content: "";
+    display: var(--sui-row-guides, none);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--sui-twisty) / 2 - var(--ui-border-width-thin) / 2);
+    inline-size: max(0px, calc((var(--sui-level, 0) - 1) * var(--sui-indent, 0px) + var(--ui-border-width-thin)));
+    background-image: linear-gradient(to right, var(--ui-color-border-base) 0 var(--ui-border-width-thin), transparent var(--ui-border-width-thin));
+    background-size: var(--sui-indent, 0px) 100%;
+    background-repeat: repeat-x;
+    pointer-events: none;
 }
 
 .twisty {

@@ -8,6 +8,7 @@
     "tokenGroup": "richtext",
     "tokens": {
         "gap": "{space.gap.md}",
+        "link": "{color.accent.text}",
         "code": { "background": "{color.surface.sunken}" },
         "check": { "fill": "{color.accent.base}" },
         "mention": { "color": "{color.accent.base}", "background": "{color.surface.sunken}" },

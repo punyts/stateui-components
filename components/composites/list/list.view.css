@@ -41,3 +41,47 @@
     --sui-row-cursor: pointer;
     --sui-row-selected: var(--ui-color-surface-sunken);
 }
+
+/* selectedStyle (a theme may set it): fill keeps the sunken fill above, soft fills in the accent's soft colour, bar draws an
+   accent bar at the row's start with no fill (record-list.view.css draws all three) */
+:host(:is([selectable=single], [selectable=multi])[selected-style=soft]) {
+    --sui-row-selected: var(--ui-recordlist-selected-soft);
+}
+
+:host(:is([selectable=single], [selectable=multi])[selected-style=bar]) {
+    --sui-row-selected: initial;
+    --sui-row-bar: var(--ui-border-width-thick);
+}
+
+/* hover (a theme may set it): row fills the row under the pointer halfway to the sunken fill */
+:host([hover=row]) {
+    --sui-row-hover: color-mix(in srgb, var(--ui-color-surface-sunken) 50%, var(--ui-color-surface-base));
+}
+
+/* dividerInset (a theme may set it): inset starts each divider after the row's leading padding, in place of the
+   full-width one */
+:host([divided][divider-inset=inset]) {
+    --sui-row-divider: 0 0 transparent;
+    --sui-row-rule: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    --sui-row-rule-start: var(--ui-space-inset-md);
+}
+
+/* variant (shared): ghost draws the rows bare; outline draws a border round them with the corner radius; soft is the
+   inset grouped list: the rows sit in one rounded block on the surface, inset in a sunken fill */
+:host([variant=outline]) .list {
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-radius-md)));
+    overflow: clip;
+}
+
+:host([variant=soft]) .list {
+    box-sizing: border-box;
+    padding: var(--ui-space-inset-md);
+    background: var(--ui-color-surface-sunken);
+}
+
+:host([variant=soft]) .list > sui-node > ui-record-list {
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-radius-md)));
+    background: var(--ui-color-surface-base);
+    overflow: clip;
+}

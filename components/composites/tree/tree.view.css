@@ -28,3 +28,25 @@
     --sui-row-cursor: pointer;
     --sui-row-selected: var(--ui-color-surface-sunken);
 }
+
+/* selectedStyle (a theme may set it): fill keeps the sunken fill above, soft fills in the accent's soft colour, bar draws an
+   accent bar at the row's start with no fill (record-list.view.css draws all three) */
+:host(:is([selectable=single], [selectable=multi])[selected-style=soft]) {
+    --sui-row-selected: var(--ui-recordlist-selected-soft);
+}
+
+:host(:is([selectable=single], [selectable=multi])[selected-style=bar]) {
+    --sui-row-selected: initial;
+    --sui-row-bar: var(--ui-border-width-thick);
+}
+
+/* hover (a theme may set it): row fills the row under the pointer halfway to the sunken fill */
+:host([hover=row]) {
+    --sui-row-hover: color-mix(in srgb, var(--ui-color-surface-sunken) 50%, var(--ui-color-surface-base));
+}
+
+/* guides (a theme may set it): lines draws a vertical line under the expand glyph of each level above a row
+   (record-list.view.css) */
+:host([guides=lines]) {
+    --sui-row-guides: block;
+}

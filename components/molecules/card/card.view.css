@@ -208,3 +208,120 @@
 :host([header-actions="below"]) .actions {
     justify-content: flex-start;
 }
+
+/* tone: colours only the accent bar; what the card holds keeps its own colours, so the tone stops at the surface */
+.surface {
+    --card-accent: var(--tone, var(--ui-card-accent));
+}
+
+:host([tone]) .surface > * {
+    --tone: initial;
+    --tone-soft: initial;
+    --tone-on: initial;
+    --tone-text: initial;
+}
+
+/* titleStyle (a theme may set it): the title in the larger title style or the smaller label style */
+.title {
+    text-transform: var(--ui-text-heading-case);
+    letter-spacing: calc(var(--ui-text-heading-tracking) * 1em);
+}
+
+:host([title-style="title"]) .title {
+    font-family: var(--ui-text-title-family);
+    font-size: var(--ui-text-title-size);
+    font-weight: var(--ui-text-title-weight);
+    line-height: var(--ui-text-title-leading);
+    text-transform: var(--ui-text-title-case);
+    letter-spacing: calc(var(--ui-text-title-tracking) * 1em);
+}
+
+:host([title-style="label"]) .title {
+    font-family: var(--ui-text-label-family);
+    font-size: var(--ui-text-label-size);
+    font-weight: var(--ui-text-label-weight);
+    line-height: var(--ui-text-label-leading);
+    text-transform: var(--ui-text-label-case);
+    letter-spacing: calc(var(--ui-text-label-tracking) * 1em);
+}
+
+/* accent (a theme may set it): a thick bar in the tone, or the accent colour, along the top or at the start */
+:host([accent="top"]) .surface {
+    border-block-start: calc(var(--ui-border-width-thick) * 2) solid var(--card-accent);
+}
+
+:host([accent="start"]) .surface {
+    border-inline-start: calc(var(--ui-border-width-thick) * 2) solid var(--card-accent);
+}
+
+/* hover (a theme may set it), on an interactive card only: lift raises it with a deeper shadow, outline colours its
+   border, fill tints its surface */
+:host([interactive]) .surface {
+    transition:
+        translate var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
+        box-shadow var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
+        border-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
+        background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+}
+
+:host([interactive][hover="lift"]) .surface:hover {
+    translate: 0 calc(var(--ui-border-width-thick) * -1);
+    box-shadow: var(--ui-elevation-overlay-shadow);
+}
+
+:host([interactive][hover="outline"]) .surface:hover {
+    border-color: var(--card-accent);
+}
+
+:host([interactive][hover="fill"]) .surface:hover {
+    background-color: var(--ui-color-surface-sunken);
+}
+
+:host([interactive][hover="fill"][variant="soft"]) .surface:hover {
+    background-color: color-mix(in srgb, var(--ui-color-surface-sunken), var(--ui-color-text-base) 6%);
+}
+
+/* orientation overlay: the media fills the card behind its header, body and footer, which sit at the bottom over a scrim
+   in the inverse text colour. A card without media draws as a vertical one */
+:host([orientation=overlay]) .surface:has(> .media) {
+    position: relative;
+    justify-content: flex-end;
+    min-block-size: calc(var(--ui-size-control-lg) * 5);
+}
+
+:host([orientation=overlay]) .media,
+:host([orientation=overlay][media-inset="inset"]) .media {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+:host([orientation=overlay]) .media > sui-node > * {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+:host([orientation=overlay]) .surface:has(> .media)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* two washes of the backdrop colour: darkest at the foot, where the text sits */
+    background:
+        linear-gradient(to top, var(--ui-color-backdrop), transparent 75%),
+        linear-gradient(to top, var(--ui-color-backdrop), transparent 50%);
+    pointer-events: none;
+}
+
+:host([orientation=overlay]) .surface:has(> .media) > :not(.media) {
+    position: relative;
+    z-index: 1;
+    --ui-color-text-base: var(--ui-color-text-inverse);
+    --ui-color-text-muted: var(--ui-color-text-inverse);
+    color: var(--ui-color-text-inverse);
+}
+
+:host([orientation=overlay]) .surface:has(> .media) .subtitle {
+    color: var(--ui-color-text-inverse);
+}

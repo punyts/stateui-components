@@ -19,7 +19,6 @@
 :host([variant=solid]) .alert > .glyph { color: var(--tone-on); }
 :host([variant=outline]) .alert { background: transparent; border-color: var(--tone); }
 :host([variant=ghost]) .alert { background: transparent; }
-:host([variant=link]) .alert { background: transparent; }
 .glyph {
     display: inline-flex;
     flex: none;
@@ -99,4 +98,30 @@
     grid-column: 2;
     grid-row: 1 / span 2;
     flex-wrap: nowrap;
+}
+
+/* accent (a theme may set it): a thick bar in the tone along the start or the top edge */
+:host([accent="start"]) .alert {
+    border-inline-start: calc(var(--ui-border-width-thick) * 2) solid var(--tone);
+}
+
+:host([accent="top"]) .alert {
+    border-block-start: calc(var(--ui-border-width-thick) * 2) solid var(--tone);
+}
+
+/* titleLayout inline (a theme may set it): the title starts the line and the text follows it, wrapping beside it; the
+   actions keep their own line. With the actions beside, the title stays above the text */
+:host([title-layout="inline"]:not([action-position="beside"])) .body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+}
+
+:host([title-layout="inline"]:not([action-position="beside"])) .title + .text {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+:host([title-layout="inline"]:not([action-position="beside"])) .actions {
+    flex-basis: 100%;
 }

@@ -201,3 +201,113 @@
     background: var(--tone-soft, var(--ui-color-surface-sunken));
     border-radius: var(--ui-radius-full);
 }
+
+/* Section headings and dividers among the items (children that are not menuItem): not selectable, and the controller
+   leaves them out of overflow collapse. A heading is a text node drawn as a small label in capitals and the muted
+   colour, whatever its own role: the nav sets the role variables text draws with, which win over its own */
+.items > sui-node > ui-text {
+    margin-block-start: var(--ui-space-gap-md);
+    padding-inline: var(--ui-menuitem-padding-start) var(--ui-menuitem-padding-end);
+    --ui-color-text-base: var(--ui-color-text-muted);
+    --text-family: var(--ui-text-label-family);
+    --text-size: var(--ui-text-caption-size);
+    --text-weight: var(--ui-text-label-emphasis);
+    --text-leading: var(--ui-text-label-leading);
+    --text-case: uppercase;
+    --text-tracking: var(--ui-text-label-tracking);
+}
+
+.items > sui-node:first-child > ui-text {
+    margin-block-start: 0;
+}
+
+.items > sui-node > ui-divider {
+    margin-block: var(--ui-space-gap-sm);
+}
+
+/* A row has no room for them: a horizontal nav (not compact) draws neither, and an icon-only nav no headings */
+:host([orientation=horizontal]:not([compact])) .items > sui-node > :is(ui-text, ui-divider),
+:host([collapsed]) .items > sui-node > ui-text {
+    display: none;
+}
+
+/* variant (a theme may set it): ghost draws no surface; soft sits on the sunken surface, where hover and the current
+   item lift to the page's surface; solid fills with the tone (the inverse text colour without one), and everything
+   inside takes its on colour through the colour tokens it reads. The fill is read on the host, before .nav re-declares them */
+:host([variant=soft]) {
+    --nav-fill: var(--ui-color-surface-sunken);
+    --nav-lift: var(--ui-color-surface-base);
+}
+
+:host([variant=solid]) {
+    --nav-fill: var(--tone, var(--ui-color-text-base));
+    --nav-on: var(--tone-on, var(--ui-color-text-inverse));
+}
+
+:host([variant=soft]) .nav,
+:host([variant=solid]) .nav {
+    background: var(--nav-fill);
+}
+
+:host([variant=soft]) .items {
+    --ui-color-surface-sunken: var(--nav-lift);
+    --ui-menuitem-selected-fill: var(--nav-lift);
+}
+
+:host([variant=solid]) .nav {
+    color: var(--nav-on);
+    --ui-color-text-base: var(--nav-on);
+    --ui-color-text-muted: color-mix(in srgb, var(--nav-on) 72%, transparent);
+    --ui-color-text-disabled: color-mix(in srgb, var(--nav-on) 45%, transparent);
+    --ui-color-border-base: color-mix(in srgb, var(--nav-on) 28%, transparent);
+    --ui-color-surface-sunken: color-mix(in srgb, var(--nav-on) 12%, transparent);
+    --ui-color-focus: var(--nav-on);
+    --ui-menuitem-color: var(--nav-on);
+    --ui-menuitem-selected-color: var(--nav-on);
+    --ui-menuitem-selected-fill: color-mix(in srgb, var(--nav-on) 18%, transparent);
+    --tone: var(--nav-on);
+    --tone-soft: color-mix(in srgb, var(--nav-on) 18%, transparent);
+    --tone-text: var(--nav-on);
+}
+
+/* elevation (a theme may set it): raised gives the nav a surface of its own and a light shadow; a compact nav's panel
+   keeps the floating shadow */
+:host([elevation=raised]:not([compact])) .nav {
+    background: var(--nav-fill, var(--surface));
+    box-shadow: var(--shadow);
+}
+
+/* divided (a theme may set it): a rule at the inner edge of a vertical nav, under a horizontal one, and between the
+   header, the items and the footer */
+:host([divided]:not([compact])) .nav {
+    border-inline-end: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([divided][orientation=horizontal]:not([compact])) .nav {
+    border-inline-end: 0;
+    border-block-end: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([divided]) .header {
+    padding-block-end: var(--ui-nav-gap);
+    border-block-end: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([divided]) .footer {
+    padding-block-start: var(--ui-nav-gap);
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([divided][orientation=horizontal]:not([compact])) .header {
+    padding-block-end: 0;
+    padding-inline-end: var(--ui-nav-gap);
+    border-block-end: 0;
+    border-inline-end: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([divided][orientation=horizontal]:not([compact])) .footer {
+    padding-block-start: 0;
+    padding-inline-start: var(--ui-nav-gap);
+    border-block-start: 0;
+    border-inline-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}

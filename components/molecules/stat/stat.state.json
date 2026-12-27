@@ -4,10 +4,18 @@
     "package": "standard",
     "purposes": ["show a big headline figure with a label", "show a balance or total with its change", "show a key metric with a trend", "display a money amount on a dashboard"],
     "icon": "chart-arrows-vertical",
-    "shared": { "tone": {}, "size": { "default": "md" }, "iconStyle": {}, "density": {} },
+    "shared": { "tone": {}, "size": { "default": "md" }, "corners": {}, "elevation": { "default": "flat", "values": ["flat", "raised"] }, "iconStyle": {}, "density": {} },
+    "tokens": {
+        "accent": "{color.accent.base}",
+        "chip": { "fill": "{color.accent.soft}", "color": "{color.accent.text}" }
+    },
     "properties": {
         "labelPosition": { "type": "string", "values": ["top", "bottom"], "default": "top", "reflect": true, "themed": true, "description": "Where the label sits: above the figure, or below it and its change" },
         "align": { "type": "string", "values": ["start", "center"], "default": "start", "reflect": true, "themed": true, "description": "How the label, figure and change line up: at the start, or centered" },
+        "appearance": { "type": "string", "values": ["plain", "boxed", "accentBar"], "default": "plain", "reflect": true, "themed": true, "description": "How the stat is drawn: plain text, boxed on a bordered surface with its corners and elevation, or accentBar with a bar in the tone at its start" },
+        "icon": { "type": "icon", "default": "", "description": "An icon shown in a soft tinted circle beside the stat; empty shows none" },
+        "iconPosition": { "appliesWhen": { "property": "icon", "set": true }, "type": "string", "values": ["chipStart", "chipTop"], "default": "chipStart", "reflect": true, "themed": true, "description": "Where the icon circle sits: chipStart before the label and figure, chipTop above them" },
+        "deltaStyle": { "type": "string", "values": ["text", "badge"], "default": "text", "reflect": true, "themed": true, "description": "How the change is drawn: text, or badge on a small tinted pill" },
         "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the label may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "format": { "type": "string", "values": ["number", "percent", "currency", "duration"], "default": "number", "description": "How value and delta are shown: number as the locale writes it, percent from a 0 to 1 value, currency, or duration from seconds" },
         "currency": {

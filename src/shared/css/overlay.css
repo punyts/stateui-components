@@ -1,4 +1,4 @@
-/* The parts of a dialog-based overlay (`modal`, centred or at an edge). The including view.css sets --pad, --gap and --radius on .dialog and the placement and size of .dialog itself */
+/* The parts of a dialog-based overlay (`modal` centred or at an edge, `commandPalette`). The including view.css sets --pad, --gap and --radius on .dialog and the placement and size of .dialog itself. The looks below are drawn from host attributes, so an overlay that does not declare one of them (variant, backdrop, headerAlign, closeStyle, footerStyle) keeps the plain look */
 :host {
     display: contents;
 }
@@ -125,4 +125,76 @@
 /* flush: see panel */
 .frame :is(.heading, .body, .footer) > sui-node > :is(ui-panel, ui-form, ui-toolbar, ui-nav):not([variant=outline], [dashed], [elevation=raised], [elevation=overlay]) {
     --sui-flush: 0px;
+}
+
+/* variant (a theme may set it): outline draws a border around the dialog */
+:host([variant=outline]) .dialog {
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+/* backdrop (a theme may set it): blur lays the backdrop colour over a blur of the page; none leaves the page as it is.
+   There is no blur token, so the blur is a fixed small radius */
+:host([backdrop=blur]) .dialog::backdrop {
+    backdrop-filter: blur(4px);
+}
+
+:host([backdrop=none]) .dialog::backdrop {
+    background: transparent;
+}
+
+/* headerAlign (a theme may set it): center centres the title over the dialog; the heading keeps room for the close
+   button at its start too, so the title sits in the middle of the dialog, not of the space beside the button */
+.header {
+    --close-size: var(--ui-size-icon-md);
+}
+
+:host([header-align=center]) .header .heading {
+    text-align: center;
+}
+
+:host([header-align=center]) .header:has(> .close) .heading {
+    padding-inline-start: calc(var(--close-size) + var(--gap));
+}
+
+/* closeStyle (a theme may set it): filled is a round button on the sunken surface, outline a round button with a border */
+:host([close-style=filled]) .header,
+:host([close-style=outline]) .header {
+    --close-size: var(--ui-size-control-sm);
+}
+
+:host([close-style=filled]) .close,
+:host([close-style=outline]) .close {
+    box-sizing: border-box;
+    inline-size: var(--close-size);
+    block-size: var(--close-size);
+    border-radius: var(--corner-radius, var(--ui-radius-full));
+    transition: background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+}
+
+:host([close-style=filled]) .close {
+    background: var(--ui-color-surface-sunken);
+}
+
+:host([close-style=outline]) .close {
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([close-style=filled]) .close:hover,
+:host([close-style=outline]) .close:hover {
+    opacity: 1;
+    background: var(--ui-color-border-base);
+}
+
+:host([close-style=outline]) .close:hover {
+    background: var(--ui-color-surface-sunken);
+}
+
+/* footerStyle (a theme may set it): sunken draws the footer as a band of the sunken surface across the bottom of the
+   dialog, with a rule above it */
+:host([footer-style=sunken]) .footer {
+    margin-inline: calc(var(--pad) * -1);
+    margin-block-end: calc(var(--pad) * -1);
+    padding: var(--gap) var(--pad);
+    background: var(--ui-color-surface-sunken);
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
 }

@@ -306,6 +306,50 @@
     --sui-row-selected: var(--ui-color-surface-sunken);
 }
 
+/* selectedStyle (a theme may set it): fill keeps the sunken fill above, soft fills in the accent's soft colour, bar draws an
+   accent bar at the row's start with no fill (record-list.view.css draws all three) */
+:host(:is([selectable=single], [selectable=multi])[selected-style=soft]) {
+    --sui-row-selected: var(--ui-recordlist-selected-soft);
+}
+
+:host(:is([selectable=single], [selectable=multi])[selected-style=bar]) {
+    --sui-row-selected: initial;
+    --sui-row-bar: var(--ui-border-width-thick);
+}
+
+/* hover (a theme may set it): row fills the row under the pointer halfway to the sunken fill, opaque for the pinned cells */
+:host([hover=row]) {
+    --sui-row-hover: color-mix(in srgb, var(--ui-color-surface-sunken) 50%, var(--ui-color-surface-base));
+}
+
+/* rowRules (a theme may set it): rows rules each row off (table-row.view.css), grid also rules each column off, none
+   draws no rule between rows; the rule under the header stays */
+:host([row-rules=none]) {
+    --table-row-rule: none;
+}
+
+:host([row-rules=grid]:not([stacked])) {
+    --table-cell-rule: var(--ui-border-width-thin) solid var(--ui-table-border);
+}
+
+:host([row-rules=grid]:not([stacked])) .head-row > .head + .head {
+    border-inline-start: var(--table-cell-rule);
+}
+
+/* headerCase (a theme may set it): upper writes the column titles in spaced capitals */
+:host([header-case=upper]) :is(.head, .stack-sort-title) {
+    text-transform: uppercase;
+    letter-spacing: var(--ui-caps-tracking);
+}
+
+/* variant (shared): ghost draws the table bare; outline draws a border round it with the corner radius and clips the rows
+   and header to it */
+:host([variant=outline]) .table {
+    border: var(--ui-border-width-thin) solid var(--ui-table-border);
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-radius-md)));
+    overflow: clip;
+}
+
 /* The editor of a cell sits over it, in the table's own box, so the virtual body draws nothing for it */
 .editor {
     position: absolute;

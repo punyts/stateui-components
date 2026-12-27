@@ -6,6 +6,8 @@
     margin: 0;
     color: var(--ui-color-text-base);
     font-family: var(--ui-text-heading-family);
+    text-transform: var(--ui-text-heading-case);
+    letter-spacing: calc(var(--ui-text-heading-tracking) * 1em);
     font-size: var(--ui-text-heading-size);
     font-weight: var(--ui-text-heading-weight);
     line-height: var(--ui-text-heading-leading);
@@ -16,6 +18,8 @@
 h1.heading {
     color: var(--ui-heading-accent);
     font-family: var(--ui-text-title-family);
+    text-transform: var(--ui-text-title-case);
+    letter-spacing: calc(var(--ui-text-title-tracking) * 1em);
     font-size: var(--ui-text-title-size);
     line-height: var(--ui-text-title-leading);
 }

@@ -11,7 +11,7 @@
         "open a side sheet of filters"
     ],
     "icon": "app-window",
-    "shared": { "elevation": { "default": "overlay" }, "density": {}, "corners": {}, "iconStyle": {} },
+    "shared": { "variant": { "default": "ghost", "values": ["ghost", "outline"] }, "elevation": { "default": "overlay" }, "density": {}, "corners": {}, "iconStyle": {} },
     "events": ["open", "close"],
     "commands": ["open", "close", "toggle"],
     "tokens": {
@@ -23,8 +23,12 @@
     "properties": {
         "divided": { "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Draws rules across the dialog between its header, body and footer" },
         "actionAlign": { "type": "string", "values": ["start", "end", "stretch", "between"], "default": "start", "reflect": true, "themed": true, "description": "Where the footer's actions sit in their row: at the start, at the end, stretched to share it, or spread to its ends" },
+        "headerAlign": { "type": "string", "values": ["start", "center"], "default": "start", "reflect": true, "themed": true, "description": "Where the title sits in the header: at the start, or centred over the dialog with the close button at the end" },
+        "closeStyle": { "type": "string", "values": ["plain", "filled", "outline"], "default": "plain", "reflect": true, "themed": true, "description": "How the close button is drawn: a bare icon, a round button on a sunken fill, or a round button with a border" },
+        "footerStyle": { "type": "string", "values": ["plain", "sunken"], "default": "plain", "reflect": true, "themed": true, "description": "How the footer is drawn: on the dialog's surface, or as a band of the sunken surface across the bottom of the dialog with a rule above it" },
+        "backdrop": { "type": "string", "values": ["dim", "blur", "none"], "default": "dim", "reflect": true, "themed": true, "description": "What covers the page behind the dialog: the theme's backdrop colour, that colour over a blur of the page, or nothing" },
         "open": { "writtenOn": ["open", "close"], "type": "boolean", "default": false, "description": "Whether the dialog is shown" },
-        "side": { "type": "string", "values": ["center", "end", "start", "bottom"], "default": "center", "reflect": true, "description": "Where the dialog shows: center in the middle of the window, or end, start or bottom as a drawer that slides in from that edge, full height (full width at the bottom)" },
+        "side": { "type": "string", "values": ["center", "end", "start", "bottom"], "default": "center", "reflect": true, "themed": true, "nodeOnly": ["end", "start"], "description": "Where the dialog shows: center in the middle of the window, or end, start or bottom as a drawer that slides in from that edge, full height (full width at the bottom)" },
         "width": { "type": "string", "values": ["sm", "md", "lg", "fill"], "default": "md", "reflect": true, "description": "How wide the dialog is, a start or end drawer too: sm, md and lg read the width tokens of the same names, fill takes the whole window" },
         "dismissible": { "type": "boolean", "default": true, "description": "Shows the close button and lets Escape and a press on the backdrop close the dialog" },
         "_title": { "type": "string", "kind": "content", "default": "" },

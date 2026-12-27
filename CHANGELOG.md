@@ -1399,6 +1399,67 @@
 - `nav` takes `overflow` (`wrap` default, `scroll`): a horizontal nav with `scroll` keeps its items on one row that scrolls sideways on a narrow screen instead of wrapping.
 - `chart` takes `fractionDigits` (integer 0 to 10, unset by default): it fixes the digits after the decimal separator of every value the chart formats, that is the value axis ticks, the tooltip, the hidden data table and the donut slice labels and total, so `format: "currency"` can drop the cents ("$12,346"). Unset, values keep the locale's own digits. Donut shares keep their own percent format. The shared `formatValue` gains the matching option `fractionDigits` for `number`, `percent` and `currency` (`duration` ignores it; an invalid count is ignored). The chart summary served by `ui_component_get` (limited to one line of 120 characters) mentions it, and the property shows with its 0 to 10 range. Tests in `test/format.test.ts` and `test/composites/chart.browser.test.ts`.
 - `panel` summary (the one-line text `ui_component_get` serves; the shape format has no longer description) now says plainly that the default is flat and borderless, with no border and no shadow, and that `bordered: true`, `elevation: "raised"` or both give a card look. The default is unchanged: `panel` is the structural container of `messageList` rows, `wizard`, `chatView`, `masterDetail`, `crudTable` and the `form` actions, which would all gain borders and shadows, and tests assert the flat default. The README entry leads with the same statement; `test/composites/panel-toolbar.browser.test.ts` already covers the flat default, `bordered` and `elevation: raised`.
+- **Tables, lists and trees take row looks a theme can choose.** New themed properties, each defaulting to the look
+  before: `table` `rowRules` (`rows`, `grid` also rules each column off in the header and rows, `none` draws no
+  rule between rows), `headerCase` (`normal`, `upper` in spaced capitals with `--ui-caps-tracking`) and the
+  shared `variant` (`ghost` default, `outline`: a border round the table with the corner radius, clipping header and
+  rows) and `corners`; `list` the shared `variant` (`ghost` default, `outline`, `soft`: the inset grouped list,
+  its rows one rounded block on the surface inset in a sunken fill) and `corners`, and `dividerInset` (`full`,
+  `inset` starts each divider after the row's leading padding); `tree` `guides` (`none`, `lines`: a vertical line in
+  the border colour under the expand glyph of each level above a row). `table`, `list` and `tree` take `hover`
+  (`none`, `row` fills the row under the pointer) and `selectedStyle` (`fill` the sunken fill, `soft` the accent's
+  soft colour, `bar` an accent bar at the row's start). recordList draws the hover, selected and bar looks once from
+  `--sui-row-hover`, `--sui-row-selected` and `--sui-row-bar` that each holder sets, over the stripe and pinned cells
+  of a table row, and declares the tokens `recordlist.selected.soft` (`{color.accent.soft}`) and
+  `recordlist.selected.bar` (`{color.accent.base}`) for them; table-row reads `--table-row-rule` and `--table-cell-rule`. Test: `test/catalog.test.ts`.
+- **Navs take section headings, dividers and a surface of their own.** `nav`'s `childComponents` are `menuItem`,
+  `text` and `divider`. A text child is a section heading, a small label in capitals (label family, caption size,
+  muted), drawn by setting the text variables on it; headings and dividers are never selected or current, overflow collapse and
+  a press leave them out (`navItemKeys`, `src/shared/nav/items.ts`), a horizontal nav that is not compact draws
+  neither, and an icon-only nav no headings. New themed looks, each defaulting to the look before: shared `variant`
+  (`ghost`, `soft` the sunken surface with hover and the current item lifted to the page's surface, `solid` filled
+  with the tone or the inverse text colour, its colour tokens and menuItem's re-declared from the on colour), shared
+  `elevation` (`flat`, `raised`), `divided` (a rule at the inner edge or under a horizontal nav, and between header,
+  items and footer); `indicator` is themed. Test: `src/shared/nav/items.test.ts`.
+- **Tabs can be enclosed or soft.** `tabs` `indicator` is themed and gains `enclosed` (folder tabs: the chosen tab is
+  bordered on the page's surface and joins its panel, bordered on the other sides) and `soft` (rounded tabs, the
+  chosen one in the soft fill and text colour of its tone, or the new tokens `tabs.soft.fill` and `tabs.soft.color`).
+  Test: `test/catalog.test.ts`.
+- **Modals take a border, a blurred backdrop and other header, close and footer looks.** New themed properties,
+  drawn in `src/shared/css/overlay.css` and defaulting to the look before: `modal` shared `variant` (`ghost`,
+  `outline`), `headerAlign` (`start`, `center`), `closeStyle` (`plain`, `filled`, `outline`), `footerStyle`
+  (`plain`, `sunken`), and `backdrop` (`dim`, `blur` the backdrop colour over a 4px blur, `none`) on `modal` and
+  `commandPalette`. `modal` `side` is themed, with `end` and `start` node only, so a theme may make dialogs bottom
+  sheets but not drawers. Test: `test/catalog.test.ts`.
+- **Buttons can be raised, written in capitals and answer the pointer three ways.** `button` and `toggleButton` take
+  the shared `elevation` (`flat` default, `raised` draws the light shadow; ghost, link and disabled buttons stay flat)
+  and the themed `caps` (`false`, `true` writes the label in capitals) and `hover` (`darken` the fill dimmed as
+  before, `lift` raised a little with a deeper shadow, `tint` a thin wash of the text colour; a link keeps its own
+  hover). Test: `test/catalog.test.ts`.
+- **Cards take accents, hovers, title styles and an overlay layout.** `card` takes the themed `hover` (`none`,
+  `lift`, `outline` the border in the accent colour, `fill` the sunken surface; on an interactive card only),
+  `accent` (`none`, `top`, `start`: a thick bar in the tone, or the new token `card.accent`) and `titleStyle`
+  (`heading`, `title`, `label`), and the shared `tone`, with no default, which colours only the accent bar and stops
+  at the surface. `orientation` gains `overlay` (not themed): the media fills the card behind its header, body and
+  footer, which sit at the foot over a scrim of the backdrop colour in the inverse text colour. Test:
+  `test/catalog.test.ts`.
+- **Stats can be boxed, barred, carry an icon and show the change as a badge.** `stat` takes the themed
+  `appearance` (`plain`, `boxed` on a bordered surface with the shared `corners` and `elevation` (`flat` default,
+  `raised`), `accentBar` a bar at the start in the tone or the new token `stat.accent`), `icon` (node only) drawn in a
+  soft tinted circle placed by the themed `iconPosition` (`chipStart`, `chipTop`; tokens `stat.chip.fill` and
+  `stat.chip.color` when the stat has no tone), and the themed `deltaStyle` (`text`, `badge` a small pill tinted in
+  the tone). The label, figure and change sit in a `.content` column beside the icon. Test: `test/catalog.test.ts`.
+- **Alerts take an accent bar and an inline title; their variants are the ones they draw.** `alert` takes the themed
+  `accent` (`none`, `start`, `top`: a thick bar in the tone) and `titleLayout` (`stacked`, `inline`: the text
+  follows the title on its line, unless the actions sit beside). Breaking: the shared `variant` is `solid`, `soft`,
+  `outline` and `ghost`; `underline` drew as soft and `link` as ghost. Test: `test/catalog.test.ts`.
+- **Labels and headings follow the typography's case and tracking.** Fix: button, toggle-button, badge, chip,
+  segmented, heading, markdown, rich text, the card's title and the stat's label read their text role's `case` and
+  `tracking` tokens, as text does, so a typography facet that sets capital labels reaches them. Checkbox, switch,
+  segmented and info-tip draw focus from `--ui-focus-width` and `--ui-focus-offset`, not a fixed 2px. Links in
+  markdown and rich text take the new tokens `markdown.link` and `richtext.link` (`{color.accent.text}`), not the
+  focus colour. Code block's text takes the new token `codeblock.color`, so a theme can draw dark code blocks in a
+  light app. Test: `test/catalog.test.ts` (the build lint).
 
 ## 0.1.0
 - `page` collapses a `navPosition: "start"` nav on narrow pages: new `navBreakpoint` (px, default 768, 0 disables), `navOpen` (default false, reflected), runtime `compact` (reflected) and content `_navLabel` (`Menu`, German `Menü`). A compact page shows a bar with a menu button (`aria-expanded`, `aria-controls`) and the nav as a panel under it while `navOpen`; the main area uses the full width. Escape, a press outside, a `select` or `press` in the nav, and growing past the breakpoint close it. Desktop layout is unchanged. Tests in `test/composites/page-nav.browser.test.ts`.

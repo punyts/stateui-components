@@ -8,6 +8,8 @@
     gap: var(--ui-richtext-gap);
     color: var(--ui-color-text-base);
     font-family: var(--ui-text-body-family);
+    text-transform: var(--ui-text-body-case);
+    letter-spacing: calc(var(--ui-text-body-tracking) * 1em);
     font-size: var(--ui-text-body-size);
     font-weight: var(--ui-text-body-weight);
     line-height: var(--ui-text-body-leading);
@@ -48,6 +50,8 @@
 
 .rich-text h1 {
     font-family: var(--ui-text-display-family);
+    text-transform: var(--ui-text-display-case);
+    letter-spacing: calc(var(--ui-text-display-tracking) * 1em);
     font-size: var(--ui-text-display-size);
     font-weight: var(--ui-text-display-weight);
     line-height: var(--ui-text-display-leading);
@@ -55,6 +59,8 @@
 
 .rich-text h2 {
     font-family: var(--ui-text-title-family);
+    text-transform: var(--ui-text-title-case);
+    letter-spacing: calc(var(--ui-text-title-tracking) * 1em);
     font-size: var(--ui-text-title-size);
     font-weight: var(--ui-text-title-weight);
     line-height: var(--ui-text-title-leading);
@@ -63,6 +69,8 @@
 .rich-text h3,
 .rich-text h4 {
     font-family: var(--ui-text-heading-family);
+    text-transform: var(--ui-text-heading-case);
+    letter-spacing: calc(var(--ui-text-heading-tracking) * 1em);
     font-size: var(--ui-text-heading-size);
     font-weight: var(--ui-text-heading-weight);
     line-height: var(--ui-text-heading-leading);
@@ -71,6 +79,8 @@
 .rich-text h5,
 .rich-text h6 {
     font-family: var(--ui-text-label-family);
+    text-transform: var(--ui-text-label-case);
+    letter-spacing: calc(var(--ui-text-label-tracking) * 1em);
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-text-label-weight);
     line-height: var(--ui-text-label-leading);
@@ -157,7 +167,7 @@
 }
 
 .rich-text .link {
-    color: var(--ui-color-focus);
+    color: var(--ui-richtext-link);
     text-decoration: underline;
     text-underline-offset: 0.15em;
     cursor: pointer;

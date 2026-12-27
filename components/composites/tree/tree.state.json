@@ -19,6 +19,9 @@
         "selected": { "writtenOn": ["select"], "type": ["string", "number", "array"], "description": "The key, or list of keys, of the selected records" },
         "rowHeight": { "type": "string", "values": ["sm", "md", "lg", "xl"], "default": "md", "description": "The fixed height of every row, from the size tokens" },
         "indent": { "type": "string", "values": ["sm", "md", "lg"], "default": "md", "reflect": true, "description": "How far each level of the tree is indented: sm, md or lg inset space" },
+        "guides": { "type": "string", "values": ["none", "lines"], "default": "none", "reflect": true, "themed": true, "description": "Whether a vertical line runs under the expand glyph of each level above a row, showing which rows share a parent" },
+        "hover": { "type": "string", "values": ["none", "row"], "default": "none", "reflect": true, "themed": true, "description": "How a row answers the pointer: none, or row fills the row under it" },
+        "selectedStyle": { "appliesWhen": { "property": "selectable", "notEquals": "none" }, "type": "string", "values": ["fill", "soft", "bar"], "default": "fill", "reflect": true, "themed": true, "description": "How a selected row is marked: fill in the sunken fill, soft in the accent's soft colour, or bar with an accent bar at its start" },
         "records": { "type": ["array", "object"], "description": "The records of the tree, an array or a map keyed by record key, usually linked to a dataset" },
         "row": { "type": "node", "row": true, "default": { "component": "text", "truncate": 1, "<-_text": "$row.label" }, "description": "The node drawn for each record, whose links to $row read that record's fields; by default the text of labelField" },
         "body": {

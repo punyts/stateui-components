@@ -6,7 +6,7 @@
     "icon": "hand-click",
     "events": ["press"],
     "commands": ["focus"],
-    "shared": { "corners": {}, "tone": { "default": "accent" }, "variant": { "default": "solid" }, "size": { "default": "md" }, "iconStyle": {} },
+    "shared": { "corners": {}, "tone": { "default": "accent" }, "variant": { "default": "solid" }, "size": { "default": "md" }, "elevation": { "default": "flat", "values": ["flat", "raised"] }, "iconStyle": {} },
     "tokens": {
         "font": { "size": "{text.label.size}", "weight": "{text.label.weight}" },
         "radius": "{radius.md}",
@@ -16,6 +16,8 @@
     "properties": {
         "icon": { "type": "icon", "default": "", "description": "An icon shown with the label; empty shows none" },
         "iconPosition": { "appliesWhen": { "property": "icon", "set": true }, "type": "string", "values": ["start", "end", "only"], "default": "start", "reflect": true, "themed": true, "nodeOnly": ["only"], "description": "Where the icon sits: start before the label, end after it, only shows the icon alone with the title as its name and tip" },
+        "caps": { "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Writes the label in capitals" },
+        "hover": { "type": "string", "values": ["darken", "lift", "tint"], "default": "darken", "reflect": true, "themed": true, "description": "How the button answers the pointer: darken dims its fill, lift raises it with a shadow, tint lays a thin wash of its text colour over it" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the button out and ignores presses" },
         "busy": { "type": "boolean", "default": false, "description": "Shows a spinner in place of the label and ignores presses while work runs; the button stays focusable" },
         "width": { "type": "string", "values": ["auto", "fill"], "default": "auto", "reflect": true, "description": "How wide the button is: auto as wide as its label, fill as wide as its place" },

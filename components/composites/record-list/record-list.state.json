@@ -10,7 +10,8 @@
     "shared": { "density": {}, "iconStyle": {} },
     "tokenGroup": "recordlist",
     "tokens": {
-        "row": "calc({size.control.md} * {density.factor})"
+        "row": "calc({size.control.md} * {density.factor})",
+        "selected": { "soft": "{color.accent.soft}", "bar": "{color.accent.base}" }
     },
     "properties": {
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for selection, focus and scrolling to a record" },

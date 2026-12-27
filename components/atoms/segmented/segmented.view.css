@@ -20,6 +20,8 @@
     border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
     border-radius: var(--corner-radius, var(--ui-segmented-radius));
     font-family: var(--ui-text-label-family);
+    text-transform: var(--ui-text-label-case);
+    letter-spacing: calc(var(--ui-text-label-tracking) * 1em);
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-text-label-weight);
     line-height: var(--ui-text-label-leading);
@@ -72,8 +74,8 @@
 }
 
 .segment:focus-visible {
-    outline: 2px solid var(--ui-color-focus);
-    outline-offset: 1px;
+    outline: var(--ui-focus-width) solid var(--ui-color-focus);
+    outline-offset: var(--ui-focus-offset);
 }
 
 .segment:disabled {

@@ -22,6 +22,8 @@
     padding-block: 0;
     padding-inline: var(--ui-button-padding-inline);
     font-family: var(--ui-text-label-family);
+    text-transform: var(--ui-text-label-case);
+    letter-spacing: calc(var(--ui-text-label-tracking) * 1em);
     /* The button's own text tokens (a theme can set button.font.size and weight), scaled by its size */
     font-size: calc(var(--ui-button-font-size) * var(--size-text-scale, 1));
     font-weight: var(--ui-button-font-weight);
@@ -34,7 +36,11 @@
     anchor-name: --t;
     transition:
         background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
-        filter var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+        filter var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
+        translate var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
+        box-shadow var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+    /* elevation: raised stands the button off the page with the light shadow; flat has none */
+    box-shadow: var(--shadow, none);
 }
 
 .button {
@@ -122,6 +128,38 @@
 :host([variant=link]) .button:hover:not(:disabled) {
     text-decoration-thickness: var(--ui-border-width-thick);
     filter: none;
+}
+
+/* Ghost and link buttons and a disabled button stay flat whatever the elevation */
+:host(:is([variant=ghost], [variant=link])) .button,
+.button:disabled {
+    box-shadow: none;
+}
+
+/* caps (a theme may set it): the label in capitals */
+:host([caps]) .button {
+    text-transform: uppercase;
+}
+
+/* hover (a theme may set it): darken (above) dims the fill; lift raises the button a little with a deeper shadow; tint
+   lays a thin wash of the text colour over it. A link keeps its own hover */
+:host([hover=lift]:not([variant=link])) .button:hover:not(:disabled) {
+    filter: none;
+    translate: 0 calc(var(--ui-border-width-thin) * -1);
+    box-shadow: var(--ui-elevation-raised-shadow);
+}
+
+:host([hover=lift][elevation=raised]:not([variant=link])) .button:hover:not(:disabled) {
+    box-shadow: var(--ui-elevation-overlay-shadow);
+}
+
+:host([hover=tint]:not([variant=link])) .button:hover:not(:disabled) {
+    filter: none;
+    background-image: linear-gradient(color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 12%, transparent));
+}
+
+:host([hover=tint]:is([variant=outline], [variant=ghost])) .button:hover:not(:disabled) {
+    background-color: transparent;
 }
 
 .button:disabled {

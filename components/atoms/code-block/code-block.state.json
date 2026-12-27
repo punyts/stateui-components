@@ -9,6 +9,7 @@
     "tokenGroup": "codeblock",
     "tokens": {
         "fill": "{color.surface.sunken}",
+        "color": "{color.text.base}",
         "radius": "{radius.md}",
         "padding": "{space.inset.md}",
         "copied": "{color.success.base}"

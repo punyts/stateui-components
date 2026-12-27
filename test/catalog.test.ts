@@ -306,6 +306,47 @@ describe('the recordGrid catalog entry', () => {
     });
 });
 
+describe('the component looks a theme may choose (component-looks.md)', () => {
+    const propertyOf = (component: string, name: string): PropertyShape | undefined =>
+        roots.find((candidate) => candidate.name === component)?.shape.properties[name];
+
+    it.each([
+        ['button', 'caps', [false, true]],
+        ['button', 'hover', ['darken', 'lift', 'tint']],
+        ['toggleButton', 'caps', [false, true]],
+        ['toggleButton', 'hover', ['darken', 'lift', 'tint']],
+        ['card', 'hover', ['none', 'lift', 'outline', 'fill']],
+        ['card', 'accent', ['none', 'top', 'start']],
+        ['card', 'titleStyle', ['heading', 'title', 'label']],
+        ['stat', 'appearance', ['plain', 'boxed', 'accentBar']],
+        ['stat', 'iconPosition', ['chipStart', 'chipTop']],
+        ['stat', 'deltaStyle', ['text', 'badge']],
+        ['alert', 'accent', ['none', 'start', 'top']],
+        ['alert', 'titleLayout', ['stacked', 'inline']]
+    ] as const)('should give %s a themed, reflected %s whose first value is the default', (component, name, values) => {
+        // Act
+        const property = propertyOf(component, name);
+
+        // Assert
+        expect(property).toMatchObject({ reflect: true, themed: true, default: values[0] });
+        if (typeof values[0] === 'string') expect(property?.values).toEqual(values);
+    });
+
+    it('should keep the shared and node-only looks to the values the components draw', () => {
+        // Assert
+        expect(propertyOf('button', 'elevation')).toMatchObject({ values: ['flat', 'raised'], default: 'flat' });
+        expect(propertyOf('toggleButton', 'elevation')).toMatchObject({ values: ['flat', 'raised'], default: 'flat' });
+        expect(propertyOf('stat', 'elevation')).toMatchObject({ values: ['flat', 'raised'], default: 'flat' });
+        expect(propertyOf('stat', 'corners')).toBeDefined();
+        expect(propertyOf('card', 'tone')).toBeDefined();
+        expect(propertyOf('card', 'tone')?.default).toBeUndefined();
+        expect(propertyOf('card', 'orientation')).toMatchObject({ values: ['vertical', 'horizontal', 'overlay'], default: 'vertical' });
+        expect(propertyOf('card', 'orientation')?.themed).not.toBe(true);
+        expect(propertyOf('stat', 'icon')?.themed).not.toBe(true);
+        expect(propertyOf('alert', 'variant')?.values).toEqual(['solid', 'soft', 'outline', 'ghost']);
+    });
+});
+
 describe('content in en and de', () => {
     const overlays = new Map<string, Record<string, JsonValue>>();
 

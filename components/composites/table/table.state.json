@@ -7,7 +7,7 @@
     "events": ["sort", "select", "activate", "columnResize", "edit", "filter", "groupToggle", "export"],
     "commands": ["delete", "clearSelection", "selectAll", "clearFilters", "export"],
     "commandNeeds": { "delete": "row" },
-    "shared": { "density": {} },
+    "shared": { "variant": { "default": "ghost", "values": ["ghost", "outline"] }, "corners": {}, "density": {} },
     "tokenGroup": "table",
     "tokens": {
         "cell": { "padding": "{space.inset.md}" },
@@ -21,6 +21,10 @@
     },
     "properties": {
         "headerStyle": { "type": "string", "values": ["plain", "sunken", "accent"], "default": "sunken", "reflect": true, "themed": true, "description": "How the column header row is filled: plain on the surface, sunken in the shaded fill, or accent in the accent colour" },
+        "headerCase": { "type": "string", "values": ["normal", "upper"], "default": "normal", "reflect": true, "themed": true, "description": "How the column titles are written: normal as given, or upper in spaced capitals" },
+        "rowRules": { "type": "string", "values": ["rows", "grid", "none"], "default": "rows", "reflect": true, "themed": true, "description": "The lines between cells: rows rules each row off, grid also each column, none draws no line between rows" },
+        "hover": { "type": "string", "values": ["none", "row"], "default": "none", "reflect": true, "themed": true, "description": "How a row answers the pointer: none, or row fills the row under it" },
+        "selectedStyle": { "appliesWhen": { "property": "selectable", "notEquals": "none" }, "type": "string", "values": ["fill", "soft", "bar"], "default": "fill", "reflect": true, "themed": true, "description": "How a selected row is marked: fill in the sunken fill, soft in the accent's soft colour, or bar with an accent bar at its start" },
         "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none", "reflect": true, "description": "The layout width below which each row becomes a card of label and value lines, without the header; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "key": { "type": "string", "validators": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "default": "id", "description": "The record field that identifies each record, used for selection, editing and the delete command" },

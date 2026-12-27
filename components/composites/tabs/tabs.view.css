@@ -188,3 +188,77 @@
 /* A tab's icon is a step smaller than the tabs: sm, md at size lg (the size may come from the theme) */
 .glyph { --icon-size: var(--ui-size-icon-sm); }
 :host([size="lg"]) .glyph { --icon-size: var(--ui-size-icon-md); }
+
+/* enclosed: folder tabs. The chosen tab has a border and the page's surface, open at the side of the panels, over
+   the strip's rule; the panels are bordered on the other sides, so tab and panel are one shape */
+:host([indicator=enclosed]) .tabs {
+    gap: 0;
+}
+
+:host([indicator=enclosed]) .tablist {
+    box-shadow: inset 0 calc(-1 * var(--ui-border-width-thin)) 0 var(--ui-color-border-base);
+}
+
+:host([indicator=enclosed]) .tab {
+    border: var(--ui-border-width-thin) solid transparent;
+    border-block-end: 0;
+    border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0;
+}
+
+:host([indicator=enclosed]) .tab[aria-selected=true] {
+    background: var(--ui-color-surface-base);
+    border-color: var(--ui-color-border-base);
+}
+
+:host([indicator=enclosed]) .panels {
+    background: var(--ui-color-surface-base);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-block-start: 0;
+    border-radius: 0 0 var(--ui-radius-md) var(--ui-radius-md);
+}
+
+:host([indicator=enclosed][orientation=vertical]) .tablist {
+    box-shadow: inset calc(-1 * var(--ui-border-width-thin)) 0 0 var(--ui-color-border-base);
+}
+
+:host([indicator=enclosed][orientation=vertical]) .tab {
+    border: var(--ui-border-width-thin) solid transparent;
+    border-inline-end: 0;
+    border-start-start-radius: var(--ui-radius-md);
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--ui-radius-md);
+    border-end-end-radius: 0;
+}
+
+:host([indicator=enclosed][orientation=vertical]) .tab[aria-selected=true] {
+    border-color: var(--ui-color-border-base);
+}
+
+:host([indicator=enclosed][orientation=vertical]) .panels {
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--ui-radius-md);
+    border-end-start-radius: 0;
+    border-end-end-radius: var(--ui-radius-md);
+}
+
+:host([indicator=enclosed][strip=hidden]) .panels {
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-inline-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-radius: var(--ui-radius-md);
+}
+
+/* soft: each tab is rounded, and the chosen one takes the soft fill and text colour of its tone (the tokens soft.fill and soft.color without one) */
+:host([indicator=soft]) .tab {
+    border-radius: var(--ui-radius-md);
+}
+
+:host([indicator=soft]) .tab:hover:not(:disabled) {
+    background: var(--ui-color-surface-sunken);
+}
+
+:host([indicator=soft]) .tab[aria-selected=true] {
+    color: var(--tone-text, var(--ui-tabs-soft-color));
+    background: var(--tone-soft, var(--ui-tabs-soft-fill));
+}

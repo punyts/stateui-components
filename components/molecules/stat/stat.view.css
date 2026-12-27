@@ -1,13 +1,16 @@
 @include "truncate.css";
 
 :host { display: inline-block; }
-.stat { display: flex; flex-direction: column; gap: var(--ui-space-gap-sm); }
+.stat { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--ui-space-gap-md); }
+.content { display: flex; flex-direction: column; gap: var(--ui-space-gap-sm); min-inline-size: 0; }
 .label {
     color: var(--ui-color-text-muted);
     font-family: var(--ui-text-label-family);
     font-size: var(--ui-text-label-size);
     font-weight: var(--ui-text-label-weight);
     line-height: var(--ui-text-label-leading);
+    text-transform: var(--ui-text-label-case);
+    letter-spacing: calc(var(--ui-text-label-tracking) * 1em);
 }
 .figure { display: flex; align-items: baseline; gap: var(--ui-space-gap-sm); }
 .value {
@@ -57,6 +60,70 @@
 
 /* align (a theme may set it): the label, figure and change are centered */
 :host([align="center"]) .stat {
-    align-items: center;
+    justify-content: center;
     text-align: center;
+}
+
+:host([align="center"]) .content {
+    align-items: center;
+}
+
+/* appearance (a theme may set it): boxed draws the stat on a bordered surface with its corners and elevation; accentBar
+   draws a bar at its start, in the tone or else the accent colour */
+:host([appearance="boxed"]) .stat {
+    padding: var(--ui-space-inset-md);
+    background: var(--surface, var(--ui-color-surface-base));
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-radius-md)));
+    box-shadow: var(--shadow, none);
+}
+
+:host([appearance="accentBar"]) .stat {
+    padding-inline-start: var(--ui-space-inset-md);
+    border-inline-start: calc(var(--ui-border-width-thick) * 2) solid var(--ui-stat-accent);
+}
+
+:host([appearance="accentBar"][tone]) .stat {
+    border-inline-start-color: var(--tone);
+}
+
+/* icon: a glyph in a soft tinted circle, at the start (iconPosition chipStart) or above the label (chipTop) */
+.chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: calc(var(--ui-size-icon-md) * 2);
+    block-size: calc(var(--ui-size-icon-md) * 2);
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-stat-chip-fill);
+    color: var(--ui-stat-chip-color);
+}
+
+:host([tone]) .chip {
+    background: var(--tone-soft);
+    color: var(--tone-text);
+}
+
+.chip-glyph { width: var(--ui-size-icon-md); height: var(--ui-size-icon-md); }
+
+:host([icon-position="chipTop"]) .stat {
+    flex-direction: column;
+    gap: var(--ui-space-gap-sm);
+}
+
+:host([icon-position="chipTop"][align="center"]) .stat {
+    align-items: center;
+}
+
+/* deltaStyle badge (a theme may set it): the change sits on a small pill, tinted in the tone */
+:host([delta-style="badge"]) .change {
+    inline-size: fit-content;
+    padding: var(--ui-space-gap-sm) var(--ui-space-inset-sm);
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-color-surface-sunken);
+}
+
+:host([delta-style="badge"][tone]) .change {
+    background: var(--tone-soft);
 }

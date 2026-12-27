@@ -777,7 +777,7 @@
               "nav": {
                 "component": "card",
                 "_title": "nav",
-                "_subtitle": "The app navigation: menu items with an active one, header and footer slots; a menu button on narrow layouts",
+                "_subtitle": "The app navigation: menu items with an active one, section headings and dividers, header and footer; a menu when narrow",
                 "children": {
                   "example": {
                     "component": "nav",

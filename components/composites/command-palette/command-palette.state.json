@@ -15,6 +15,7 @@
         "active": { "fill": "{color.accent.base}", "on": "{color.accent.on}" }
     },
     "properties": {
+        "backdrop": { "type": "string", "values": ["dim", "blur", "none"], "default": "dim", "reflect": true, "themed": true, "description": "What covers the page behind the palette: the theme's backdrop colour, that colour over a blur of the page, or nothing" },
         "open": { "writtenOn": ["open", "close"], "type": "boolean", "default": false, "description": "Whether the palette is open" },
         "commands": {
             "type": "map",
