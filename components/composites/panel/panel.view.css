@@ -259,3 +259,20 @@
 :host([stow=right]) {
     transform: translateX(100vw);
 }
+
+/* A bar: a panel whose own items include a horizontal nav drawn filled (soft, or solid with no tone) takes that fill
+   across its whole box, padded, so the name and actions beside the nav sit on one band with it. Without this the fill
+   ends at the nav and the header reads as split in two */
+.panel:has(> .content > .body > sui-node > ui-nav[orientation=horizontal][variant=solid]:not([tone])) {
+    padding: var(--ui-space-inset-sm) var(--ui-space-inset-md);
+    background: var(--ui-nav-solid-fill);
+    color: var(--ui-nav-solid-color);
+    --ui-color-text-base: var(--ui-nav-solid-color);
+    --ui-color-text-muted: color-mix(in srgb, var(--ui-nav-solid-color) 72%, transparent);
+    --ui-color-border-base: color-mix(in srgb, var(--ui-nav-solid-color) 28%, transparent);
+}
+
+.panel:has(> .content > .body > sui-node > ui-nav[orientation=horizontal][variant=soft]) {
+    padding: var(--ui-space-inset-sm) var(--ui-space-inset-md);
+    background: var(--ui-color-surface-sunken);
+}

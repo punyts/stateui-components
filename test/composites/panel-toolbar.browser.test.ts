@@ -47,6 +47,32 @@ describe('panel in Chromium', () => {
         expect(Object.keys(after.children)).toEqual(['a', 'b', 'c']);
     });
 
+    it('should give a header row the fill of its solid or soft horizontal nav, and leave a row with a plain nav bare', () => {
+        // Arrange
+        const header = (variant: string): Record<string, unknown> => ({
+            layout: { type: 'row' },
+            children: {
+                title: text('Ledgerly'),
+                menu: { component: 'nav', orientation: 'horizontal', variant, children: { home: { component: 'menuItem', _label: 'Home' } } }
+            }
+        });
+        const solid = mountComponent('panel', header('solid'));
+        const soft = mountComponent('panel', header('soft'));
+        const ghost = mountComponent('panel', header('ghost'));
+        const bare = mountComponent('panel', { layout: { type: 'row' }, children: { title: text('Ledgerly') } });
+        const fill = (element: Element): string => getComputedStyle(part(element, '.panel') as HTMLElement).backgroundColor;
+        const navFill = (element: Element): string => {
+            const nav = root(element).querySelector('ui-nav') as Element;
+            return getComputedStyle(nav.shadowRoot?.querySelector('.nav') as HTMLElement).backgroundColor;
+        };
+
+        // Assert
+        expect(fill(solid.element)).toBe(navFill(solid.element));
+        expect(fill(soft.element)).toBe(navFill(soft.element));
+        expect(fill(solid.element)).not.toBe(fill(bare.element));
+        expect(fill(ghost.element)).toBe(fill(bare.element));
+    });
+
     it('should drop the box of card sections and rule above each when divided, leave only space when plain, and leave a layout panel alone', () => {
         // Arrange
         const children = (): Record<string, unknown> => ({
