@@ -278,6 +278,22 @@ describe('sliderField in Chromium', () => {
         expect(shown()).toEqual(['0:Niedrig', '50:Halb', '100:Voll']);
     });
 
+    it('should show the value over the thumb, not after the last mark, when the marks are labelled', async () => {
+        // Arrange: a price slider with labelled marks at its ends
+        const mounted = mountComponent('sliderField', { _label: 'Price up to', min: 5, max: 30, value: 30, marks: { '5': { _label: '£5' }, '30': { _label: '£30' } } });
+        await flush();
+
+        // Act: measure the value against the track and the thumb
+        const value = part<HTMLElement>(mounted.element, '.value').getBoundingClientRect();
+        const track = part<HTMLElement>(mounted.element, '.track').getBoundingClientRect();
+        const knob = thumb(mounted.element).getBoundingClientRect();
+
+        // Assert: the value sits above the thumb, inside the track's width, not after it
+        expect(value.bottom).toBeLessThanOrEqual(knob.top + 1);
+        expect(value.right).toBeLessThanOrEqual(track.right + knob.width);
+        expect(Math.abs((value.left + value.right) / 2 - (knob.left + knob.right) / 2)).toBeLessThan(knob.width);
+    });
+
     it('should format the value text and aria-valuetext with format and the language', async () => {
         // Arrange
         const percent = mountComponent('sliderField', { value: 0.5, min: 0, max: 1, step: 0.01, format: 'percent' }, { locale: 'de' });

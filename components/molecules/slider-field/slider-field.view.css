@@ -115,7 +115,8 @@
 }
 
 /* valuePosition (a theme may set it): top puts the value above the end of the track, thumb over the thumb (with range,
-   over the middle of the filled part) */
+   over the middle of the filled part). Labelled marks write numbers under the track, where a value at its end repeats
+   the last mark, so with them end draws as thumb */
 :host([value-position="top"]) .box {
     flex-wrap: wrap;
 }
@@ -126,16 +127,20 @@
     margin-inline-start: 0;
 }
 
-:host([value-position="thumb"]) .box:has(.value) {
+:host([value-position="thumb"]) .box:has(.value),
+:host(:not([value-position="top"])) .box:has(.mark-label):has(.value) {
     padding-block-start: 1.5em;
 }
 
 :host([value-position="thumb"]:not([range])) .thumb[data-thumb="low"],
-:host([value-position="thumb"][range]) .fill {
+:host([value-position="thumb"][range]) .fill,
+:host(:not([value-position="top"]):not([range])) .box:has(.mark-label) .thumb[data-thumb="low"],
+:host(:not([value-position="top"])[range]) .box:has(.mark-label) .fill {
     anchor-name: --sui-slider-value;
 }
 
-:host([value-position="thumb"]) .value {
+:host([value-position="thumb"]) .value,
+:host(:not([value-position="top"])) .box:has(.mark-label) .value {
     position: absolute;
     position-anchor: --sui-slider-value;
     inset-block-end: anchor(top);

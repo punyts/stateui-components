@@ -16,7 +16,7 @@
     },
     "shared": { "size": { "default": "md" }, "density": {}, "tone": {} },
     "properties": {
-        "valuePosition": { "type": "string", "values": ["end", "top", "thumb"], "default": "end", "reflect": true, "themed": true, "description": "Where the shown value sits: after the track, above its end, or over the thumb (over the middle of the range with two thumbs)" },
+        "valuePosition": { "type": "string", "values": ["end", "top", "thumb"], "default": "end", "reflect": true, "themed": true, "description": "Where the shown value sits: after the track, above its end, or over the thumb (over the middle of the range with two thumbs); with labelled marks end draws as thumb, since the marks already write numbers at the end" },
         "thumbStyle": { "type": "string", "values": ["ring", "filled", "bar"], "default": "ring", "reflect": true, "themed": true, "description": "How the thumb is drawn: ring a round knob in the surface colour ringed in the colour, filled a round knob in the colour, bar a narrow upright bar in the colour" },
         "track": { "type": "string", "values": ["medium", "thick", "thin"], "default": "medium", "reflect": true, "themed": true, "description": "How thick the track and its filled part are: medium, thick nearly as tall as the thumb, or thin as a line" },
         "value": { "writtenOn": ["change"], "type": ["number", "array", "string"], "default": "", "description": "The number chosen, or a [low, high] pair when range; until the user moves a thumb it sits at the start" },
