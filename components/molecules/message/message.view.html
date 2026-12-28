@@ -1,0 +1,8 @@
+<div class="message">
+    <div class="avatar" if="{{ $.avatar }}">
+        <sui-node state=".avatar"></sui-node>
+    </div>
+    <div class="content" layout-host="">
+        <sui-node if="{{ $.children }}" repeat="{{ $k,$i,$v in $.children }}" key="{{ $k }}" state="{{ $v }}"></sui-node>
+    </div>
+</div>

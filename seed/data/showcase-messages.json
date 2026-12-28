@@ -17,7 +17,8 @@
         "id": "c2",
         "author": "Ada Lovelace",
         "text": "It did. Sorting and selection work, and the header stays put while you scroll.",
-        "time": "09:14"
+        "time": "09:14",
+        "own": true
       },
       "c3": {
         "id": "c3",
@@ -29,7 +30,8 @@
         "id": "c4",
         "author": "Ada Lovelace",
         "text": "Tell me how it goes!",
-        "time": "09:16"
+        "time": "09:16",
+        "own": true
       }
     }
   }

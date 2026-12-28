@@ -19,6 +19,9 @@
     },
     "time": {
       "type": "string"
+    },
+    "own": {
+      "type": "boolean"
     }
   }
 }

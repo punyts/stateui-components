@@ -1,0 +1,21 @@
+{
+    "summary": "One chat message: an avatar beside its content, mirrored for the reader's own, plain or as a bubble",
+    "category": "conversation",
+    "package": "extended",
+    "purposes": ["show one chat message beside its author", "draw chat messages as bubbles", "set the reader's own messages apart on the other side"],
+    "icon": "message",
+    "layout": true,
+    "tokenGroup": "message",
+    "tokens": {
+        "bubble": { "fill": "{color.surface.sunken}" },
+        "own": { "fill": "{color.accent.soft}" },
+        "radius": "{radius.lg}",
+        "padding": "{space.inset.md}",
+        "gap": "{space.gap.sm}"
+    },
+    "properties": {
+        "own": { "type": "boolean", "default": false, "reflect": true, "description": "Whether the message is the reader's own: it sits at the end of the line with its avatar after it, usually linked to a field of the message" },
+        "appearance": { "type": "string", "values": ["plain", "bubbles"], "default": "plain", "reflect": true, "themed": true, "description": "How the content is drawn: plain on the surface, or bubbles on a rounded fill, the reader's own in the soft accent" },
+        "avatar": { "type": "node", "description": "A node beside the content, such as the author's avatar" }
+    }
+}

@@ -1,0 +1,50 @@
+:host {
+    display: block;
+}
+
+.message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-message-gap);
+    color: var(--ui-color-text-base);
+    font-family: var(--ui-text-body-family);
+    font-size: var(--ui-text-body-size);
+    line-height: var(--ui-text-body-leading);
+}
+
+.avatar {
+    flex: none;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-message-gap);
+    min-inline-size: 0;
+}
+
+/* own: the reader's message sits at the end of the line, its avatar after the content */
+:host([own]) .message {
+    flex-direction: row-reverse;
+}
+
+:host([own]) .content {
+    align-items: flex-end;
+}
+
+/* appearance (a theme may set it): bubbles draws the content on a rounded fill as wide as its text, at most most of the
+   line; the reader's own takes the soft accent, and the corner toward the avatar is squared */
+:host([appearance="bubbles"]) .content {
+    max-inline-size: 80%;
+    padding: var(--ui-message-padding);
+    background: var(--ui-message-bubble-fill);
+    border-radius: var(--ui-message-radius);
+    border-start-start-radius: var(--ui-radius-sm);
+}
+
+:host([appearance="bubbles"][own]) .content {
+    align-items: stretch;
+    background: var(--ui-message-own-fill);
+    border-start-start-radius: var(--ui-message-radius);
+    border-start-end-radius: var(--ui-radius-sm);
+}
