@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The model component has `textures`.** An object from a GLB image uri to the state path of a texture record; the scene3d controller hands each record to the chunk as a file, read like `src`. Test: `src/shared/scene3d/tree.test.ts` "should hand a model asset's textures to the chunk as files of the records their state paths name".
 - **A card's footer sits at its bottom.** Cards stretched to one row height put their footers, and the actions in them, on one line. Covered by card.browser.test.ts "should put the footer at the bottom of a card taller than its content".
 - **A centred stat inside a card starts at the card's edge.** A theme's `align: center` no longer centres a price under a card title written at the start; the card sets `--sui-stat-justify`, `--sui-stat-text-align` and `--sui-stat-items`. Covered by statAvatar.browser.test.ts "should center a stat with align center alone, and start it inside a card".
 - **The calendar's plain header is distinct.** `headerStyle: plain` draws the weekdays in small tracked capitals over a rule, not only on the surface fill, which was close to the sunken default. Covered by calendar.browser.test.ts "should draw the weekday headings plain or on an accent band with headerStyle".

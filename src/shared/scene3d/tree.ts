@@ -241,7 +241,7 @@ export const NODE3D_PROPERTIES: Readonly<Record<Node3dKind, readonly string[]>> 
         camera: ['kind', 'target', 'fov', 'active'],
         light: ['kind', 'color', 'intensity', 'target', 'shadows'],
         mesh: ['geometry', 'material', 'castShadow', 'receiveShadow', 'edit', 'editRequest', 'skin', 'pose', 'springs', 'look'],
-        model: ['src', 'animation', 'playing'],
+        model: ['src', 'textures', 'animation', 'playing'],
         group3d: ['bone'],
         repeat3d: ['records'],
         label3d: ['_text', 'color', 'fontSize']
@@ -274,6 +274,22 @@ class TreeReader {
     readonly unknown: UnknownNode3d[] = [];
 
     constructor(private readonly options: ReadScene3dTreeOptions) {}
+
+/**
+     * A model asset's `textures` as the chunk takes them: each GLB image name with the chunk file of the texture record
+     * its state path names (`$.runtime.assets.<texture>.file`), read through the store. A name whose path holds no
+     * media record is left out, so the model draws without that image
+     */
+    textureFiles(textures: JsonValue): JsonObject {
+        const files: JsonObject = {};
+        if (!isObject(textures)) return files;
+        for (const [name, at] of Object.entries(textures)) {
+            if (typeof at !== 'string' || !at.startsWith('$.')) continue;
+            const record = this.options.read?.(at);
+            if (isMediaRecord(record)) files[name] = asChunkFile(record, this.options.resolve?.(at) ?? at) as JsonValue;
+        }
+        return files;
+    }
 
     readChildren(map: JsonValue | undefined, path: string): Scene3dTree[] {
         if (!isObject(map)) return [];
@@ -310,6 +326,7 @@ class TreeReader {
         }
         const resolve = (statePath: string): string => this.options.resolve?.(statePath) ?? statePath;
         if (component === 'model' && properties.src !== undefined) properties.src = asChunkFile(properties.src, resolve(`${path}.src`)) as JsonValue;
+        if (component === 'model' && properties.textures !== undefined) properties.textures = this.textureFiles(properties.textures);
         const material = properties.material;
         // A mesh's map and bump map (V7) are files of the store, read by their chunk file ids
         if (component === 'mesh' && isObject(material) && (material.map !== undefined || material.bumpMap !== undefined)) {

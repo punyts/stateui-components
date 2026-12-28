@@ -86,7 +86,7 @@ const THEME_PATHS = ['$.theme.active', '$.theme.active.$all'];
  * option) by the resolved state path of the record: all its segments joined into one buffer (`readMedia`, which opens
  * windows with the bubbling `ui-media-window` event for segments the store holds as references, as `drawImage` reads
  * its picture), since the chunk has no access to the store or the host. The tree hands the chunk
- * each record as `{ id: '<path>#<identity>', type, size }` (`asChunkFile` of `tree.ts`); the scene parses the bytes. A `model` whose `src` is empty or whose file cannot be read draws nothing
+ * each record as `{ id: '<path>#<identity>', type, size }` (`asChunkFile` of `tree.ts`); the scene parses the bytes. A model asset's `textures` (GLB image names to state paths of texture records, `$.runtime.assets.<texture>.file`) are read the same way, each its own chunk file, and given to the parse beside the GLB. A `model` whose `src` is empty or whose file cannot be read draws nothing
  * and is reported as `SUI-RUN-FILE` at the node's path (reason `no_file` or the read's code: `not_found`, `offline`,
  * ...); one whose file is not a GLB the frame can draw (compressed with Draco, Meshopt or KTX2, or with a buffer or image
  * outside the file) as `SUI-RUN-3D` at the node's path with the reason. The other nodes draw, and the element stays

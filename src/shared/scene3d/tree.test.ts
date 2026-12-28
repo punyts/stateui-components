@@ -58,6 +58,27 @@ describe('readScene3dTree (G3.5 of the graphics epic 3)', () => {
         expect(nodes[0]?.properties).toEqual({ position: [0, 2, 0], material: { color: '#ff0000' }, visible: false });
     });
 
+    it("should hand a model asset's textures to the chunk as files of the records their state paths name", () => {
+        // Arrange
+        const glb = { type: 'model/gltf-binary', codec: '', size: 4, segments: { s0: { at: 0, bytes: { '@bytes': 'ab12', size: 4 } } } };
+        const png = { type: 'image/png', codec: '', size: 8, width: 2, height: 2, segments: { s0: { at: 0, bytes: { '@bytes': 'cd34', size: 8 } } } };
+        const store: Record<string, JsonValue> = {
+            [`${PATH}.wagon.src`]: glb,
+            [`${PATH}.wagon.textures`]: { 'Atlas_01.png': '$.runtime.assets.pack.atlas.file', 'Gone.png': '$.runtime.assets.pack.gone.file' },
+            '$.runtime.assets.pack.atlas.file': png
+        };
+        const node = { component: 'model', '<-src': '$.runtime.assets.pack.wagon.file', '<-textures': '$.runtime.assets.pack.wagon.textures' };
+
+        // Act
+        const { nodes } = readScene3dTree({ wagon: node } as unknown as JsonValue, PATH, { read: (path) => store[path] });
+
+        // Assert
+        const textures = nodes[0]?.properties.textures as Record<string, { id: string; type: string }>;
+        expect(Object.keys(textures)).toEqual(['Atlas_01.png']);
+        expect(textures['Atlas_01.png']).toMatchObject({ type: 'image/png', size: 8 });
+        expect(textures['Atlas_01.png']?.id.startsWith('$.runtime.assets.pack.atlas.file#')).toBe(true);
+    });
+
     it('should read a label3d with its _text, colour and fontSize, a linked _text through the store (G3.6b)', () => {
         // Arrange
         const store: Record<string, JsonValue> = { [`${PATH}.tag._text`]: '12 EUR' };

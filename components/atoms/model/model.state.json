@@ -7,6 +7,7 @@
     "includes": ["transform3d", "interaction3d", "motion3d"],
     "properties": {
         "src": { "type": "object", "validators": { "media": { "types": ["model/gltf-binary"] } }, "description": "The stored GLB file to show, by its media record" },
+        "textures": { "type": "object", "description": "The pictures of a model asset whose GLB names its images by uri: each image name with the state path of a texture media record ($.runtime.assets.<texture>.file)" },
         "animation": { "type": "string", "description": "The name of the file's animation clip to play; empty plays its first clip" },
         "playing": { "type": "boolean", "default": false, "description": "Plays the animation clip on a loop; false pauses it where it is" }
     }
