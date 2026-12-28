@@ -73,6 +73,11 @@
     padding-inline: var(--pad);
 }
 
+/* The footer sits at the bottom of a card stretched to its row, so the actions of cards side by side line up */
+.footer {
+    margin-block-start: auto;
+}
+
 /* :host and [layout-host] outrank the layout sheet, even its collapse rules, so an empty body stays hidden whatever its layout */
 :host .body[layout-host]:not(:has(> sui-node)),
 :host([loading]) .body {
@@ -215,6 +220,9 @@
     --sui-stat-box-fill: transparent;
     --sui-stat-box-border: none;
     --sui-stat-box-shadow: none;
+    --sui-stat-justify: flex-start;
+    --sui-stat-text-align: start;
+    --sui-stat-items: flex-start;
 }
 
 /* tone: colours only the accent bar; what the card holds keeps its own colours, so the tone stops at the surface */

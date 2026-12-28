@@ -50,6 +50,19 @@ describe('card in Chromium', () => {
         expect(height(mounted.element, '.header')).toBeGreaterThan(0);
     });
 
+    it('should put the footer at the bottom of a card taller than its content', () => {
+        // Arrange
+        const mounted = mountComponent('card', { _title: 'Fern', footer: text('Add to cart'), children: { a: text('A small fern') } });
+        (mounted.element as HTMLElement).style.blockSize = '400px';
+
+        // Act
+        const card = surface(mounted.element).getBoundingClientRect();
+        const footer = (part(mounted.element, '.footer') as HTMLElement).getBoundingClientRect();
+
+        // Assert
+        expect(card.bottom - footer.bottom).toBeLessThan(40);
+    });
+
     it('should render each slot, the title and the body when all are present', () => {
         // Arrange
         const mounted = mountComponent('card', {

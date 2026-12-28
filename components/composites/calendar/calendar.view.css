@@ -529,12 +529,20 @@
     background-image: none;
 }
 
-/* headerStyle (a theme may set it): plain puts the headings on the surface, accent on a soft accent band */
+/* headerStyle (a theme may set it): plain puts the headings on the surface in small tracked capitals over a rule,
+   accent on a soft accent band */
 :host([header-style="plain"]) .row.heads .weekday,
 :host([header-style="plain"]) .schedule > .heads,
 :host([header-style="plain"]) .lane.heads,
 :host([header-style="plain"]) .lane.heads .resource {
     background: var(--ui-color-surface-base);
+}
+
+:host([header-style="plain"]) .row.heads .weekday,
+:host([header-style="plain"]) .dayhead .weekday {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-block-end: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
 }
 
 :host([header-style="accent"]) .row.heads .weekday,

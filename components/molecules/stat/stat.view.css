@@ -58,14 +58,15 @@
     order: 1;
 }
 
-/* align (a theme may set it): the label, figure and change are centered */
+/* align (a theme may set it): the label, figure and change are centered; inside a card they line up with the card's
+   title at the start instead (--sui-stat-justify, --sui-stat-text-align and --sui-stat-items, set by the card) */
 :host([align="center"]) .stat {
-    justify-content: center;
-    text-align: center;
+    justify-content: var(--sui-stat-justify, center);
+    text-align: var(--sui-stat-text-align, center);
 }
 
 :host([align="center"]) .content {
-    align-items: center;
+    align-items: var(--sui-stat-items, center);
 }
 
 /* appearance (a theme may set it): boxed draws the stat on a bordered surface with its corners and elevation; accentBar
@@ -114,7 +115,7 @@
 }
 
 :host([icon-position="chipTop"][align="center"]) .stat {
-    align-items: center;
+    align-items: var(--sui-stat-items, center);
 }
 
 /* deltaStyle badge (a theme may set it): the change sits on a small pill, tinted in the tone */

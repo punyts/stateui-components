@@ -47,7 +47,7 @@ interface Look {
     readonly barCorners: string;
     readonly curve: Curve;
     readonly points: string;
-    /** The theme's small radius in pixels, for `barCorners: rounded` */
+    /** The theme's medium radius in pixels, for `barCorners: rounded` */
     readonly radius: number;
     readonly plot: Scene['plot'];
 }
@@ -194,7 +194,7 @@ interface LegendItem {
  *
  * The looks a theme may set change the tree handed to the renderer (`withLook`), so both renderers draw them, a tween's
  * frames included: `grid` keeps the type's own gridlines (`auto`), adds a line at each category label (`both`), keeps only
- * the lines across (`horizontal`) or drops them (`none`); `barCorners` rounds bars by `--ui-radius-sm` or to a pill;
+ * the lines across (`horizontal`) or drops them (`none`); `barCorners` rounds bars by `--ui-radius-md` or to a pill;
  * `curve` joins a line's or area's points by a monotone cubic (`smooth`) or by steps; `points: hidden` draws the dots of a
  * line, area or radar at no opacity, so they keep their names, the tab stop and the tooltip, and the stylesheet shows an
  * SVG dot again under the pointer or keyboard focus. Every default draws the scene as it is
@@ -370,7 +370,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             barCorners,
             curve: CURVES.find((curve) => curve === chosen('curve')) ?? 'straight',
             points: chosen('points') ?? 'shown',
-            radius: type === 'bar' && barCorners === 'rounded' ? pixels(styleReader(element)('--ui-radius-sm')) : 0,
+            radius: type === 'bar' && barCorners === 'rounded' ? pixels(styleReader(element)('--ui-radius-md')) : 0,
             plot: scene.plot
         };
         const { shapes } = sceneToTree(scene);

@@ -434,6 +434,8 @@ describe('calendar categories in Chromium', () => {
         expect(accent).not.toBe(sunken);
         expect(getComputedStyle(head()).backgroundColor).not.toBe(sunken);
         expect(getComputedStyle(head()).backgroundColor).not.toBe(accent);
+        expect(getComputedStyle(head()).textTransform).toBe('uppercase');
+        expect(getComputedStyle(head()).borderBottomStyle).toBe('solid');
     });
 
     it('should show the days of other months like the month\'s own or hide them with outsideDays', async () => {

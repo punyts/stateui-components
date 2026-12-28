@@ -39,6 +39,26 @@ describe('stat in Chromium', () => {
         expect(box(inCard).paddingTop).toBe('0px');
     });
 
+    it('should center a stat with align center alone, and start it inside a card', () => {
+        // Arrange
+        const alone = mountComponent('stat', { _label: 'Price', value: 42, align: 'center' });
+        const card = mountComponent('card', { _title: 'Fern', children: { s: { component: 'stat', _label: 'Price', value: 42, align: 'center' } } });
+        const deep = (from: ParentNode): Element | undefined => {
+            for (const candidate of Array.from(from.querySelectorAll('*'))) {
+                if (candidate.localName === 'ui-stat') return candidate;
+                const inner = candidate.shadowRoot ? deep(candidate.shadowRoot) : undefined;
+                if (inner) return inner;
+            }
+            return undefined;
+        };
+        const inCard = deep(card.element.shadowRoot as ShadowRoot) as Element;
+        const align = (element: Element): string => getComputedStyle(part(element, '.stat') as HTMLElement).textAlign;
+
+        // Assert
+        expect(align(alone.element)).toBe('center');
+        expect(align(inCard)).toBe('start');
+    });
+
     it('should format a number in en and de', () => {
         // Arrange
         const en = mountComponent('stat', { value: 1234.5 });
