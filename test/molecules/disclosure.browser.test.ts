@@ -19,7 +19,7 @@ const shown = (element: Element): boolean => getComputedStyle(part(element, '.co
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** Whether an element is drawn: present and not hidden by the look the host shows */
-const shown = (element: Element | null | undefined): boolean => element != null && getComputedStyle(element).display !== 'none';
+const drawn = (element: Element | null | undefined): boolean => element != null && getComputedStyle(element).display !== 'none';
 
 describe('disclosure in Chromium', () => {
     afterEach(() => {
@@ -185,12 +185,12 @@ describe('disclosure in Chromium', () => {
         // Assert
         expect(part(plus.element, '.toggle-plus')?.getAttribute('name')).toBe('plus');
         expect(part(plus.element, '.toggle-plus')?.hasAttribute('data-turn')).toBe(false);
-        expect(shown(part(plus.element, '.toggle-plus'))).toBe(true);
-        expect(shown(part(plus.element, '.toggle-chevron'))).toBe(false);
+        expect(drawn(part(plus.element, '.toggle-plus'))).toBe(true);
+        expect(drawn(part(plus.element, '.toggle-chevron'))).toBe(false);
         expect(part(minus.element, '.toggle-plus')?.getAttribute('name')).toBe('minus');
-        expect(shown(part(caret.element, '.toggle-caret'))).toBe(true);
-        expect(shown(part(caret.element, '.toggle-chevron'))).toBe(false);
-        expect(shown(part(caret.element, '.toggle-plus'))).toBe(false);
+        expect(drawn(part(caret.element, '.toggle-caret'))).toBe(true);
+        expect(drawn(part(caret.element, '.toggle-chevron'))).toBe(false);
+        expect(drawn(part(caret.element, '.toggle-plus'))).toBe(false);
         expect(getComputedStyle(part(caret.element, '.caret') as HTMLElement).clipPath).not.toBe('none');
         expect(getComputedStyle(part(caret.element, '.caret') as HTMLElement).transform).not.toBe('none');
     });
@@ -245,7 +245,7 @@ describe('disclosure in Chromium', () => {
         mounted.element.setAttribute('toggle-icon', 'caret');
 
         // Assert
-        expect(shown(part(mounted.element, '.toggle-caret'))).toBe(true);
-        expect(shown(part(mounted.element, '.toggle-chevron'))).toBe(false);
+        expect(drawn(part(mounted.element, '.toggle-caret'))).toBe(true);
+        expect(drawn(part(mounted.element, '.toggle-chevron'))).toBe(false);
     });
 });
