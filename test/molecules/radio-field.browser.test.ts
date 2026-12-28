@@ -200,3 +200,29 @@ describe('radioField in Chromium', () => {
         expect(mounted.element.shadowRoot?.activeElement).toBe(radios(mounted.element)[1]);
     });
 });
+
+describe('radioField looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should draw the options as joined buttons with the chosen one filled, and put the label first with labelSide start', async () => {
+        // Arrange
+        const options = { day: { _label: 'Day' }, week: { _label: 'Week' } };
+        const plain = mountComponent('radioField', { options, value: 'day' }).element;
+        const buttons = mountComponent('radioField', { options, value: 'day', appearance: 'buttons' }).element;
+        const start = mountComponent('radioField', { options, labelSide: 'start' }).element;
+        await flush();
+        const option = (element: Element): HTMLElement => part<HTMLElement>(element, '.option');
+
+        // Act
+        const plainOption = getComputedStyle(option(plain));
+
+        // Assert
+        expect(radios(buttons)[0].checked).toBe(true);
+        expect(getComputedStyle(radios(buttons)[0]).opacity).toBe('0');
+        expect(getComputedStyle(option(buttons)).backgroundColor).not.toBe(plainOption.backgroundColor);
+        expect(getComputedStyle(option(start)).flexDirection).toBe('row-reverse');
+        expect(plainOption.flexDirection).toBe('row');
+    });
+});

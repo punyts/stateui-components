@@ -14,6 +14,9 @@ function findDeep(root: ParentNode, tag: string): Element | undefined {
     return undefined;
 }
 
+/** Whether an element is drawn: present and not hidden by the look the host shows */
+const shown = (element: Element | null | undefined): boolean => element != null && getComputedStyle(element).display !== 'none';
+
 describe('link in Chromium', () => {
     afterEach(() => {
         mountComponent.unmountAll();
@@ -161,5 +164,33 @@ describe('link in Chromium', () => {
 
         // Assert
         expect(anchor(mounted.element).textContent).toBe('Linktext');
+    });
+});
+
+describe('link looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should draw its icon before the text by default and after it with iconPosition end', () => {
+        // Arrange
+        const bare = mountComponent('link', { _text: 'Docs' });
+        const start = mountComponent('link', { _text: 'Docs', icon: 'link' });
+        const end = mountComponent('link', { _text: 'Docs', icon: 'link', iconPosition: 'end' });
+
+        // Act
+        const first = anchor(start.element).querySelector('.icon:not(.end)');
+        const last = anchor(end.element).querySelector('.icon.end');
+
+        // Assert
+        expect(anchor(bare.element).querySelector('.icon')).toBeNull();
+        expect(first?.classList.contains('icon')).toBe(true);
+        expect(first?.querySelector('svg path')).not.toBeNull();
+        expect(shown(first)).toBe(true);
+        expect(shown(anchor(start.element).querySelector('.icon.end'))).toBe(false);
+        expect(shown(last)).toBe(true);
+        expect(shown(anchor(end.element).querySelector('.icon:not(.end)'))).toBe(false);
+        expect(anchor(end.element).textContent).toBe('Docs');
+        expect(last!.getBoundingClientRect().left).toBeGreaterThan(anchor(end.element).getBoundingClientRect().left);
     });
 });

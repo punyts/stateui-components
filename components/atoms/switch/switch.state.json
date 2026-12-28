@@ -11,11 +11,13 @@
         "border": "{border.width.thin}",
         "padding": { "inline": "{space.inset.sm}" }, "width": { "max": "calc({size.control.md} * 1000)" }
     },
-    "shared": { "size": { "default": "md" }, "tone": {} },
+    "shared": { "size": { "default": "md" }, "tone": {}, "corners": { "default": "pill", "values": ["pill", "rounded", "square"] } },
     "events": ["change"],
     "commands": ["focus", "clear"],
     "properties": {
         "thumb": { "type": "string", "values": ["inset", "flush"], "default": "inset", "reflect": true, "themed": true, "description": "How the thumb sits: inset within the track, or as tall as the control over a thin track" },
+        "track": { "type": "string", "values": ["filled", "outline", "soft"], "default": "filled", "reflect": true, "themed": true, "description": "How the track is drawn: filled in a solid colour, outline as a ring that fills when on, or soft in a light tint with the thumb in the colour when on" },
+        "thumbMark": { "type": "string", "values": ["none", "dot", "check"], "default": "none", "reflect": true, "themed": true, "description": "A mark drawn in the thumb: none, a small dot, or a check mark while the switch is on" },
         "checked": { "writtenOn": ["change"], "type": "boolean", "default": false, "description": "Whether the switch is on; a click by the user writes it" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the switch out and ignores clicks" },
         "readonly": { "type": "boolean", "default": false, "description": "Shows the state but cancels clicks, so the user cannot change it" },

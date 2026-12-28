@@ -7,12 +7,14 @@
     color: var(--ui-color-text-muted);
     font-family: var(--ui-text-caption-family);
     font-size: var(--ui-text-caption-size);
+    --line-width: var(--ui-border-width-thin);
+    --line-style: solid;
 }
 .divider::before,
 .divider::after {
     content: "";
     flex: 1 1 0;
-    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-block-start: var(--line-width) var(--line-style) var(--ui-color-border-base);
 }
 .divider:not(:has(.label))::after { display: none; }
 :host([orientation=vertical]) .divider {
@@ -22,7 +24,7 @@
 :host([orientation=vertical]) .divider::before,
 :host([orientation=vertical]) .divider::after {
     border-block-start: none;
-    border-inline-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-inline-start: var(--line-width) var(--line-style) var(--ui-color-border-base);
 }
 
 /* inset (a theme may set it): the line stops short of both edges of its place */
@@ -40,4 +42,17 @@
 :host([label-align="start"]) .divider:has(.label)::before,
 :host([label-align="end"]) .divider:has(.label)::after {
     display: none;
+}
+
+/* lineStyle and weight (a theme may set them): a dashed or dotted line, a thick line */
+:host([line-style="dashed"]) .divider {
+    --line-style: dashed;
+}
+
+:host([line-style="dotted"]) .divider {
+    --line-style: dotted;
+}
+
+:host([weight="thick"]) .divider {
+    --line-width: var(--ui-border-width-thick);
 }

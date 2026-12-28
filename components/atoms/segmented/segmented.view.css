@@ -178,3 +178,54 @@
 .swatch[data-swatch="6"] { --swatch: var(--ui-color-data-categorical-6-base); }
 .swatch[data-swatch="7"] { --swatch: var(--ui-color-data-categorical-7-base); }
 .swatch[data-swatch="8"] { --swatch: var(--ui-color-data-categorical-8-base); }
+
+/* variant (a theme may set it): soft is the sunken track above; outline a bordered row with a rule between the
+   segments; ghost no track at all */
+:host([variant=outline]) .group {
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border-color: var(--ui-color-border-strong);
+    overflow: hidden;
+}
+
+:host([variant=outline]) .cell + .cell {
+    border-inline-start: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+}
+
+:host([variant=outline]:is([orientation=vertical], [stacked])) .cell + .cell {
+    border-inline-start: 0;
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-strong);
+}
+
+:host([variant=outline]) .segment {
+    border-radius: 0;
+}
+
+:host([variant=ghost]) .group {
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+}
+
+/* selectedMark (a theme may set it): fill draws the chosen segment in the accent (or the tone); underline leaves it on
+   the track and puts a bar under it, at its start when the segments run in a column */
+:host([selected-mark=fill]) .segment:is([aria-checked=true], [aria-pressed=true]) {
+    color: var(--tone-on, var(--ui-segmented-selected-on));
+    background: var(--tone, var(--ui-segmented-selected-fill));
+    box-shadow: none;
+}
+
+:host([selected-mark=underline]) .segment:is([aria-checked=true], [aria-pressed=true]) {
+    color: var(--ui-color-text-base);
+    background: transparent;
+    box-shadow: inset 0 calc(var(--ui-border-width-thick) * -1) 0 var(--tone, var(--ui-segmented-selected-fill));
+}
+
+:host([selected-mark=underline]:is([orientation=vertical], [stacked])) .segment:is([aria-checked=true], [aria-pressed=true]) {
+    box-shadow: inset var(--ui-border-width-thick) 0 0 var(--tone, var(--ui-segmented-selected-fill));
+}
+
+:host([selected-mark=underline]:is([orientation=vertical], [stacked]):dir(rtl)) .segment:is([aria-checked=true], [aria-pressed=true]) {
+    box-shadow: inset calc(var(--ui-border-width-thick) * -1) 0 0 var(--tone, var(--ui-segmented-selected-fill));
+}

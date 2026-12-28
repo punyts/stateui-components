@@ -15,6 +15,7 @@
         "padding": "{space.inset.sm}"
     },
     "properties": {
+        "itemStyle": { "type": "string", "values": ["plain", "divided", "separated"], "default": "plain", "reflect": true, "themed": true, "description": "How the sections are set apart: as the variant draws them, by a rule between each with no frame round them, or each in its own bordered box with space between" },
         "multiple": { "type": "boolean", "default": false, "reflect": true, "description": "Whether several sections may be open at once; without it opening one section closes the open one" },
         "open": { "writtenOn": ["change"], "type": ["string", "array"], "default": "", "description": "The key of the open disclosure child, or with multiple a list of keys; kept in step with each child's own open" }
     }

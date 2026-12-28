@@ -18,6 +18,9 @@ const toggles = (element: Element): boolean[] => {
 const shown = (element: Element): boolean => getComputedStyle(part(element, '.content') as HTMLElement).display !== 'none';
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
+/** Whether an element is drawn: present and not hidden by the look the host shows */
+const shown = (element: Element | null | undefined): boolean => element != null && getComputedStyle(element).display !== 'none';
+
 describe('disclosure in Chromium', () => {
     afterEach(() => {
         mountComponent.unmountAll();
@@ -173,6 +176,38 @@ describe('disclosure in Chromium', () => {
         expect(getComputedStyle(part(custom.element, '.chevron') as HTMLElement).transform).toBe('none');
     });
 
+    it('should draw a plus that becomes a minus with toggleIcon plusMinus, and a turning caret with toggleIcon caret', () => {
+        // Arrange
+        const plus = mountComponent('disclosure', { toggleIcon: 'plusMinus', children: body });
+        const minus = mountComponent('disclosure', { toggleIcon: 'plusMinus', open: true, children: body });
+        const caret = mountComponent('disclosure', { toggleIcon: 'caret', children: body });
+
+        // Assert
+        expect(part(plus.element, '.toggle-plus')?.getAttribute('name')).toBe('plus');
+        expect(part(plus.element, '.toggle-plus')?.hasAttribute('data-turn')).toBe(false);
+        expect(shown(part(plus.element, '.toggle-plus'))).toBe(true);
+        expect(shown(part(plus.element, '.toggle-chevron'))).toBe(false);
+        expect(part(minus.element, '.toggle-plus')?.getAttribute('name')).toBe('minus');
+        expect(shown(part(caret.element, '.toggle-caret'))).toBe(true);
+        expect(shown(part(caret.element, '.toggle-chevron'))).toBe(false);
+        expect(shown(part(caret.element, '.toggle-plus'))).toBe(false);
+        expect(getComputedStyle(part(caret.element, '.caret') as HTMLElement).clipPath).not.toBe('none');
+        expect(getComputedStyle(part(caret.element, '.caret') as HTMLElement).transform).not.toBe('none');
+    });
+
+    it('should frame the section with variant outline and set it on a surface with variant soft', () => {
+        // Arrange
+        const ghost = mountComponent('disclosure', { children: body });
+        const outline = mountComponent('disclosure', { variant: 'outline', children: body });
+        const soft = mountComponent('disclosure', { variant: 'soft', children: body });
+        const box = (element: Element): CSSStyleDeclaration => getComputedStyle(part(element, '.disclosure') as HTMLElement);
+
+        // Assert
+        expect(parseFloat(box(ghost.element).borderTopWidth)).toBe(0);
+        expect(parseFloat(box(outline.element).borderTopWidth)).toBeGreaterThan(0);
+        expect(box(soft.element).backgroundColor).not.toBe(box(ghost.element).backgroundColor);
+    });
+
     it('should render the actions beside the header, outside the toggle button', () => {
         // Arrange
         const mounted = mountComponent('disclosure', { actions: { component: 'button', _title: 'Reset' }, children: body });
@@ -200,5 +235,17 @@ describe('disclosure in Chromium', () => {
         // Assert
         expect(part(mounted.element, '.title')?.textContent).toBe('Erweitert');
         expect(part(mounted.element, '.summary')?.textContent).toBe('3 Optionen');
+    });
+
+    it('should show the toggle a theme chooses on the host, with none in the node', () => {
+        // Arrange
+        const mounted = mountComponent('disclosure', { children: body });
+
+        // Act
+        mounted.element.setAttribute('toggle-icon', 'caret');
+
+        // Assert
+        expect(shown(part(mounted.element, '.toggle-caret'))).toBe(true);
+        expect(shown(part(mounted.element, '.toggle-chevron'))).toBe(false);
     });
 });

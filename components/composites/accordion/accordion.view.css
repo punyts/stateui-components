@@ -27,3 +27,33 @@
 :host([variant=outline]) sui-node + sui-node {
     border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
 }
+
+/* itemStyle (a theme may set it). Each sui-node is display: contents, so the rules and boxes go on the child it draws.
+   divided: a rule between the sections and no frame round them, whatever the variant */
+:host([item-style="divided"]) .accordion {
+    gap: 0;
+    border: none;
+    border-radius: 0;
+}
+
+:host([item-style="divided"]) .accordion > sui-node > * {
+    padding-block: var(--ui-accordion-padding);
+}
+
+:host([item-style="divided"]) .accordion > sui-node + sui-node > * {
+    border-block-start: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+/* separated: each section in its own bordered box, the boxes apart by the gap */
+:host([item-style="separated"]) .accordion {
+    gap: var(--ui-accordion-gap);
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+}
+
+:host([item-style="separated"]) .accordion > sui-node > * {
+    padding-block: var(--ui-accordion-padding);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-accordion-radius)));
+}

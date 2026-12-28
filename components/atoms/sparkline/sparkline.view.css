@@ -29,3 +29,16 @@
 .bar[data-negative] {
     fill: var(--ui-color-text-muted);
 }
+/* marker (a theme may set it): a path of no length at a value, drawn as a round dot that the stretched box keeps round */
+.marker {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: calc(var(--ui-sparkline-stroke) * 3);
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Every mark is drawn and type, which a theme sets on the host, shows its own: the area under an area's line, bars alone */
+:host(:not([type=area])) .area,
+:host([type=bar]) :is(.line, .marker),
+:host(:not([type=bar])) .bar { display: none; }

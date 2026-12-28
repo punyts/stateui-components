@@ -5,18 +5,20 @@
     "package": "core",
     "purposes": ["switch between a few views", "choose one of a few exclusive options", "toggle text styles in a toolbar", "pick a mode with icon buttons", "pick a colour from a few swatches"],
     "icon": "toggle-left",
-    "shared": { "size": { "default": "md" }, "tone": {}, "corners": {}, "iconStyle": {} },
+    "shared": { "size": { "default": "md" }, "tone": {}, "variant": { "default": "soft", "values": ["soft", "outline", "ghost"] }, "corners": {}, "iconStyle": {} },
     "events": ["change"],
     "commands": ["focus"],
     "tokens": {
         "radius": "{radius.md}",
         "padding": { "inline": "{space.inset.md}" },
-        "swatch": { "accent": "{color.accent.base}" }
+        "swatch": { "accent": "{color.accent.base}" },
+        "selected": { "fill": "{color.accent.base}", "on": "{color.accent.on}" }
     },
     "properties": {
         "stackBelow": { "type": "string", "values": ["none", "sm", "md", "lg", "xl"], "default": "none", "reflect": true, "description": "The layout width below which the component stacks the segments as orientation vertical does; none never does" },
         "stacked": { "type": "boolean", "default": false, "reflect": true, "runtime": true, "description": "Set by the component: true while the layout is narrower than stackBelow" },
         "orientation": { "type": "string", "values": ["horizontal", "vertical"], "default": "horizontal", "reflect": true, "description": "Whether the segments run in a row (horizontal) or a column (vertical); a vertical group neither wraps nor scrolls" },
+        "selectedMark": { "type": "string", "values": ["raised", "fill", "underline"], "default": "raised", "reflect": true, "themed": true, "description": "How the chosen segment is marked: raised on the base surface with a shadow, fill in the accent colour, or underline with a bar under it" },
         "options": {
             "type": "map",
             "default": {},

@@ -126,3 +126,54 @@
 :host([step-labels="icon"]) .step {
     padding-inline: 0;
 }
+
+/* variant (a theme may set it): outline (above) borders every button; ghost leaves them bare until hovered; soft fills
+   them with the sunken surface and no border */
+:host([variant=ghost]) :is(.step, .page):not([aria-current]) {
+    border-color: transparent;
+}
+
+:host([variant=ghost]) :is(.step, .page):not([aria-current], :hover),
+:host([variant=ghost]) .step:disabled {
+    background: transparent;
+}
+
+:host([variant=soft]) :is(.step, .page):not([aria-current]) {
+    background: var(--ui-color-surface-sunken);
+    border-color: transparent;
+}
+
+:host([variant=soft]) .step:hover:not(:disabled),
+:host([variant=soft]) .page:hover:not([aria-current]) {
+    border-color: var(--ui-color-border-strong);
+}
+
+:host([variant=soft]) .step:disabled {
+    border-color: transparent;
+}
+
+/* currentStyle (a theme may set it): fill (above) fills the current page with the tone; soft tints it; outline borders
+   it in the tone; underline marks it with a bar in the tone under its number */
+:host([current-style=soft]) .page[aria-current] {
+    color: var(--tone-text, var(--ui-pagination-selected-text));
+    background: var(--tone-soft, var(--ui-pagination-selected-soft));
+    border-color: transparent;
+}
+
+:host([current-style=outline]) .page[aria-current] {
+    color: var(--tone-text, var(--ui-pagination-selected-text));
+    background: transparent;
+    border-color: var(--tone, var(--ui-pagination-selected-fill));
+    box-shadow: inset 0 0 0 var(--ui-border-width-thin) var(--tone, var(--ui-pagination-selected-fill));
+}
+
+:host([current-style=underline]) .page[aria-current] {
+    color: var(--tone-text, var(--ui-pagination-selected-text));
+    background: transparent;
+    border-color: transparent;
+    box-shadow: inset 0 calc(var(--ui-border-width-thick) * -1) 0 var(--tone, var(--ui-pagination-selected-fill));
+}
+
+:host([current-style=underline]:not([variant=ghost], [variant=soft])) .page[aria-current] {
+    border-color: var(--ui-color-border-strong);
+}

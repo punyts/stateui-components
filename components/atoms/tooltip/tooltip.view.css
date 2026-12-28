@@ -63,3 +63,61 @@
 :host([side=end]) .tip {
     margin-inline-start: var(--ui-space-gap-sm);
 }
+
+/* appearance surface (a theme may set it): the tip on a raised surface with a border, in the text colour */
+:host([appearance=surface]) .tip {
+    color: var(--ui-color-text-base);
+    background: var(--ui-color-surface-raised);
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+/* arrow (a theme may set it): a square turned a quarter on the edge facing the trigger, cut to its outer half, in the
+   tip's fill and border. It follows side, not a fallback the browser flips the tip to */
+.tip {
+    --arrow-size: var(--ui-space-gap-sm);
+    --arrow-edge: calc(var(--arrow-size) / -2 + var(--ui-border-width-thin));
+}
+
+:host([arrow]) .tip::before {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: var(--arrow-size);
+    block-size: var(--arrow-size);
+    background: inherit;
+    border: inherit;
+    border-radius: 0;
+    rotate: 45deg;
+}
+
+:host([arrow][side=top]) .tip::before {
+    inset-block-end: var(--arrow-edge);
+    inset-inline-start: calc(50% - var(--arrow-size) / 2);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+:host([arrow][side=bottom]) .tip::before {
+    inset-block-start: var(--arrow-edge);
+    inset-inline-start: calc(50% - var(--arrow-size) / 2);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+:host([arrow][side=start]) .tip::before {
+    inset-inline-end: var(--arrow-edge);
+    inset-block-start: calc(50% - var(--arrow-size) / 2);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+:host([arrow][side=end]) .tip::before {
+    inset-inline-start: var(--arrow-edge);
+    inset-block-start: calc(50% - var(--arrow-size) / 2);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+:host([arrow][side=start]:dir(rtl)) .tip::before {
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+:host([arrow][side=end]:dir(rtl)) .tip::before {
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+}

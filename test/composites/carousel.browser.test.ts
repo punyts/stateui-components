@@ -52,6 +52,23 @@ describe('carousel in Chromium', () => {
         expect(part(mounted.element, '.dots').getAttribute('role')).toBe('group');
     });
 
+    it('should draw the marks as bars, as slide numbers or not at all by indicator', () => {
+        // Arrange
+        const dots = mountComponent('carousel', { children: three });
+        const bars = mountComponent('carousel', { indicator: 'bars', children: three });
+        const numbers = mountComponent('carousel', { indicator: 'numbers', children: three });
+        const none = mountComponent('carousel', { indicator: 'none', children: three });
+        const mark = (element: Element, index: number): CSSStyleDeclaration => getComputedStyle(all(element, '.dot')[index] as HTMLElement, '::after');
+
+        // Assert
+        expect(parseFloat(mark(bars.element, 1).width)).toBeGreaterThan(parseFloat(mark(dots.element, 1).width));
+        expect(parseFloat(mark(bars.element, 1).height)).toBeLessThan(parseFloat(mark(dots.element, 1).height));
+        expect(mark(numbers.element, 1).content).toBe('counter(slide)');
+        expect(all(numbers.element, '.dot').map((dot) => dot.getAttribute('aria-label'))).toEqual(['Show slide 1', 'Pricing', 'Show slide 3']);
+        expect(getComputedStyle(part(none.element, '.dots')).display).toBe('none');
+        expect(getComputedStyle(part(none.element, '.next')).display).not.toBe('none');
+    });
+
     it('should move with the next button and a dot, raise change once per move and stop at the ends without loop', async () => {
         // Arrange
         const mounted = mountComponent('carousel', { children: three });

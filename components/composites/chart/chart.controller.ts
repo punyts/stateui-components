@@ -7,7 +7,7 @@ import { createChartMotion } from '@punyts/stateui-2d/chart/motion.js';
 import type { ChartMotion } from '@punyts/stateui-2d/chart/motion.js';
 import { POINT_KEYS, pointAfter, tabStop } from '@punyts/stateui-2d/chart/navigate.js';
 import { CHART_TYPES, px, seriesClass } from '@punyts/stateui-2d/chart/scene.js';
-import type { ChartInput, ChartType, Point, Primitive, Sector } from '@punyts/stateui-2d/chart/scene.js';
+import type { ChartInput, ChartType, Point, Primitive, Scene, Sector } from '@punyts/stateui-2d/chart/scene.js';
 import type { ViewBox } from '@punyts/stateui-2d/drawing/geometry.js';
 import { createDrawingRenderer, drawingIssueError, isRendererKind } from '@punyts/stateui-2d/drawing/render.js';
 import type { DrawingIssue, DrawingRenderer, RendererKind, ShapeEvent } from '@punyts/stateui-2d/drawing/render.js';
@@ -24,6 +24,9 @@ import { createPopover } from '../shared/popover/popover.js';
 import type { PopoverHandle } from '../shared/popover/popover.js';
 import { formatValue } from '../shared/format/format.js';
 import { isUnrendered } from '../shared/records/viewport.js';
+import { CURVES, joinPoints } from '../shared/spark/spark.js';
+import { themedValue, watchThemed } from '../shared/themed/themed.js';
+import type { Curve } from '../shared/spark/spark.js';
 
 const text = (value: unknown, fallback = ''): string => (typeof value === 'string' && value !== '' ? value : fallback);
 const TIP_ANCHOR = '--chart-point';
@@ -36,6 +39,103 @@ const viewBoxOf = (value: string): ViewBox => {
     const [x = 0, y = 0, width = 0, height = 0] = value.split(' ').map(Number);
     return { x, y, width, height };
 };
+
+/** The look properties a theme may set (`grid`, `barCorners`, `curve`, `points`), read once per draw */
+interface Look {
+    readonly type: ChartType;
+    readonly grid: string;
+    readonly barCorners: string;
+    readonly curve: Curve;
+    readonly points: string;
+    /** The theme's small radius in pixels, for `barCorners: rounded` */
+    readonly radius: number;
+    readonly plot: Scene['plot'];
+}
+
+type Pair = readonly [number, number];
+const pair = ([x, y]: Pair): string => `${px(x)} ${px(y)}`;
+const CURVED_TYPES: readonly ChartType[] = ['line', 'area'];
+const DOTTED_TYPES: readonly ChartType[] = ['line', 'area', 'radar'];
+
+/** The points of a path of `M` and `L` commands, as the scene writes lines and areas, and whether it is closed */
+function pathPoints(d: string): { points: Pair[]; closed: boolean } {
+    const points: Pair[] = [];
+    for (const match of d.matchAll(/[ML]\s*(-?[\d.]+(?:e[-+]?\d+)?)[\s,]+(-?[\d.]+(?:e[-+]?\d+)?)/gi)) points.push([Number(match[1]), Number(match[2])]);
+    return { points, closed: /Z\s*$/i.test(d) };
+}
+
+/** A line's or area's `d` with its points joined by `curve`; an area (closed) is its top edge, then its bottom edge back */
+function curvedPath(d: string, curve: Curve): string {
+    const { points, closed } = pathPoints(d);
+    if (points.length < 2) return d;
+    if (!closed) return `M${pair(points[0] as Pair)}${joinPoints(points, curve)}`;
+    const half = points.length / 2;
+    if (!Number.isInteger(half)) return d;
+    const upper = points.slice(0, half);
+    const lower = points.slice(half);
+    return `M${pair(upper[0] as Pair)}${joinPoints(upper, curve)} L${pair(lower[0] as Pair)}${joinPoints(lower, curve)} Z`;
+}
+
+/** A length token of the theme (`4px`, `0.25rem`) in pixels; 0 when it is not one */
+function pixels(value: string | undefined): number {
+    const match = /^(-?[\d.]+)(px|rem)?$/.exec(value ?? '');
+    if (match === null) return 0;
+    const number = Number(match[1]);
+    return Number.isFinite(number) ? (match[2] === 'rem' ? number * 16 : number) : 0;
+}
+
+/** True when the look is every property's default, so the tree is drawn as the scene gives it */
+const plainLook = (look: Look): boolean => look.grid === 'auto' && look.barCorners === 'square' && look.curve === 'straight' && look.points === 'shown';
+
+/** The gridlines a look keeps, and for `both` on a bar, line or area chart a line across the plot at each category label */
+function gridShapes(children: readonly ShapeTree[], axes: readonly ShapeTree[], look: Look): ShapeTree[] {
+    if (look.grid === 'none') return [];
+    if (look.grid === 'horizontal') return children.filter((shape) => !shape.key.startsWith('xgrid:') && !shape.key.startsWith('spoke:'));
+    if (look.grid !== 'both' || !['bar', 'line', 'area'].includes(look.type)) return [...children];
+    const across = axes
+        .filter((shape) => shape.attrs?.class === 'tick x' && typeof shape.properties.x === 'number')
+        .map((shape): ShapeTree => {
+            const id = `xgrid:${shape.key.slice(shape.key.indexOf(':') + 1)}`;
+            const x = shape.properties.x as number;
+            return {
+                kind: 'line',
+                key: id,
+                path: primitivePath({ id, layer: 'grid' }),
+                properties: { stroke: '{color.border.base}', strokeWidth: 1, points: [[x, look.plot.top], [x, look.plot.bottom]] },
+                children: [],
+                attrs: { class: 'gridline' }
+            };
+        });
+    return [...children, ...across];
+}
+
+/** A mark with the look: rounded bars, curved lines and areas, hidden dots */
+function markShape(shape: ShapeTree, look: Look): ShapeTree {
+    const kind = (shape.attrs?.class ?? '').split(' ')[0];
+    if (kind === 'bar' && look.barCorners !== 'square') {
+        const width = typeof shape.properties.width === 'number' ? shape.properties.width : 0;
+        const height = typeof shape.properties.height === 'number' ? shape.properties.height : 0;
+        const half = Math.max(0, Math.min(width, height) / 2);
+        const radius = look.barCorners === 'pill' ? half : Math.min(look.radius, half);
+        return { ...shape, properties: { ...shape.properties, radius: Number(px(radius)) } };
+    }
+    if ((kind === 'line' || kind === 'area') && look.curve !== 'straight' && CURVED_TYPES.includes(look.type) && typeof shape.properties.d === 'string') {
+        return { ...shape, properties: { ...shape.properties, d: curvedPath(shape.properties.d, look.curve) } };
+    }
+    if (kind === 'dot' && look.points === 'hidden' && DOTTED_TYPES.includes(look.type)) return { ...shape, properties: { ...shape.properties, opacity: 0 } };
+    return shape;
+}
+
+/** The tree with the look applied: the grid layer's lines, and the marks' corners, curves and dots. Pure */
+function withLook(shapes: readonly ShapeTree[], look: Look): readonly ShapeTree[] {
+    if (plainLook(look)) return shapes;
+    const axes = shapes.find((layer) => layer.key === 'axes')?.children ?? [];
+    return shapes.map((layer) => {
+        if (layer.key === 'grid') return { ...layer, children: gridShapes(layer.children, axes, look) };
+        if (layer.key === 'marks') return { ...layer, children: layer.children.map((shape) => markShape(shape, look)) };
+        return layer;
+    });
+}
 
 interface LegendItem {
     key: string;
@@ -91,9 +191,18 @@ interface LegendItem {
  * series, `type`, `stacked`, the hidden series, a resize, a new renderer) jumps. With reduced motion
  * (`--ui-motion-duration-base` at 0, read on mount and after a theme switch) the marks jump and no frame is asked
  * for. `data-render` stays `pending` until a tween has arrived. Without `transition` nothing of this runs
+ *
+ * The looks a theme may set change the tree handed to the renderer (`withLook`), so both renderers draw them, a tween's
+ * frames included: `grid` keeps the type's own gridlines (`auto`), adds a line at each category label (`both`), keeps only
+ * the lines across (`horizontal`) or drops them (`none`); `barCorners` rounds bars by `--ui-radius-sm` or to a pill;
+ * `curve` joins a line's or area's points by a monotone cubic (`smooth`) or by steps; `points: hidden` draws the dots of a
+ * line, area or radar at no opacity, so they keep their names, the tab stop and the tooltip, and the stylesheet shows an
+ * SVG dot again under the pointer or keyboard focus. Every default draws the scene as it is
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const read = (name: string): unknown => store.get<unknown>(`${basePath}.${name}`);
+    /** A look a theme may set: the node's own value, else the one on the host */
+    const chosen = (name: string): string | undefined => themedValue(element, store, `${basePath}.${name}`, name);
     const recordsPath = `${basePath}.records`;
     const hiddenPath = `${basePath}.hiddenSeries`;
     const itemsPath = `${basePath}.legendItems`;
@@ -132,6 +241,8 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** The scheduler and the marks' motion, made by the first draw with `transition` and dropped without it */
     let scheduler: Scheduler | undefined;
     let motion: ChartMotion | undefined;
+    /** The look of the last draw, applied to every tree handed to the renderer (a tween's frames too) */
+    let look: Look | undefined;
     /** Reduced motion as last read from the theme; undefined until read, and again after a theme switch */
     let reduced: boolean | undefined;
 
@@ -252,6 +363,16 @@ export default function controller({ element, store, basePath }: ControllerConte
         labelGroup('aria-describedby', text(read('_description')) === '' ? null : 'description');
         const scene = buildScene(input);
         viewBox = viewBoxOf(scene.viewBox);
+        const barCorners = chosen('barCorners') ?? 'square';
+        look = {
+            type,
+            grid: chosen('grid') ?? 'auto',
+            barCorners,
+            curve: CURVES.find((curve) => curve === chosen('curve')) ?? 'straight',
+            points: chosen('points') ?? 'shown',
+            radius: type === 'bar' && barCorners === 'rounded' ? pixels(styleReader(element)('--ui-radius-sm')) : 0,
+            plot: scene.plot
+        };
         const { shapes } = sceneToTree(scene);
         show(moveMarks(shapes, scene.primitives, tween));
         ordered = [...scene.points];
@@ -277,8 +398,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
 
     /** Hands a tree to the renderer */
-    const show = (shapes: readonly ShapeTree[]): void => {
+    const show = (tree: readonly ShapeTree[]): void => {
         if (renderer === undefined) return;
+        const shapes = look === undefined ? tree : withLook(tree, look);
         if (kind === 'canvas') {
             renderer.update(interactiveMarks(shapes));
             //the chart draws inside a frame (the observer's or the scheduler's), so the canvas paints now instead of a
@@ -352,7 +474,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         `${recordsPath}.$every`,
         ...[text(read('x'), 'x'), ...readSeries(read('series')).map((spec) => spec.field)].map((field) => `${recordsPath}.$every.${field}`)
     ];
-    const propertyPaths = ['type', 'x', 'xFormat', 'sortBy', 'sortDir', 'min', 'max', 'xMin', 'xMax', 'series', 'series.$all', 'stacked', 'format', 'currency', 'fractionDigits', 'hiddenSeries', 'hiddenSeries.$all', '_title', '_description', '_total', '_category', '_value', '_share']
+    const propertyPaths = ['type', 'x', 'xFormat', 'sortBy', 'sortDir', 'min', 'max', 'xMin', 'xMax', 'series', 'series.$all', 'stacked', 'grid', 'barCorners', 'curve', 'points', 'format', 'currency', 'fractionDigits', 'hiddenSeries', 'hiddenSeries.$all', '_title', '_description', '_total', '_category', '_value', '_share']
         .map((name) => `${basePath}.${name}`)
         .concat('$.locale');
     let watchedRecords = recordPaths();
@@ -364,6 +486,7 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     store.on(watchedRecords, onRecords);
     store.on(propertyPaths, onShape);
+    const lookStops = ['grid', 'barCorners', 'curve', 'points'].map((name) => watchThemed(element, store, `${basePath}.${name}`, name, onShape));
     store.on(THEME_PATHS, onTheme);
     element.setAttribute('data-render', 'pending');
 
@@ -574,6 +697,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             observer?.disconnect();
             store.off(watchedRecords, onRecords);
             store.off(propertyPaths, onShape);
+            for (const stop of lookStops) stop();
             store.off(THEME_PATHS, onTheme);
             store.off(rendererPath, ensureRenderer);
             popover?.dispose();

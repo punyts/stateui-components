@@ -266,3 +266,9 @@
     margin-inline-start: auto;
     padding-inline-start: var(--ui-space-gap-md);
 }
+
+/* points hidden (a theme may set it): the renderer draws the dots at no opacity; an SVG dot shows again under the
+   pointer or keyboard focus */
+:host([points="hidden"]) .dot:is(:hover, :focus-visible) {
+    opacity: 1;
+}

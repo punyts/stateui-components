@@ -14,3 +14,12 @@
 :host([underline=hover]) .link:hover { text-decoration: underline; }
 /* truncate 1: an inline link cannot clip, so a link held to one line is an inline block at most as wide as the line */
 .link[data-truncate=line] { display: inline-block; max-inline-size: 100%; vertical-align: bottom; }
+/* icon: drawn inline at the size of the text, before it or after it by iconPosition (a theme may set it) */
+.icon { display: inline-block; inline-size: 1em; block-size: 1em; margin-inline-end: 0.25em; vertical-align: -0.125em; }
+.icon.end { margin-inline: 0.25em 0; }
+.icon svg { display: block; inline-size: 100%; block-size: 100%; }
+.icon .outline { stroke-width: var(--ui-icon-stroke); }
+
+/* Both icons are drawn and iconPosition, which a theme sets on the host, shows one */
+:host([icon-position=end]) .icon:not(.end),
+:host(:not([icon-position=end])) .icon.end { display: none; }

@@ -118,3 +118,17 @@
 .row > sui-node > ui-button {
     flex: var(--sui-action-flex, 0 1 auto);
 }
+
+/* variant (a theme may set it): ghost (above) leaves the bar bare; soft sets it on the sunken surface; outline draws a
+   border around it. An elevation's surface wins over soft's fill */
+:host(:is([variant=soft], [variant=outline])) .row {
+    border-radius: var(--corner-radius, var(--ui-radius-md));
+}
+
+:host([variant=soft]:not([elevation])) .row {
+    background: var(--ui-color-surface-sunken);
+}
+
+:host([variant=outline]) .row {
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}

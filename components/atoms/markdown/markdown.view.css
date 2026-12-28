@@ -194,3 +194,36 @@
     padding-inline-start: 0;
     border-inline-start: none;
 }
+
+/* tableStyle (a theme may set it): rows keeps only the lines between rows, striped shades every other row as well, plain
+   keeps only the line under the header */
+:host([table-style="rows"]) .markdown :is(th, td),
+:host([table-style="striped"]) .markdown :is(th, td),
+:host([table-style="plain"]) .markdown :is(th, td) {
+    border-inline: none;
+    border-block-start: none;
+}
+
+:host([table-style="plain"]) .markdown td {
+    border-block-end: none;
+}
+
+:host([table-style="striped"]) .markdown tbody tr:nth-child(even) {
+    background: var(--ui-color-surface-sunken);
+}
+
+:host([table-style="plain"]) .markdown th {
+    background: transparent;
+    border-block-end-color: var(--ui-color-border-strong);
+}
+
+/* linkUnderline (a theme may set it): hover underlines a link only while it is pointed at or focused; none never does */
+:host([link-underline="hover"]) .markdown .link,
+:host([link-underline="none"]) .markdown .link,
+:host([link-underline="none"]) .markdown .link:hover {
+    text-decoration: none;
+}
+
+:host([link-underline="hover"]) .markdown .link:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}

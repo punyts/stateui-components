@@ -268,4 +268,31 @@ describe('stepper markers in Chromium', () => {
         expect(getComputedStyle((current as HTMLElement).firstElementChild as HTMLElement).display).toBe('none');
         expect(inner(current)).toBeGreaterThan(inner(done));
     });
+
+    it('should draw the connectors dashed, thick or not at all with connector', () => {
+        // Arrange and Act
+        const line = mountComponent('stepper', { steps });
+        const dashed = mountComponent('stepper', { steps, connector: 'dashed' });
+        const thick = mountComponent('stepper', { steps, connector: 'thick' });
+        const none = mountComponent('stepper', { steps, connector: 'none' });
+        const connectorOf = (element: Element): CSSStyleDeclaration => getComputedStyle(part(element, '.connector') as HTMLElement);
+
+        // Assert
+        expect(connectorOf(dashed.element).borderBlockStartStyle).toBe('dashed');
+        expect(parseFloat(connectorOf(thick.element).blockSize)).toBeGreaterThan(parseFloat(connectorOf(line.element).blockSize));
+        expect(connectorOf(none.element).visibility).toBe('hidden');
+    });
+
+    it('should draw each step as a bar along it with markers bars, filled up to the current step', () => {
+        // Arrange and Act
+        const mounted = mountComponent('stepper', { steps, markers: 'bars', active: 'options', completed: ['details'] });
+        (mounted.element as HTMLElement).style.inlineSize = '600px';
+        const bars = all(mounted.element, '.marker');
+
+        // Assert
+        expect(bars[0]?.getBoundingClientRect().width).toBeGreaterThan(bars[0]?.getBoundingClientRect().height ?? 0);
+        expect(getComputedStyle(bars[1] as HTMLElement).backgroundColor).toBe(getComputedStyle(bars[0] as HTMLElement).backgroundColor);
+        expect(getComputedStyle(bars[2] as HTMLElement).backgroundColor).not.toBe(getComputedStyle(bars[1] as HTMLElement).backgroundColor);
+        expect(getComputedStyle(part(mounted.element, '.connector') as HTMLElement).display).toBe('none');
+    });
 });

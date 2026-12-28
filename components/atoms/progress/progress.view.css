@@ -150,3 +150,33 @@
     justify-self: end;
     padding-inline: var(--ui-space-gap-sm);
 }
+
+/* thickness (a theme may set it): a thinner or thicker bar track and ring stroke */
+:host([thickness="thin"]) .progress {
+    block-size: calc(var(--icon-size) / 6);
+}
+
+:host([thickness="thick"]) .progress {
+    block-size: calc(var(--icon-size) / 2);
+}
+
+:host([thickness="thin"]) :is(.groove, .arc) {
+    stroke-width: 2;
+}
+
+:host([thickness="thick"]) :is(.groove, .arc) {
+    stroke-width: 6;
+}
+
+/* striped (a theme may set it): diagonal stripes of the tone's text colour across the filled part of a bar */
+:host([striped]) .bar {
+    background-image: repeating-linear-gradient(
+        -45deg,
+        color-mix(in srgb, var(--tone-on) 25%, transparent) 0 calc(var(--icon-size) / 4),
+        transparent 0 calc(var(--icon-size) / 2)
+    );
+}
+
+/* Both shapes are drawn and shape, which a theme sets on the host, shows one */
+:host([shape=ring]) .linear,
+:host(:not([shape=ring])) .ring { display: none; }

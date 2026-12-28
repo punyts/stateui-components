@@ -54,3 +54,28 @@
 .box:disabled:checked {
     background: var(--ui-color-text-disabled);
 }
+
+/* corners (a theme may set it): pill draws a round box, square a box with no rounding */
+.box {
+    border-radius: var(--corner-radius, calc(var(--ui-control-radius) / 2));
+}
+
+/* variant soft (a theme may set it): the box sits on the sunken surface, and a ticked box takes a light tint of the
+   colour with the mark in the colour */
+:host([variant="soft"]) .box:not(:disabled) {
+    background: var(--ui-color-surface-sunken);
+    border-color: var(--ui-color-border-base);
+}
+
+:host([variant="soft"]) .box:checked:not(:disabled) {
+    background: color-mix(in srgb, var(--tone, var(--ui-control-selected-fill)) 20%, var(--ui-color-surface-base));
+    border-color: var(--tone, var(--ui-control-selected-fill));
+}
+
+:host([variant="soft"]) .box:checked:not(:disabled)::after {
+    border-color: var(--tone, var(--ui-control-selected-fill));
+}
+
+:host([variant="soft"]) .box:hover:not(:disabled, :checked) {
+    border-color: var(--ui-color-text-muted);
+}

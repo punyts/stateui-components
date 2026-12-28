@@ -362,3 +362,25 @@ describe('segmented orientation in Chromium', () => {
         expect(Math.round((grid as HTMLElement).getBoundingClientRect().left)).toBe(Math.round((list as HTMLElement).getBoundingClientRect().left));
     });
 });
+
+describe('segmented looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should fill the chosen segment with selectedMark fill and draw no padded track when ghost', async () => {
+        // Arrange
+        const options = { day: { _label: 'Day' }, week: { _label: 'Week' } };
+        const raised = mountComponent('segmented', { options, value: 'day' }).element;
+        const filled = mountComponent('segmented', { options, value: 'day', selectedMark: 'fill' }).element;
+        const ghost = mountComponent('segmented', { options, value: 'day', variant: 'ghost' }).element;
+        await flush();
+
+        // Act
+        const raisedFill = getComputedStyle(segments(raised)[0]).backgroundColor;
+
+        // Assert
+        expect(getComputedStyle(segments(filled)[0]).backgroundColor).not.toBe(raisedFill);
+        expect(getComputedStyle(group(ghost)).paddingTop).not.toBe(getComputedStyle(group(raised)).paddingTop);
+    });
+});

@@ -108,15 +108,17 @@
     min-block-size: var(--control-height, var(--ui-size-control-md));
 }
 
-:host([title-position="inner"]) .field,
-:host([title-position="auto"][form-title-position="inner"]) .field {
+/* inner: only a field with a box (.control) draws its title in it; one without (a group of options, a slider, a file
+   picker) keeps the title above */
+:host([title-position="inner"]) .field:has(.control),
+:host([title-position="auto"][form-title-position="inner"]) .field:has(.control) {
     grid-template-areas:
         "box"
         "messages";
 }
 
-:host([title-position="inner"]) .label,
-:host([title-position="auto"][form-title-position="inner"]) .label {
+:host([title-position="inner"]) .field:has(.control) .label,
+:host([title-position="auto"][form-title-position="inner"]) .field:has(.control) .label {
     grid-area: box;
     z-index: 1;
     align-self: start;
@@ -209,4 +211,16 @@
 
 :host([help-position="tip"]) .messages:not(:has(.error)) {
     padding-block-start: 0;
+}
+
+/* focusStyle (a theme may set it): how a focused box shows it, on top of the focus outline every control draws. ring
+   is that outline with the border in the focus colour; glow adds a soft halo in the focus colour around the box;
+   underline thickens the bottom edge of the box in the focus colour. A field whose box holds several parts (a list of
+   chosen values, a toolbar) draws the look on the box itself */
+:host([focus-style="glow"]) .control:focus-visible {
+    box-shadow: 0 0 0 calc(var(--ui-focus-width) * 2) color-mix(in srgb, var(--ui-color-focus) 30%, transparent);
+}
+
+:host([focus-style="underline"]) .control:focus-visible {
+    box-shadow: inset 0 calc(var(--ui-border-width-thick) * -1) 0 var(--ui-color-focus);
 }

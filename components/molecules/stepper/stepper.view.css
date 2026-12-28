@@ -241,3 +241,102 @@
 :host([label-placement="below"]:not([orientation=vertical], [stacked])) .text {
     align-items: center;
 }
+
+/* connector (a theme may set it): the line between steps dashed, thick, or none (its room stays) */
+:host([connector="dashed"]) .connector {
+    block-size: 0;
+    background: transparent;
+    border-block-start: var(--ui-border-width-thin) dashed var(--ui-color-border-strong);
+}
+
+:host([connector="dashed"]) .step[data-done] .connector {
+    border-color: var(--tone, var(--ui-stepper-selected-fill));
+}
+
+:host([connector="dashed"]:is([orientation=vertical], [stacked])) .connector {
+    inline-size: 0;
+    block-size: auto;
+    border-block-start: 0;
+    border-inline-start: var(--ui-border-width-thin) dashed var(--ui-color-border-strong);
+}
+
+:host([connector="dashed"]:is([orientation=vertical], [stacked])) .step[data-done] .connector {
+    border-inline-start-color: var(--tone, var(--ui-stepper-selected-fill));
+}
+
+:host([connector="thick"]) .connector {
+    block-size: var(--ui-border-width-thick);
+    margin-block-start: calc(var(--ui-stepper-marker-size) / 2 - var(--ui-border-width-thick) / 2);
+    border-radius: var(--ui-radius-full);
+}
+
+:host([connector="thick"]:is([orientation=vertical], [stacked])) .connector {
+    inline-size: var(--ui-border-width-thick);
+    block-size: auto;
+    margin-block-start: 0;
+    margin-inline-start: calc(var(--ui-stepper-marker-size) / 2 - var(--ui-border-width-thick) / 2);
+}
+
+:host([connector="none"]) .connector {
+    visibility: hidden;
+}
+
+/* markers bars (a theme may set it): each step is a bar along it, filled in the tone once done or current, with its
+   text under it (beside it when vertical); the connectors give way */
+:host([markers=bars]) .step,
+:host([markers=bars]) .step:last-child {
+    flex: 1 1 0;
+}
+
+:host([markers=bars]) .connector {
+    display: none;
+}
+
+:host([markers=bars]) .button {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ui-space-gap-sm);
+}
+
+:host([markers=bars]) .marker {
+    inline-size: 100%;
+    block-size: calc(var(--ui-border-width-thick) * 2);
+    padding: 0;
+    background: var(--ui-color-border-base);
+    border: 0;
+    box-shadow: none;
+}
+
+:host([markers=bars]) .marker > * {
+    display: none;
+}
+
+:host([markers=bars]) .step:is([data-done], [data-current]) .marker {
+    background: var(--tone, var(--ui-stepper-selected-fill));
+    box-shadow: none;
+}
+
+:host([markers=bars]:is([orientation=vertical], [stacked])) .step,
+:host([markers=bars]:is([orientation=vertical], [stacked])) .step:last-child {
+    flex: none;
+    align-self: stretch;
+}
+
+:host([markers=bars]:is([orientation=vertical], [stacked])) .button {
+    flex-direction: row;
+}
+
+:host([markers=bars]:is([orientation=vertical], [stacked])) .marker {
+    inline-size: calc(var(--ui-border-width-thick) * 2);
+    block-size: auto;
+    min-block-size: var(--ui-stepper-marker-size);
+}
+
+/* On a phone the bars keep sharing the line while only the current step's text shows */
+@container (width < 480px) {
+    :host([markers=bars]:not([orientation=vertical], [stacked])) .step:not([data-current]),
+    :host([markers=bars]:not([orientation=vertical], [stacked])) .step[data-current] {
+        flex: 1 1 0;
+    }
+}

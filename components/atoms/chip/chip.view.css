@@ -74,3 +74,23 @@ button.main:hover:not(:disabled) { box-shadow: inset 0 0 0 var(--ui-border-width
 
 /* iconPosition end: the icon follows the text */
 :host([icon-position=end]) .glyph { order: 1; }
+
+/* selectedMark (a theme may set it): how a selected chip differs from one that is off. fill is the solid tone above;
+   check keeps the tint, borders it in the tone and puts a check mark before the text; outline keeps the tint inside a
+   thick border in the tone. A chip with an edge keeps its selected tokens and takes only the check mark */
+:host([selected-mark=check][selected]:not([edge=solid], [edge=dashed], [disabled])) .chip,
+:host([selected-mark=outline][selected]:not([edge=solid], [edge=dashed], [disabled])) .chip {
+    background: var(--tone-soft);
+    border-color: var(--tone);
+    color: var(--tone-text);
+}
+
+:host([selected-mark=outline][selected]:not([edge=solid], [edge=dashed], [disabled])) .chip {
+    box-shadow: inset 0 0 0 var(--ui-border-width-thin) var(--tone);
+}
+
+:host([selected-mark=check][selected]) button.main::before {
+    content: "\2713" / "";
+    flex: none;
+    font-weight: var(--ui-text-label-weight);
+}

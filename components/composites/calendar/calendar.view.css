@@ -507,3 +507,57 @@
     border-color: transparent;
     border-inline-start-color: var(--tone);
 }
+
+/* gridLines (a theme may set it): rows keeps only the lines across (weeks, hours, resources), none only the outer edge */
+:host(:is([grid-lines="rows"], [grid-lines="none"])) .day + .day,
+:host(:is([grid-lines="rows"], [grid-lines="none"])) .dayhead,
+:host(:is([grid-lines="rows"], [grid-lines="none"])) .column {
+    border-inline-start-color: transparent;
+}
+
+:host(:is([grid-lines="rows"], [grid-lines="none"])) .lane:not(.heads) .track {
+    background-image: none;
+}
+
+:host([grid-lines="none"]) .row + .row,
+:host([grid-lines="none"]) .agendaday + .agendaday,
+:host([grid-lines="none"]) .lane + .lane {
+    border-block-start-color: transparent;
+}
+
+:host([grid-lines="none"]) .column {
+    background-image: none;
+}
+
+/* headerStyle (a theme may set it): plain puts the headings on the surface, accent on a soft accent band */
+:host([header-style="plain"]) .row.heads .weekday,
+:host([header-style="plain"]) .schedule > .heads,
+:host([header-style="plain"]) .lane.heads,
+:host([header-style="plain"]) .lane.heads .resource {
+    background: var(--ui-color-surface-base);
+}
+
+:host([header-style="accent"]) .row.heads .weekday,
+:host([header-style="accent"]) .schedule > .heads,
+:host([header-style="accent"]) .lane.heads,
+:host([header-style="accent"]) .lane.heads .resource {
+    background: var(--ui-calendar-header-fill);
+}
+
+:host([header-style="accent"]) .row.heads .weekday,
+:host([header-style="accent"]) .dayhead .weekday,
+:host([header-style="accent"]) .lane.heads .resource,
+:host([header-style="accent"]) .tick {
+    color: var(--ui-calendar-header-text);
+}
+
+/* outsideDays (a theme may set it): shown draws them as the month's own days, hidden leaves their cells empty */
+:host([outside-days="shown"]) .day[data-outside],
+:host([outside-days="hidden"]) .day[data-outside] {
+    color: inherit;
+    background: var(--ui-color-surface-base);
+}
+
+:host([outside-days="hidden"]) .day[data-outside] > * {
+    visibility: hidden;
+}

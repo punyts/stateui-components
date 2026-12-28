@@ -126,3 +126,26 @@ describe('badge in Chromium', () => {
         expect(label(mounted.element)).toBe('Abzeichen');
     });
 });
+
+describe('badge looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should write the label in capitals with caps and put the icon after the label with iconPosition end', () => {
+        // Arrange
+        const plain = mountComponent('badge', { _text: 'Done', icon: 'check' });
+        const styled = mountComponent('badge', { _text: 'Done', icon: 'check', caps: true, iconPosition: 'end' });
+
+        // Act
+        const caseOf = (element: Element): string => getComputedStyle(part(element, '.badge') as HTMLElement).textTransform;
+        const orderOf = (element: Element): string => getComputedStyle(part(element, '.icon') as HTMLElement).order;
+
+        // Assert
+        expect(caseOf(plain.element)).not.toBe('uppercase');
+        expect(caseOf(styled.element)).toBe('uppercase');
+        expect(orderOf(plain.element)).toBe('0');
+        expect(orderOf(styled.element)).toBe('1');
+        expect(part(styled.element, '.icon')!.getBoundingClientRect().left).toBeGreaterThan(part(styled.element, '.label')!.getBoundingClientRect().left);
+    });
+});

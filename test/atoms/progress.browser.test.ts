@@ -10,6 +10,9 @@ const arcShare = (element: Element): number => (100 - parseFloat(getComputedStyl
 const fill = (element: Element): number =>
     bar(element).getBoundingClientRect().width / track(element).getBoundingClientRect().width;
 
+/** Whether an element is drawn: present and not hidden by the look the host shows */
+const shown = (element: Element | null | undefined): boolean => element != null && getComputedStyle(element).display !== 'none';
+
 describe('progress in Chromium', () => {
     afterEach(() => {
         mountComponent.unmountAll();
@@ -116,9 +119,10 @@ describe('progress ring in Chromium', () => {
         const round = mountComponent('progress', { value: 30, shape: 'ring', _label: 'Upload' });
 
         // Assert
-        expect(ring(bar.element)).toBeNull();
+        expect(shown(ring(bar.element))).toBe(false);
         expect(track(bar.element).getAttribute('aria-valuetext')).toBe('30%');
-        expect(track(round.element)).toBeNull();
+        expect(shown(round.element.shadowRoot?.querySelector('.linear'))).toBe(false);
+        expect(shown(ring(round.element))).toBe(true);
         expect(round.element.getAttribute('shape')).toBe('ring');
         expect(ring(round.element).getAttribute('role')).toBe('progressbar');
         expect(ring(round.element).getAttribute('aria-label')).toBe('Upload');
@@ -187,5 +191,27 @@ describe('progress ring in Chromium', () => {
         // Assert
         expect(ring(mounted.element).getAttribute('aria-label')).toBe('Progression');
         expect(mounted.element.shadowRoot?.querySelector('.value')?.textContent?.replace(/\s/gu, ' ')).toBe('25 %');
+    });
+
+    it('should draw a thinner or thicker track with thickness', () => {
+        // Arrange and Act
+        const regular = mountComponent('progress', { value: 40 });
+        const thin = mountComponent('progress', { value: 40, thickness: 'thin' });
+        const thick = mountComponent('progress', { value: 40, thickness: 'thick' });
+        const height = (element: Element): number => track(element).getBoundingClientRect().height;
+
+        // Assert
+        expect(height(thin.element)).toBeLessThan(height(regular.element));
+        expect(height(thick.element)).toBeGreaterThan(height(regular.element));
+    });
+
+    it('should draw stripes across the filled part with striped', () => {
+        // Arrange and Act
+        const plain = mountComponent('progress', { value: 40 });
+        const striped = mountComponent('progress', { value: 40, striped: true });
+
+        // Assert
+        expect(getComputedStyle(bar(plain.element)).backgroundImage).toBe('none');
+        expect(getComputedStyle(bar(striped.element)).backgroundImage).toMatch(/repeating-linear-gradient/);
     });
 });

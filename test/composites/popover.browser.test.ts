@@ -315,3 +315,26 @@ describe('popover in Chromium', () => {
         expect(popup(mounted.element).getAttribute('aria-label')).toBe('Filter');
     });
 });
+
+describe('popover looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should border the panel with variant outline, invert it with appearance inverse and draw an arrow with arrow', () => {
+        // Arrange
+        const plain = mountPopover({ body });
+        const styled = mountPopover({ body, variant: 'outline', appearance: 'inverse', arrow: true });
+
+        // Act
+        const style = (element: Element): CSSStyleDeclaration => getComputedStyle(popup(element));
+
+        // Assert
+        expect(style(plain.element).borderTopWidth).toBe('0px');
+        expect(style(styled.element).borderTopWidth).toBe('1px');
+        expect(style(styled.element).backgroundColor).not.toBe(style(plain.element).backgroundColor);
+        expect(style(styled.element).color).not.toBe(style(plain.element).color);
+        expect(getComputedStyle(popup(plain.element), '::before').content).toBe('none');
+        expect(getComputedStyle(popup(styled.element), '::before').content).not.toBe('none');
+    });
+});

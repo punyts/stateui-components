@@ -242,6 +242,28 @@ describe('markdown in Chromium', () => {
         expect(heads.every((head) => head.getAttribute('scope') === 'col')).toBe(true);
     });
 
+    it('should rule a table by tableStyle and underline links by linkUnderline', async () => {
+        // Arrange
+        const table = '| Name | Qty |\n|---|---|\n| Pen | 3 |\n| Ink | 12 |\n\nA [link](https://x.example/a).';
+        const grid = await mountText(table);
+        const rows = await mountText(table, { tableStyle: 'rows' });
+        const striped = await mountText(table, { tableStyle: 'striped' });
+        const plain = await mountText(table, { tableStyle: 'plain', linkUnderline: 'none' });
+        const hover = await mountText(table, { linkUnderline: 'hover' });
+        const cell = (element: Element, index: number): CSSStyleDeclaration => getComputedStyle(all(element, 'td')[index] as HTMLElement);
+        const line = (element: Element): string => getComputedStyle(one(element, '.link')).textDecorationLine;
+
+        // Assert
+        expect(parseFloat(cell(grid.element, 0).borderLeftWidth)).toBeGreaterThan(0);
+        expect(parseFloat(cell(rows.element, 0).borderLeftWidth)).toBe(0);
+        expect(parseFloat(cell(rows.element, 0).borderBottomWidth)).toBeGreaterThan(0);
+        expect(getComputedStyle(all(striped.element, 'tr')[2] as HTMLElement).backgroundColor).not.toBe(getComputedStyle(all(striped.element, 'tr')[1] as HTMLElement).backgroundColor);
+        expect(parseFloat(cell(plain.element, 0).borderBottomWidth)).toBe(0);
+        expect(line(grid.element)).toBe('underline');
+        expect(line(plain.element)).toBe('none');
+        expect(line(hover.element)).toBe('none');
+    });
+
     it('should change the text colour in the dark overlay and use the code background token', async () => {
         // Arrange
         const mounted = await mountText('text and `code`');

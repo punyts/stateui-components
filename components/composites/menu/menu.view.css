@@ -94,3 +94,8 @@
 .popup ui-divider {
     margin-block: var(--ui-menu-gap);
 }
+
+/* variant (a theme may set it): outline draws a border around the menu */
+:host([variant=outline]) .popup {
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}

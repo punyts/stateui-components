@@ -96,3 +96,27 @@ describe('divider in Chromium', () => {
         expect(label(mounted.element)).toBeNull();
     });
 });
+
+describe('divider looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should draw a dashed or dotted line by lineStyle and a thicker one by weight', () => {
+        // Arrange
+        const plain = mountComponent('divider');
+        const dashed = mountComponent('divider', { lineStyle: 'dashed' });
+        const dotted = mountComponent('divider', { lineStyle: 'dotted', orientation: 'vertical' });
+        const thick = mountComponent('divider', { weight: 'thick' });
+
+        // Act
+        const style = (element: Element, side: 'borderBlockStartStyle' | 'borderInlineStartStyle'): string => getComputedStyle(line(element), '::before')[side];
+        const width = (element: Element): string => getComputedStyle(line(element), '::before').borderBlockStartWidth;
+
+        // Assert
+        expect(style(plain.element, 'borderBlockStartStyle')).toBe('solid');
+        expect(style(dashed.element, 'borderBlockStartStyle')).toBe('dashed');
+        expect(style(dotted.element, 'borderInlineStartStyle')).toBe('dotted');
+        expect(width(thick.element)).not.toBe(width(plain.element));
+    });
+});

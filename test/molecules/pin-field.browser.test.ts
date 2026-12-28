@@ -236,3 +236,25 @@ describe('pinField in Chromium', () => {
         expect(boxes(mounted.element)[1]?.getAttribute('aria-label')).toBe('Ziffer 2 von 4');
     });
 });
+
+describe('pinField looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should draw only a rule under each box with variant underline, and a halo with focusStyle glow', () => {
+        // Arrange
+        const outline = boxes(mountComponent('pinField').element)[0];
+        const underline = boxes(mountComponent('pinField', { variant: 'underline' }).element)[0];
+        const glow = boxes(mountComponent('pinField', { focusStyle: 'glow' }).element)[0];
+        outline.focus();
+        const outlineShadow = getComputedStyle(outline).boxShadow;
+
+        // Act
+        glow.focus();
+
+        // Assert
+        expect(getComputedStyle(underline).borderTopColor).not.toBe(getComputedStyle(outline).borderTopColor);
+        expect(getComputedStyle(glow).boxShadow).not.toBe(outlineShadow);
+    });
+});

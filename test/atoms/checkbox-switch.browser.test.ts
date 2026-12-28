@@ -132,3 +132,42 @@ describe('switch role in Chromium', () => {
         expect(control(box.element).hasAttribute('role')).toBe(false);
     });
 });
+
+describe('checkbox and switch looks in Chromium', () => {
+    const box = (element: Element): HTMLInputElement => element.shadowRoot?.querySelector('input') as HTMLInputElement;
+
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should draw a switch track as an outline, a check in its thumb and square corners when set', () => {
+        // Arrange
+        const plain = box(mountComponent('switch', { checked: true }).element);
+        const outline = box(mountComponent('switch', { track: 'outline' }).element);
+        const filled = box(mountComponent('switch').element);
+        const marked = box(mountComponent('switch', { checked: true, thumbMark: 'check', corners: 'square' }).element);
+
+        // Act
+        const outlineFill = getComputedStyle(outline).backgroundColor;
+        const filledFill = getComputedStyle(filled).backgroundColor;
+
+        // Assert
+        expect(outlineFill).not.toBe(filledFill);
+        expect(getComputedStyle(marked, '::after').content).not.toBe(getComputedStyle(plain, '::after').content);
+        expect(getComputedStyle(marked).borderTopLeftRadius).not.toBe(getComputedStyle(plain).borderTopLeftRadius);
+    });
+
+    it('should draw a soft checkbox on the sunken surface and a pill checkbox round', () => {
+        // Arrange
+        const plain = box(mountComponent('checkbox').element);
+        const soft = box(mountComponent('checkbox', { variant: 'soft' }).element);
+        const pill = box(mountComponent('checkbox', { corners: 'pill' }).element);
+
+        // Act
+        const plainStyle = getComputedStyle(plain);
+
+        // Assert
+        expect(getComputedStyle(soft).backgroundColor).not.toBe(plainStyle.backgroundColor);
+        expect(getComputedStyle(pill).borderTopLeftRadius).not.toBe(plainStyle.borderTopLeftRadius);
+    });
+});

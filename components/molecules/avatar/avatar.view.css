@@ -21,3 +21,44 @@
 img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .vector { display: block; width: 100%; height: 100%; }
 .vector > svg { display: block; width: 100%; height: 100%; }
+
+/* variant (a theme may set it): soft (above) fills with the tone's tint or the sunken surface; solid fills with the
+   tone, the text colour without one, and writes the initials in its ink; outline draws a border in the tone on no fill */
+:host([variant=solid]) .avatar {
+    background: var(--tone, var(--ui-color-text-base));
+    color: var(--tone-on, var(--ui-color-text-inverse));
+}
+
+:host([variant=outline]) .avatar {
+    box-sizing: border-box;
+    background: transparent;
+    border: var(--ui-border-width-thin) solid var(--tone, var(--ui-color-border-strong));
+}
+
+/* ring (a theme may set it): a ring of the page surface, or a ring in the tone with a gap of the surface inside it */
+:host([ring=surface]) .avatar {
+    box-shadow: 0 0 0 var(--ui-border-width-thick) var(--ui-color-surface-base);
+}
+
+:host([ring=tone]) .avatar {
+    box-shadow:
+        0 0 0 var(--ui-border-width-thick) var(--ui-color-surface-base),
+        0 0 0 calc(var(--ui-border-width-thick) * 2) var(--tone, var(--ui-color-border-strong));
+}
+
+/* fallback silhouette (a theme may set it): with no picture the avatar shows the outline of a head and shoulders in
+   place of the initials; the name stays the avatar's accessible name */
+:host([fallback=silhouette]) .initials {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    font-size: 0;
+    color: var(--tone-text, var(--ui-color-text-muted));
+    background:
+        radial-gradient(circle at 50% 38%, currentColor 0 17%, transparent 18%),
+        radial-gradient(ellipse 34% 30% at 50% 100%, currentColor 0 98%, transparent 100%);
+}
+
+:host([fallback=silhouette][variant=solid]) .initials {
+    color: inherit;
+}

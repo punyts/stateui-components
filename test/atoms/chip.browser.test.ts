@@ -156,3 +156,24 @@ describe('chip iconPosition in Chromium', () => {
         expect(glyph.getBoundingClientRect().left).toBeGreaterThanOrEqual(text.getBoundingClientRect().right - 1);
     });
 });
+
+describe('chip looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should mark a selected chip with a check on its tint when selectedMark is check', () => {
+        // Arrange
+        const filled = mountComponent('chip', { selectable: true, selected: true }).element;
+        const checked = mountComponent('chip', { selectable: true, selected: true, selectedMark: 'check' }).element;
+        const surface = (element: Element): HTMLElement => element.shadowRoot?.querySelector('.chip') as HTMLElement;
+        const button = (element: Element): HTMLElement => element.shadowRoot?.querySelector('button.main') as HTMLElement;
+
+        // Act
+        const filledFill = getComputedStyle(surface(filled)).backgroundColor;
+
+        // Assert
+        expect(getComputedStyle(surface(checked)).backgroundColor).not.toBe(filledFill);
+        expect(getComputedStyle(button(checked), '::before').content).not.toBe(getComputedStyle(button(filled), '::before').content);
+    });
+});

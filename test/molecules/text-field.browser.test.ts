@@ -438,3 +438,23 @@ describe('textField in Chromium', () => {
         expect(getComputedStyle(label).marginBlockEnd).toBe('10px');
     });
 });
+
+describe('textField looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should add a halo around the focused box with focusStyle glow', () => {
+        // Arrange
+        const ring = control(mountComponent('textField').element);
+        const glow = control(mountComponent('textField', { focusStyle: 'glow' }).element);
+        ring.focus();
+        const ringShadow = getComputedStyle(ring).boxShadow;
+
+        // Act
+        glow.focus();
+
+        // Assert
+        expect(getComputedStyle(glow).boxShadow).not.toBe(ringShadow);
+    });
+});

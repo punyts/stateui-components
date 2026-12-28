@@ -130,3 +130,54 @@
 :host([controls="overlay"]) .controls > * {
     pointer-events: auto;
 }
+
+/* indicator (a theme may set it): bars draws each mark as a short bar, the shown one in the current colour; numbers
+   writes each slide's number (the button keeps its name); none leaves the arrows alone */
+:host([indicator="bars"]) .dot {
+    inline-size: calc(var(--ui-carousel-dot) * 5);
+}
+
+:host([indicator="bars"]) .dot::after,
+:host([indicator="bars"]) .dot[aria-current=true]::after {
+    inline-size: calc(var(--ui-carousel-dot) * 4);
+    block-size: calc(var(--ui-carousel-dot) * 0.75);
+    border-radius: var(--ui-radius-full);
+}
+
+:host([indicator="numbers"]) .dots {
+    counter-reset: slide;
+}
+
+:host([indicator="numbers"]) .dot {
+    counter-increment: slide;
+    min-inline-size: calc(var(--ui-carousel-dot) * 3);
+    inline-size: auto;
+    padding-inline: var(--ui-space-gap-sm);
+    color: var(--ui-color-text-muted);
+    font-family: var(--ui-text-label-family);
+    font-size: var(--ui-text-label-size);
+    font-weight: var(--ui-text-label-weight);
+    line-height: var(--ui-text-label-leading);
+}
+
+:host([indicator="numbers"]) .dot::after,
+:host([indicator="numbers"]) .dot[aria-current=true]::after {
+    content: counter(slide);
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    background: none;
+}
+
+:host([indicator="numbers"]) .dot:hover {
+    color: var(--ui-color-text-base);
+}
+
+:host([indicator="numbers"]) .dot[aria-current=true] {
+    color: var(--ui-carousel-current);
+    font-weight: var(--ui-text-heading-weight);
+}
+
+:host([indicator="none"]) .dots {
+    display: none;
+}

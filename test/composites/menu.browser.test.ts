@@ -392,3 +392,22 @@ describe('menu anchor sides in Chromium', () => {
         expect(inner.right).toBeLessThanOrEqual(opener.left);
     });
 });
+
+describe('menu looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should border the menu with variant outline', () => {
+        // Arrange
+        const plain = mountComponent('menu', { trigger, children });
+        const outlined = mountComponent('menu', { trigger, children, variant: 'outline' });
+
+        // Act
+        const width = (element: Element): string => getComputedStyle(part(element, '.popup') as HTMLElement).borderTopWidth;
+
+        // Assert
+        expect(width(plain.element)).toBe('0px');
+        expect(width(outlined.element)).toBe('1px');
+    });
+});

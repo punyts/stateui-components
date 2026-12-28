@@ -238,3 +238,42 @@ describe('pagination in Chromium', () => {
         expect(sizeSelect(mounted.element)?.getAttribute('aria-label')).toBe('Zeilen pro Seite');
     });
 });
+
+describe('pagination looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should leave the page buttons bare with variant ghost and fill them with variant soft', () => {
+        // Arrange
+        const plain = mountComponent('pagination', { total: 50 });
+        const ghost = mountComponent('pagination', { total: 50, variant: 'ghost' });
+        const soft = mountComponent('pagination', { total: 50, variant: 'soft' });
+
+        // Act
+        const other = (element: Element): CSSStyleDeclaration => getComputedStyle(pageButton(element, 2));
+
+        // Assert
+        expect(other(ghost.element).borderTopColor).not.toBe(other(plain.element).borderTopColor);
+        expect(other(ghost.element).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(other(soft.element).backgroundColor).not.toBe(other(plain.element).backgroundColor);
+    });
+
+    it('should mark the current page by currentStyle: tinted, bordered or underlined in place of filled', () => {
+        // Arrange
+        const plain = mountComponent('pagination', { total: 50 });
+        const soft = mountComponent('pagination', { total: 50, currentStyle: 'soft' });
+        const outline = mountComponent('pagination', { total: 50, currentStyle: 'outline' });
+        const underline = mountComponent('pagination', { total: 50, currentStyle: 'underline' });
+
+        // Act
+        const current = (element: Element): CSSStyleDeclaration => getComputedStyle(pageButton(element, 1));
+
+        // Assert
+        expect(current(soft.element).backgroundColor).not.toBe(current(plain.element).backgroundColor);
+        expect(current(outline.element).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(current(outline.element).borderTopColor).toBe(current(plain.element).backgroundColor);
+        expect(current(underline.element).boxShadow).not.toBe('none');
+        expect(current(plain.element).boxShadow).toBe('none');
+    });
+});

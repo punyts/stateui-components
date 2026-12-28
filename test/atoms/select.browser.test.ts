@@ -190,3 +190,25 @@ describe('select in Chromium', () => {
         expect(control(mounted.element).offsetHeight).toBeGreaterThan(small);
     });
 });
+
+describe('select looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should fill a chosen option in the selected colour with selectedMark fill', async () => {
+        // Arrange
+        const native = mountComponent('select', { '<-options': '$.data.statuses', multiple: true, value: ['done'] }, { data: { statuses } });
+        const filled = mountComponent('select', { '<-options': '$.data.statuses', multiple: true, value: ['done'], selectedMark: 'fill' }, { data: { statuses } });
+        native.store.set('$.data.statuses', statuses);
+        filled.store.set('$.data.statuses', statuses);
+        await flush();
+
+        // Act
+        const chosen = (element: Element): HTMLOptionElement => control(element).options[1];
+
+        // Assert
+        expect(chosen(filled.element).selected).toBe(true);
+        expect(getComputedStyle(chosen(filled.element)).backgroundImage).not.toBe(getComputedStyle(chosen(native.element)).backgroundImage);
+    });
+});

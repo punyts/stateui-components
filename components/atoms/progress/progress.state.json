@@ -7,11 +7,13 @@
     "shared": { "tone": { "default": "accent" }, "size": { "default": "md" } },
     "properties": {
         "valuePosition": { "type": "string", "values": ["above", "end", "inside"], "default": "above", "reflect": true, "themed": true, "description": "Where a bar with showValue writes the share done: above it with the label, after its end, or inside a taller bar" },
+        "thickness": { "type": "string", "values": ["regular", "thin", "thick"], "default": "regular", "reflect": true, "themed": true, "description": "How thick the bar's track or the ring's stroke is: regular, thin or thick" },
+        "striped": { "appliesWhen": { "property": "shape", "equals": "bar" }, "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Draws diagonal stripes across a bar's filled part" },
         "_label": { "type": "string", "kind": "content", "default": "Progress" },
         "value": { "type": "number", "default": 0, "validators": { "range": { "min": 0 } }, "description": "How much is done, from 0 to max" },
         "max": { "type": "number", "default": 100, "validators": { "range": { "min": 1 } }, "description": "The value at which the work is complete" },
         "indeterminate": { "type": "boolean", "default": false, "reflect": true, "description": "Shows moving progress with no amount, for work whose length is unknown" },
-        "shape": { "type": "string", "values": ["bar", "ring"], "default": "bar", "reflect": true, "description": "How progress is drawn: bar is a horizontal track, ring a circular dial" },
+        "shape": { "type": "string", "values": ["bar", "ring"], "default": "bar", "reflect": true, "themed": true, "description": "How progress is drawn: bar is a horizontal track, ring a circular dial" },
         "showValue": { "type": "boolean", "default": false, "description": "Shows the percent done: in the ring's centre, or with the label above the bar" },
         "valueText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the share done as a percent in the app's language" }
     }

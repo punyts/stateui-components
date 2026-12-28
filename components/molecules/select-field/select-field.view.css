@@ -52,3 +52,38 @@
 :host([text-align="end"]) .control {
     text-align: end;
 }
+
+/* selectedMark (a theme may set it): how a chosen option is marked in the list, where the browser draws the list from
+   these styles (a list of several, a dropdown on most systems): fill in the selected colour, check with a check mark
+   in a gutter before it, bar with a bar along its start */
+:host([selected-mark="fill"]) option:checked {
+    color: var(--ui-field-selected-on);
+    background: linear-gradient(var(--ui-field-selected-fill), var(--ui-field-selected-fill));
+}
+
+:host([selected-mark="check"]) option {
+    padding-inline-start: 1.5em;
+}
+
+:host([selected-mark="check"]) option:checked::before {
+    content: "\2713" / "";
+    display: inline-block;
+    inline-size: 1.5em;
+    margin-inline-start: -1.5em;
+    text-align: center;
+    color: var(--ui-field-selected-fill);
+}
+
+:host([selected-mark="check"]) option:checked,
+:host([selected-mark="bar"]) option:checked {
+    color: var(--ui-color-text-base);
+    background: var(--ui-color-surface-sunken);
+}
+
+:host([selected-mark="bar"]) option:checked {
+    box-shadow: inset var(--ui-border-width-thick) 0 0 var(--ui-field-selected-fill);
+}
+
+:host([selected-mark="bar"]:dir(rtl)) option:checked {
+    box-shadow: inset calc(var(--ui-border-width-thick) * -1) 0 0 var(--ui-field-selected-fill);
+}

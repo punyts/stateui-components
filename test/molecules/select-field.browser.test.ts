@@ -252,3 +252,25 @@ describe('selectField in Chromium', () => {
         expect(mounted.element.shadowRoot?.activeElement).toBe(control(mounted.element));
     });
 });
+
+describe('selectField looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should mark a chosen option with a bar with selectedMark bar', async () => {
+        // Arrange
+        const native = mountComponent('selectField', { '<-options': '$.data.statuses', multiple: true, value: ['done'] }, { data: { statuses } });
+        const barred = mountComponent('selectField', { '<-options': '$.data.statuses', multiple: true, value: ['done'], selectedMark: 'bar' }, { data: { statuses } });
+        native.store.set('$.data.statuses', statuses);
+        barred.store.set('$.data.statuses', statuses);
+        await flush();
+
+        // Act
+        const chosen = (element: Element): HTMLOptionElement => control(element).options[1];
+
+        // Assert
+        expect(chosen(barred.element).selected).toBe(true);
+        expect(getComputedStyle(chosen(barred.element)).boxShadow).not.toBe(getComputedStyle(chosen(native.element)).boxShadow);
+    });
+});

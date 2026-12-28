@@ -602,3 +602,24 @@ describe('toolbar in Chromium', () => {
         expect(getComputedStyle(mounted.element).visibility).toBe('visible');
     });
 });
+
+describe('toolbar looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should fill the bar with variant soft and border it with variant outline', () => {
+        // Arrange
+        const plain = mountComponent('toolbar', { children: { a: text('One') } });
+        const soft = mountComponent('toolbar', { children: { a: text('One') }, variant: 'soft' });
+        const outlined = mountComponent('toolbar', { children: { a: text('One') }, variant: 'outline' });
+
+        // Act
+        const row = (element: Element): CSSStyleDeclaration => getComputedStyle(part(element, '.row') as HTMLElement);
+
+        // Assert
+        expect(row(soft.element).backgroundColor).not.toBe(row(plain.element).backgroundColor);
+        expect(row(plain.element).borderTopWidth).toBe('0px');
+        expect(row(outlined.element).borderTopWidth).toBe('1px');
+    });
+});

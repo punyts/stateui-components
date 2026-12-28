@@ -21,6 +21,7 @@
         "edge": { "type": "string", "values": ["none", "solid", "dashed"], "default": "none", "reflect": true, "themed": true, "description": "A resting border around the chip: none has no border, solid or dashed draws one in the chip edge colour" },
         "selectable": { "type": "boolean", "default": false, "description": "Makes the chip a toggle button: a press flips selected and raises change" },
         "selected": { "type": "boolean", "default": false, "reflect": true, "description": "Whether a selectable chip is on; it then takes the selected look" },
+        "selectedMark": { "appliesWhen": { "property": "selectable", "equals": true }, "type": "string", "values": ["fill", "check", "outline"], "default": "fill", "reflect": true, "themed": true, "description": "How a selected chip is marked: fill draws it solid in the tone, check keeps it tinted with a border and a check mark before the text, outline keeps it tinted inside a thick border" },
         "disabled": { "type": "boolean", "default": false, "reflect": true, "description": "Greys the chip out and ignores presses on it and its × button" },
         "count": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "A number shown after the text, such as the matches of a filter; unset shows none" },
         "_text": { "type": "string", "kind": "content", "default": "Chip" },

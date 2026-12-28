@@ -113,3 +113,36 @@
 :host([icon-position="end"][open]) .chevron[data-turn] {
     transform: rotate(180deg);
 }
+
+/* variant (a theme may set it): outline frames the section in a border, soft sets it on a sunken surface; ghost, the
+   default, draws neither */
+:host([variant="outline"]) .disclosure,
+:host([variant="soft"]) .disclosure {
+    padding-block: var(--ui-disclosure-padding);
+    border-radius: var(--corner-radius-box, var(--corner-radius, var(--ui-radius-md)));
+}
+
+:host([variant="outline"]) .disclosure {
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+:host([variant="soft"]) .disclosure {
+    background: var(--ui-color-surface-sunken);
+}
+
+/* toggleIcon caret (a theme may set it): a small filled triangle in the text colour, drawn by its clip, that turns like
+   the chevron */
+.caret {
+    display: inline-block;
+    inline-size: var(--ui-size-icon-sm);
+    block-size: var(--ui-size-icon-sm);
+    background: currentColor;
+    clip-path: polygon(25% 35%, 75% 35%, 50% 70%);
+}
+
+/* toggleIcon: the three toggles are drawn and the chosen one shows, since a theme sets it on the host, not in the state */
+:host(:not([toggle-icon=plusMinus])) .toggle-plus,
+:host(:not([toggle-icon=caret])) .toggle-caret,
+:host(:is([toggle-icon=plusMinus], [toggle-icon=caret])) .toggle-chevron {
+    display: none;
+}

@@ -119,4 +119,43 @@ describe('timeline categories in Chromium', () => {
         expect(events.map((event) => event.getAttribute('data-category'))).toEqual(['1', '2', '1']);
         expect(events.map((event) => event.getAttribute('data-tone'))).toEqual([null, null, null]);
     });
+
+    it('should draw the line dashed or not at all with line', () => {
+        // Arrange and Act
+        const dashed = mountComponent('timeline', { entries: history, line: 'dashed' });
+        const none = mountComponent('timeline', { entries: history, line: 'none' });
+        const lineOf = (element: Element): CSSStyleDeclaration => getComputedStyle(all(element, '.event')[0] as HTMLElement, '::before');
+
+        // Assert
+        expect(lineOf(dashed.element).borderInlineStartStyle).toBe('dashed');
+        expect(lineOf(none.element).content).toBe('none');
+    });
+
+    it('should draw a dot as an outline or with a ring with markerStyle', () => {
+        // Arrange and Act
+        const outline = mountComponent('timeline', { entries: history, markerStyle: 'outline' });
+        const ring = mountComponent('timeline', { entries: history, markerStyle: 'ring' });
+        const dotOf = (element: Element): CSSStyleDeclaration => getComputedStyle(all(element, '.marker')[1] as HTMLElement, '::after');
+
+        // Assert
+        expect(dotOf(outline.element).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(dotOf(outline.element).borderInlineStartStyle).toBe('solid');
+        expect(dotOf(ring.element).boxShadow).not.toBe('none');
+    });
+
+    it('should put the events before the line with align end and on alternate sides with align alternate', () => {
+        // Arrange and Act
+        const end = mountComponent('timeline', { entries: history, align: 'end' });
+        const alternate = mountComponent('timeline', { entries: history, align: 'alternate' });
+        const sides = (element: Element): string[] =>
+            all(element, '.event').map((event) => {
+                const marker = (event.querySelector('.marker') as HTMLElement).getBoundingClientRect();
+                const content = (event.querySelector('.content') as HTMLElement).getBoundingClientRect();
+                return content.left < marker.left ? 'before' : 'after';
+            });
+
+        // Assert
+        expect(sides(end.element)).toEqual(['before', 'before', 'before']);
+        expect(sides(alternate.element)).toEqual(['after', 'before', 'after']);
+    });
 });

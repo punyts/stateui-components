@@ -4,7 +4,7 @@
     "package": "standard",
     "purposes": ["open a small panel next to a button", "show quick filters anchored to a control", "edit a value in a floating box"],
     "icon": "message-2",
-    "shared": { "elevation": { "default": "overlay" }, "density": {}, "corners": {} },
+    "shared": { "variant": { "default": "ghost", "values": ["ghost", "outline"] }, "elevation": { "default": "overlay" }, "density": {}, "corners": {} },
     "events": ["open", "close"],
     "commands": ["open", "close", "toggle"],
     "tokens": {
@@ -20,6 +20,8 @@
         "anchor": { "type": "string", "values": ["bottomStart", "bottomEnd", "topStart", "topEnd", "start", "end"], "default": "bottomStart", "reflect": true, "description": "Where the panel opens against the trigger: below or above it, lined up with its start or its end edge, or beside it at its start or end side" },
         "dismissible": { "type": "boolean", "default": true, "description": "Whether Escape and a press outside close the panel; when false only the commands or a write to open close it" },
         "width": { "type": "string", "values": ["auto", "sm", "md"], "default": "auto", "reflect": true, "description": "How wide the panel is: auto as wide as its content, sm and md the popover width tokens of the same names" },
+        "appearance": { "type": "string", "values": ["surface", "inverse"], "default": "surface", "reflect": true, "themed": true, "description": "How the panel is drawn: surface on its elevation's surface, or inverse in the text colour with everything inside in light colours" },
+        "arrow": { "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Draws a small arrow on the panel that points at its trigger, on the side the panel opens" },
         "_label": { "type": "string", "kind": "content", "default": "Popover" },
         "trigger": { "type": "node", "description": "The node that opens and closes the panel when pressed, such as a button" },
         "body": { "type": "node", "description": "The node shown in the panel while it is open" }

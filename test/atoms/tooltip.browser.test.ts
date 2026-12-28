@@ -435,3 +435,26 @@ describe('icon-only button tip in Chromium', () => {
         expect(Math.abs(tipBox.bottom - buttonBox.top)).toBeLessThan(12);
     });
 });
+
+describe('tooltip looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should draw the tip on a surface with appearance surface and an arrow with arrow', () => {
+        // Arrange
+        const plain = mountComponent('tooltip', { trigger, _text: 'Hint' });
+        const styled = mountComponent('tooltip', { trigger, _text: 'Hint', appearance: 'surface', arrow: true });
+
+        // Act
+        const fill = (element: Element): string => getComputedStyle(tipOf(element)).backgroundColor;
+        const arrow = (element: Element): string => getComputedStyle(tipOf(element), '::before').content;
+
+        // Assert
+        expect(fill(styled.element)).not.toBe(fill(plain.element));
+        expect(getComputedStyle(tipOf(styled.element)).borderTopWidth).toBe('1px');
+        expect(arrow(plain.element)).toBe('none');
+        expect(arrow(styled.element)).not.toBe('none');
+        expect(getComputedStyle(tipOf(styled.element), '::before').backgroundColor).toBe(fill(styled.element));
+    });
+});

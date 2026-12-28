@@ -39,3 +39,9 @@
 .icon { display: inline-flex; flex: none; inline-size: 1.25em; block-size: 1.25em; }
 .icon svg { inline-size: 100%; block-size: 100%; }
 .icon .outline { stroke-width: var(--ui-icon-stroke); }
+
+/* iconPosition end (a theme may set it): the icon follows the label */
+:host([icon-position=end]) .icon { order: 1; }
+
+/* caps (a theme may set it): the label in capitals */
+:host([caps]) .badge { text-transform: uppercase; }

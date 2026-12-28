@@ -323,6 +323,21 @@ describe('accordion in Chromium', () => {
         expect(parseFloat(getComputedStyle(box).borderTopWidth)).toBeGreaterThan(0);
     });
 
+    it('should draw a rule between the sections with itemStyle divided and a box round each with itemStyle separated', () => {
+        // Arrange
+        const divided = mountComponent('accordion', { variant: 'outline', itemStyle: 'divided', children: three() });
+        const separated = mountComponent('accordion', { itemStyle: 'separated', children: three() });
+        const border = (element: Element, side: 'Top' | 'Left'): number => parseFloat(getComputedStyle(element as HTMLElement)[`border${side}Width`]);
+
+        // Assert
+        expect(border(root(divided.element).querySelector('.accordion') as Element, 'Top')).toBe(0);
+        expect(border(disclosures(divided.element)[0] as Element, 'Top')).toBe(0);
+        expect(border(disclosures(divided.element)[1] as Element, 'Top')).toBeGreaterThan(0);
+        expect(border(disclosures(divided.element)[1] as Element, 'Left')).toBe(0);
+        expect(disclosures(separated.element).every((child) => border(child, 'Left') > 0 && border(child, 'Top') > 0)).toBe(true);
+        expect((disclosures(separated.element)[1] as Element).getBoundingClientRect().top).toBeGreaterThan((disclosures(separated.element)[0] as Element).getBoundingClientRect().bottom);
+    });
+
     it('should pick up a child added later that is open', async () => {
         // Arrange
         const mounted = mountComponent('accordion', { open: 'a', children: three() });

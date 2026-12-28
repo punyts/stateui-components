@@ -12,6 +12,8 @@
     "shared": { "corners": {} },
     "properties": {
         "side": { "type": "string", "values": ["top", "bottom", "start", "end"], "default": "top", "reflect": true, "description": "Where the tip opens beside its trigger: top, bottom, start or end" },
+        "appearance": { "type": "string", "values": ["inverse", "surface"], "default": "inverse", "reflect": true, "themed": true, "description": "How the tip is drawn: inverse in the text colour with light words, or surface on a raised surface with a border" },
+        "arrow": { "type": "boolean", "default": false, "reflect": true, "themed": true, "description": "Draws a small arrow on the tip that points at its trigger, on the side the tip opens" },
         "delay": { "type": "number", "default": 500, "description": "How long the pointer must rest on the trigger before the tip shows, in milliseconds; keyboard focus shows it at once" },
         "_text": { "type": "string", "kind": "content", "default": "Tooltip" },
         "trigger": { "type": "node", "description": "The node the tip describes, shown in place; the tip appears when it is hovered or focused" }

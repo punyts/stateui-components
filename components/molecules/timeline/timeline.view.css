@@ -195,3 +195,90 @@
     grid-column: 3;
     grid-row: 2;
 }
+
+/* line (a theme may set it): the line between events dashed, dotted, or none */
+:host(:is([line="dashed"], [line="dotted"])) .event:not(:last-child)::before {
+    inline-size: 0;
+    background: none;
+    border-inline-start: var(--ui-border-width-thin) dashed var(--ui-color-border-strong);
+}
+
+:host([line="dotted"]) .event:not(:last-child)::before {
+    border-inline-start-style: dotted;
+}
+
+:host([line="none"]) .event:not(:last-child)::before {
+    content: none;
+}
+
+/* markerStyle (a theme may set it): outline draws the marker's edge in the event's tone around an empty middle, ring
+   adds a soft ring around the filled marker */
+:host([marker-style="outline"]) .marker:not([data-icon])::after {
+    box-sizing: border-box;
+    background: transparent;
+    border: var(--ui-border-width-thick) solid var(--event);
+}
+
+:host([marker-style="outline"]) .marker[data-icon],
+:host([marker-style="outline"][markers="numbers"]) .marker:not([data-icon]) {
+    background: var(--ui-color-surface-base);
+    border: var(--ui-border-width-thin) solid var(--event);
+}
+
+:host([marker-style="outline"][markers="numbers"]) .marker:not([data-icon])::after {
+    border: 0;
+}
+
+:host([marker-style="ring"]) .marker:not([data-icon])::after {
+    box-shadow: 0 0 0 calc(var(--ui-border-width-thick) * 2) var(--event-soft);
+}
+
+:host([marker-style="ring"]) .marker[data-icon],
+:host([marker-style="ring"][markers="numbers"]) .marker:not([data-icon]) {
+    box-shadow: 0 0 0 var(--ui-border-width-thick) var(--ui-color-surface-base), 0 0 0 calc(var(--ui-border-width-thick) * 2) var(--event);
+}
+
+:host([marker-style="ring"][markers="numbers"]) .marker:not([data-icon])::after {
+    box-shadow: none;
+}
+
+/* align (a theme may set it): end puts the line at the end with the events before it, alternate runs it down the middle
+   with the events on either side in turn. With timePosition opposite the line stays at the start */
+:host([align="end"]:not([time-position="opposite"])) .event {
+    grid-template-columns: minmax(0, 1fr) var(--marker);
+}
+
+:host([align="alternate"]:not([time-position="opposite"])) .event {
+    grid-template-columns: minmax(0, 1fr) var(--marker) minmax(0, 1fr);
+}
+
+:host(:is([align="end"], [align="alternate"]):not([time-position="opposite"])) .marker {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+:host([align="end"]:not([time-position="opposite"])) .content,
+:host([align="alternate"]:not([time-position="opposite"])) .event:nth-child(even) .content {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: end;
+}
+
+:host([align="end"]:not([time-position="opposite"])) .head,
+:host([align="alternate"]:not([time-position="opposite"])) .event:nth-child(even) .head {
+    justify-content: flex-end;
+}
+
+:host([align="alternate"]:not([time-position="opposite"])) .event:nth-child(odd) .content {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+:host([align="end"]:not([time-position="opposite"])) .event:not(:last-child)::before {
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--marker) / 2 - var(--ui-border-width-thin) / 2);
+}
+
+:host([align="alternate"]:not([time-position="opposite"])) .event:not(:last-child)::before {
+    inset-inline-start: calc(50% - var(--ui-border-width-thin) / 2);
+}

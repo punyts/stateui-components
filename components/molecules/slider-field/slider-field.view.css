@@ -148,3 +148,39 @@
     white-space: nowrap;
     pointer-events: none;
 }
+
+/* thumbStyle (a theme may set it): filled is a round knob in the colour, ringed in the surface so it stands off the
+   filled track; bar a narrow upright bar in the colour */
+:host([thumb-style="filled"]) .thumb,
+:host([thumb-style="bar"]) .thumb {
+    background: var(--tone, var(--ui-field-selected-fill));
+    border-color: var(--ui-color-surface-raised);
+}
+
+:host([thumb-style="bar"]) .thumb {
+    inline-size: calc(var(--thumb) / 3);
+    block-size: calc(var(--thumb) * 1.25);
+    margin-inline-start: calc(var(--thumb) / -6);
+    border-width: var(--ui-border-width-thin);
+    border-radius: var(--ui-radius-full);
+}
+
+:host(:is([thumb-style="filled"], [thumb-style="bar"])) .thumb[aria-invalid="true"] {
+    background: var(--ui-field-error-color);
+}
+
+:host(:is([thumb-style="filled"], [thumb-style="bar"])) .thumb[aria-disabled="true"] {
+    background: var(--ui-color-border-base);
+    border-color: var(--ui-color-surface-raised);
+}
+
+/* track (a theme may set it): thick makes the track and its filled part nearly as tall as the thumb, thin a line */
+:host([track="thick"]) .track::before,
+:host([track="thick"]) .fill {
+    block-size: calc(var(--thumb) * 0.7);
+}
+
+:host([track="thin"]) .track::before,
+:host([track="thin"]) .fill {
+    block-size: var(--ui-border-width-thick);
+}

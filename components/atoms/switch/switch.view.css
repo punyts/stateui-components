@@ -67,3 +67,79 @@
     inset-inline-end: calc(var(--ui-control-border) * -1);
     outline-color: var(--tone, var(--ui-control-selected-fill));
 }
+
+/* track (a theme may set it): outline draws the off track as a ring with the thumb in the ring's colour; soft tints the
+   track lightly, the thumb taking the colour when on */
+:host([track="outline"]) .box:not(:checked, :disabled) {
+    background: transparent;
+    border-color: var(--ui-color-border-strong);
+}
+
+:host([track="outline"]) .box:not(:checked, :disabled)::after {
+    background: var(--ui-color-border-strong);
+}
+
+:host([track="soft"]) .box:not(:disabled) {
+    background: var(--ui-color-surface-sunken);
+    border-color: var(--ui-color-border-base);
+}
+
+:host([track="soft"]) .box:checked:not(:disabled) {
+    background: color-mix(in srgb, var(--tone, var(--ui-control-selected-fill)) 30%, var(--ui-color-surface-base));
+    border-color: transparent;
+}
+
+:host([track="soft"]) .box:checked:not(:disabled)::after {
+    background: var(--tone, var(--ui-control-selected-fill));
+}
+
+/* thumbMark (a theme may set it): a dot in the thumb, or a check mark in it while on; the mark takes the track's colour */
+:host([thumb-mark="dot"]) .box::after {
+    background-image: radial-gradient(circle, var(--ui-color-border-strong) 0 20%, transparent 24%);
+}
+
+:host([thumb-mark="dot"]) .box:checked::after {
+    background-image: radial-gradient(circle, var(--tone, var(--ui-control-selected-fill)) 0 20%, transparent 24%);
+}
+
+:host([thumb-mark="check"]) .box:checked::after {
+    content: "\2713" / "";
+    display: grid;
+    place-items: center;
+    color: var(--tone, var(--ui-control-selected-fill));
+    font-family: var(--ui-text-label-family);
+    font-size: calc(var(--control-height, var(--ui-size-control-md)) * 0.25);
+    font-weight: var(--ui-text-label-weight);
+    line-height: 1;
+}
+
+:host([thumb-mark="dot"][track="soft"]) .box:checked:not(:disabled)::after {
+    background-image: radial-gradient(circle, var(--tone-on, var(--ui-control-selected-on)) 0 20%, transparent 24%);
+}
+
+:host([thumb-mark="check"][track="soft"]) .box:checked:not(:disabled)::after {
+    color: var(--tone-on, var(--ui-control-selected-on));
+}
+
+:host([thumb-mark]) .box:disabled::after {
+    background-image: none;
+    color: var(--ui-color-text-disabled);
+}
+
+/* corners (a theme may set it): pill is the round track and thumb; rounded takes the control radius, square none */
+:host([corners="rounded"]) .box {
+    border-radius: var(--ui-control-radius);
+}
+
+:host([corners="rounded"]) .box::after {
+    border-radius: max(0px, calc(var(--ui-control-radius) - 2px));
+}
+
+:host([corners="square"]) .box,
+:host([corners="square"]) .box::after {
+    border-radius: var(--ui-radius-none);
+}
+
+:host([track="soft"]) .box:not(:checked, :disabled):hover {
+    border-color: var(--ui-color-border-strong);
+}

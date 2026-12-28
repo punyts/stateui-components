@@ -42,3 +42,96 @@
 :host([width=md]) .popup {
     inline-size: var(--ui-popover-width-md);
 }
+
+/* variant (a theme may set it): outline draws a border around the panel */
+:host([variant=outline]) .popup {
+    border: var(--ui-border-width-thin) solid var(--ui-color-border-base);
+}
+
+/* appearance inverse (a theme may set it): the panel in the text colour, and everything inside takes light colours
+   through the colour tokens it reads. The colours are read on the host, before .popup re-declares them */
+:host([appearance=inverse]) {
+    --popover-fill: var(--ui-color-text-base);
+    --popover-on: var(--ui-color-text-inverse);
+}
+
+:host([appearance=inverse]) .popup {
+    color: var(--popover-on);
+    background: var(--popover-fill);
+    --ui-color-text-base: var(--popover-on);
+    --ui-color-text-muted: color-mix(in srgb, var(--popover-on) 72%, transparent);
+    --ui-color-text-disabled: color-mix(in srgb, var(--popover-on) 45%, transparent);
+    --ui-color-border-base: color-mix(in srgb, var(--popover-on) 28%, transparent);
+    --ui-color-border-strong: color-mix(in srgb, var(--popover-on) 45%, transparent);
+    --ui-color-surface-base: var(--popover-fill);
+    --ui-color-surface-raised: var(--popover-fill);
+    --ui-color-surface-sunken: color-mix(in srgb, var(--popover-on) 12%, transparent);
+    --ui-color-focus: var(--popover-on);
+}
+
+/* arrow (a theme may set it): a square turned a quarter on the edge facing the trigger, cut to its outer half, in the
+   panel's fill and border; near the start or end edge the anchor lines the panel up with. The panel then lets it show
+   past its edge instead of scrolling */
+.popup {
+    --arrow-size: calc(var(--ui-space-gap-sm) * 1.5);
+    --arrow-edge: calc(var(--arrow-size) / -2 + var(--ui-border-width-thin));
+}
+
+:host([arrow]) .popup {
+    overflow: visible;
+}
+
+:host([arrow]:is([anchor=start], [anchor=end])) .popup {
+    margin-block: 0;
+    margin-inline: var(--ui-space-gap-sm);
+}
+
+:host([arrow]) .popup::before {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: var(--arrow-size);
+    block-size: var(--arrow-size);
+    background: inherit;
+    border: inherit;
+    border-radius: 0;
+    rotate: 45deg;
+}
+
+:host([arrow]:is([anchor=bottomStart], [anchor=bottomEnd])) .popup::before {
+    inset-block-start: var(--arrow-edge);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+:host([arrow]:is([anchor=topStart], [anchor=topEnd])) .popup::before {
+    inset-block-end: var(--arrow-edge);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+:host([arrow]:is([anchor=bottomStart], [anchor=topStart])) .popup::before {
+    inset-inline-start: var(--ui-popover-padding);
+}
+
+:host([arrow]:is([anchor=bottomEnd], [anchor=topEnd])) .popup::before {
+    inset-inline-end: var(--ui-popover-padding);
+}
+
+:host([arrow][anchor=start]) .popup::before {
+    inset-inline-end: var(--arrow-edge);
+    inset-block-start: calc(50% - var(--arrow-size) / 2);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+:host([arrow][anchor=end]) .popup::before {
+    inset-inline-start: var(--arrow-edge);
+    inset-block-start: calc(50% - var(--arrow-size) / 2);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+:host([arrow][anchor=start]:dir(rtl)) .popup::before {
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+:host([arrow][anchor=end]:dir(rtl)) .popup::before {
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+}

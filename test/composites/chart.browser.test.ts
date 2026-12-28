@@ -316,4 +316,59 @@ describe('chart in Chromium', () => {
         // Assert
         expect(svg.querySelectorAll('rect').length).toBe(0);
     });
+
+    it('should add a gridline at each category with grid both and draw none with grid none', async () => {
+        // Arrange
+        const mounted = await mountChart({ grid: 'both' });
+        const across = marks(mounted, 'line.gridline').filter((line) => num(line, 'y1') === num(line, 'y2')).length;
+
+        // Act
+        const both = marks(mounted, 'line.gridline').length;
+        mounted.store.set('$.app.grid', 'none' as never);
+        await flush();
+
+        // Assert
+        expect(both).toBe(across + 4);
+        expect(marks(mounted, 'line.gridline')).toHaveLength(0);
+    });
+
+    it('should round the bars with barCorners rounded and pill', async () => {
+        // Arrange
+        const mounted = await mountChart({ barCorners: 'pill' });
+        const bar = marks(mounted, 'rect.bar')[0] as SVGElement;
+
+        // Act
+        const pill = num(bar, 'rx');
+
+        // Assert
+        expect(pill).toBeCloseTo(Math.min(num(bar, 'width'), num(bar, 'height')) / 2, 1);
+        expect(pill).toBeGreaterThan(0);
+    });
+
+    it('should join a line by curves with curve smooth and by steps with curve step', async () => {
+        // Arrange
+        const mounted = await mountChart({ type: 'line', curve: 'smooth' });
+        const line = (): string => marks(mounted, 'path.line')[0]?.getAttribute('d') ?? '';
+
+        // Act
+        const smooth = line();
+        mounted.store.set('$.app.curve', 'step' as never);
+        await flush();
+
+        // Assert
+        expect(smooth).toMatch(/ C/);
+        expect(line()).not.toMatch(/C/);
+        expect(line().split('L')).toHaveLength(1 + 3 * 3);
+    });
+
+    it('should hide the points of a line with points hidden and keep them as marks', async () => {
+        // Arrange and Act
+        const mounted = await mountChart({ type: 'line', points: 'hidden' });
+        const dots = marks(mounted, 'circle.dot');
+
+        // Assert
+        expect(dots).toHaveLength(8);
+        expect(getComputedStyle(dots[0] as SVGElement).opacity).toBe('0');
+        expect(dots.filter((dot) => dot.getAttribute('tabindex') === '0')).toHaveLength(1);
+    });
 });

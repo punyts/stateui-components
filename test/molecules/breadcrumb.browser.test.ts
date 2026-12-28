@@ -236,3 +236,27 @@ describe('breadcrumb truncate in Chromium', () => {
         expect(page.getBoundingClientRect().height).toBeGreaterThan(oneLine * 1.5);
     });
 });
+
+describe('breadcrumb looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should set each level in a pill with variant soft and border it with variant outline', () => {
+        // Arrange
+        const plain = mountComponent('breadcrumb', { items: orders });
+        const soft = mountComponent('breadcrumb', { items: orders, variant: 'soft' });
+        const outlined = mountComponent('breadcrumb', { items: orders, variant: 'outline' });
+
+        // Act
+        const link = (element: Element): CSSStyleDeclaration => getComputedStyle(part<HTMLElement>(element, '.link'));
+        const page = (element: Element): CSSStyleDeclaration => getComputedStyle(part<HTMLElement>(element, '.page'));
+
+        // Assert
+        expect(link(soft.element).backgroundColor).not.toBe(link(plain.element).backgroundColor);
+        expect(page(soft.element).backgroundColor).not.toBe(link(soft.element).backgroundColor);
+        expect(link(plain.element).borderTopWidth).toBe('0px');
+        expect(link(outlined.element).borderTopWidth).toBe('1px');
+        expect(page(outlined.element).borderTopColor).not.toBe(link(outlined.element).borderTopColor);
+    });
+});

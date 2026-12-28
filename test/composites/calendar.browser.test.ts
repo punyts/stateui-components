@@ -399,4 +399,60 @@ describe('calendar categories in Chromium', () => {
         expect(before).toEqual({ a: '1', b: '2', c: '1' });
         expect(byRecord()).toEqual({ a: '1', b: '4', c: '1' });
     });
+
+    it('should drop the column lines with gridLines rows and every inner line with gridLines none', async () => {
+        // Arrange
+        const mounted = await mountCalendar(entries(), { gridLines: 'rows' });
+        const second = cellOf(mounted, '2026-03-10');
+        const row = second.parentElement?.nextElementSibling as HTMLElement;
+
+        // Act
+        const rows = { column: getComputedStyle(second).borderInlineStartColor, row: getComputedStyle(row).borderBlockStartColor };
+        mounted.store.set('$.app.gridLines', 'none' as never);
+        await settle();
+
+        // Assert
+        expect(rows.column).toBe('rgba(0, 0, 0, 0)');
+        expect(rows.row).not.toBe('rgba(0, 0, 0, 0)');
+        expect(getComputedStyle(row).borderBlockStartColor).toBe('rgba(0, 0, 0, 0)');
+    });
+
+    it('should draw the weekday headings plain or on an accent band with headerStyle', async () => {
+        // Arrange
+        const mounted = await mountCalendar();
+        const head = (): HTMLElement => root(mounted).querySelector('.row.heads .weekday') as HTMLElement;
+        const sunken = getComputedStyle(head()).backgroundColor;
+
+        // Act
+        mounted.store.set('$.app.headerStyle', 'accent' as never);
+        await settle();
+        const accent = getComputedStyle(head()).backgroundColor;
+        mounted.store.set('$.app.headerStyle', 'plain' as never);
+        await settle();
+
+        // Assert
+        expect(accent).not.toBe(sunken);
+        expect(getComputedStyle(head()).backgroundColor).not.toBe(sunken);
+        expect(getComputedStyle(head()).backgroundColor).not.toBe(accent);
+    });
+
+    it('should show the days of other months like the month\'s own or hide them with outsideDays', async () => {
+        // Arrange
+        const mounted = await mountCalendar();
+        const outside = cellOf(mounted, '2026-04-02');
+        const inside = cellOf(mounted, '2026-03-10');
+        const dimmed = getComputedStyle(outside).backgroundColor;
+
+        // Act
+        mounted.store.set('$.app.outsideDays', 'shown' as never);
+        await settle();
+        const shown = getComputedStyle(outside).backgroundColor;
+        mounted.store.set('$.app.outsideDays', 'hidden' as never);
+        await settle();
+
+        // Assert
+        expect(dimmed).not.toBe(getComputedStyle(inside).backgroundColor);
+        expect(shown).toBe(getComputedStyle(inside).backgroundColor);
+        expect(getComputedStyle(outside.querySelector('.number') as HTMLElement).visibility).toBe('hidden');
+    });
 });

@@ -360,3 +360,22 @@ describe('sliderField in Chromium', () => {
         expect(part(mounted.element, 'output').textContent).toBe('75');
     });
 });
+
+describe('sliderField looks in Chromium', () => {
+    afterEach(() => {
+        mountComponent.unmountAll();
+    });
+
+    it('should fill the thumb with thumbStyle filled and thicken the track with track thick', () => {
+        // Arrange
+        const ring = mountComponent('sliderField', { value: 50 }).element;
+        const filled = mountComponent('sliderField', { value: 50, thumbStyle: 'filled', track: 'thick' }).element;
+
+        // Act
+        const ringFill = getComputedStyle(thumb(ring)).backgroundColor;
+
+        // Assert
+        expect(getComputedStyle(thumb(filled)).backgroundColor).not.toBe(ringFill);
+        expect(getComputedStyle(part(filled, '.fill')).height).not.toBe(getComputedStyle(part(ring, '.fill')).height);
+    });
+});

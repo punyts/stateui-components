@@ -20,6 +20,9 @@
     "properties": {
         "timePosition": { "type": "string", "values": ["inline", "opposite"], "default": "inline", "reflect": true, "themed": true, "description": "Where an event shows its time: beside its title, or on the other side of the line" },
         "markers": { "type": "string", "values": ["dots", "numbers"], "default": "dots", "reflect": true, "themed": true, "description": "What marks an event without an icon: a dot, or its number in order; an event with an icon shows the icon" },
+        "line": { "type": "string", "values": ["solid", "dashed", "dotted", "none"], "default": "solid", "reflect": true, "themed": true, "description": "The line that joins the events: solid, dashed, dotted, or none" },
+        "markerStyle": { "type": "string", "values": ["filled", "outline", "ring"], "default": "filled", "reflect": true, "themed": true, "description": "How a marker is drawn: filled in the event's tone, an outline in it with an empty middle, or filled with a soft ring around it" },
+        "align": { "type": "string", "values": ["start", "end", "alternate"], "default": "start", "reflect": true, "themed": true, "description": "Where the line runs: at the start, at the end with the events before it, or down the middle with the events on alternate sides; timePosition opposite keeps it at the start" },
         "entries": {
             "type": ["array", "map"],
             "default": [],

@@ -347,6 +347,103 @@ describe('the component looks a theme may choose (component-looks.md)', () => {
     });
 });
 
+describe('the second and third tiers of component looks (component-looks.md)', () => {
+    const propertyOf = (component: string, name: string): PropertyShape | undefined =>
+        roots.find((candidate) => candidate.name === component)?.shape.properties[name];
+
+    it.each([
+        ['badge', 'iconPosition', ['start', 'end']],
+        ['badge', 'caps', [false, true]],
+        ['chip', 'selectedMark', ['fill', 'check', 'outline']],
+        ['divider', 'lineStyle', ['solid', 'dashed', 'dotted']],
+        ['divider', 'weight', ['thin', 'thick']],
+        ['link', 'iconPosition', ['start', 'end']],
+        ['markdown', 'tableStyle', ['grid', 'rows', 'striped', 'plain']],
+        ['markdown', 'linkUnderline', ['always', 'hover', 'none']],
+        ['progress', 'thickness', ['regular', 'thin', 'thick']],
+        ['progress', 'striped', [false, true]],
+        ['progress', 'shape', ['bar', 'ring']],
+        ['segmented', 'selectedMark', ['raised', 'fill', 'underline']],
+        ['select', 'selectedMark', ['native', 'fill', 'check', 'bar']],
+        ['sparkline', 'type', ['line', 'area', 'bar']],
+        ['sparkline', 'curve', ['straight', 'smooth', 'step']],
+        ['sparkline', 'marker', ['none', 'last', 'ends', 'extremes']],
+        ['spinner', 'shape', ['ring', 'dots']],
+        ['switch', 'track', ['filled', 'outline', 'soft']],
+        ['switch', 'thumbMark', ['none', 'dot', 'check']],
+        ['tooltip', 'appearance', ['inverse', 'surface']],
+        ['tooltip', 'arrow', [false, true]],
+        ['accordion', 'itemStyle', ['plain', 'divided', 'separated']],
+        ['calendar', 'gridLines', ['all', 'rows', 'none']],
+        ['calendar', 'headerStyle', ['sunken', 'plain', 'accent']],
+        ['calendar', 'outsideDays', ['dimmed', 'shown', 'hidden']],
+        ['carousel', 'indicator', ['dots', 'bars', 'numbers', 'none']],
+        ['chart', 'grid', ['auto', 'both', 'horizontal', 'none']],
+        ['chart', 'barCorners', ['square', 'rounded', 'pill']],
+        ['chart', 'curve', ['straight', 'smooth', 'step']],
+        ['chart', 'points', ['shown', 'hidden']],
+        ['popover', 'appearance', ['surface', 'inverse']],
+        ['popover', 'arrow', [false, true]],
+        ['avatar', 'ring', ['none', 'surface', 'tone']],
+        ['avatar', 'fallback', ['initials', 'silhouette']],
+        ['checkField', 'appearance', ['plain', 'card']],
+        ['checkField', 'labelSide', ['end', 'start']],
+        ['disclosure', 'toggleIcon', ['chevron', 'plusMinus', 'caret']],
+        ['pagination', 'currentStyle', ['fill', 'soft', 'outline', 'underline']],
+        ['radioField', 'appearance', ['plain', 'card', 'buttons']],
+        ['radioField', 'labelSide', ['end', 'start']],
+        ['selectField', 'selectedMark', ['native', 'fill', 'check', 'bar']],
+        ['sliderField', 'thumbStyle', ['ring', 'filled', 'bar']],
+        ['sliderField', 'track', ['medium', 'thick', 'thin']],
+        ['stepper', 'markers', ['numbers', 'dots', 'bars']],
+        ['stepper', 'connector', ['line', 'dashed', 'thick', 'none']],
+        ['timeline', 'line', ['solid', 'dashed', 'dotted', 'none']],
+        ['timeline', 'markerStyle', ['filled', 'outline', 'ring']],
+        ['timeline', 'align', ['start', 'end', 'alternate']],
+        ['colorField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['comboboxField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['dateField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['dateRangeField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['dateTimeField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['multiSelectField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['numberField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['pinField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['richTextField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['selectField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['textField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['textareaField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['timeField', 'focusStyle', ['ring', 'glow', 'underline']],
+        ['treeSelectField', 'focusStyle', ['ring', 'glow', 'underline']]
+    ] as const)('should give %s a themed, reflected %s whose first value is the default', (component, name, values) => {
+        // Act
+        const property = propertyOf(component, name);
+
+        // Assert
+        expect(property).toMatchObject({ reflect: true, themed: true, default: values[0] });
+        if (typeof values[0] === 'string') expect(property?.values).toEqual(values);
+    });
+
+    it.each([
+        ['checkbox', 'variant', ['outline', 'soft'], 'outline'],
+        ['segmented', 'variant', ['soft', 'outline', 'ghost'], 'soft'],
+        ['switch', 'corners', ['pill', 'rounded', 'square'], 'pill'],
+        ['menu', 'variant', ['ghost', 'outline'], 'ghost'],
+        ['popover', 'variant', ['ghost', 'outline'], 'ghost'],
+        ['toolbar', 'variant', ['ghost', 'soft', 'outline'], 'ghost'],
+        ['avatar', 'variant', ['soft', 'solid', 'outline'], 'soft'],
+        ['breadcrumb', 'variant', ['ghost', 'soft', 'outline'], 'ghost'],
+        ['disclosure', 'variant', ['ghost', 'outline', 'soft'], 'ghost'],
+        ['pagination', 'variant', ['outline', 'ghost', 'soft'], 'outline'],
+        ['pinField', 'variant', ['outline', 'soft', 'underline'], 'outline']
+    ] as const)('should keep %s\'s shared %s to the values it draws, today\'s look the default', (component, name, values, fallback) => {
+        // Act
+        const property = propertyOf(component, name);
+
+        // Assert
+        expect(property).toMatchObject({ values, default: fallback });
+    });
+});
+
 describe('content in en and de', () => {
     const overlays = new Map<string, Record<string, JsonValue>>();
 

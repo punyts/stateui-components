@@ -31,3 +31,7 @@
     0%, 60%, 100% { opacity: 0.3; }
     30% { opacity: 1; }
 }
+
+/* Both shapes are drawn and shape, which a theme sets on the host, shows one */
+:host([shape=dots]) .spinner,
+:host(:not([shape=dots])) .dots { display: none; }
