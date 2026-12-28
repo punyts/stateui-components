@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The message list's `records` description names the record's fields.** `{ id, author, text, time, streaming, own }`, own true on the reader's. Covered by catalog.test.ts.
+
 - **New `message`: a chat message drawn plain or as a bubble.** An avatar beside the content, mirrored to the end when `own`; the themed `appearance` (plain, bubbles) puts the content on a rounded fill, the reader's own in the soft accent. `messageList`'s default row is a `message` whose `own` links `$row.own`, and stands beside its avatar instead of under it. Covered by message.browser.test.ts and message-list.browser.test.ts.
 
 - **A toolbar child takes `hideBelow` and `showBelow`.** The toolbar declares them as its children's placement and hides a child with container queries on the layout it sits in, as the layout sheet does for a row, column or grid, so a phone can show a short set of actions. A hidden child takes no room and stays out of the more menu of `overflow: collapse`. Tests: panel-toolbar.browser.test.ts "should leave a child out below its hideBelow width and show a showBelow child only below it", "should leave a child hidden below its width out of the more menu of overflow collapse".

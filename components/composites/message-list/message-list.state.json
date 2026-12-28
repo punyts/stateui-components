@@ -28,7 +28,7 @@
                 "array",
                 "object"
             ],
-            "description": "The messages shown, oldest first, a list or a keyed map, usually linked to a dataset"
+            "description": "The messages shown, oldest first, a list or a keyed map, usually linked to a dataset: { id, author, text, time, streaming, own }, own true on the reader's"
         },
         "row": {
             "type": "node",
