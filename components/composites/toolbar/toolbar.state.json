@@ -11,6 +11,10 @@
         "gap": "{space.gap.md}",
         "padding": "{space.inset.md}"
     },
+    "placement": {
+        "hideBelow": { "type": "string", "values": ["sm", "md", "lg", "xl"], "description": "Leaves the child out while the layout the toolbar sits in is narrower than this breakpoint (sm 480px, md 768px, lg 1024px, xl 1280px)" },
+        "showBelow": { "type": "string", "values": ["sm", "md", "lg", "xl"], "description": "Shows the child only while the layout the toolbar sits in is narrower than this breakpoint, such as a short form of an action for a phone" }
+    },
     "properties": {
         "justify": { "type": "string", "values": ["start", "center", "end", "between"], "default": "start", "reflect": true, "description": "Where the controls sit along the bar: start, center, end, or between to spread them with the space between them" },
         "overflow": { "type": "string", "values": ["shrink", "wrap", "scroll", "collapse"], "default": "shrink", "reflect": true, "description": "When the controls do not fit on one line: shrink narrows them (wrapping on a phone), wrap moves them to more lines, scroll scrolls the line sideways, collapse moves what does not fit into a more menu" },

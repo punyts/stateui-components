@@ -551,6 +551,53 @@ describe('toolbar in Chromium', () => {
         expect(all(bar, '.row ui-button')).toHaveLength(2);
     });
 
+    it('should leave a child out below its hideBelow width and show a showBelow child only below it', () => {
+        // Arrange
+        const children = {
+            full: { component: 'button', _title: 'Reply all', placement: { hideBelow: 'md' } },
+            short: { component: 'button', _title: 'Reply', placement: { showBelow: 'md' } },
+            always: { component: 'button', _title: 'Delete' }
+        };
+        const shown = (width: string): string[] => {
+            const mounted = mountComponent('panel', { layout: { type: 'column' }, children: { bar: { component: 'toolbar', children } } });
+            mounted.host.style.width = width;
+            const bar = part(mounted.element, '.body ui-toolbar') as HTMLElement;
+            return all(bar, '.row > sui-node')
+                .filter((node) => getComputedStyle(node.firstElementChild as Element).display !== 'none')
+                .map((node) => (node.getAttribute('state') ?? '').split('.').pop() as string);
+        };
+
+        // Act
+        const wide = shown('900px');
+        const narrow = shown('400px');
+
+        // Assert
+        expect(wide).toEqual(['full', 'always']);
+        expect(narrow).toEqual(['short', 'always']);
+    });
+
+    it('should leave a child hidden below its width out of the more menu of overflow collapse', async () => {
+        // Arrange
+        const children = {
+            a: { component: 'button', _title: 'Alpha' },
+            b: { component: 'button', _title: 'Bravo' },
+            wide: { component: 'button', _title: 'Only on a wide screen', placement: { hideBelow: 'lg' } },
+            c: { component: 'button', _title: 'Charlie' },
+            d: { component: 'button', _title: 'Delta' },
+            e: { component: 'button', _title: 'Echo' }
+        };
+        const mounted = mountComponent('panel', { layout: { type: 'column' }, children: { bar: { component: 'toolbar', overflow: 'collapse', children } } });
+        mounted.host.style.width = '260px';
+        await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+
+        // Act
+        const moved = mounted.store.get('$.app.children.bar.collapsedKeys') as string[];
+
+        // Assert
+        expect(moved.length).toBeGreaterThan(0);
+        expect(moved).not.toContain('wide');
+    });
+
     it('should hide an empty body whatever layout it is given, also when it collapses', () => {
         // Arrange
         const layouts = [{ type: 'row' }, { type: 'grid', cols: 3 }, { type: 'region' }, { type: 'row', collapseBelow: 'xl' }];

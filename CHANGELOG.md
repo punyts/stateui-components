@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A toolbar child takes `hideBelow` and `showBelow`.** The toolbar declares them as its children's placement and hides a child with container queries on the layout it sits in, as the layout sheet does for a row, column or grid, so a phone can show a short set of actions. A hidden child takes no room and stays out of the more menu of `overflow: collapse`. Tests: panel-toolbar.browser.test.ts "should leave a child out below its hideBelow width and show a showBelow child only below it", "should leave a child hidden below its width out of the more menu of overflow collapse".
 - **A panel in a table cell keeps its width.** A cell's node is no size container, so a panel of an icon and a text is as wide as its content instead of 0. Test: table.browser.test.ts "should draw a panel cell of an icon and a text as wide as its content, not 0 wide".
 - **A list row drawn as a plain panel shows the row's selected fill.** A row panel that is not outlined or raised paints no surface, so hover and selection show through it; a raised one keeps its box. Test: list-selection.browser.test.ts "should show the selected fill through a row drawn as a plain panel".
 - **The text component has `breaks`.** `breaks: true` keeps the line breaks of the text (white-space pre-line). Test: text.browser.test.ts.

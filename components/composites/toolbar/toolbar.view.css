@@ -85,6 +85,56 @@
     }
 }
 
+/* placement hideBelow and showBelow: a child is left out below the breakpoint, or shown only below it. The query asks
+   the layout the toolbar sits in, since the toolbar is no container itself (it keeps its content width in a row) */
+@container (width < 480px) {
+    .row > sui-node > [hide-below=sm] {
+        display: none;
+    }
+}
+
+@container (width >= 480px) {
+    .row > sui-node > [show-below=sm] {
+        display: none;
+    }
+}
+
+@container (width < 768px) {
+    .row > sui-node > [hide-below=md] {
+        display: none;
+    }
+}
+
+@container (width >= 768px) {
+    .row > sui-node > [show-below=md] {
+        display: none;
+    }
+}
+
+@container (width < 1024px) {
+    .row > sui-node > [hide-below=lg] {
+        display: none;
+    }
+}
+
+@container (width >= 1024px) {
+    .row > sui-node > [show-below=lg] {
+        display: none;
+    }
+}
+
+@container (width < 1280px) {
+    .row > sui-node > [hide-below=xl] {
+        display: none;
+    }
+}
+
+@container (width >= 1280px) {
+    .row > sui-node > [show-below=xl] {
+        display: none;
+    }
+}
+
 /* elevation: a toolbar given one stands on its surface with the elevation's shadow, as a bar; without one it is bare */
 :host([elevation]) .row {
     background: var(--surface);
