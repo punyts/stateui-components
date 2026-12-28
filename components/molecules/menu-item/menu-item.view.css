@@ -77,6 +77,26 @@
     color: var(--ui-color-text-muted);
 }
 
+/* count: a small pill at the end of the item, in the quiet fill, as a folder's unread messages are */
+.count {
+    display: var(--item-extra-display, block);
+    flex: none;
+    min-inline-size: 1.5em;
+    padding-inline: var(--ui-space-gap-sm);
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-color-surface-sunken);
+    color: var(--ui-color-text-base);
+    font-size: var(--ui-text-caption-size);
+    font-weight: var(--ui-text-label-emphasis);
+    line-height: 1.5;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+:host([selected]) .count {
+    background: var(--ui-color-surface-raised);
+}
+
 .item:disabled {
     color: var(--ui-color-text-disabled);
     cursor: not-allowed;
@@ -92,6 +112,10 @@
     order: 1;
 }
 
-:host([icon-position=end]) .shortcut {
+:host([icon-position=end]) .count {
     order: 2;
+}
+
+:host([icon-position=end]) .shortcut {
+    order: 3;
 }

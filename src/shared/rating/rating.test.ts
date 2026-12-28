@@ -11,9 +11,11 @@ describe('starsOf', () => {
 });
 
 describe('ratingOf', () => {
-    it('should round the value and keep it from 0 to the number of stars', () => {
+    it('should round the value to the nearest half star and keep it from 0 to the number of stars', () => {
         // Assert
-        expect(ratingOf(2.6, 5)).toBe(3);
+        expect(ratingOf(2.6, 5)).toBe(2.5);
+        expect(ratingOf(4.8, 5)).toBe(5);
+        expect(ratingOf(4.3, 5)).toBe(4.5);
         expect(ratingOf(-1, 5)).toBe(0);
         expect(ratingOf(9, 5)).toBe(5);
     });
@@ -32,6 +34,12 @@ describe('ratingForKey', () => {
         expect(ratingForKey('ArrowUp', 5, 5)).toBe(5);
         expect(ratingForKey('ArrowLeft', 2, 5)).toBe(1);
         expect(ratingForKey('ArrowDown', 0, 5)).toBe(0);
+    });
+
+    it('should step from a half rating to the next whole star either way', () => {
+        // Assert
+        expect(ratingForKey('ArrowUp', 3.5, 5)).toBe(4);
+        expect(ratingForKey('ArrowDown', 3.5, 5)).toBe(3);
     });
 
     it('should swap Left and Right in right-to-left text', () => {

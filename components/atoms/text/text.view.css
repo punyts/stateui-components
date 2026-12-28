@@ -19,6 +19,8 @@
 :host([caps]) .text { text-transform: uppercase; letter-spacing: var(--ui-caps-tracking); }
 /* `muted`: the quieter text colour, for a small heading or a hint */
 :host([muted]) .text { color: var(--ui-color-text-muted); }
+/* breaks: a line break in the text starts a new line; runs of spaces still collapse */
+:host([breaks]) .text { white-space: pre-line; }
 .text[data-clamp] {
     display: -webkit-box;
     -webkit-box-orient: vertical;

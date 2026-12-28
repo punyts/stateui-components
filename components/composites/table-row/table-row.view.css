@@ -40,6 +40,14 @@
     text-align: start;
 }
 
+/* A node in a cell is as wide as its content. A layout component (a panel of an icon and a name) is an inline-size
+   container, whose width never comes from its content, so it would be drawn 0 wide: here it and what it holds are no
+   containers, and it narrows with the column */
+.cell > sui-node > * {
+    --layout-contain: normal;
+    min-inline-size: 0;
+}
+
 .cell[data-align="center"] {
     justify-content: center;
     text-align: center;

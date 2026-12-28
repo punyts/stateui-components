@@ -67,10 +67,10 @@
             "text": "#8a5812"
           },
           "success": {
-            "base": "#40a02b",
-            "soft": "#d7e6d9",
-            "on": "#000000",
-            "text": "#2d701e"
+            "base": "#348323",
+            "soft": "#d5e2d8",
+            "on": "#ffffff",
+            "text": "#2c6e1d"
           },
           "info": {
             "base": "#1e66f5",
@@ -79,10 +79,10 @@
             "text": "#1956ce"
           },
           "secondary": {
-            "base": "#40a02b",
-            "soft": "#d7e6d9",
-            "on": "#000000",
-            "text": "#2d701e"
+            "base": "#348323",
+            "soft": "#d5e2d8",
+            "on": "#ffffff",
+            "text": "#2c6e1d"
           },
           "tertiary": {
             "base": "#fe640b",

@@ -4,5 +4,6 @@
         <span class="label" data-truncate="{{ $.truncate === 0 ? 'wrap' : ($.truncate === 1 ? 'line' : 'lines') }}">{{ $._label }}</span>
         <span class="description" id="description" if="{{ $._description !== '' }}">{{ $._description }}</span>
     </span>
+    <span class="count" if="{{ $.count &gt; 0 }}">{{ $.count &gt; 999 ? '999+' : $.count }}</span>
     <kbd class="shortcut" if="{{ $.shortcut !== '' }}">{{ $.shortcut }}</kbd>
 </button>

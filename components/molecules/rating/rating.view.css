@@ -35,6 +35,22 @@
     stroke: var(--tone, var(--ui-field-selected-fill));
 }
 
+/* A half star: the outline of an empty star with its first half filled (the right half in right-to-left text) */
+.star .half {
+    display: none;
+}
+
+.star[data-half] .half {
+    display: inline;
+    fill: var(--tone, var(--ui-field-selected-fill));
+    stroke: var(--tone, var(--ui-field-selected-fill));
+    clip-path: inset(0 50% 0 0);
+}
+
+:host(:dir(rtl)) .star[data-half] .half {
+    clip-path: inset(0 0 0 50%);
+}
+
 /* The preview is lighter than a chosen rating, so the pointer never looks like it has already set one */
 .stars[data-preview] .star[data-on] svg {
     opacity: 0.6;
@@ -56,7 +72,8 @@
     stroke: var(--ui-color-border-base);
 }
 
-.stars[aria-disabled="true"] .star[data-on] svg {
+.stars[aria-disabled="true"] .star[data-on] svg,
+.stars[aria-disabled="true"] .star[data-half] .half {
     fill: var(--ui-color-text-disabled);
     stroke: var(--ui-color-text-disabled);
 }

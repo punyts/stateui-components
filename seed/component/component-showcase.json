@@ -816,7 +816,7 @@
               "menuItem": {
                 "component": "card",
                 "_title": "menuItem",
-                "_subtitle": "One entry of a menu or navigation: an icon, a label, a description and a shortcut hint",
+                "_subtitle": "One entry of a menu or navigation: an icon, a label, a description, a count and a shortcut hint",
                 "children": {
                   "example": {
                     "component": "panel",

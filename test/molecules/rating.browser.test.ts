@@ -39,6 +39,19 @@ describe('rating in Chromium', () => {
         expect(slider.getAttribute('aria-valuetext')).toBe('3 of 5 stars');
     });
 
+    it('should show an average to the nearest half star, the half star filled on its first half', () => {
+        // Arrange and Act
+        const mounted = mountComponent('rating', { value: 4.3, readonly: true });
+        const half = stars(mounted.element).filter((star) => star.hasAttribute('data-half'));
+
+        // Assert
+        expect(lit(mounted.element)).toBe(4);
+        expect(half).toHaveLength(1);
+        expect(half[0]?.dataset['star']).toBe('5');
+        expect(getComputedStyle(half[0]!.querySelector('.half')!).clipPath).toBe('inset(0px 50% 0px 0px)');
+        expect(control(mounted.element).getAttribute('aria-valuetext')).toBe('4.5 of 5 stars');
+    });
+
     it('should follow max and say "Not rated" at 0', () => {
         // Arrange
         const mounted = mountComponent('rating', { max: 10 });

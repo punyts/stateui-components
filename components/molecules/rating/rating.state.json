@@ -17,7 +17,7 @@
     "shared": { "size": { "default": "md" }, "density": {}, "tone": {} },
     "properties": {
         "emptyStyle": { "type": "string", "values": ["outline", "muted"], "default": "outline", "reflect": true, "themed": true, "description": "How the stars past the rating look: outlined, or filled in a quiet color" },
-        "value": { "writtenOn": ["change"], "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "The rating, a whole number from 0 for not rated up to max" },
+        "value": { "writtenOn": ["change"], "type": "number", "default": 0, "validators": { "range": { "min": 0, "max": 10 } }, "description": "The rating from 0 for not rated up to max; a press or a key sets whole stars, and a value between them (an average of 4.3) shows to the nearest half star" },
         "max": { "type": "integer", "default": 5, "validators": { "range": { "min": 1, "max": 10 } }, "description": "How many stars there are, from 1 to 10" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the field out, ignores input and takes the stars out of the tab order" },
         "readonly": { "type": "boolean", "default": false, "reflect": true, "description": "Shows the value without letting it be changed" },
@@ -33,7 +33,7 @@
         "locked": { "type": "boolean", "default": false, "runtime": true, "description": "Set by the component while the app runs: true while a form disables the field, on top of its own disabled" },
         "message": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the text of _errors for the failing rule, empty when there is none" },
         "stars": { "type": "integer", "default": 5, "runtime": true, "description": "Set by the component while the app runs: max read as a number of stars from 1 to 10" },
-        "rating": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component while the app runs: value read as a whole number within the stars" },
+        "rating": { "type": "number", "default": 0, "runtime": true, "description": "Set by the component while the app runs: value read within the stars, to the nearest half" },
         "preview": { "type": "integer", "default": 0, "runtime": true, "description": "Set by the component while the app runs: the star the pointer is over, 0 when it is over none" },
         "valueText": { "type": "string", "default": "", "runtime": true, "description": "Set by the component while the app runs: the rating as screen readers hear it, from _valueText or _empty" },
         "_label": { "type": "string", "kind": "content", "default": "Rating" },

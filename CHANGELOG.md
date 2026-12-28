@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **A panel in a table cell keeps its width.** A cell's node is no size container, so a panel of an icon and a text is as wide as its content instead of 0. Test: table.browser.test.ts "should draw a panel cell of an icon and a text as wide as its content, not 0 wide".
+- **A list row drawn as a plain panel shows the row's selected fill.** A row panel that is not outlined or raised paints no surface, so hover and selection show through it; a raised one keeps its box. Test: list-selection.browser.test.ts "should show the selected fill through a row drawn as a plain panel".
+- **The text component has `breaks`.** `breaks: true` keeps the line breaks of the text (white-space pre-line). Test: text.browser.test.ts.
+- **The rating shows half stars.** `value` is a number rounded to the nearest half; a half star fills its start half (mirrored right to left), and arrows step to the next whole star. Tests: `src/shared/rating/rating.test.ts`, rating.browser.test.ts.
+- **The menu item has `count`.** A whole number above 0 draws as a pill after the label (999+ past 999), such as unread messages in a folder. Test: menu-item.browser.test.ts.
 - **The model component has `textures`.** An object from a GLB image uri to the state path of a texture record; the scene3d controller hands each record to the chunk as a file, read like `src`. Test: `src/shared/scene3d/tree.test.ts` "should hand a model asset's textures to the chunk as files of the records their state paths name".
 - **A card's footer sits at its bottom.** Cards stretched to one row height put their footers, and the actions in them, on one line. Covered by card.browser.test.ts "should put the footer at the bottom of a card taller than its content".
 - **A centred stat inside a card starts at the card's edge.** A theme's `align: center` no longer centres a price under a card title written at the start; the card sets `--sui-stat-justify`, `--sui-stat-text-align` and `--sui-stat-items`. Covered by statAvatar.browser.test.ts "should center a stat with align center alone, and start it inside a card".

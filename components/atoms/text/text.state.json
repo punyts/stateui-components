@@ -13,6 +13,7 @@
         "filled": { "type": "string", "default": "", "runtime": true, "description": "Set by the component: the text with its placeholders filled or its plural form chosen; empty when it has neither" },
         "align": { "type": "string", "values": ["start", "center", "end"], "default": "start", "reflect": true, "description": "How the text lines up across its place: start, center or end" },
         "caps": { "type": "boolean", "default": false, "reflect": true, "description": "Writes the text in spaced capitals, for a small heading over a group" },
+        "breaks": { "type": "boolean", "default": false, "reflect": true, "description": "Keeps the line breaks in the text, so each line of a message or an address starts on a new line; without it they read as spaces" },
         "muted": { "type": "boolean", "default": false, "reflect": true, "description": "Uses the quieter text colour, for a hint or a small heading" },
         "truncate": { "type": "integer", "default": 0, "validators": { "range": { "min": 0, "max": 20 } }, "description": "The most lines the text may take before it ends in an ellipsis; 0 lets it wrap freely" },
         "element": {

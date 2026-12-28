@@ -62,6 +62,12 @@
     --sui-row-guides: initial;
 }
 
+/* A row drawn as a plain panel (no outline, not raised or an overlay, not dashed) lays out its parts and paints no surface of its own, so the row's
+   hover and selected fills show through it; a card or a raised panel keeps its box */
+.slot > sui-node > ui-panel:not([variant=outline], [elevation=raised], [elevation=overlay], [dashed]) {
+    --surface: transparent;
+}
+
 .slot {
     position: absolute;
     inset-block-start: 0;

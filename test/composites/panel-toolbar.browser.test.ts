@@ -114,6 +114,25 @@ describe('panel in Chromium', () => {
         expect(plainBox?.hasAttribute('aria-label')).toBe(false);
     });
 
+    it('should draw a column of texts beside a growing child of a row as wide as its words, never one letter a line', () => {
+        // Arrange
+        const mounted = mountComponent('panel', {
+            layout: { type: 'row' },
+            children: {
+                who: { component: 'panel', padding: 'none', layout: { type: 'column', gap: 'none' }, children: { name: text('Rae Morgan'), role: text('Owner') } },
+                rest: { component: 'panel', padding: 'none', placement: { grow: 1 }, children: { note: text('Notes') } }
+            }
+        });
+
+        // Act
+        const [who] = boxes(mounted.element, '.body > sui-node');
+        const name = all(mounted.element, '.body > sui-node')[0]?.firstElementChild?.shadowRoot?.querySelector('.body > sui-node > *');
+
+        // Assert
+        expect(who?.width).toBeGreaterThan(40);
+        expect(box(name as Element).height).toBeLessThan(40);
+    });
+
     it('should hide the body of a panel with no children', () => {
         // Arrange
         const mounted = mountComponent('panel', {});

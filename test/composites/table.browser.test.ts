@@ -164,6 +164,33 @@ describe('table columns, cells and rows in Chromium', () => {
         ]);
     });
 
+    it('should draw a panel cell of an icon and a text as wide as its content, not 0 wide', async () => {
+        // Arrange and Act
+        const mounted = await mountTable({
+            columns: {
+                customer: {
+                    _title: 'Customer',
+                    cell: {
+                        component: 'panel',
+                        padding: 'none',
+                        layout: { type: 'row', gap: 'sm' },
+                        children: [
+                            { '@key': 'mark', component: 'icon', name: 'user' },
+                            { '@key': 'name', component: 'text', '<-_text': '$row.customer' }
+                        ]
+                    }
+                },
+                total: COLUMNS.total
+            }
+        });
+
+        // Assert
+        const panel = cellNode(cells(rows(mounted)[0] as HTMLElement)[0]);
+        expect(panel?.localName).toBe('ui-panel');
+        expect(panel?.getBoundingClientRect().width).toBeGreaterThan(60);
+        expect(panel?.getBoundingClientRect().height).toBeLessThan(48);
+    });
+
     it('should delete the record of the row when a cell button presses with on.press delete $row', async () => {
         // Arrange
         const mounted = await mountTable({

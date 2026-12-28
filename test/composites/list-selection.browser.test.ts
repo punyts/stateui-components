@@ -123,6 +123,23 @@ describe('list selection and current in Chromium', () => {
         }
     });
 
+    it('should show the selected fill through a row drawn as a plain panel, and keep the surface of a raised one', async () => {
+        // Arrange
+        const panelRow = { component: 'panel', padding: 'sm', children: { name: { component: 'text', '<-_text': '$row.name' } } };
+
+        // Act
+        const plain = await mountList('single', 'p1', { row: panelRow });
+        const raised = await mountList('single', 'p1', { row: { ...panelRow, elevation: 'raised' } });
+        const fill = (mounted: MountedComponent): string => {
+            const panel = slotAt(mounted, 1).querySelector('sui-node')?.firstElementChild as Element;
+            return getComputedStyle(panel.shadowRoot?.querySelector('.panel') as Element).backgroundColor;
+        };
+
+        // Assert
+        expect(fill(plain)).toBe('rgba(0, 0, 0, 0)');
+        expect(fill(raised)).not.toBe('rgba(0, 0, 0, 0)');
+    });
+
     it('should select one row on a press or Space in single mode, replacing the selection, and raise select', async () => {
         // Arrange
         const mounted = await mountList('single');

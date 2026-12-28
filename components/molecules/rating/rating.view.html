@@ -2,8 +2,8 @@
     <span class="label" data-optional="{{ $._optional }}" id="label">{{ $._label }}</span>
     <div class="box">
         <div id="control" class="stars" role="slider" tabindex="{{ ($.disabled || $.locked) ? -1 : 0 }}" aria-labelledby="label" aria-valuemin="0" aria-valuemax="{{ $.stars }}" aria-valuenow="{{ $.rating }}" aria-valuetext="{{ $.valueText }}" aria-disabled="{{ ($.disabled || $.locked) ? 'true' : null }}" aria-readonly="{{ $.readonly ? 'true' : null }}" aria-required="{{ $.required ? 'true' : null }}" aria-invalid="{{ $.error !== '' ? 'true' : null }}" aria-describedby="{{ describedBy($._help, $.message) }}" data-preview="{{ $.preview &gt; 0 ? '' : null }}" onkeydown="{{ onKeyDown }}" onblur="{{ onBlur }}" onpointermove="{{ onPointerMove }}" onpointerleave="{{ onPointerLeave }}" onclick="{{ onClick }}">
-            <span class="star" repeat="{{ $k,$i for $.stars }}" data-star="{{ $i + 1 }}" data-on="{{ $i &lt; ($.preview &gt; 0 ? $.preview : $.rating) ? '' : null }}" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z" /></svg>
+            <span class="star" repeat="{{ $k,$i for $.stars }}" data-star="{{ $i + 1 }}" data-on="{{ $i + 1 &lt;= ($.preview &gt; 0 ? $.preview : $.rating) ? '' : null }}" data-half="{{ ($.preview &gt; 0 ? $.preview : $.rating) - $i === 0.5 ? '' : null }}" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z" /><path class="half" d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z" /></svg>
             </span>
         </div>
     </div>

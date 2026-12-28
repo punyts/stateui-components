@@ -32,6 +32,23 @@ describe('menuItem in Chromium', () => {
         expect(native(mounted.element).getAttribute('aria-describedby')).toBe('description');
     });
 
+    it('should show a count above 0 as a pill, capped at 999+, and none at 0', () => {
+        // Arrange
+        const mounted = mountComponent('menuItem', { _label: 'Inbox', count: 12 });
+        const pill = (): Element | null | undefined => mounted.element.shadowRoot?.querySelector('.count');
+
+        // Act
+        const shown = pill()?.textContent;
+        mounted.store.set('$.app.count', 1200);
+        const capped = pill()?.textContent;
+        mounted.store.set('$.app.count', 0);
+
+        // Assert
+        expect(shown).toBe('12');
+        expect(capped).toBe('999+');
+        expect(pill()).toBeNull();
+    });
+
     it('should raise press once on click', async () => {
         // Arrange
         const mounted = mountComponent('menuItem', {});

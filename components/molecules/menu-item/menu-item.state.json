@@ -1,5 +1,5 @@
 {
-    "summary": "One entry of a menu or navigation: an icon, a label, a description and a shortcut hint",
+    "summary": "One entry of a menu or navigation: an icon, a label, a description, a count and a shortcut hint",
     "category": "navigation",
     "shared": { "tone": {}, "size": {}, "iconStyle": {}, "corners": {} },
     "package": "core",
@@ -20,6 +20,7 @@
         "icon": { "type": "icon", "default": "", "description": "The icon before the label; empty for none" },
         "disabled": { "type": "boolean", "default": false, "description": "Greys the item out and ignores presses" },
         "selected": { "type": "boolean", "default": false, "reflect": true, "description": "Marks the item as the current one, such as the screen the user is on" },
+        "count": { "type": "integer", "validators": { "range": { "min": 0 } }, "description": "A number shown at the end of the item in a small pill, such as the unread messages of a folder; unset shows none, and 0 shows none either" },
         "shortcut": { "type": "string", "default": "", "description": "The keyboard shortcut shown at the end of the item as a hint, such as Ctrl+S; it does not bind the key" },
         "screen": { "type": "string", "default": "", "description": "The name of the screen a press navigates to; empty raises only press" },
         "params": { "type": "object", "default": {}, "description": "The parameters passed to the screen named by screen when the item navigates" },

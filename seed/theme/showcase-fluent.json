@@ -169,9 +169,9 @@
             "text": "#005fb8"
           },
           "secondary": {
-            "base": "#ca5010",
+            "base": "#c64e10",
             "soft": "#eddcd3",
-            "on": "#000000",
+            "on": "#ffffff",
             "text": "#a6420d"
           },
           "tertiary": {

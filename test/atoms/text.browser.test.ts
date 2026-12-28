@@ -44,6 +44,20 @@ describe('text in Chromium', () => {
         expect(inner(mounted.element).textContent).toBe('Second');
     });
 
+    it('should start each line of the text on a new line with breaks and collapse them without it', () => {
+        // Arrange
+        const kept = mountComponent('text', { _text: 'One\nTwo', breaks: true });
+        const plain = mountComponent('text', { _text: 'One\nTwo' });
+
+        // Act
+        const keptSpace = getComputedStyle(inner(kept.element)).whiteSpaceCollapse;
+        const plainSpace = getComputedStyle(inner(plain.element)).whiteSpaceCollapse;
+
+        // Assert
+        expect(keptSpace).toBe('preserve-breaks');
+        expect(plainSpace).toBe('collapse');
+    });
+
     it.each(ROLES)('should give textRole %s the font size of its text token', (role) => {
         // Arrange
         const mounted = mountComponent('text', { textRole: role });
