@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A screen whose root panel scrolls is held to the window, so its header stays put and its panes scroll.** A root panel with `overflow: "scroll"` makes the app exactly as tall as its host, not as tall as its content. Children that do not grow (a header, a toolbar) keep their height, and a growing body takes what is left. A scrolling panel is never taller than its container, so a pane in a wrapping row no longer sets the row's height from its whole content. A growing panel may be shorter than its content, so the pane inside it scrolls. A root without `overflow: "scroll"` still grows with its content and the page scrolls. Test: `test/composites/embedded-app.browser.test.ts` ("should keep an app whose root scrolls at its screen's height and scroll its panes under a fixed header").
+
 - **Fix: an embedded app with `fill` scrolls when it is taller than its node.** With `fill` the frame clipped an app taller than the node it was given and nothing scrolled, so the bottom of a tall app on Magnetic's app page or in the editor could not be reached. The frame now scrolls such an app with the `embed.scrollbar` colour. The app and the overlay share one grid cell, so the overlay covers the whole app, scrolls with it, and the boxes the host measures stay on their nodes. An app no taller than the node still fills it. Test: `test/composites/embedded-app.browser.test.ts` ("should scroll an app taller than its screen inside the screen, with fill in its frame under the overlay").
 - **Fix: text, segmented and stat draw in their category colour.** Their stylesheets coloured only `:host([tone])`, so a
   `category` set on them was ignored; each such rule now names `:host([category])` too. A stat's accent bar and badge

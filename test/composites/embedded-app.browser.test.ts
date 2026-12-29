@@ -72,6 +72,45 @@ function shopHost(): AppHost & { asks: AppAsk[]; live?: MountedApp } {
     return host;
 }
 
+/** An app whose root scrolls: a header over a body whose pane holds forty lines */
+const PANES: AppDocument = {
+    start: 'home',
+    app: { component: 'app', _title: 'Panes' },
+    screens: {
+        home: {
+            root: {
+                component: 'panel',
+                padding: 'none',
+                overflow: 'scroll',
+                layout: { type: 'column', gap: 'none' },
+                children: {
+                    header: { component: 'text', _text: 'Header' },
+                    body: {
+                        component: 'panel',
+                        padding: 'none',
+                        placement: { grow: 1 },
+                        layout: { type: 'row', gap: 'none', align: 'stretch' },
+                        children: {
+                            pane: {
+                                component: 'panel',
+                                overflow: 'scroll',
+                                placement: { grow: 1 },
+                                layout: { type: 'column', gap: 'sm' },
+                                children: Object.fromEntries(Array.from({ length: 40 }, (_, n) => [`line${String.fromCharCode(97 + (n % 26))}${Math.floor(n / 26)}`, { component: 'text', _text: 'Line' }]))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+} as unknown as AppDocument;
+
+/** An app host that knows one app, `panes` */
+function panesHost(): AppHost {
+    return { open: () => Promise.resolve({ document: PANES, library }) };
+}
+
 describe('embeddedApp in Chromium', () => {
     afterEach(() => {
         mountComponent.unmountAll();
@@ -165,6 +204,33 @@ describe('embeddedApp in Chromium', () => {
         expect(filledFrame.getBoundingClientRect().height).toBeCloseTo(40, 0);
         expect(filledFrame.scrollHeight).toBeGreaterThan(40);
         expect(overlay.getBoundingClientRect().height).toBeCloseTo(holder(filled).getBoundingClientRect().height, 0);
+    });
+
+    it('should keep an app whose root scrolls at its screen\'s height and scroll its panes under a fixed header', async () => {
+        // Arrange
+        const box = document.createElement('div');
+        box.style.cssText = 'width: 400px; height: 300px;';
+        const mounted = mountComponent('embeddedApp', { app: 'panes', live: true, fill: true }, { apps: panesHost() });
+        mounted.element.before(box);
+        box.append(mounted.element);
+        await flush();
+        await flush();
+        const app = findAll(frame(mounted), 'ui-app')[0] as HTMLElement;
+        const pane = findAll(app.shadowRoot as ShadowRoot, 'ui-panel').find((panel) => panel.getAttribute('state')?.endsWith('.pane')) as HTMLElement;
+        const scroller = pane.shadowRoot?.querySelector('.panel') as HTMLElement;
+        const header = findAll(app.shadowRoot as ShadowRoot, 'ui-text')[0] as HTMLElement;
+        const top = header.getBoundingClientRect().top;
+
+        // Act
+        scroller.scrollTop = 200;
+        await flush();
+
+        // Assert
+        expect(app.getBoundingClientRect().height).toBeLessThanOrEqual(300);
+        expect(frame(mounted).scrollHeight).toBeLessThanOrEqual(frame(mounted).clientHeight + 1);
+        expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+        expect(scroller.scrollTop).toBe(200);
+        expect(header.getBoundingClientRect().top).toBe(top);
     });
 
     it('should fill its screen with an app shorter than the screen', async () => {

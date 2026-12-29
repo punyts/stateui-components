@@ -34,6 +34,17 @@
     flex-grow: 1;
 }
 
+/* A screen whose root panel scrolls (overflow: scroll) is as tall as the host and no taller: what lies above and below
+   its scrolling panels stays in place, as a header does in a window, and those panels scroll inside it */
+.app:has(> .screens > sui-node > [overflow=scroll]) {
+    flex: 1 1 0;
+    min-block-size: 0;
+}
+
+.app:has(> .screens > sui-node > [overflow=scroll]) > .screens {
+    min-block-size: 0;
+}
+
 .toasts {
     display: contents;
 }

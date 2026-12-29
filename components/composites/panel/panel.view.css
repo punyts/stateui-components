@@ -90,14 +90,29 @@
 }
 
 /* overflow: scroll: content taller than the panel scrolls inside it (a side panel or a page's main area of fixed height) */
+/* No taller than its container either: a wrapping row's line is as tall as its tallest item, so a scrolling pane in a
+   row would otherwise set the row's height from its whole content */
 :host([overflow=scroll]) {
     min-block-size: 0;
+    max-block-size: 100%;
 }
 
 :host([overflow=scroll]) .panel {
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+}
+
+/* A growing panel's box follows its host, which a column lets be shorter than its content, so a scrolling panel inside
+   it is held to the room left rather than lengthening it */
+:host([grow]:not([grow="0"])) .panel {
+    min-block-size: 0;
+}
+
+/* A child that does not grow keeps its own height, so the panel scrolls rather than squeezing it to fit; a growing child
+   takes what is left, so a root that scrolls keeps its header and lets the panes under it scroll */
+:host([overflow=scroll]) .body[layout=column] > sui-node > :is(:not([grow]), [grow="0"]):not([shrink]) {
+    flex-shrink: 0;
 }
 
 /* overflow: steps: the content scrolls inside the panel's padding with no scrollbar, as a row of tabs scrolls sideways
