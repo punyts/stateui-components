@@ -94,9 +94,9 @@ describe('window in Chromium', () => {
         expect(part(element, '[data-control=maximize]').getAttribute('aria-label')).toBe('Maximize');
     });
 
-    it('should show the buttons controls lists and raise one event per button', async () => {
+    it('should show the buttons controls lists and only raise one event per button without manage', async () => {
         // Arrange
-        const mounted = await mount({ controls: ['snapLeft', 'snapRight', 'close'] });
+        const mounted = await mount({ controls: ['snapLeft', 'snapRight', 'close'], manage: false });
         const element = win(mounted);
         const seen = events(element, ['snapLeft', 'snapRight', 'minimize', 'maximize', 'close']);
 
@@ -107,6 +107,103 @@ describe('window in Chromium', () => {
         // Assert
         expect(part(element, '[data-control=minimize]')).toBeNull();
         expect(seen.map((event) => event.name)).toEqual(['snapLeft', 'snapRight', 'close']);
+        expect(mounted.store.get(PLACEMENT)).toEqual({ x: '100px', y: '50px', width: '300px', height: '200px', z: 2 });
+    });
+
+    it('should bring a pressed window in front of the windows beside it and make it the active one', async () => {
+        // Arrange: another window in front and active, and a panel above both that is not a window
+        const mounted = mountComponent('panel', {
+            layout: { type: 'adhoc' },
+            children: {
+                win: { component: 'window', _title: 'Notes', placement: { x: '100px', y: '50px', width: '300px', height: '200px', z: 2 } },
+                other: { component: 'window', _title: 'Mail', active: true, placement: { x: '150px', y: '80px', width: '300px', height: '200px', z: 5 } },
+                dock: { component: 'panel', placement: { x: '0px', y: '0px', width: '40px', height: '100%', z: 999 } }
+            }
+        });
+        await flush();
+        const seen = events(win(mounted), ['activate']);
+
+        // Act
+        pointer(part(win(mounted), '.title'), 'pointerdown', 0, 0);
+        pointer(part(win(mounted), '.title'), 'pointerup', 0, 0);
+        await flush();
+
+        // Assert
+        expect(mounted.store.get('$.app.children.win.placement.z')).toBe(6);
+        expect(mounted.store.get('$.app.children.win.active')).toBe(true);
+        expect(mounted.store.get('$.app.children.other.active')).toBe(false);
+        expect(mounted.store.get('$.app.children.dock.placement.z')).toBe(999);
+        expect(seen.map((event) => event.name)).toEqual(['activate']);
+    });
+
+    it('should come to the front when it is made active or shown', async () => {
+        // Arrange
+        const mounted = mountComponent('panel', {
+            layout: { type: 'adhoc' },
+            children: {
+                win: { component: 'window', _title: 'Notes', hidden: true, placement: { x: '100px', y: '50px', width: '300px', height: '200px', z: 2 } },
+                other: { component: 'window', _title: 'Mail', placement: { x: '150px', y: '80px', width: '300px', height: '200px', z: 5 } },
+                third: { component: 'window', _title: 'Files', active: true, placement: { x: '200px', y: '90px', width: '300px', height: '200px', z: 4 } }
+            }
+        });
+        await flush();
+
+        // Act: one made active by a write, then another shown
+        mounted.store.set('$.app.children.third.active', false);
+        mounted.store.set('$.app.children.third.active', true);
+        const madeActive = mounted.store.get('$.app.children.third.placement.z');
+        mounted.store.set('$.app.children.win.hidden', false);
+        await flush();
+
+        // Assert
+        expect(madeActive).toBe(6);
+        expect(mounted.store.get('$.app.children.win.placement.z')).toBe(7);
+        expect(mounted.store.get('$.app.children.win.active')).toBe(true);
+        expect(mounted.store.get('$.app.children.third.active')).toBe(false);
+    });
+
+    it('should fill the area on maximize and put its box back on the next', async () => {
+        // Arrange
+        const mounted = await mount();
+        const element = win(mounted);
+        const seen = events(element, ['maximize']);
+
+        // Act
+        part(element, '[data-control=maximize]').click();
+        await flush();
+        const maximized = { placement: { ...(mounted.store.get(PLACEMENT) as object) }, maximized: mounted.store.get('$.app.children.win.maximized'), box: boxOf(mounted) };
+        part(element, '[data-control=maximize]').click();
+        await flush();
+
+        // Assert
+        expect(maximized).toEqual({ placement: { x: '0px', y: '0px', width: '100%', height: '100%', z: 2 }, maximized: true, box: { x: 0, y: 0, width: area(mounted).clientWidth, height: 600 } });
+        expect(mounted.store.get(PLACEMENT)).toEqual({ x: '100px', y: '50px', width: '300px', height: '200px', z: 2 });
+        expect(mounted.store.get('$.app.children.win.maximized')).toBe(false);
+        expect(mounted.store.get('$.app.children.win.restore')).toEqual({});
+        expect(seen.map((event) => event.name)).toEqual(['maximize', 'maximize']);
+    });
+
+    it('should fill a half on a snap and put back the box it had before the first snap', async () => {
+        // Arrange
+        const mounted = await mount({ controls: ['snapLeft', 'snapRight', 'maximize', 'close'] });
+        const element = win(mounted);
+
+        // Act: snapped left, then right, then maximized and restored
+        part(element, '[data-control=snapLeft]').click();
+        await flush();
+        const left = boxOf(mounted);
+        part(element, '[data-control=snapRight]').click();
+        await flush();
+        const right = { placement: { ...(mounted.store.get(PLACEMENT) as object) }, box: boxOf(mounted) };
+        part(element, '[data-control=maximize]').click();
+        await flush();
+        part(element, '[data-control=maximize]').click();
+        await flush();
+
+        // Assert
+        const half = Math.round(area(mounted).clientWidth / 2);
+        expect(left).toEqual({ x: 0, y: 0, width: half, height: 600 });
+        expect(right).toEqual({ placement: { x: '50%', y: '0px', width: '50%', height: '100%', z: 2 }, box: { x: half, y: 0, width: half, height: 600 } });
         expect(mounted.store.get(PLACEMENT)).toEqual({ x: '100px', y: '50px', width: '300px', height: '200px', z: 2 });
     });
 
@@ -211,9 +308,9 @@ describe('window in Chromium', () => {
         expect(boxOf(mounted)).toEqual({ x: 80, y: 0, width: 320, height: 250 });
     });
 
-    it('should show where a move would snap at an edge, and raise the snap on release instead of moving', async () => {
+    it('should show where a move would snap at an edge, and only raise the snap on release without manage', async () => {
         // Arrange
-        const mounted = await mount({ controls: ['snapLeft', 'snapRight', 'maximize', 'close'] });
+        const mounted = await mount({ controls: ['snapLeft', 'snapRight', 'maximize', 'close'], manage: false });
         const element = win(mounted);
         const outline = part(element, '.snap-preview');
         const seen = events(element, ['move', 'snapLeft', 'snapRight', 'maximize']);

@@ -26,8 +26,11 @@ const CONTROL_NAMES: readonly string[] = ['snapLeft', 'snapRight', 'minimize', '
 
 /**
  * A window on an `adhoc` layout. The frame buttons raise their events (`snapLeft`, `snapRight`, `minimize`, `maximize`,
- * `close`) and do nothing else: the app decides what they mean. A pointer down anywhere in the window, or focus moving
- * into it from outside, raises `activate` once. A drag of the title bar moves the window and a drag of any edge or corner
+ * `close`). With `manage` (the default) the window answers maximize and the snaps first: maximize fills the area and,
+ * while maximized, puts back the box kept in `restore`; a snap fills the left or right half. Minimize and close are the
+ * app's. A pointer down anywhere in the window, or focus moving into it from outside, raises `activate` once; with
+ * `manage` the window first goes in front of the other windows beside it and becomes the active one, as it does when
+ * anything sets its `active` or shows it (`hidden` false). A drag of the title bar moves the window and a drag of any edge or corner
  * resizes it (the north and west ones move it too); while it runs only the element's inline `translate`, `width` and
  * `height` change,
  * and on release the fields of the new box that changed are written to the node's `placement` as pixels, each on its own
@@ -58,6 +61,89 @@ export default function controller({ element, store, basePath }: ControllerConte
     store.on(watched, refresh);
     refresh();
 
+    const managed = (): boolean => read('manage') !== false;
+    /** Writes placement fields, each on its own path and only when it changed, so the placement's other fields stay */
+    const writeFields = (fields: Readonly<Record<string, string | number>>): void => {
+        const current = read('placement');
+        for (const [name, value] of Object.entries(fields)) {
+            if (!isMovablePlacement(current) || current[name] !== value) store.set(`${placementPath}.${name}`, value as never);
+        }
+    };
+    /** The window's box fields as its placement holds them */
+    const boxFields = (value: unknown): Record<string, string> | undefined => {
+        if (!isMovablePlacement(value)) return undefined;
+        const fields: Record<string, string> = {};
+        for (const name of ['x', 'y', 'width', 'height']) if (typeof value[name] === 'string') fields[name] = value[name] as string;
+        return fields;
+    };
+
+    /**
+     * Brings the window to the front of the windows beside it (the other `window` nodes of its parent) and makes it the
+     * active one: its `z` goes one above theirs unless it is already above, and their `active` is cleared
+     */
+    const toFront = (): void => {
+        const dot = basePath.lastIndexOf('.');
+        const parentPath = basePath.slice(0, dot);
+        const own = basePath.slice(dot + 1);
+        const siblings = store.get<unknown>(parentPath);
+        let top = -Infinity;
+        if (siblings !== null && typeof siblings === 'object' && !Array.isArray(siblings)) {
+            for (const [key, node] of Object.entries(siblings as Record<string, unknown>)) {
+                if (key === own || node === null || typeof node !== 'object' || (node as { component?: unknown }).component !== 'window') continue;
+                const z = Number(((node as { placement?: { z?: unknown } }).placement ?? {}).z);
+                if (Number.isFinite(z)) top = Math.max(top, z);
+                if ((node as { active?: unknown }).active === true) store.set(`${parentPath}.${key}.active`, false as never);
+            }
+        }
+        const placement = read('placement');
+        const ownZ = isMovablePlacement(placement) ? Number(placement['z']) : NaN;
+        if (isMovablePlacement(placement) && top !== -Infinity && !(ownZ > top)) store.set(`${placementPath}.z`, (top + 1) as never);
+        if (read('active') !== true) store.set(`${basePath}.active`, true as never);
+    };
+    const activate = (): void => {
+        if (managed()) toFront();
+        raise('activate');
+    };
+    // Made active or shown by anyone (a rule opening it from a dock, say), a managed window comes to the front
+    let fronting = false;
+    const onActiveOrShown = (path: string): void => {
+        if (!managed() || fronting) return;
+        const shown = path === `${basePath}.hidden` && read('hidden') !== true;
+        if (!shown && !(path === `${basePath}.active` && read('active') === true)) return;
+        fronting = true;
+        try {
+            toFront();
+        } finally {
+            fronting = false;
+        }
+    };
+    const fronted = [`${basePath}.active`, `${basePath}.hidden`];
+    store.on(fronted, onActiveOrShown);
+
+    /**
+     * Answers a frame action before raising it, when the window manages itself and sits in an `adhoc` layout: maximize
+     * fills the area or, while maximized, puts back the box it had; a snap fills the left or right half. The box before the
+     * first of them is kept in `restore`
+     */
+    const frameAction = (name: Control): void => {
+        const placement = read('placement');
+        if (managed() && isMovablePlacement(placement) && (name === 'maximize' || name === 'snapLeft' || name === 'snapRight')) {
+            const kept = boxFields(read('restore'));
+            const maximized = read('maximized') === true;
+            if (name === 'maximize' && maximized) {
+                if (kept && Object.keys(kept).length > 0) writeFields(kept);
+                store.set(`${basePath}.restore`, {} as never);
+                store.set(`${basePath}.maximized`, false as never);
+            } else {
+                if (!kept || Object.keys(kept).length === 0) store.set(`${basePath}.restore`, (boxFields(placement) ?? {}) as never);
+                const half = name === 'snapRight' ? '50%' : '0px';
+                writeFields(name === 'maximize' ? { x: '0px', y: '0px', width: '100%', height: '100%' } : { x: half, y: '0px', width: '50%', height: '100%' });
+                if (maximized !== (name === 'maximize')) store.set(`${basePath}.maximized`, (name === 'maximize') as never);
+            }
+        }
+        raise(name);
+    };
+
     // activate: once per press, and when focus comes in from outside
     let pressed = false;
     const onPress = (): void => {
@@ -65,11 +151,11 @@ export default function controller({ element, store, basePath }: ControllerConte
         setTimeout(() => {
             pressed = false;
         }, 0);
-        raise('activate');
+        activate();
     };
     const onFocusIn = (event: FocusEvent): void => {
         if (pressed || event.relatedTarget === host || (event.relatedTarget instanceof Node && host.contains(event.relatedTarget))) return;
-        raise('activate');
+        activate();
     };
     host.addEventListener('pointerdown', onPress, { capture: true });
     host.addEventListener('focusin', onFocusIn);
@@ -136,11 +222,10 @@ export default function controller({ element, store, basePath }: ControllerConte
      * its other fields, such as a `z` a rule wrote while the drag ran, are never written over
      */
     const commit = (kind: 'move' | 'resize', box: Box): void => {
-        const current = read('placement');
-        const fields = placementOf(box);
-        for (const [name, value] of Object.entries(fields)) {
-            if (!isMovablePlacement(current) || current[name] !== value) store.set(`${placementPath}.${name}`, value as never);
-        }
+        writeFields(placementOf(box));
+        // a box of its own ends a snap: there is nothing to restore
+        const kept = boxFields(read('restore'));
+        if (kept && Object.keys(kept).length > 0) store.set(`${basePath}.restore`, {} as never);
         raise(kind, { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) });
     };
 
@@ -199,16 +284,16 @@ export default function controller({ element, store, basePath }: ControllerConte
     return {
         onControl: (event: MouseEvent) => {
             const name = (event.currentTarget as HTMLElement | null)?.dataset['control'];
-            if (name !== undefined && CONTROL_NAMES.includes(name)) raise(name as Control);
+            if (name !== undefined && CONTROL_NAMES.includes(name)) frameAction(name as Control);
         },
         onTitleDoubleClick: (event: MouseEvent) => {
             if ((event.target as Element | null)?.closest('button')) return;
-            raise('maximize');
+            frameAction('maximize');
         },
         onHandleKeyDown: (event: KeyboardEvent) => {
             if (event.key === 'Enter') {
                 event.preventDefault();
-                raise('maximize');
+                frameAction('maximize');
                 return;
             }
             const next = keyStep(event.key, event.shiftKey);
@@ -246,9 +331,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             const ended = finish(event);
             if (!ended) return;
             if (ended.snap !== undefined) {
-                // the app answers the snap as it answers the frame button; the window goes back until it does
+                // the snap is answered as the frame button is: by the window when it manages itself, else by the app
                 unshow();
-                raise(ended.snap);
+                frameAction(ended.snap);
                 return;
             }
             // the placement is written first, so the box never jumps back between the two
@@ -260,6 +345,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         },
         dispose: () => {
             store.off(watched, refresh);
+            store.off(fronted, onActiveOrShown);
             host.removeEventListener('pointerdown', onPress, { capture: true });
             host.removeEventListener('focusin', onFocusIn);
             document.removeEventListener('keydown', onEscape, true);
