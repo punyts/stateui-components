@@ -110,25 +110,42 @@ describe('window in Chromium', () => {
         expect(mounted.store.get(PLACEMENT)).toEqual({ x: '100px', y: '50px', width: '300px', height: '200px', z: 2 });
     });
 
-    it('should move by a title drag, write the placement once on release and raise move', async () => {
+    it('should move by a title drag, write the changed fields on release and raise move', async () => {
         // Arrange
         const mounted = await mount();
         const element = win(mounted);
         const seen = events(element, ['move', 'resize']);
-        let writes = 0;
-        mounted.store.on([PLACEMENT], () => {
-            writes += 1;
-        });
+        const written: string[] = [];
+        const set = mounted.store.set.bind(mounted.store);
+        mounted.store.set = ((path: string, value: unknown) => {
+            if (path.startsWith(PLACEMENT)) written.push(path.slice(PLACEMENT.length + 1) || 'placement');
+            return set(path, value as never);
+        }) as typeof mounted.store.set;
 
         // Act
         await dragFrom(part(element, '.title'), 120, 40);
 
         // Assert
         expect(mounted.store.get(PLACEMENT)).toEqual({ x: '220px', y: '90px', width: '300px', height: '200px', z: 2 });
-        expect(writes).toBe(1);
+        expect(written).toEqual(['x', 'y']);
         expect(seen).toEqual([{ name: 'move', detail: { x: 220, y: 90, width: 300, height: 200 } }]);
         expect(boxOf(mounted)).toEqual({ x: 220, y: 90, width: 300, height: 200 });
         expect(element.style.translate).toBe('');
+    });
+
+    it('should keep a z written while a drag runs', async () => {
+        // Arrange
+        const mounted = await mount();
+        const title = part(win(mounted), '.title');
+        await dragFrom(title, 120, 40, false);
+
+        // Act
+        mounted.store.set(`${PLACEMENT}.z`, 9);
+        pointer(title, 'pointerup', 0, 0);
+        await flush();
+
+        // Assert
+        expect(mounted.store.get(PLACEMENT)).toEqual({ x: '220px', y: '90px', width: '300px', height: '200px', z: 9 });
     });
 
     it('should not move for a press under the drag threshold', async () => {

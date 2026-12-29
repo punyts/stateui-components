@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A window keeps a `z` written while it is dragged.** On release the window writes only the fields of its box that changed, each on its own path, instead of the whole `placement`. Fix: a rule that answers `activate` on the server set `z` while the drag ran, and the release wrote the old `z` back over it, so a dragged window stayed behind the others. Tests: `test/composites/window.browser.test.ts` ("should move by a title drag, write the changed fields on release and raise move", "should keep a z written while a drag runs").
+
 - **A text field that grows in a column fills the height it is given.** With `placement.grow`, `textareaField` stretches its box to the space the column gives it, as a text editor fills its window, for every title position; `rows` is then the least it shows, and the resize handle goes. With `autoGrow` it keeps the height of its text. Fix: the box stayed at `rows` lines and left the rest of the window empty. Tests: `test/molecules/textarea-field.browser.test.ts` ("should stretch its box to the height a column gives it with grow, for any title position", "should keep the height of its text with grow and autoGrow").
 
 - **A record grid raises `remove` when Delete or Backspace is pressed on an item.** The event carries the record key, as `chipList`'s does, so logic can delete the record or move it, as a file manager moves a file to the trash. Test: `test/composites/record-grid-keyboard.browser.test.ts` ("should raise remove with the record key on Delete or Backspace on an item").

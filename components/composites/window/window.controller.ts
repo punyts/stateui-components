@@ -16,7 +16,7 @@ interface Drag {
     readonly origin: { readonly left: number; readonly top: number };
     /** A move starts once the pointer has passed the drag threshold; a resize at once */
     started: boolean;
-    /** The box the window shows now; written to `placement` once, on pointer up */
+    /** The box the window shows now; written to `placement` on pointer up */
     live: Box;
     /** The snap a move would ask for if dropped now: the pointer is at an edge of the area */
     snap: SnapTarget | undefined;
@@ -30,8 +30,8 @@ const CONTROL_NAMES: readonly string[] = ['snapLeft', 'snapRight', 'minimize', '
  * into it from outside, raises `activate` once. A drag of the title bar moves the window and a drag of any edge or corner
  * resizes it (the north and west ones move it too); while it runs only the element's inline `translate`, `width` and
  * `height` change,
- * and on release the new box is written to the node's `placement` as pixels (one write, which reaches the data when the
- * placement is linked) and one `move` or `resize` is raised with `{ x, y, width, height }`. Escape or a cancelled
+ * and on release the fields of the new box that changed are written to the node's `placement` as pixels, each on its own
+ * path, so a `z` written meanwhile (by a rule answering `activate`, say) is kept, and one `move` or `resize` is raised with `{ x, y, width, height }`. Escape or a cancelled
  * pointer puts the window back. A move dropped with the pointer at the left or right edge of the area raises `snapLeft`
  * or `snapRight`, and at the top edge `maximize`, instead of writing, when that frame button shows; an outline shows
  * where while the pointer is there. Arrow keys on the focused title move it by 16 px and Shift with an arrow resizes it,
@@ -131,11 +131,16 @@ export default function controller({ element, store, basePath }: ControllerConte
             delete outline.dataset['snap'];
         }
     };
-    /** Writes the box into the placement (keeping its other fields, such as `z`) and raises `move` or `resize` */
+    /**
+     * Writes the fields of the box that changed into the placement, each on its own path, and raises `move` or `resize`:
+     * its other fields, such as a `z` a rule wrote while the drag ran, are never written over
+     */
     const commit = (kind: 'move' | 'resize', box: Box): void => {
         const current = read('placement');
         const fields = placementOf(box);
-        store.set(placementPath, { ...(isMovablePlacement(current) ? current : {}), ...fields } as never);
+        for (const [name, value] of Object.entries(fields)) {
+            if (!isMovablePlacement(current) || current[name] !== value) store.set(`${placementPath}.${name}`, value as never);
+        }
         raise(kind, { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) });
     };
 
