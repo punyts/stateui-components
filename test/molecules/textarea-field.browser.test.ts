@@ -102,6 +102,43 @@ describe('textareaField in Chromium', () => {
         expect(rect(control(fixed.element)).height).toBe(fixedBefore);
     });
 
+    it('should stretch its box to the height a column gives it with grow, for any title position', () => {
+        // Arrange
+        const editor = (titlePosition: string): Record<string, unknown> => ({
+            component: 'textareaField', _label: 'Document', titlePosition, rows: 3, placement: { grow: 1 }
+        });
+
+        // Act
+        const mounted = ['hidden', 'top', 'left'].map((titlePosition) => {
+            const host = mountComponent('panel', { padding: 'none', layout: { type: 'column' }, children: { text: editor(titlePosition) } });
+            (host.element as HTMLElement).style.height = '400px';
+            return host;
+        });
+
+        // Assert: the box ends at the panel's bottom, a few pixels of border aside
+        for (const host of mounted) {
+            const field = host.element.shadowRoot?.querySelector('ui-textarea-field') as Element;
+            expect(rect(control(field)).height).toBeGreaterThan(300);
+            expect(rect(control(field)).bottom).toBeGreaterThanOrEqual(rect(host.element).bottom - 4);
+        }
+    });
+
+    it('should keep the height of its text with grow and autoGrow', async () => {
+        // Arrange
+        const host = mountComponent('panel', {
+            padding: 'none', layout: { type: 'column' },
+            children: { text: { component: 'textareaField', _label: 'Notes', autoGrow: true, rows: 2, placement: { grow: 1 } } }
+        });
+        (host.element as HTMLElement).style.height = '400px';
+
+        // Act
+        await settle();
+        const field = host.element.shadowRoot?.querySelector('ui-textarea-field') as Element;
+
+        // Assert
+        expect(rect(control(field)).height).toBeLessThan(150);
+    });
+
     it('should shrink again when the content is removed', async () => {
         // Arrange
         const mounted = mountComponent('textareaField', { autoGrow: true, rows: 2, value: 'a\nb\nc\nd\ne\nf\ng' });
