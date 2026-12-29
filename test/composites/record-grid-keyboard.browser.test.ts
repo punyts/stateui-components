@@ -271,4 +271,36 @@ describe('recordGrid roles and keyboard in Chromium', () => {
         expect(event.defaultPrevented).toBe(false);
         field.remove();
     });
+
+    it('should raise activate with the record key on a double press or Enter on an item', async () => {
+        // Arrange
+        const mounted = await mountGrid(12, 800, 400);
+        const keys: unknown[] = [];
+        mounted.element.addEventListener('activate', (event) => keys.push((event as CustomEvent).detail));
+        const second = slotAtPosition(mounted, 1) as HTMLElement;
+
+        // Act
+        second.firstElementChild?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, composed: true }));
+        await focusPosition(mounted, 5);
+        await press(mounted, 'Enter');
+
+        // Assert
+        expect(keys).toEqual(['c1', 'c5']);
+    });
+
+    it('should not raise activate for a double press on a button inside an item', async () => {
+        // Arrange
+        const mounted = await mountGrid(4, 800, 400);
+        const keys: unknown[] = [];
+        mounted.element.addEventListener('activate', (event) => keys.push((event as CustomEvent).detail));
+        const button = document.createElement('button');
+        (slotAtPosition(mounted, 0) as HTMLElement).append(button);
+
+        // Act
+        button.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, composed: true }));
+
+        // Assert
+        expect(keys).toEqual([]);
+        button.remove();
+    });
 });

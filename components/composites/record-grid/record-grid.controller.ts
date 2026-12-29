@@ -15,6 +15,8 @@ import type { RecordViewElement } from '../shared/records/recordView.js';
 import { readWindow, sameWindow } from '../shared/records/window.js';
 
 const TEXT_ENTRY = new Set(['input', 'textarea', 'select']);
+/** The elements that take a press of their own, so a double press on one does not open its item */
+const INTERACTIVE = new Set(['a', 'button', 'input', 'label', 'select', 'summary', 'textarea']);
 
 /** How far from the end the view may be and still count as at the end, in pixels (sub-pixel scroll offsets and rounding) */
 const END_TOLERANCE = 2;
@@ -43,7 +45,9 @@ const END_RETRIES = 4;
  * by position, one item across (swapped in right-to-left text) or one row down; Home and End go to the ends of the row, Ctrl+Home
  * and Ctrl+End to the first and the last item. The target is scrolled into the window and its slot is then focused. The slot that
  * holds focus is pinned while its record is out of the window, so focus is not lost when it scrolls out, and the pin follows the
- * record when the column count changes. When a record is deleted focus moves to the record that took its place.
+ * record when the column count changes. When a record is deleted focus moves to the record that took its place. A double press
+ * on an item (not on a button, link or field inside it) or Enter on a focused item raises `activate` with its record key, to
+ * open it.
  *
  * Scrolling by command: `scrollTo` takes a record key and puts its row at the top (a key no record has is an error, as in
  * `recordList`), and `scrollToEnd` puts the end of the content at the bottom of the viewport. The end is worked out from the
@@ -446,12 +450,34 @@ export default function controller({ element, store, basePath }: ControllerConte
         return undefined;
     };
 
+    /** Raises `activate` with the key of the record the slot shows */
+    const activate = (slot: HTMLElement): void => {
+        const key = pool?.keyOfSlot(Number(slot.dataset['slot']));
+        if (key === undefined) return;
+        element.dispatchEvent(new CustomEvent('activate', { detail: key, bubbles: true, composed: true }));
+    };
+
     return {
+        onDoubleClick: (event: MouseEvent) => {
+            for (const node of event.composedPath()) {
+                if (!(node instanceof HTMLElement)) continue;
+                if (node.classList.contains('slot') && node.dataset['slot'] !== undefined) {
+                    activate(node);
+                    return;
+                }
+                if (INTERACTIVE.has(node.localName) || node.isContentEditable) return;
+            }
+        },
         onKeyDown: (event: KeyboardEvent) => {
             if (event.altKey || event.metaKey || pool === undefined) return;
             const origin = event.composedPath()[0];
             if (origin instanceof HTMLElement && (TEXT_ENTRY.has(origin.localName) || origin.isContentEditable)) return;
             const slot = slotOf(event);
+            if (event.key === 'Enter' && slot !== undefined && origin === slot) {
+                event.preventDefault();
+                activate(slot);
+                return;
+            }
             const current = slot === undefined ? undefined : pool.positionOfSlot(Number(slot.dataset['slot']));
             if (current === undefined) return;
             const target = targetOf(event, current);
