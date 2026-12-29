@@ -25,7 +25,7 @@
             "validators": { "eachOf": ["snapLeft", "snapRight", "minimize", "maximize", "close"] },
             "description": "The frame buttons shown in the title bar, in order; they raise their events and the app decides what they do"
         },
-        "manage": { "type": "boolean", "default": true, "description": "Whether the window answers its own frame: a press brings it to the front as the active one, maximize fills the area and restores, a snap fills a half" },
+        "manage": { "type": "boolean", "default": true, "description": "Whether the window answers its own frame: a press brings it to the front as the active one, maximize fills the area and restores, a snap or a drag to a side fills a half" },
         "movable": { "type": "boolean", "default": true, "description": "Whether dragging the title bar or pressing its arrow keys moves the window" },
         "resizable": { "type": "boolean", "default": true, "reflect": true, "description": "Whether the edges and corners can be dragged, or Shift with an arrow pressed, to resize the window" },
         "active": { "writtenOn": ["activate"], "type": "boolean", "default": false, "reflect": true, "description": "Whether the window is drawn as the active one, with a stronger border and a tinted title bar; with manage, a press sets it" },

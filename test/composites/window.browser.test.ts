@@ -336,9 +336,26 @@ describe('window in Chromium', () => {
         expect(element.style.translate).toBe('');
     });
 
-    it('should snap only to what the frame buttons offer, and move as usual away from the edges', async () => {
+    it('should snap a managed window dragged to a side to that half, though its buttons have no snap', async () => {
         // Arrange: the default buttons, which have no snap to a side
         const mounted = await mount();
+        const seen = events(win(mounted), ['move', 'snapLeft', 'snapRight']);
+        const width = area(mounted).clientWidth;
+
+        // Act
+        await dragTitleTo(mounted, 4, 300);
+        const left = { ...mounted.store.get(PLACEMENT) };
+        await dragTitleTo(mounted, width - 3, 300);
+
+        // Assert
+        expect(seen.map((event) => event.name)).toEqual(['snapLeft', 'snapRight']);
+        expect(left).toMatchObject({ x: '0px', y: '0px', width: '50%', height: '100%' });
+        expect(mounted.store.get(PLACEMENT)).toMatchObject({ x: '50%', y: '0px', width: '50%', height: '100%' });
+    });
+
+    it('should snap only to what the frame buttons offer without manage, and move as usual away from the edges', async () => {
+        // Arrange: the default buttons, which have no snap to a side
+        const mounted = await mount({ manage: false });
         const seen = events(win(mounted), ['move', 'snapLeft', 'maximize']);
 
         // Act

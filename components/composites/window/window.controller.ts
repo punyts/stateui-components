@@ -36,7 +36,8 @@ const CONTROL_NAMES: readonly string[] = ['snapLeft', 'snapRight', 'minimize', '
  * and on release the fields of the new box that changed are written to the node's `placement` as pixels, each on its own
  * path, so a `z` written meanwhile (by a rule answering `activate`, say) is kept, and one `move` or `resize` is raised with `{ x, y, width, height }`. Escape or a cancelled
  * pointer puts the window back. A move dropped with the pointer at the left or right edge of the area raises `snapLeft`
- * or `snapRight`, and at the top edge `maximize`, instead of writing, when that frame button shows; an outline shows
+ * or `snapRight`, and at the top edge `maximize`, instead of writing, when that frame button shows (with `manage` and maximize shown,
+ * both sides snap without their buttons); an outline shows
  * where while the pointer is there. Arrow keys on the focused title move it by 16 px and Shift with an arrow resizes it,
  * writing at once; Enter and a double click on the title bar raise `maximize`. A window whose placement has no `x` and
  * `y` (one not in an `adhoc` layout), a `maximized` one, or one with `movable` or `resizable` off, is not dragged
@@ -182,6 +183,14 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     const minSize = () => ({ width: Number(read('minWidth')) || 0, height: Number(read('minHeight')) || 0 });
 
+    /**
+     * What a move dropped at an edge may snap to: what the frame buttons show and, for a window that manages itself and
+     * can be maximized, both halves too, since the window answers them itself
+     */
+    const edgeSnaps = (): Record<Control, boolean> => {
+        const shown = shownControls(read('controls'));
+        return managed() && shown.maximize ? { ...shown, snapLeft: true, snapRight: true } : shown;
+    };
     /** The outline of a snap, beside the window's frame and placed from the window's own box */
     const preview = (): HTMLElement | null => host.shadowRoot?.querySelector<HTMLElement>('.snap-preview') ?? null;
     const showSnap = (drag: Drag): void => {
@@ -323,7 +332,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             drag.live = drag.kind === 'move' ? moveBy(drag.start, dx, dy, drag.area) : resizeBy(drag.start, drag.edge, dx, dy, drag.area, minSize());
             show(drag, drag.live);
             if (drag.kind === 'move') {
-                drag.snap = snapTarget(event.clientX - drag.origin.left, event.clientY - drag.origin.top, drag.area, shownControls(read('controls')));
+                drag.snap = snapTarget(event.clientX - drag.origin.left, event.clientY - drag.origin.top, drag.area, edgeSnaps());
                 showSnap(drag);
             }
         },
