@@ -86,7 +86,7 @@
     border-inline-start: calc(var(--ui-border-width-thick) * 2) solid var(--ui-stat-accent);
 }
 
-:host([appearance="accentBar"][tone]) .stat {
+:host([appearance="accentBar"]:is([tone], [category])) .stat {
     border-inline-start-color: var(--tone);
 }
 
@@ -128,6 +128,6 @@
     background: var(--ui-color-surface-sunken);
 }
 
-:host([delta-style="badge"][tone]) .change {
+:host([delta-style="badge"]:is([tone], [category])) .change {
     background: var(--tone-soft);
 }
