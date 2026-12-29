@@ -139,23 +139,32 @@ describe('embeddedApp in Chromium', () => {
         expect(frame(sized).clientHeight).toBe(240);
     });
 
-    it('should scroll an app taller than its screen inside the screen, and leave a filled app to size itself', async () => {
+    it('should scroll an app taller than its screen inside the screen, with fill in its frame under the overlay', async () => {
         // Arrange
         const apps = shopHost();
+        const box = document.createElement('div');
+        box.style.cssText = 'width: 300px; height: 40px;';
 
         // Act
         const mounted = mountComponent('embeddedApp', { app: 'shop', live: true, width: 320, height: 40 }, { apps });
         await flush();
         const filled = mountComponent('embeddedApp', { app: 'shop', live: true, fill: true }, { apps });
+        filled.element.before(box);
+        box.append(filled.element);
         await flush();
-        const holder = frame(mounted).querySelector('.app') as HTMLElement;
+        const scroller = holder(mounted);
+        const filledFrame = frame(filled);
+        const overlay = filled.element.shadowRoot!.querySelector('.overlay') as HTMLElement;
 
         // Assert
-        expect(getComputedStyle(frame(filled).querySelector('.app') as HTMLElement).overflowY).toBe('visible');
-        expect(getComputedStyle(holder).overflowY).toBe('auto');
-        expect(holder.scrollHeight).toBeGreaterThan(holder.clientHeight);
-        expect(holder.clientHeight).toBe(40);
-        expect(getComputedStyle(holder).scrollbarColor).not.toBe('auto');
+        expect(getComputedStyle(scroller).overflowY).toBe('auto');
+        expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+        expect(scroller.clientHeight).toBe(40);
+        expect(getComputedStyle(scroller).scrollbarColor).not.toBe('auto');
+        expect(getComputedStyle(filledFrame).overflowY).toBe('auto');
+        expect(filledFrame.getBoundingClientRect().height).toBeCloseTo(40, 0);
+        expect(filledFrame.scrollHeight).toBeGreaterThan(40);
+        expect(overlay.getBoundingClientRect().height).toBeCloseTo(holder(filled).getBoundingClientRect().height, 0);
     });
 
     it('should fill its screen with an app shorter than the screen', async () => {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix: an embedded app with `fill` scrolls when it is taller than its node.** With `fill` the frame clipped an app taller than the node it was given and nothing scrolled, so the bottom of a tall app on Magnetic's app page or in the editor could not be reached. The frame now scrolls such an app with the `embed.scrollbar` colour. The app and the overlay share one grid cell, so the overlay covers the whole app, scrolls with it, and the boxes the host measures stay on their nodes. An app no taller than the node still fills it. Test: `test/composites/embedded-app.browser.test.ts` ("should scroll an app taller than its screen inside the screen, with fill in its frame under the overlay").
 - **Fix: text, segmented and stat draw in their category colour.** Their stylesheets coloured only `:host([tone])`, so a
   `category` set on them was ignored; each such rule now names `:host([category])` too. A stat's accent bar and badge
   delta take the category, and a panel no longer draws a solid nav's band behind a nav that has a category. Covered by
