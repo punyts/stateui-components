@@ -303,4 +303,19 @@ describe('recordGrid roles and keyboard in Chromium', () => {
         expect(keys).toEqual([]);
         button.remove();
     });
+    it('should raise remove with the record key on Delete or Backspace on an item', async () => {
+        // Arrange
+        const mounted = await mountGrid(12, 800, 400);
+        const keys: unknown[] = [];
+        mounted.element.addEventListener('remove', (event) => keys.push((event as CustomEvent).detail));
+
+        // Act
+        await focusPosition(mounted, 2);
+        await press(mounted, 'Delete');
+        await focusPosition(mounted, 7);
+        await press(mounted, 'Backspace');
+
+        // Assert
+        expect(keys).toEqual(['c2', 'c7']);
+    });
 });

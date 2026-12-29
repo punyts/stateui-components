@@ -47,7 +47,7 @@ const END_RETRIES = 4;
  * holds focus is pinned while its record is out of the window, so focus is not lost when it scrolls out, and the pin follows the
  * record when the column count changes. When a record is deleted focus moves to the record that took its place. A double press
  * on an item (not on a button, link or field inside it) or Enter on a focused item raises `activate` with its record key, to
- * open it.
+ * open it; Delete or Backspace on a focused item raises `remove` with its key, for logic to delete or move the record.
  *
  * Scrolling by command: `scrollTo` takes a record key and puts its row at the top (a key no record has is an error, as in
  * `recordList`), and `scrollToEnd` puts the end of the content at the bottom of the viewport. The end is worked out from the
@@ -450,11 +450,11 @@ export default function controller({ element, store, basePath }: ControllerConte
         return undefined;
     };
 
-    /** Raises `activate` with the key of the record the slot shows */
-    const activate = (slot: HTMLElement): void => {
+    /** Raises `name` (`activate` or `remove`) with the key of the record the slot shows */
+    const raise = (name: 'activate' | 'remove', slot: HTMLElement): void => {
         const key = pool?.keyOfSlot(Number(slot.dataset['slot']));
         if (key === undefined) return;
-        element.dispatchEvent(new CustomEvent('activate', { detail: key, bubbles: true, composed: true }));
+        element.dispatchEvent(new CustomEvent(name, { detail: key, bubbles: true, composed: true }));
     };
 
     return {
@@ -462,7 +462,7 @@ export default function controller({ element, store, basePath }: ControllerConte
             for (const node of event.composedPath()) {
                 if (!(node instanceof HTMLElement)) continue;
                 if (node.classList.contains('slot') && node.dataset['slot'] !== undefined) {
-                    activate(node);
+                    raise('activate', node);
                     return;
                 }
                 if (INTERACTIVE.has(node.localName) || node.isContentEditable) return;
@@ -475,7 +475,12 @@ export default function controller({ element, store, basePath }: ControllerConte
             const slot = slotOf(event);
             if (event.key === 'Enter' && slot !== undefined && origin === slot) {
                 event.preventDefault();
-                activate(slot);
+                raise('activate', slot);
+                return;
+            }
+            if ((event.key === 'Delete' || event.key === 'Backspace') && slot !== undefined && origin === slot) {
+                event.preventDefault();
+                raise('remove', slot);
                 return;
             }
             const current = slot === undefined ? undefined : pool.positionOfSlot(Number(slot.dataset['slot']));
