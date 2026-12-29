@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fix: text, segmented and stat draw in their category colour.** Their stylesheets coloured only `:host([tone])`, so a
+  `category` set on them was ignored; each such rule now names `:host([category])` too. Covered by `test/tone.test.ts`,
+  which requires the pair in every component stylesheet.
 - **The message list's `records` description names the record's fields.** `{ id, author, text, time, streaming, own }`, own true on the reader's. Covered by catalog.test.ts.
 
 - **New `message`: a chat message drawn plain or as a bubble.** An avatar beside the content, mirrored to the end when `own`; the themed `appearance` (plain, bubbles) puts the content on a rounded fill, the reader's own in the soft accent. `messageList`'s default row is a `message` whose `own` links `$row.own`, and stands beside its avatar instead of under it. Covered by message.browser.test.ts and message-list.browser.test.ts.

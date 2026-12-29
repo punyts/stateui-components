@@ -154,7 +154,9 @@
 
 /* tone: the selected segment is filled in the tone; without one it is raised on the base surface */
 :host([tone]) .segment[aria-checked=true],
-:host([tone]) .segment[aria-pressed=true] {
+:host([category]) .segment[aria-checked=true],
+:host([tone]) .segment[aria-pressed=true],
+:host([category]) .segment[aria-pressed=true] {
     color: var(--tone-on);
     background: var(--tone);
 }

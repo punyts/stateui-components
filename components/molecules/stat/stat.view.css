@@ -48,7 +48,8 @@
     font-size: var(--ui-text-caption-size);
     font-variant-numeric: tabular-nums;
 }
-:host([tone]) .change { color: var(--tone-text); }
+:host([tone]) .change,
+:host([category]) .change { color: var(--tone-text); }
 .glyph { display: inline-flex; width: var(--ui-size-icon-sm); height: var(--ui-size-icon-sm); }
 .glyph svg { width: 100%; height: 100%; }
 .glyph .outline { stroke-width: var(--ui-icon-stroke); }
@@ -102,7 +103,8 @@
     color: var(--ui-stat-chip-color);
 }
 
-:host([tone]) .chip {
+:host([tone]) .chip,
+:host([category]) .chip {
     background: var(--tone-soft);
     color: var(--tone-text);
 }
