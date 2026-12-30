@@ -11,7 +11,7 @@ const ROLE_BY_STYLE: Readonly<Record<string, string>> = { title: 'title', captio
 
 /** A table block as a table node: its columns keyed c1, c2… with the header as titles, its rows as items keyed r1, r2… */
 function tableNode(header: readonly string[], rows: readonly (readonly string[])[]): ContentNode {
-    const width = Math.max(header.length, ...rows.map((row) => row.length));
+    const width = rows.reduce((widest, row) => Math.max(widest, row.length), header.length);
     const keys = Array.from({ length: width }, (_, index) => `c${index + 1}`);
     return {
         component: 'table',

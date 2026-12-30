@@ -1946,7 +1946,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         }
         closeEditor(true);
         enterDirty();
-        const width = Math.max(...rows.map((row) => row.length));
+        const width = rows.reduce((widest, row) => Math.max(widest, row.length), 0);
         const neededRows = clamp(anchor.row + rows.length, 1, MAX_ROWS);
         const neededColumns = clamp(anchor.column + width, 1, MAX_COLUMNS);
         checkpoint();
@@ -1974,9 +1974,10 @@ export default function controller({ element, store, basePath }: ControllerConte
             element.dispatchEvent(new CustomEvent('imported', { detail, bubbles: true, composed: true }));
         };
         if (!editable()) return;
-        let cells: readonly FolioSheetCell[];
+        let cells: FolioSheetCell[];
         try {
-            cells = readSpreadsheet(bytes).sheets[0]?.cells ?? [];
+            // only the cells that land inside the sheet's limits from the active cell
+            cells = (readSpreadsheet(bytes).sheets[0]?.cells ?? []).filter((cell) => anchor.column + cell.column < MAX_COLUMNS && anchor.row + cell.row < MAX_ROWS);
         } catch {
             finish({ ok: false, code: 'unreadable' });
             return;
@@ -1987,8 +1988,8 @@ export default function controller({ element, store, basePath }: ControllerConte
         }
         closeEditor(true);
         enterDirty();
-        const width = Math.max(...cells.map((cell) => cell.column)) + 1;
-        const height = Math.max(...cells.map((cell) => cell.row)) + 1;
+        const width = cells.reduce((widest, cell) => Math.max(widest, cell.column), 0) + 1;
+        const height = cells.reduce((tallest, cell) => Math.max(tallest, cell.row), 0) + 1;
         checkpoint();
         const neededRows = clamp(anchor.row + height, 1, MAX_ROWS);
         const neededColumns = clamp(anchor.column + width, 1, MAX_COLUMNS);
@@ -1997,7 +1998,6 @@ export default function controller({ element, store, basePath }: ControllerConte
         const sourced = sourceAt() !== undefined;
         for (const cell of cells) {
             const place = { column: anchor.column + cell.column, row: anchor.row + cell.row };
-            if (place.column >= MAX_COLUMNS || place.row >= MAX_ROWS) continue;
             const address = addressOf(place);
             writeInput(address, cellInputOf(cell));
             const style = sheetStyleOf(cell.style);
