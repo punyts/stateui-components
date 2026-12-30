@@ -16,7 +16,7 @@ const READ = {
     units: [
         { group: 'rules', kind: 'rule', name: 'total', runs: 'server', reads: ['$.data.cart.items'], writes: ['$.data.cart.total'], value: { when: { path: '#pay.pressed' }, do: [{ command: 'set', target: '$.data.cart.total', value: 0 }] }, own: true },
         { group: 'effects', kind: 'effect', name: 'send', runs: 'server', reads: [], writes: [], value: { request: '$.data.cart.request', run: [] }, own: true, failed: 'no answer' },
-        { group: 'tables', kind: 'table', name: 'rates', runs: 'browser', reads: [], writes: [], value: { inputs: { zone: {} }, outputs: { rate: {} }, runs: 'browser' }, own: false, module: 'pricing' }
+        { group: 'tables', kind: 'table', name: 'rates', runs: 'client', reads: [], writes: [], value: { inputs: { zone: {} }, outputs: { rate: {} }, runs: 'client' }, own: false, module: 'pricing' }
     ],
     handlers: [{ screen: 'cart', node: '$.screens.cart.root.children.pay', event: 'press', commands: [{ command: 'navigate' }] }]
 };
@@ -28,9 +28,9 @@ describe('logicView', () => {
 
         // Assert
         expect(view['units']).toEqual([
-            { id: 'rules.total', runs: 'server', order: 1, kind: 'Rule', title: 'total', does: 'Runs when pay is pressed → set $.data.cart.total', paths: 'reads $.data.cart.items  writes $.data.cart.total', chosen: true, fixed: false, noServer: true, noBrowser: false, failure: '', noFailure: true },
-            { id: 'effects.send', runs: 'server', order: 2, kind: 'Effect', title: 'send', does: '$.data.cart.request → —', paths: '', chosen: false, fixed: false, noServer: true, noBrowser: true, failure: 'Failed when it last ran: no answer', noFailure: false },
-            { id: 'tables.rates', runs: 'browser', order: 3, kind: 'Table', title: 'rates', does: 'zone → rate', paths: '', chosen: false, fixed: true, noServer: true, noBrowser: true, failure: '', noFailure: true }
+            { id: 'rules.total', runs: 'server', order: 1, kind: 'Rule', title: 'total', does: 'Runs when pay is pressed → set $.data.cart.total', paths: 'reads $.data.cart.items  writes $.data.cart.total', chosen: true, fixed: false, noServer: true, noClient: false, failure: '', noFailure: true },
+            { id: 'effects.send', runs: 'server', order: 2, kind: 'Effect', title: 'send', does: '$.data.cart.request → —', paths: '', chosen: false, fixed: false, noServer: true, noClient: true, failure: 'Failed when it last ran: no answer', noFailure: false },
+            { id: 'tables.rates', runs: 'client', order: 3, kind: 'Table', title: 'rates', does: 'zone → rate', paths: '', chosen: false, fixed: true, noServer: true, noClient: true, failure: '', noFailure: true }
         ]);
         expect(view['handlers']).toEqual([{ id: 'h0', screen: 'cart', does: '.children.pay · press → navigate' }]);
         expect(view).toMatchObject({ hasUnits: true, noHandlers: false });
@@ -50,12 +50,12 @@ describe('logicWrite', () => {
 
     it('should move a card dragged to the browser lane, with the Undo step that sets it back', () => {
         // Act
-        const write = logicWrite('a1', READ, cards({ 'rules.total': 'browser' }), '', '', EN);
+        const write = logicWrite('a1', READ, cards({ 'rules.total': 'client' }), '', '', EN);
 
         // Assert
         const held = READ.units[0]?.value;
         expect(write).toEqual({
-            request: { app: 'a1', what: 'logic', unit: 'rules.total', value: { ...held, runs: 'browser' }, sent: 4, undo: { what: 'rules.total', back: [{ effect: 'viewsWrite', request: { app: 'a1', what: 'logic', units: [{ unit: 'rules.total', value: held }] } }] } },
+            request: { app: 'a1', what: 'logic', unit: 'rules.total', value: { ...held, runs: 'client' }, sent: 4, undo: { what: 'rules.total', back: [{ effect: 'viewsWrite', request: { app: 'a1', what: 'logic', units: [{ unit: 'rules.total', value: held }] } }] } },
             refusal: '',
             question: ''
         });
@@ -63,7 +63,7 @@ describe('logicWrite', () => {
 
     it("should refuse to move an effect to the browser and a module's unit at all, and ask nothing while the cards are where the read has them", () => {
         // Act
-        const effect = logicWrite('a1', READ, cards({ 'effects.send': 'browser' }), '', '', EN);
+        const effect = logicWrite('a1', READ, cards({ 'effects.send': 'client' }), '', '', EN);
         const module = logicWrite('a1', READ, cards({ 'tables.rates': 'server' }), '', '', EN);
         const none = logicWrite('a1', READ, cards({}), '', '', EN);
 

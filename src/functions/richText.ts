@@ -15,7 +15,7 @@ export const FUNCTIONS: ComponentFunctions = {
             id: FROM_MARKDOWN_ID,
             path: '$.components.richText.functions.fromMarkdown',
             kind: 'compute',
-            runs: ['server', 'browser'],
+            runs: ['server', 'client'],
             summary: 'Reads Markdown source into a rich-text value: blocks with new keys and order keys, marks and safe links only',
             inputs: {
                 type: 'object',
@@ -28,7 +28,7 @@ export const FUNCTIONS: ComponentFunctions = {
             id: TO_MARKDOWN_ID,
             path: '$.components.richText.functions.toMarkdown',
             kind: 'compute',
-            runs: ['server', 'browser'],
+            runs: ['server', 'client'],
             summary: 'Writes a rich-text value as CommonMark that fromMarkdown reads back to the same blocks',
             inputs: { type: 'object', properties: { value: { type: 'object' } }, required: ['value'] },
             outputs: { type: 'object', properties: { markdown: { type: 'string' } } }

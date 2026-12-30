@@ -33,7 +33,7 @@ export interface LogicUnit {
     readonly kind: string;
     readonly name: string;
     readonly position?: number;
-    readonly runs: 'server' | 'browser';
+    readonly runs: 'server' | 'client';
     readonly reads: readonly string[];
     readonly writes: readonly string[];
     readonly value: unknown;
@@ -50,7 +50,7 @@ export function logicUnits(read: unknown): LogicUnit[] {
         kind: text(unit['kind']),
         name: text(unit['name']),
         ...(typeof unit['position'] === 'number' && { position: unit['position'] }),
-        runs: unit['runs'] === 'browser' ? 'browser' : 'server',
+        runs: unit['runs'] === 'client' ? 'client' : 'server',
         reads: strings(unit['reads']),
         writes: strings(unit['writes']),
         value: unit['value'] ?? null,
@@ -124,8 +124,8 @@ export function logicView(read: unknown, chosen: unknown, redraw: unknown, words
             paths: [reads, writes].filter(Boolean).join('  '),
             chosen: unitId(unit) === chosen,
             fixed: !unit.own,
-            noServer: !unit.own || unit.runs !== 'browser',
-            noBrowser: !unit.own || unit.runs === 'browser' || serverOnly(unit),
+            noServer: !unit.own || unit.runs !== 'client',
+            noClient: !unit.own || unit.runs === 'client' || serverOnly(unit),
             failure: unit.failed !== undefined ? fill(words['unitFailed'], { reason: unit.failed }) : '',
             noFailure: unit.failed === undefined
         };
@@ -164,13 +164,13 @@ export function logicWrite(app: unknown, read: unknown, cards: unknown, deleting
     const sent = isRecord(read) && typeof read['revision'] === 'number' ? read['revision'] : 0;
     if (go === 'delete' && gone !== undefined && gone.own) return answer(unitWrite(app, unitId(gone), null, gone.value, sent), '');
     const lanes = new Map((Array.isArray(cards) ? cards.filter(isRecord) : []).map((card) => [text(card['id']), card['runs']]));
-    const moved = units.find((unit) => lanes.has(unitId(unit)) && (lanes.get(unitId(unit)) === 'browser' ? 'browser' : 'server') !== unit.runs);
+    const moved = units.find((unit) => lanes.has(unitId(unit)) && (lanes.get(unitId(unit)) === 'client' ? 'client' : 'server') !== unit.runs);
     if (moved === undefined) return answer(null, '');
     if (!moved.own) return answer(null, fill(words['fromModule'], { module: moved.module }));
-    const to = moved.runs === 'browser' ? 'server' : 'browser';
-    if (to === 'browser' && serverOnly(moved)) return answer(null, text(words['mustServer']));
+    const to = moved.runs === 'client' ? 'server' : 'client';
+    if (to === 'client' && serverOnly(moved)) return answer(null, text(words['mustServer']));
     const value: Record_ = isRecord(moved.value) ? { ...moved.value } : {};
-    if (to === 'browser') value['runs'] = 'browser';
+    if (to === 'client') value['runs'] = 'client';
     else delete value['runs'];
     return answer(unitWrite(app, unitId(moved), value, moved.value, sent), '');
 }

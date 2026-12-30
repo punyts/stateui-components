@@ -34,7 +34,7 @@ describe('sideUnit', () => {
 
     it('should open a module unit as JSON that is not saved here', () => {
         // Arrange
-        const read = { units: [{ group: 'tables', name: 'prices', kind: 'table', runs: 'browser', own: false, module: 'shop', value: { rows: [] } }] };
+        const read = { units: [{ group: 'tables', name: 'prices', kind: 'table', runs: 'client', own: false, module: 'shop', value: { rows: [] } }] };
 
         // Act
         const { unit } = sideUnit(null, { go: 'start', at: 1, open: { go: 'open', unit: 'tables.prices' }, logic: read, scope: {} }, WORDS);

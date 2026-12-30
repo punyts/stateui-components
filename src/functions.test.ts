@@ -6,7 +6,7 @@ describe('COMPONENT_FUNCTIONS', () => {
     it('should install beside a host catalog and run layoutTree as a compute on either side', () => {
         // Arrange
         const path = '$.components.treeDiagram.functions.layoutTree';
-        const table = new FunctionTable([COMPONENT_FUNCTIONS], 'browser');
+        const table = new FunctionTable([COMPONENT_FUNCTIONS], 'client');
 
         // Act
         const loading = table.prepare([path]);

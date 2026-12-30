@@ -15,7 +15,7 @@ export const FUNCTIONS: ComponentFunctions = {
             id: LAYOUT_TREE_ID,
             path: '$.components.treeDiagram.functions.layoutTree',
             kind: 'compute',
-            runs: ['server', 'browser'],
+            runs: ['server', 'client'],
             summary: 'Lays out a tree of cards in columns from a root: each card\'s x, y and side, and each edge\'s SVG path',
             inputs: {
                 type: 'object',

@@ -66,7 +66,7 @@ describe('unitForm', () => {
                     { command: 'navigate', target: 'done' },
                     { command: 'notify', target: 'changed', value: '{{ $value }}' }
                 ],
-                runs: 'browser'
+                runs: 'client'
             }
         ],
         [

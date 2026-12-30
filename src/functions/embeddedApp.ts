@@ -108,7 +108,7 @@ const viewEntry = (id: string, name: string, summary: string, properties: Record
     id,
     path: `$.components.embeddedApp.functions.${name}`,
     kind: 'compute' as const,
-    runs: ['browser' as const],
+    runs: ['client' as const],
     summary,
     inputs: anyInputs(properties),
     outputs: { type: 'object' as const, properties: outputs }
@@ -138,7 +138,7 @@ export const FUNCTIONS: ComponentFunctions = {
             id: SCREEN_LAYOUT_ID,
             path: '$.components.embeddedApp.functions.screenLayout',
             kind: 'compute',
-            runs: ['server', 'browser'],
+            runs: ['server', 'client'],
             summary: "Reads a screen of an app document as its layout tree (each node's path, key, component, layout, links and children) and lists every node path, for an embeddedApp's measure",
             inputs: {
                 type: 'object',

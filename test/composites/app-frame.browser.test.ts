@@ -56,7 +56,7 @@ const NAVIGATING: AppDocument = {
         },
         about: { root: { component: 'text', _text: 'About' } }
     },
-    logic: { effects: { load: { request: '$.data.load', route: '/apps/{app}', status: '$.data.status', error: '$.data.error', runs: 'browser' } } }
+    logic: { effects: { load: { request: '$.data.load', route: '/apps/{app}', status: '$.data.status', error: '$.data.error', runs: 'client' } } }
 } as unknown as AppDocument;
 
 /** An app host that runs the app itself and records the messages and grants it is handed */

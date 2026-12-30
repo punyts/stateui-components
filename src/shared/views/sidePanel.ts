@@ -63,7 +63,7 @@ export const SIDE_WORDS: readonly string[] = [
     ...COUNTED.map((kind) => `views.kind.${kind}`),
     ...Object.values(GROUP_KINDS).map((kind) => `views.unit.${kind}`),
     ...AUTH_KINDS.map((kind) => `views.auth.${kind}`),
-    'views.runs.server', 'views.runs.browser'
+    'views.runs.server', 'views.runs.client'
 ];
 
 const isRecord = (value: unknown): value is Record_ => typeof value === 'object' && value !== null && !Array.isArray(value);

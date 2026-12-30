@@ -17,7 +17,7 @@ const NOTES = [
     'ofModel', 'authority', 'shared', 'defaultTheme', 'personal', 'sharedBy', 'anotherOwner', 'otherApp', 'missing'
 ];
 /** What a function is and where it runs (`fn_<name>`) */
-const FUNCTION_WORDS = ['compute', 'effect', 'expression', 'server', 'browser'];
+const FUNCTION_WORDS = ['compute', 'effect', 'expression', 'server', 'client'];
 /** The groups of a logic module's units and the kind of unit each holds (`unit_<kind>`) */
 const GROUP_KINDS: Readonly<Record<string, string>> = { machines: 'machine', rules: 'rule', tables: 'table', computes: 'compute', effects: 'effect' };
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The Logic view's second lane is the client.** Cards move between `server` and `client`; the words are `views.runs.client`, `views.lane.client`, `views.moveToClient` and `views.fn.client`. Breaking. Covered by `src/shared/views/logicView.test.ts`.
 - **An avatar shows whether the person is there.** `avatar` takes `presence` (`none` by default, `online`, `away`, `offline`), drawn as a dot at the lower end corner with a ring of the page surface: online and away filled in the tokens `presence.online` (`color.success.base`) and `presence.away` (`color.warning.base`), offline a hollow ring in `presence.offline`. The accessible name says it through the wordings `_online`, `_away` and `_offline` (`{name}, online`). Covered by statAvatar.browser.test.ts.
 - **A badge can hide while its count is 0.** `badge` takes `hideZero`: while `count` is 0 or not set the badge takes no place (the runtime, reflected `vacant`), so a row can link `count` to an unread or mention count. Without it 0 still shows. Covered by badge.browser.test.ts.
 - **A message list says who is typing.** `messageList` takes `typing`, the names of the people typing (a list, or a keyed map of names or of records with a `name`), and shows one line under the messages with pulsing dots: `_typingOne` (`{name} is typing`), `_typingTwo` (`{first} and {second} are typing`) or `_typingMany`, held in the runtime `typingLine`, in a `role="status"`. Covered by message-list.browser.test.ts.

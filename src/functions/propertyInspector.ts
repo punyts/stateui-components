@@ -87,7 +87,7 @@ function entryOf(section: Section): FunctionEntry {
         id: section.id,
         path: `$.components.propertyInspector.functions.${section.name}`,
         kind: 'compute',
-        runs: ['browser'],
+        runs: ['client'],
         summary: section.summary,
         inputs: { type: 'object', properties: { info: OBJECT, scope: OBJECT, intent: ANY, held: ANY, ...Object.fromEntries([...section.words, ...(section.more ?? [])].map((word) => [word, ANY])) } },
         outputs: { type: 'object', properties: { ...Object.fromEntries(section.outputs.map((output) => [output, ANY])), write: ANY } }
@@ -115,7 +115,7 @@ const COMPONENT_MAKE: FunctionEntry = {
     id: '5d8b2f61-0c3e-4a97-b1d4-7e2f9a6c3b08',
     path: '$.components.propertyInspector.functions.componentMake',
     kind: 'compute',
-    runs: ['browser'],
+    runs: ['client'],
     summary: 'Reads whether the selected part can be made a component of the owner (hidden for a root or nothing selected) and makes the request of Make component from the app, the part and the name asked for (go); null with no name',
     inputs: { type: 'object', properties: { app: ANY, info: OBJECT, go: ANY } },
     outputs: { type: 'object', properties: { hidden: ANY, request: ANY } }
