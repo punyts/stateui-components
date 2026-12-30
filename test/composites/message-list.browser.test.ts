@@ -258,4 +258,32 @@ describe('messageList in Chromium', () => {
         expect(first.querySelector('ui-text')).not.toBeNull();
         expect(first.querySelector('ui-avatar')).toBeNull();
     });
+
+    it('should say who is typing under the messages and drop the line when nobody is', async () => {
+        // Arrange
+        const mounted = await mountList(messages(3), { '<-typing': '$.data.typing' }, { data: { messages: messages(3), typing: [] } });
+        const line = (): string | undefined => (mounted.element.shadowRoot as ShadowRoot).querySelector('.typing')?.textContent?.trim();
+        expect(line()).toBeUndefined();
+
+        // Act
+        mounted.store.set('$.data.typing', ['Dana']);
+
+        // Assert
+        expect(line()).toBe('Dana is typing');
+        mounted.store.set('$.data.typing', ['Dana', 'Lee']);
+        expect(line()).toBe('Dana and Lee are typing');
+        mounted.store.set('$.data.typing', ['Dana', 'Lee', 'Sam']);
+        expect(line()).toBe('Several people are typing');
+        mounted.store.set('$.data.typing', []);
+        expect(line()).toBeUndefined();
+    });
+
+    it('should read typing as a keyed map of records with a name, in German', async () => {
+        // Arrange and Act
+        const mounted = await mountList(messages(2), { typing: { a: { name: 'Dana' } } }, { locale: 'de' });
+
+        // Assert
+        expect((mounted.element.shadowRoot as ShadowRoot).querySelector('.typing')?.textContent?.trim()).toBe('Dana tippt');
+        expect((mounted.element.shadowRoot as ShadowRoot).querySelector('.typing')?.getAttribute('role')).toBe('status');
+    });
 });

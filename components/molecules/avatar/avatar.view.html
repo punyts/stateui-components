@@ -1,5 +1,6 @@
-<span class="avatar" role="img" aria-label="{{ $._name }}">
+<span class="avatar" role="img" aria-label="{{ labelOf($.presence, $._name, $._online, $._away, $._offline) }}">
     <span if="{{ $.vectored }}" class="vector" aria-hidden="true"></span>
     <img if="{{ !$.vectored &amp;&amp; pictureOf($.src) }}" src="{{ pictureOf($.src) }}" alt="" />
     <span if="{{ !$.vectored &amp;&amp; !pictureOf($.src) }}" class="initials" aria-hidden="true">{{ $.initials }}</span>
 </span>
+<span if="{{ $.presence === 'online' || $.presence === 'away' || $.presence === 'offline' }}" class="presence" aria-hidden="true"></span>

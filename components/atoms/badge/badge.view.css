@@ -1,6 +1,8 @@
 @include "truncate.css";
 
 :host { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
+/* hideZero: no count, no badge */
+:host([vacant]) { display: none; }
 .badge {
     display: inline-flex;
     align-items: center;

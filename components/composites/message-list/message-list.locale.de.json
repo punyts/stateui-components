@@ -1,3 +1,6 @@
 {
-    "_newMessages": "Neue Nachrichten"
+    "_newMessages": "Neue Nachrichten",
+    "_typingOne": "{name} tippt",
+    "_typingTwo": "{first} und {second} tippen",
+    "_typingMany": "Mehrere Personen tippen"
 }

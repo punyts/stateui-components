@@ -2,7 +2,7 @@
     "summary": "A conversation: messages of measured heights in one column that stays at the newest message, with a button back to it",
     "category": "conversation",
     "package": "extended",
-    "purposes": ["show a chat history", "stay at the newest message as replies arrive", "scroll back through a conversation"],
+    "purposes": ["show a chat history", "stay at the newest message as replies arrive", "scroll back through a conversation", "show who is typing in a conversation"],
     "icon": "messages",
     "commands": [
         "scrollToEnd"
@@ -35,6 +35,19 @@
             "row": true,
             "default": {"component":"message","<-own":"$row.own","avatar":{"component":"avatar","size":"sm","<-_name":"$row.author"},"children":{"body":{"component":"markdown","<-_text":"$row.text"},"typing":{"component":"spinner","shape":"dots","size":"sm","_label":"Typing","<-active":"$row.streaming"},"time":{"component":"text","textRole":"caption","<-_text":"$row.time"}}},
             "description": "The node drawn for each message, its links reading the message through $row; by default a message whose own field marks the reader's"
+        },
+        "typing": {
+            "type": ["array", "object"],
+            "description": "The names of the people typing now, a list or a keyed map of names or of records with a name; a line under the messages says who, gone while empty"
+        },
+        "_typingOne": { "wording": true, "type": "string", "kind": "content", "default": "{name} is typing" },
+        "_typingTwo": { "wording": true, "type": "string", "kind": "content", "default": "{first} and {second} are typing" },
+        "_typingMany": { "wording": true, "type": "string", "kind": "content", "default": "Several people are typing" },
+        "typingLine": {
+            "type": "string",
+            "default": "",
+            "runtime": true,
+            "description": "Set by the component: the line saying who is typing, from typing and the typing wordings; empty when nobody is"
         },
         "pinned": {
             "type": "boolean",

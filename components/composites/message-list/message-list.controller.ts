@@ -27,6 +27,26 @@ const lastRecord = (records: unknown): { count: number; last: unknown } => {
     return { count: 0, last: undefined };
 };
 
+/** The names in `typing`: a list or a keyed map of names, or of records with a `name`, blanks left out */
+function typingNames(value: unknown): string[] {
+    const items = Array.isArray(value) ? value : typeof value === 'object' && value !== null ? Object.values(value) : [];
+    const names: string[] = [];
+    for (const item of items) {
+        const name = typeof item === 'string' ? item : typeof item === 'object' && item !== null ? (item as Record<string, unknown>)['name'] : undefined;
+        if (typeof name === 'string' && name.trim() !== '') names.push(name.trim());
+    }
+    return names;
+}
+
+/** The line saying who is typing: one name, two, or more as one wording; empty when nobody is */
+function typingLine(names: readonly string[], one: unknown, two: unknown, many: unknown): string {
+    const text = (wording: unknown): string => (typeof wording === 'string' ? wording : '');
+    if (names.length === 0) return '';
+    if (names.length === 1) return text(one).replaceAll('{name}', names[0] as string);
+    if (names.length === 2) return text(two).replaceAll('{first}', names[0] as string).replaceAll('{second}', names[1] as string);
+    return text(many);
+}
+
 /**
  * A conversation drawn by a `recordGrid` of one column: the body is a `recordGrid` node held in the runtime property `body` and
  * drawn with `<sui-node>`, like the body of a `list`. Its `records`, `row` and `key` are store aliases of the message list's own, so
@@ -37,6 +57,9 @@ const lastRecord = (records: unknown): { count: number; last: unknown } => {
  * `pinned` is the grid's `atEnd`. While the user is away from the end and a message arrives or the last one changes, `unread` turns
  * on and the view shows the button `_newMessages`; pressing it, or the command `scrollToEnd`, takes the view to the end
  * and the grid follows from there. `unread` clears when the view is at the end again, however it got there.
+ *
+ * `typing` names the people typing; the runtime `typingLine` says who through `_typingOne`, `_typingTwo` or `_typingMany`
+ * and the view shows it under the messages with pulsing dots.
  */
 export default function controller({ element, store, basePath }: ControllerContext) {
     const host = element as Element & CommandHost;
@@ -107,12 +130,22 @@ export default function controller({ element, store, basePath }: ControllerConte
     };
     host.commands = { scrollToEnd };
 
+    const typingPaths = [`${basePath}.typing`, `${basePath}.typing.$all`, `${basePath}._typingOne`, `${basePath}._typingTwo`, `${basePath}._typingMany`];
+    const syncTyping = (): void => {
+        const line = typingLine(typingNames(store.get<unknown>(`${basePath}.typing`)), store.get<unknown>(`${basePath}._typingOne`),
+            store.get<unknown>(`${basePath}._typingTwo`), store.get<unknown>(`${basePath}._typingMany`));
+        if (store.get<unknown>(`${basePath}.typingLine`) !== line) store.set(`${basePath}.typingLine`, line);
+    };
+    store.on(typingPaths, syncTyping);
+    syncTyping();
+
     return {
         onNewMessages: () => scrollToEnd(),
         dispose: () => {
             disposed = true;
             store.off(watchedRecords, onRecords);
             store.off([atEndPath], syncEnd);
+            store.off(typingPaths, syncTyping);
             for (const alias of linked) store.unlink(alias);
             delete host.commands;
         }

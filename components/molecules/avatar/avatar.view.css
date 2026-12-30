@@ -1,4 +1,4 @@
-:host { display: inline-flex; flex: none; vertical-align: middle; }
+:host { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
 .avatar {
     display: inline-flex;
     align-items: center;
@@ -61,4 +61,26 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 :host([fallback=silhouette][variant=solid]) .initials {
     color: inherit;
+}
+
+/* presence: a dot at the lower end corner, a third of the avatar wide with a ring of the page surface; online and away
+   fill it in their colours, offline leaves a ring in its colour */
+.presence {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    inline-size: calc(var(--control-height, var(--ui-size-control-md)) * 0.32);
+    block-size: calc(var(--control-height, var(--ui-size-control-md)) * 0.32);
+    min-inline-size: 8px;
+    min-block-size: 8px;
+    border-radius: 50%;
+    background: var(--presence-colour);
+    box-shadow: 0 0 0 var(--ui-border-width-thick) var(--ui-color-surface-base);
+}
+:host([presence=online]) { --presence-colour: var(--ui-avatar-presence-online); }
+:host([presence=away]) { --presence-colour: var(--ui-avatar-presence-away); }
+:host([presence=offline]) .presence {
+    background: var(--ui-color-surface-base);
+    border: var(--ui-border-width-thick) solid var(--ui-avatar-presence-offline);
 }

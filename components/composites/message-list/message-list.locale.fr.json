@@ -1,3 +1,6 @@
 {
-    "_newMessages": "Nouveaux messages"
+    "_newMessages": "Nouveaux messages",
+    "_typingOne": "{name} est en train d’écrire",
+    "_typingTwo": "{first} et {second} sont en train d’écrire",
+    "_typingMany": "Plusieurs personnes écrivent"
 }

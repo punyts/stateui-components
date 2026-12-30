@@ -1,4 +1,5 @@
 <div class="messages">
     <sui-node state=".body"></sui-node>
     <button class="new" type="button" if="{{ $.unread }}" onclick="{{ onNewMessages }}">{{ $._newMessages }}</button>
+    <p class="typing" role="status" if="{{ $.typingLine !== '' }}"><span class="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span><span class="who">{{ $.typingLine }}</span></p>
 </div>

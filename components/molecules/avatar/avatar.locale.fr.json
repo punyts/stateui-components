@@ -1,3 +1,6 @@
 {
-    "_name": "Nom d’exemple"
+    "_name": "Nom d’exemple",
+    "_online": "{name}, en ligne",
+    "_away": "{name}, absent",
+    "_offline": "{name}, hors ligne"
 }

@@ -148,4 +148,29 @@ describe('badge looks in Chromium', () => {
         expect(orderOf(styled.element)).toBe('1');
         expect(part(styled.element, '.icon')!.getBoundingClientRect().left).toBeGreaterThan(part(styled.element, '.label')!.getBoundingClientRect().left);
     });
+
+    it('should hide with hideZero while the linked count is 0 or unset, and show when it rises', () => {
+        // Arrange
+        const mounted = mountComponent('badge', { _text: 'Unread', hideZero: true, '<-count': '$.data.unread' }, { data: { unread: 0 } });
+        const display = (): string => getComputedStyle(mounted.element).display;
+        expect(display()).toBe('none');
+
+        // Act
+        mounted.store.set('$.data.unread', 4);
+
+        // Assert
+        expect(display()).not.toBe('none');
+        expect(label(mounted.element)).toBe('4');
+        mounted.store.set('$.data.unread', 0);
+        expect(display()).toBe('none');
+    });
+
+    it('should keep showing 0 without hideZero', () => {
+        // Arrange and Act
+        const mounted = mountComponent('badge', { _text: 'Unread', count: 0 });
+
+        // Assert
+        expect(getComputedStyle(mounted.element).display).not.toBe('none');
+        expect(label(mounted.element)).toBe('0');
+    });
 });

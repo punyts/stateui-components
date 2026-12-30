@@ -325,4 +325,48 @@ describe('avatar in Chromium', () => {
         expect(initials(mounted.element)).toBe('B');
         expect(colour()).not.toBe(light);
     });
+
+    it('should draw no presence dot by default and name the presence in the label when it is set', () => {
+        // Arrange
+        const mounted = mountComponent('avatar', { _name: 'Dana Reyes', '<-presence': '$.data.presence' }, { data: { presence: 'none' } });
+        const avatar = (): HTMLElement => part(mounted.element, '.avatar') as HTMLElement;
+        expect(part(mounted.element, '.presence')).toBeNull();
+        expect(avatar().getAttribute('aria-label')).toBe('Dana Reyes');
+
+        // Act
+        mounted.store.set('$.data.presence', 'online');
+
+        // Assert
+        expect(part(mounted.element, '.presence')).not.toBeNull();
+        expect(avatar().getAttribute('aria-label')).toBe('Dana Reyes, online');
+        mounted.store.set('$.data.presence', 'away');
+        expect(avatar().getAttribute('aria-label')).toBe('Dana Reyes, away');
+    });
+
+    it('should fill online and away dots in different colours and draw offline as a ring at the lower end corner', () => {
+        // Arrange
+        const online = mountComponent('avatar', { _name: 'A B', presence: 'online' });
+        const away = mountComponent('avatar', { _name: 'A B', presence: 'away' });
+        const offline = mountComponent('avatar', { _name: 'A B', presence: 'offline' });
+        const dot = (element: Element): HTMLElement => part(element, '.presence') as HTMLElement;
+        const fill = (element: Element): string => getComputedStyle(dot(element)).backgroundColor;
+
+        // Act
+        const box = dot(online.element).getBoundingClientRect();
+        const marker = (part(online.element, '.avatar') as HTMLElement).getBoundingClientRect();
+
+        // Assert
+        expect(fill(online.element)).not.toBe(fill(away.element));
+        expect(getComputedStyle(dot(offline.element)).borderTopWidth).not.toBe('0px');
+        expect(Math.round(box.right)).toBe(Math.round(marker.right));
+        expect(Math.round(box.bottom)).toBe(Math.round(marker.bottom));
+    });
+
+    it('should name the presence in German', () => {
+        // Arrange and Act
+        const mounted = mountComponent('avatar', { _name: 'Dana Reyes', presence: 'away' }, { locale: 'de' });
+
+        // Assert
+        expect(part(mounted.element, '.avatar')?.getAttribute('aria-label')).toBe('Dana Reyes, abwesend');
+    });
 });
