@@ -286,4 +286,18 @@ describe('messageList in Chromium', () => {
         expect((mounted.element.shadowRoot as ShadowRoot).querySelector('.typing')?.textContent?.trim()).toBe('Dana tippt');
         expect((mounted.element.shadowRoot as ShadowRoot).querySelector('.typing')?.getAttribute('role')).toBe('status');
     });
+
+    it('should write names holding replacement patterns and placeholders as they are', async () => {
+        // Arrange
+        const mounted = await mountList(messages(2), { '<-typing': '$.data.typing' }, { data: { messages: messages(2), typing: ["Bob$'", 'Ann'] } });
+        const line = (): string | undefined => (mounted.element.shadowRoot as ShadowRoot).querySelector('.typing')?.textContent?.trim();
+
+        // Act
+        mounted.store.set('$.data.typing', ['{second}$&', 'Ann']);
+
+        // Assert
+        expect(line()).toBe('{second}$& and Ann are typing');
+        mounted.store.set('$.data.typing', ["Bob$'"]);
+        expect(line()).toBe("Bob$' is typing");
+    });
 });

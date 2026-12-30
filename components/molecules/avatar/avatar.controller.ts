@@ -7,7 +7,7 @@ import { pictureSource } from '@punyts/stateui-2d/raster/source.js';
 function labelOf(presence: unknown, name: unknown, online: unknown, away: unknown, offline: unknown): string {
     const text = typeof name === 'string' ? name : '';
     const wording = presence === 'online' ? online : presence === 'away' ? away : presence === 'offline' ? offline : undefined;
-    return typeof wording === 'string' && wording !== '' ? wording.replaceAll('{name}', text) : text;
+    return typeof wording === 'string' && wording !== '' ? wording.replaceAll('{name}', () => text) : text;
 }
 
 /**

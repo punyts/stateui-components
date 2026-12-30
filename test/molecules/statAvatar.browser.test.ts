@@ -369,4 +369,12 @@ describe('avatar in Chromium', () => {
         // Assert
         expect(part(mounted.element, '.avatar')?.getAttribute('aria-label')).toBe('Dana Reyes, abwesend');
     });
+
+    it('should write a name holding replacement patterns as it is in the presence label', () => {
+        // Arrange and Act
+        const mounted = mountComponent('avatar', { _name: "Bob$' $&", presence: 'online' });
+
+        // Assert
+        expect(part(mounted.element, '.avatar')?.getAttribute('aria-label')).toBe("Bob$' $&, online");
+    });
 });

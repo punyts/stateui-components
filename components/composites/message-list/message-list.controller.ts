@@ -42,8 +42,11 @@ function typingNames(value: unknown): string[] {
 function typingLine(names: readonly string[], one: unknown, two: unknown, many: unknown): string {
     const text = (wording: unknown): string => (typeof wording === 'string' ? wording : '');
     if (names.length === 0) return '';
-    if (names.length === 1) return text(one).replaceAll('{name}', names[0] as string);
-    if (names.length === 2) return text(two).replaceAll('{first}', names[0] as string).replaceAll('{second}', names[1] as string);
+    //one pass with a function, so a name holding $& or {second} is written as it is
+    const values: Readonly<Record<string, string>> = { name: names[0] as string, first: names[0] as string, second: names[1] ?? '' };
+    const fill = (wording: unknown): string => text(wording).replace(/\{(name|first|second)\}/g, (_match, key: string) => values[key] ?? '');
+    if (names.length === 1) return fill(one);
+    if (names.length === 2) return fill(two);
     return text(many);
 }
 
