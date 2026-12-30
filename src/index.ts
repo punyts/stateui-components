@@ -28,3 +28,7 @@ export type { MarkdownOptions, MarkdownProfile, ParsedMarkdown } from './shared/
 export type { MarkdownAlign, MarkdownNode, MarkdownType } from './shared/markdown/nodes.js';
 export { COMPONENT_FUNCTIONS, componentFunctionCatalog } from './functions.js';
 export type { ComponentFunctions } from './functions.js';
+export { cellInputOf, sheetPageOf, sheetPagesOf, sheetStyleOf } from './shared/sheet/workbook.js';
+export type { SheetPage } from './shared/sheet/workbook.js';
+export { MAX_IMPORTED_NODES, MAX_IMPORTED_PAGES, documentPagesOf } from './shared/document/fromFolio.js';
+export type { ContentNode } from './shared/document/fromFolio.js';

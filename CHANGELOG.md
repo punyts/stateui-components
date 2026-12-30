@@ -1503,6 +1503,7 @@
   markdown and rich text take the new tokens `markdown.link` and `richtext.link` (`{color.accent.text}`), not the
   focus colour. Code block's text takes the new token `codeblock.color`, so a theme can draw dark code blocks in a
   light app. Test: `test/catalog.test.ts` (the build lint).
+- **A sheet imports workbooks.** The sheet's `import` command asks for a CSV or an `.xlsx` file; a workbook's first sheet is written from the active cell with its styles (no colours) and its formulas' saved values, through stateui-folio's `readSpreadsheet`. `sheetPagesOf`, `cellInputOf` and `sheetStyleOf` (`src/shared/sheet/workbook.ts`) turn a read workbook into the sheet's pages, and `documentPagesOf` (`src/shared/document/fromFolio.ts`) a read Word document into the `document` component's pages. Tests: `src/shared/sheet/workbook.test.ts`, `src/shared/document/fromFolio.test.ts`.
 
 ## 0.1.0
 - `page` collapses a `navPosition: "start"` nav on narrow pages: new `navBreakpoint` (px, default 768, 0 disables), `navOpen` (default false, reflected), runtime `compact` (reflected) and content `_navLabel` (`Menu`, German `Menü`). A compact page shows a bar with a menu button (`aria-expanded`, `aria-controls`) and the nav as a panel under it while `navOpen`; the main area uses the full width. Escape, a press outside, a `select` or `press` in the nav, and growing past the breakpoint close it. Desktop layout is unchanged. Tests in `test/composites/page-nav.browser.test.ts`.

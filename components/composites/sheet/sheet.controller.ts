@@ -20,7 +20,8 @@ import type { BorderCommand } from '../shared/sheet/border.js';
 import { cleanStyle, defaultDecimals, effectiveStyle, patchStyle, patchedKeys } from '../shared/sheet/style.js';
 import type { SheetStyle } from '../shared/sheet/style.js';
 import { currentRegion, sortOrder } from '../shared/sheet/table.js';
-import { writeSpreadsheet } from '@punyts/stateui-folio';
+import { cellInputOf, sheetStyleOf } from '../shared/sheet/workbook.js';
+import { readSpreadsheet, writeSpreadsheet } from '@punyts/stateui-folio';
 import type { FolioSheet, FolioSheetCell, FolioSheetStyle } from '@punyts/stateui-folio';
 
 type Entry = Record<string, unknown>;
@@ -1963,12 +1964,59 @@ export default function controller({ element, store, basePath }: ControllerConte
         select({ kind: 'cells', anchor, focus: last }, false);
         finish({ ok: true, rows: rows.length, columns: width });
     };
-    /** Asks for a CSV file and imports it */
+    /**
+     * Writes a workbook's first sheet into the sheet from the active cell, growing it to fit up to its limits. A
+     * formula comes in as the value the workbook saved, a text starting with `=` stays text, and styles come without
+     * colours
+     */
+    const importWorkbook = (bytes: Uint8Array): void => {
+        const finish = (detail: Record<string, unknown>): void => {
+            element.dispatchEvent(new CustomEvent('imported', { detail, bubbles: true, composed: true }));
+        };
+        if (!editable()) return;
+        let cells: readonly FolioSheetCell[];
+        try {
+            cells = readSpreadsheet(bytes).sheets[0]?.cells ?? [];
+        } catch {
+            finish({ ok: false, code: 'unreadable' });
+            return;
+        }
+        if (cells.length === 0) {
+            finish({ ok: false, code: 'empty' });
+            return;
+        }
+        closeEditor(true);
+        enterDirty();
+        const width = Math.max(...cells.map((cell) => cell.column)) + 1;
+        const height = Math.max(...cells.map((cell) => cell.row)) + 1;
+        checkpoint();
+        const neededRows = clamp(anchor.row + height, 1, MAX_ROWS);
+        const neededColumns = clamp(anchor.column + width, 1, MAX_COLUMNS);
+        if (neededRows > rowCount()) store.set(`${pagePath()}.rowCount`, neededRows);
+        if (neededColumns > columnCount()) store.set(`${pagePath()}.columnCount`, neededColumns);
+        const sourced = sourceAt() !== undefined;
+        for (const cell of cells) {
+            const place = { column: anchor.column + cell.column, row: anchor.row + cell.row };
+            if (place.column >= MAX_COLUMNS || place.row >= MAX_ROWS) continue;
+            const address = addressOf(place);
+            writeInput(address, cellInputOf(cell));
+            const style = sheetStyleOf(cell.style);
+            if (!sourced && Object.keys(style).length > 0) {
+                const path = `${pagePath()}.cells.${address}`;
+                setStyle(path, cellOf(address), style as Entry);
+            }
+        }
+        queueRefresh();
+        const last = fit({ column: anchor.column + width - 1, row: anchor.row + height - 1 });
+        select({ kind: 'cells', anchor, focus: last }, false);
+        finish({ ok: true, rows: height, columns: width });
+    };
+    /** Asks for a CSV or workbook file and imports it */
     const importFile = (): void => {
         if (!editable()) return;
         const picker = document.createElement('input');
         picker.type = 'file';
-        picker.accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain';
+        picker.accept = '.csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
         picker.hidden = true;
         picker.addEventListener('change', () => {
             const file = picker.files?.[0];
@@ -1978,10 +2026,16 @@ export default function controller({ element, store, basePath }: ControllerConte
                 element.dispatchEvent(new CustomEvent('imported', { detail: { ok: false, code: 'tooLarge' }, bubbles: true, composed: true }));
                 return;
             }
-            void file.text().then(
-                (text) => {
-                    if (!disposed) importText(text);
-                },
+            const workbook = file.name.toLowerCase().endsWith('.xlsx') || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+            const read: Promise<void> = workbook
+                ? file.arrayBuffer().then((buffer) => {
+                      if (!disposed) importWorkbook(new Uint8Array(buffer));
+                  })
+                : file.text().then((text) => {
+                      if (!disposed) importText(text);
+                  });
+            void read.then(
+                () => undefined,
                 () => element.dispatchEvent(new CustomEvent('imported', { detail: { ok: false, code: 'unreadable' }, bubbles: true, composed: true }))
             );
         });
