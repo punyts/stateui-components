@@ -76,6 +76,25 @@ describe('menu at the pointer in Chromium', () => {
         expect(popup.top).toBeLessThan(260);
     });
 
+    it('should let a plain panel region show the fill of what holds it and keep a raised panel its own', async () => {
+        // Arrange
+        const plain = mountComponent('menu', { anchor: 'pointer', trigger: { component: 'panel', _label: 'Row' }, children: { copy: item('Copy') } });
+        const raised = mountComponent('menu', { anchor: 'pointer', trigger: { component: 'panel', elevation: 'raised', _label: 'Row' }, children: { copy: item('Copy') } });
+        await flush();
+        const surface = (menu: Element): string => {
+            const panel = root(menu).querySelector('.trigger > sui-node > *') as Element;
+            return getComputedStyle(root(panel).querySelector('.panel') as Element).backgroundColor;
+        };
+
+        // Act
+        const plainFill = surface(plain.element);
+        const raisedFill = surface(raised.element);
+
+        // Assert
+        expect(plainFill).toBe('rgba(0, 0, 0, 0)');
+        expect(raisedFill).not.toBe('rgba(0, 0, 0, 0)');
+    });
+
     it('should flip to stay on screen near the bottom right corner', async () => {
         // Arrange
         const mounted = await mountContextMenu();

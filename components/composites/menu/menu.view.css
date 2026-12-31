@@ -65,6 +65,12 @@
     display: block;
 }
 
+/* A plain panel as a context menu's region paints no surface of its own, so the hover and selected fills of what holds
+   it (a list's row) show through it, as they do through a row's plain panel; a card or a raised panel keeps its box */
+:host([anchor="pointer"]) .trigger > sui-node > ui-panel:not([variant=outline], [elevation=raised], [elevation=overlay], [dashed]) {
+    --surface: transparent;
+}
+
 /* A submenu: its trigger item fills the line of the menu around it and ends in a chevron */
 :host([data-nested]) {
     display: block;
