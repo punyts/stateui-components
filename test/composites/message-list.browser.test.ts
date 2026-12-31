@@ -92,6 +92,20 @@ describe('messageList in Chromium', () => {
         expect(text(deep(first, 'ui-avatar') as Element)).toContain('AL');
     });
 
+    it('should give each message body the width of its text, the reader\'s own at the end of the line', async () => {
+        // Arrange and Act
+        const mounted = await mountList([{ ...message(0, 'Welcome to the chat'), own: true } as Message, message(1, 'A reply from someone else')]);
+
+        // Assert
+        const content = (slot: HTMLElement): HTMLElement => (slot.querySelector('ui-message')?.shadowRoot as ShadowRoot).querySelector<HTMLElement>('.content') as HTMLElement;
+        const [own, other] = shownSlots(mounted).map(content) as [HTMLElement, HTMLElement];
+        const list = mounted.element.getBoundingClientRect();
+        expect(own.getBoundingClientRect().width).toBeGreaterThan(80);
+        expect(other.getBoundingClientRect().width).toBeGreaterThan(80);
+        expect(own.getBoundingClientRect().left).toBeGreaterThan(list.left + list.width / 2);
+        expect(other.getBoundingClientRect().right).toBeLessThan(list.left + list.width / 2 + 80);
+    });
+
     it('should stay pinned to the bottom when a message is appended', async () => {
         // Arrange
         const mounted = await mountList(messages(60));

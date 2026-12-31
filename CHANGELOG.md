@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **A message's body has the width of its text.** Fix: `message`'s content is no size container, so it no longer collapses to nothing in the runtime's layout, which drew every message of a `messageList` one letter wide, the reader's own at the right edge. Test: `test/composites/message-list.browser.test.ts`.
 - **`body` takes `chase`.** The interaction3d shape gains `body.chase { target, speed }`, a body that steers toward another in a running game. Test: stateui-game's `src/world.test.ts`.
 - **A model's whole box collides in a game.** Fix: the controller's `measure` gives the offset of a model's box centre from its origin on every axis, not only its height, so a beam whose origin is at one end is solid along its length. Test: stateui-game's `src/reader.test.ts`.
 - **Jump, duck and a floor in a scene's game.** `interaction3d`'s `body` takes `jump` and `duck`, its `bounds` take `floor`; `model` declares `jumpAnimation`, `duckAnimation` and `duckMoveAnimation`. The controller's `measure` gives a model's `lift` from `boundsOf`'s origin, so the game holds it at its box centre. A game's keys pressed on a focused Start button go to the game and move focus to the scene, so Space jumps rather than pressing Start again. Tests: `test/catalog.test.ts`, stateui-game's `src/loop.test.ts`.
