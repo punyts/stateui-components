@@ -207,8 +207,9 @@ export default function controller({ element, store, basePath }: ControllerConte
                 const box = scene?.boundsOf(path);
                 if (box === undefined) return undefined;
                 const half = box.max.map((max, axis) => (max - (box.min[axis] as number)) / 2) as Vec3;
-                // How far the box's centre sits above the node's origin: a model stands on its origin
-                return { half, lift: box.at === undefined ? 0 : (box.min[1] + box.max[1]) / 2 - box.at[1] };
+                // Where the box's centre sits from the node's origin: a model stands on its origin, a beam may hang from one end
+                const at = box.at;
+                return { half, offset: at === undefined ? [0, 0, 0] : box.min.map((min, axis) => (min + (box.max[axis] as number)) / 2 - (at[axis] as number)) as Vec3 };
             }
         }),
         write: (path, value) => {
