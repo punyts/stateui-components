@@ -220,11 +220,29 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
         }
     };
 
+    /**
+     * The template's own links (to a node or `$.data` outside the row, applied to the template when the app mounted) as
+     * links of the slot at `path` to the template's property: a read of the template leaves them out, so without them a
+     * slot would never show their value or follow it, and linking through the template keeps any later target
+     */
+    const fromTemplate = new WeakSet<Link>();
+    const templateLinks = (path: string): Link[] => {
+        const template = store.resolve(rowPath);
+        return store.aliases(template).filter((alias) => alias.startsWith(`${template}.`)).map((alias) => {
+            const at = `${path}${alias.slice(template.length)}`;
+            const cut = at.lastIndexOf('.');
+            const link: Link = { statePath: at.slice(0, cut), key: at.slice(cut + 1), target: alias, allowMissing: true };
+            fromTemplate.add(link);
+            return link;
+        });
+    };
+
     const rewrite = (json: string, path: string): { tree: Entry; links: Link[] } => {
         const rewritten = resolveRowLinks(JSON.parse(json) as Node, rowLink(path), { path, library: storeLibrary(store) });
         const tree = rewritten.tree as unknown as Entry;
-        removeLinked(tree, path, rewritten.links);
-        return { tree, links: rewritten.links };
+        const links = [...rewritten.links, ...templateLinks(path)];
+        removeLinked(tree, path, links);
+        return { tree, links };
     };
 
     /** The node of slot `i` as it starts, showing no position, and the links its `$row` fields take */
@@ -249,6 +267,8 @@ export function createSlotPool(options: SlotPoolOptions): SlotPool {
     /** Points a slot node already in the store at the empty record and makes its links */
     const linkSlot = (path: string, links: Link[]): Slot => {
         store.link(rowLink(path), RUNTIME_PATHS.empty);
+        //a first link notifies no one, and the slot's elements are already drawn: a template link starts at the empty record, so making it re-points it and redraws the property
+        for (const link of links) if (fromTemplate.has(link)) store.link(`${link.statePath}.${link.key}`, RUNTIME_PATHS.empty);
         for (const error of applyLinks(store, links)) {
             report.error(error.message, { code: error.code, path });
         }

@@ -228,6 +228,24 @@ describe('list in Chromium', () => {
         expect(touched.every((path) => path.startsWith(`${BODY}.slots.2.`))).toBe(true);
     });
 
+    it('should show and follow a row template link to data outside the row in every slot', async () => {
+        // Arrange
+        const row = { component: 'text', '<-_text': '$.data.order.title' };
+        const mounted = mountComponent('list', { '<-items': '$.data.order.lines', row }, { data: { order: { lines: lines(3), title: 'Before' } } });
+        await flush();
+        await frames(3);
+        mounted.store.set(`${BODY}.window`, { first: 0, count: 10 });
+        await flush();
+        expect(shown(mounted, 3)).toEqual(['Before', 'Before', 'Before']);
+
+        // Act
+        mounted.store.set('$.data.order.title', 'After');
+        await flush();
+
+        // Assert
+        expect(shown(mounted, 3)).toEqual(['After', 'After', 'After']);
+    });
+
     it('should show nothing for a record with no description and update when the field is added', async () => {
         // Arrange
         const mounted = await mountList([{ id: 'a' }, { id: 'b', description: 'Bea' }]);
