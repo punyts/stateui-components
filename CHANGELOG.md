@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **A game's keys work after its Start button.** When a scene's game starts with keys a body's `control` names, the scene box takes focus unless focus is in a text field; while it runs, those keys pressed on the page itself, a button or a link are held for the game too, and let go on release or when the window loses focus. Fix: after pressing Start, focus stayed on the button and the arrow keys did nothing, also when the game was already running from a saved state. Checked in the browser on a local Gem Run; no automated test yet.
+- **`bounds` applies to a moving body.** `interaction3d`'s `bounds` no longer applies only with `draggable`: the game loop holds a moving body inside it too, and validation no longer warns that it is unused there. Tests: `test/graphics.test.ts`.
 - **A model's `moveAnimation` and a body's `faces`.** `model` declares `moveAnimation`, the clip it plays while it moves in a running game; `interaction3d`'s `body` takes `faces`, which turns the body toward the way it moves. The scene passes `playing` (the game runs) to the renderer, and `NODE3D_PROPERTIES` lists `moveAnimation`. Tests: `test/catalog.test.ts`, `test/graphics3d.test.ts`.
 
 - **A modal stays open when a popover or menu inside it closes.** The overlay acts only on the dialog's own `close` event; the `close` a popover or menu inside the dialog raises bubbles to the same listener and no longer closes the modal. Fix: picking a template from a popover in a compose modal closed the compose modal. Covered by `test/composites/modal.browser.test.ts` ("should stay open when a popover inside it closes").

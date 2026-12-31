@@ -4,8 +4,7 @@
         "_label": { "type": "string", "kind": "content", "default": "" },
         "draggable": { "appliesWhen": { "property": "interactive", "equals": true }, "type": "string", "values": ["x", "z", "ground"], "description": "How the node can be dragged: along x, along z, or anywhere on the ground; leave it out for a node that does not move" },
         "bounds": {
-            "appliesWhen": { "property": "draggable", "set": true },
-            "description": "The area on the ground, in scene units, that a dragged node stays inside",
+            "description": "The area on the ground, in scene units, that a dragged node or a moving body in a running game stays inside",
             "type": "object",
             "validators": {
                 "fields": {

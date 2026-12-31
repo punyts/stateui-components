@@ -163,9 +163,20 @@ const THEME_PATHS = ['$.theme.active', '$.theme.active.$all'];
  * contact raises `contact` with `detail: { shape, key, with, repeat?, side }` on each of the two bodies (one for a side
  * of its `bounds`; `repeat` names the other's `repeat3d` when it is a copy), after both bodies' `position` and
  * `velocity` are written. A `repeat3d` copy with a `body` writes them to the record fields its `$row` links name. The keys a `control` names are taken as `keys`
- * are (the scene box is focusable and names them), held while down, and let go when focus leaves the scene. While bodies
+ * are (the scene box is focusable and names them), held while down, and let go when focus leaves the scene. When the
+ * game starts with such keys, the scene box takes focus unless focus is in a text field; while it runs, those keys
+ * pressed on the page itself, a button or a link are held for it too. While bodies
  * move the element has `data-play="moving"`
  */
+/** True when focus is in a text field, through open shadow roots */
+function typing(): boolean {
+    let active: Element | null = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    if (active === null) return false;
+    if (active instanceof HTMLTextAreaElement || (active instanceof HTMLElement && active.isContentEditable)) return true;
+    return active instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'range', 'reset', 'submit', 'color', 'file', 'image'].includes(active.type);
+}
+
 /** The category of the scene's reports, for stateui-3d too (it has no reporter): the chunk loaded, the scene made and disposed, each issue */
 const CATEGORY = 'stateui-components.scene3d';
 
@@ -283,6 +294,22 @@ export default function controller({ element, store, basePath }: ControllerConte
         box.removeAttribute('aria-keyshortcuts');
     };
 
+    /** True while the game ran at the last draw */
+    let wasRunning = false;
+
+    /**
+     * A game that starts with keys to steer by takes focus, so the keys reach it after a press of a Start button; focus in
+     * a text field stays there
+     */
+    const focusOnStart = (): void => {
+        const starts = loop.running && !wasRunning;
+        wasRunning = loop.running;
+        if (!starts || loop.controlKeys().length === 0) return;
+        const box = element.shadowRoot?.querySelector<HTMLElement>('.scene');
+        if (!box || typing()) return;
+        box.focus({ preventScroll: true });
+    };
+
     /** Undoes or redoes the latest edit made in this page whose mesh has not changed since, for the keys and the commands */
     const stepHistory = (step: 'undo' | 'redo'): void => {
         const done = step === 'undo' ? history.undo(read) : history.redo(read);
@@ -315,6 +342,33 @@ export default function controller({ element, store, basePath }: ControllerConte
     /** A key the game loop holds came up */
     const onKeyUp = (event: KeyboardEvent): void => {
         if (!disposed) loop.keyUp(keyName(event.key));
+    };
+
+    /**
+     * While the game runs, a key a body's `control` names that went down outside the scene, on the page itself, a button
+     * or a link, and that nothing before took, is held for the game: the keys of a game reach it after a press of its
+     * Start button. Enter and Space on a button or link stay theirs
+     */
+    const onPageKeyDown = (event: KeyboardEvent): void => {
+        if (disposed || !loop.running || event.defaultPrevented) return;
+        const origin = event.composedPath()[0];
+        if (origin instanceof Node && element.contains(origin)) return;
+        const pressable = origin instanceof HTMLButtonElement || origin instanceof HTMLAnchorElement;
+        if (!pressable && origin !== document.body && origin !== document.documentElement && origin !== document && origin !== window) return;
+        const name = takenKey(event, loop.controlKeys(), pressable);
+        if (name === undefined) return;
+        event.preventDefault();
+        loop.keyDown(name);
+    };
+
+    /** A key came up anywhere in the page: the loop lets go of it if it held it */
+    const onPageKeyUp = (event: KeyboardEvent): void => {
+        if (!disposed) loop.keyUp(keyName(event.key));
+    };
+
+    /** The window lost focus: the loop lets go of every key */
+    const onWindowBlur = (): void => {
+        if (!disposed) loop.releaseAll();
     };
 
     /** Focus left the scene: the loop lets go of every key */
@@ -492,6 +546,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         });
         // The camera controls give back a `tabindex` they set when they are turned off, which `keys` may still need
         syncKeys();
+        focusOnStart();
         readyAfterFrame();
     };
 
@@ -612,6 +667,9 @@ export default function controller({ element, store, basePath }: ControllerConte
     element.addEventListener('keydown', onKeyDown, true);
     element.addEventListener('keyup', onKeyUp, true);
     element.addEventListener('focusout', onFocusOut);
+    document.addEventListener('keydown', onPageKeyDown);
+    document.addEventListener('keyup', onPageKeyUp);
+    window.addEventListener('blur', onWindowBlur);
     store.on(keysWatched, syncKeys);
 
     queueMicrotask(() => {
@@ -637,6 +695,9 @@ export default function controller({ element, store, basePath }: ControllerConte
             element.removeEventListener('keydown', onKeyDown, true);
             element.removeEventListener('keyup', onKeyUp, true);
             element.removeEventListener('focusout', onFocusOut);
+            document.removeEventListener('keydown', onPageKeyDown);
+            document.removeEventListener('keyup', onPageKeyUp);
+            window.removeEventListener('blur', onWindowBlur);
             loop.dispose();
             store.off(keysWatched, syncKeys);
             store.off(watched, request);
