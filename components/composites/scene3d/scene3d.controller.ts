@@ -205,7 +205,10 @@ export default function controller({ element, store, basePath }: ControllerConte
         reader: scene3dReader<Scene3dTree>({
             measure: (path) => {
                 const box = scene?.boundsOf(path);
-                return box === undefined ? undefined : (box.max.map((max, axis) => (max - (box.min[axis] as number)) / 2) as Vec3);
+                if (box === undefined) return undefined;
+                const half = box.max.map((max, axis) => (max - (box.min[axis] as number)) / 2) as Vec3;
+                // How far the box's centre sits above the node's origin: a model stands on its origin
+                return { half, lift: box.at === undefined ? 0 : (box.min[1] + box.max[1]) / 2 - box.at[1] };
             }
         }),
         write: (path, value) => {
@@ -355,9 +358,11 @@ export default function controller({ element, store, basePath }: ControllerConte
         if (origin instanceof Node && element.contains(origin)) return;
         const pressable = origin instanceof HTMLButtonElement || origin instanceof HTMLAnchorElement;
         if (!pressable && origin !== document.body && origin !== document.documentElement && origin !== document && origin !== window) return;
-        const name = takenKey(event, loop.controlKeys(), pressable);
+        // A running game's keys win over a button that kept focus (Space on Start jumps): the scene takes the focus
+        const name = takenKey(event, loop.controlKeys(), false);
         if (name === undefined) return;
         event.preventDefault();
+        if (pressable) element.shadowRoot?.querySelector<HTMLElement>('.scene')?.focus({ preventScroll: true });
         loop.keyDown(name);
     };
 

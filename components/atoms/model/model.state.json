@@ -10,6 +10,9 @@
         "textures": { "type": "object", "description": "The pictures of a model asset whose GLB names its images by uri: each image name with the state path of a texture media record ($.runtime.assets.<texture>.file)" },
         "animation": { "type": "string", "description": "The name of the file's animation clip to play; empty plays its first clip" },
         "moveAnimation": { "type": "string", "description": "The name of the file's animation clip to play while the model moves in a game (its velocity, held keys included); at rest it shows animation as playing says" },
+        "jumpAnimation": { "type": "string", "description": "The name of the file's animation clip to play while a running game has the model in the air (its body falls and jumps)" },
+        "duckAnimation": { "type": "string", "description": "The name of the file's animation clip to play while a running game has the model ducking (its body's duck key held)" },
+        "duckMoveAnimation": { "type": "string", "description": "The name of the file's animation clip to play while the model ducks and moves in a game; without it, duckAnimation plays" },
         "playing": { "type": "boolean", "default": false, "description": "Plays the animation clip on a loop; false pauses it where it is" }
     }
 }

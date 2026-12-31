@@ -241,7 +241,7 @@ export const NODE3D_PROPERTIES: Readonly<Record<Node3dKind, readonly string[]>> 
         camera: ['kind', 'target', 'fov', 'active'],
         light: ['kind', 'color', 'intensity', 'target', 'shadows'],
         mesh: ['geometry', 'material', 'castShadow', 'receiveShadow', 'edit', 'editRequest', 'skin', 'pose', 'springs', 'look'],
-        model: ['src', 'textures', 'animation', 'moveAnimation', 'playing'],
+        model: ['src', 'textures', 'animation', 'moveAnimation', 'jumpAnimation', 'duckAnimation', 'duckMoveAnimation', 'playing'],
         group3d: ['bone'],
         repeat3d: ['records'],
         label3d: ['_text', 'color', 'fontSize']

@@ -4,14 +4,15 @@
         "_label": { "type": "string", "kind": "content", "default": "" },
         "draggable": { "appliesWhen": { "property": "interactive", "equals": true }, "type": "string", "values": ["x", "z", "ground"], "description": "How the node can be dragged: along x, along z, or anywhere on the ground; leave it out for a node that does not move" },
         "bounds": {
-            "description": "The area on the ground, in scene units, that a dragged node or a moving body in a running game stays inside",
+            "description": "The area on the ground, in scene units, that a dragged node or a moving body in a running game stays inside; floor is the height a body in a running game stands on and falls no lower than",
             "type": "object",
             "validators": {
                 "fields": {
                     "x": { "type": "number", "required": true },
                     "z": { "type": "number", "required": true },
                     "width": { "type": "number", "required": true, "validators": { "range": { "min": 0 } } },
-                    "depth": { "type": "number", "required": true, "validators": { "range": { "min": 0 } } }
+                    "depth": { "type": "number", "required": true, "validators": { "range": { "min": 0 } } },
+                    "floor": { "type": "number" }
                 }
             }
         },
@@ -20,7 +21,7 @@
         "gizmo": { "appliesWhen": { "property": "interactive", "equals": true }, "type": "string", "values": ["none", "move", "rotate", "scale"], "default": "none", "description": "The handles drawn on the node for moving, rotating or scaling it; none draws no handles" },
         "velocity": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 0], "description": "The speed of the node in scene units per second along x, y and z while the scene plays" },
         "body": {
-            "description": "How the node behaves while the scene plays: what controls it, whether it falls, whether it is solid, whether it turns to face the way it moves and what it raises on contact",
+            "description": "How the node behaves while the scene plays: control keys, jump { key, speed }, duck { key, height }, falls, solid, faces and onContact (a solid that passes lets every body through)",
             "type": "object",
             "validators": {
                 "fields": {
@@ -28,6 +29,8 @@
                     "falls": { "type": "boolean" },
                     "solid": { "type": "boolean" },
                     "faces": { "type": "boolean" },
+                    "jump": { "type": "object" },
+                    "duck": { "type": "object" },
                     "onContact": { "type": "string", "values": ["stop", "bounce", "pass"] }
                 }
             }
