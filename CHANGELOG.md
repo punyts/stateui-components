@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **A model's `moveAnimation` and a body's `faces`.** `model` declares `moveAnimation`, the clip it plays while it moves in a running game; `interaction3d`'s `body` takes `faces`, which turns the body toward the way it moves. The scene passes `playing` (the game runs) to the renderer, and `NODE3D_PROPERTIES` lists `moveAnimation`. Tests: `test/catalog.test.ts`, `test/graphics3d.test.ts`.
 
 - **A modal stays open when a popover or menu inside it closes.** The overlay acts only on the dialog's own `close` event; the `close` a popover or menu inside the dialog raises bubbles to the same listener and no longer closes the modal. Fix: picking a template from a popover in a compose modal closed the compose modal. Covered by `test/composites/modal.browser.test.ts` ("should stay open when a popover inside it closes").
 - **A context menu opens at the pointer inside a transformed row.** The point a menu with `anchor: "pointer"` is anchored to is shown in the top layer, so a transformed ancestor (a record list's virtual row) no longer moves it off the pointer and out of the list, where Chrome hid the popup. Fix: right-clicking a row of a record list opened an invisible menu. Covered by `test/composites/menu-context.browser.test.ts` ("should open at the pointer inside a transformed row").

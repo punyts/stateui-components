@@ -21,13 +21,14 @@
         "gizmo": { "appliesWhen": { "property": "interactive", "equals": true }, "type": "string", "values": ["none", "move", "rotate", "scale"], "default": "none", "description": "The handles drawn on the node for moving, rotating or scaling it; none draws no handles" },
         "velocity": { "type": "array", "validators": { "vector": 3 }, "default": [0, 0, 0], "description": "The speed of the node in scene units per second along x, y and z while the scene plays" },
         "body": {
-            "description": "How the node behaves while the scene plays: what controls it, whether it falls, whether it is solid and what it raises on contact",
+            "description": "How the node behaves while the scene plays: what controls it, whether it falls, whether it is solid, whether it turns to face the way it moves and what it raises on contact",
             "type": "object",
             "validators": {
                 "fields": {
                     "control": { "type": "object" },
                     "falls": { "type": "boolean" },
                     "solid": { "type": "boolean" },
+                    "faces": { "type": "boolean" },
                     "onContact": { "type": "string", "values": ["stop", "bounce", "pass"] }
                 }
             }

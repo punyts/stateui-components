@@ -365,6 +365,8 @@ export default function controller({ element, store, basePath }: ControllerConte
             // A copy: the store may change the object it holds in place on a later write
             fog: fog === undefined ? undefined : (JSON.parse(JSON.stringify(fog)) as JsonValue),
             controls: read(`${basePath}.controls`) ?? 'none',
+            // Read after the game loop took `play`: a model's `moveAnimation` plays only while the game runs
+            playing: loop.running,
             // G3.6b
             labelColor: LABEL_TOKEN
         };
