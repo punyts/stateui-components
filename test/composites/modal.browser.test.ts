@@ -276,6 +276,25 @@ describe.each([
         outside.remove();
     });
 
+    it('should stay open when a popover inside it closes', async () => {
+        // Arrange
+        const mounted = mountComponent('modal', {
+            side,
+            body: { component: 'popover', trigger: { component: 'button', _title: 'Templates' }, body: text('List') }
+        });
+        command(mounted.element, 'open');
+        mounted.store.set('$.app.body.open', true);
+        await frame();
+
+        // Act
+        mounted.store.set('$.app.body.open', false);
+        await frame();
+
+        // Assert
+        expect(dialogOf(mounted.element).open).toBe(true);
+        expect(mounted.store.get('$.app.open')).toBe(true);
+    });
+
     it('should keep slot state across close and reopen', () => {
         // Arrange
         const mounted = mountComponent('modal', { side, body: { component: 'input', value: 'typed' } });

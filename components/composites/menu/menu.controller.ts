@@ -139,6 +139,7 @@ export default function controller({ element, store, basePath }: ControllerConte
         popover?.close();
         closeSubmenus();
         pointed = false;
+        hidePoint();
         if (restoreFocus) triggerControl()?.focus();
         restoreFocus = true;
         element.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
@@ -153,16 +154,29 @@ export default function controller({ element, store, basePath }: ControllerConte
     });
 
     const setOpen = (open: boolean): void => store.set(openPath, open);
+    /** Whether the point is in the top layer, where it must be before the popup to anchor it */
+    const pointShown = (): boolean => part('.point')?.matches(':popover-open') === true;
+    const hidePoint = (): void => {
+        if (pointShown()) part('.point')?.hidePopover();
+    };
     /** Opens the menu at a point of the viewport; an open one moves there */
     const openAt = (x: number, y: number): void => {
         const point = part('.point');
         point?.style.setProperty('--sui-x', `${x}px`);
         point?.style.setProperty('--sui-y', `${y}px`);
         pointed = true;
-        if (isOpen()) {
+        if (!isOpen()) {
+            point?.showPopover();
+            setOpen(true);
+            return;
+        }
+        if (!pointShown()) {
+            popover?.close();
+            point?.showPopover();
             popover?.setAnchor(POINT_ANCHOR);
-            focusItem(0);
-        } else setOpen(true);
+            popover?.open();
+        } else popover?.setAnchor(POINT_ANCHOR);
+        focusItem(0);
     };
     let press: { id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | undefined;
     /** Set when a long press opened the menu, so the click and context menu the browser sends after it do nothing */

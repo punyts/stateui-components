@@ -88,7 +88,9 @@ function overlayMixin(element: Element, _attrs: Readonly<Record<string, unknown>
         event.preventDefault();
         requestClose('escape');
     };
-    const onNativeClose = (): void => {
+    /** The dialog's own close; the close a popover or menu inside it raises bubbles here too and is not one */
+    const onNativeClose = (event: Event): void => {
+        if (event.target !== dialog) return;
         if (wantsOpen()) scope.store.set(openPath, false);
     };
     const onPointerDown = (event: Event): void => {

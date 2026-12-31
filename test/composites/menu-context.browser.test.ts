@@ -55,6 +55,27 @@ describe('menu at the pointer in Chromium', () => {
         expect((itemButton(mounted.element, 'copy').getRootNode() as ShadowRoot).activeElement).toBe(itemButton(mounted.element, 'copy'));
     });
 
+    it('should open at the pointer inside a transformed row', async () => {
+        // Arrange
+        const mounted = await mountContextMenu();
+        const row = document.createElement('div');
+        row.style.transform = 'translateY(150px)';
+        mounted.element.before(row);
+        row.append(mounted.element);
+        await flush();
+
+        // Act
+        part(mounted.element, '.trigger').dispatchEvent(new MouseEvent('contextmenu', { clientX: 200, clientY: 240, bubbles: true, composed: true, cancelable: true }));
+        await flush();
+        const popup = part(mounted.element, '.popup').getBoundingClientRect();
+
+        // Assert
+        expect(isOpen(mounted.element)).toBe(true);
+        expect(popup.left).toBeCloseTo(200, 0);
+        expect(popup.top).toBeGreaterThanOrEqual(240);
+        expect(popup.top).toBeLessThan(260);
+    });
+
     it('should flip to stay on screen near the bottom right corner', async () => {
         // Arrange
         const mounted = await mountContextMenu();

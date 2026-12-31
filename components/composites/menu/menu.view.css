@@ -36,11 +36,18 @@
 }
 
 /* The point a context menu opens at: a box of no size at the pointer, which the popup is anchored to, so the flip
-   fallbacks keep it on screen near the edges */
+   fallbacks keep it on screen near the edges. It is shown in the top layer, so a transformed ancestor (a virtual
+   list's row) does not move it off the pointer */
 .point {
     position: fixed;
+    inset: auto;
     left: var(--sui-x, 0);
     top: var(--sui-y, 0);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
     inline-size: 0;
     block-size: 0;
     anchor-name: --mp;
