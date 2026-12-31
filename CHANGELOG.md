@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **`body` takes `chase`.** The interaction3d shape gains `body.chase { target, speed }`, a body that steers toward another in a running game. Test: stateui-game's `src/world.test.ts`.
 - **A model's whole box collides in a game.** Fix: the controller's `measure` gives the offset of a model's box centre from its origin on every axis, not only its height, so a beam whose origin is at one end is solid along its length. Test: stateui-game's `src/reader.test.ts`.
 - **Jump, duck and a floor in a scene's game.** `interaction3d`'s `body` takes `jump` and `duck`, its `bounds` take `floor`; `model` declares `jumpAnimation`, `duckAnimation` and `duckMoveAnimation`. The controller's `measure` gives a model's `lift` from `boundsOf`'s origin, so the game holds it at its box centre. A game's keys pressed on a focused Start button go to the game and move focus to the scene, so Space jumps rather than pressing Start again. Tests: `test/catalog.test.ts`, stateui-game's `src/loop.test.ts`.
 - **A game's keys work after its Start button.** When a scene's game starts with keys a body's `control` names, the scene box takes focus unless focus is in a text field; while it runs, those keys pressed on the page itself, a button or a link are held for the game too, and let go on release or when the window loses focus. Fix: after pressing Start, focus stayed on the button and the arrow keys did nothing, also when the game was already running from a saved state. Checked in the browser on a local Gem Run; no automated test yet.
